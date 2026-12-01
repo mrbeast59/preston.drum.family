@@ -1,0 +1,637 @@
+<style>
+  #spanish-quiz {
+    --sq-accent: #2f855a;
+    --sq-line: rgba(127, 127, 127, 0.45);
+    --sq-tint: rgba(127, 127, 127, 0.06);
+    --sq-wrong: #b42318;
+    margin: 1rem 0 1.5rem;
+    padding: 1rem;
+    border: 1.5px solid var(--sq-line);
+    border-radius: 14px;
+    background: var(--sq-tint);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    #spanish-quiz {
+      --sq-wrong: #ff9b91;
+    }
+  }
+
+  #spanish-quiz [hidden] {
+    display: none !important;
+  }
+
+  #spanish-quiz .SpanishQuiz-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+  }
+
+  #spanish-quiz .SpanishQuiz-mode {
+    margin: 0;
+    color: var(--sq-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #spanish-quiz .SpanishQuiz-perfect {
+    margin: 0;
+    font-size: 0.82rem;
+    opacity: 0.78;
+  }
+
+  #spanish-quiz .SpanishQuiz-lead {
+    margin: 0.55rem 0 0.85rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    opacity: 0.85;
+  }
+
+  #spanish-quiz .SpanishQuiz-status {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    opacity: 0.8;
+  }
+
+  #spanish-quiz .SpanishQuiz-kicker {
+    margin: 0 0 0.3rem;
+    color: var(--sq-accent);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  #spanish-quiz .SpanishQuiz-prompt {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  #spanish-quiz .SpanishQuiz-options {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  #spanish-quiz .SpanishQuiz-option {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--sq-line);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  #spanish-quiz .SpanishQuiz-option:hover {
+    border-color: var(--sq-accent);
+  }
+
+  #spanish-quiz .SpanishQuiz-option[aria-disabled="true"] {
+    cursor: default;
+  }
+
+  #spanish-quiz .SpanishQuiz-option[aria-disabled="true"]:hover {
+    border-color: var(--sq-line);
+  }
+
+  #spanish-quiz .SpanishQuiz-option.is-correct {
+    border-color: var(--sq-accent);
+    box-shadow: inset 0 0 0 1.5px var(--sq-accent);
+  }
+
+  #spanish-quiz .SpanishQuiz-option.is-wrong {
+    border-color: var(--sq-wrong);
+    box-shadow: inset 0 0 0 1.5px var(--sq-wrong);
+  }
+
+  #spanish-quiz .SpanishQuiz-form {
+    margin-top: 0.85rem;
+  }
+
+  #spanish-quiz .SpanishQuiz-form label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  #spanish-quiz .SpanishQuiz-inputRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  #spanish-quiz .SpanishQuiz-inputRow input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1.5px solid var(--sq-line);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  #spanish-quiz .SpanishQuiz-hint {
+    margin: 0.35rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    opacity: 0.72;
+  }
+
+  #spanish-quiz .SpanishQuiz-btn {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--sq-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  #spanish-quiz .SpanishQuiz-btn:hover {
+    border-color: var(--sq-accent);
+  }
+
+  #spanish-quiz .SpanishQuiz-btn--primary {
+    border-color: var(--sq-accent);
+    background: var(--sq-accent);
+    color: #fff;
+  }
+
+  #spanish-quiz .SpanishQuiz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+
+  #spanish-quiz .SpanishQuiz-feedback {
+    min-height: 1.5em;
+    margin: 0.85rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  #spanish-quiz .SpanishQuiz-feedback.is-correct {
+    color: var(--sq-accent);
+  }
+
+  #spanish-quiz .SpanishQuiz-feedback.is-wrong {
+    color: var(--sq-wrong);
+  }
+
+  #spanish-quiz .SpanishQuiz-feedback.is-info {
+    opacity: 0.8;
+  }
+
+  #spanish-quiz .SpanishQuiz-option:focus-visible,
+  #spanish-quiz .SpanishQuiz-btn:focus-visible,
+  #spanish-quiz .SpanishQuiz-inputRow input:focus-visible {
+    outline: 3px solid var(--sq-accent);
+    outline-offset: 3px;
+  }
+</style>
+
+<div class="SpanishQuiz" id="spanish-quiz">
+  <div class="SpanishQuiz-head">
+    <p class="SpanishQuiz-mode" id="sq-mode">Multiple choice</p>
+    <p class="SpanishQuiz-perfect" id="sq-perfect">Perfect rounds: 0 / 3</p>
+  </div>
+
+  <p class="SpanishQuiz-lead" id="sq-lead">Choose the correct answer. Choices shuffle each round; three perfect rounds unlock typing mode.</p>
+
+  <div class="SpanishQuiz-status">
+    <span id="sq-progress">Question 1 of 13</span>
+    <span id="sq-score">0 of 0 correct</span>
+  </div>
+
+  <p class="SpanishQuiz-kicker" id="sq-category"></p>
+  <p class="SpanishQuiz-prompt" id="sq-prompt"></p>
+  <div class="SpanishQuiz-options" id="sq-options"></div>
+
+  <form class="SpanishQuiz-form" id="sq-form" hidden>
+    <label for="sq-answer">Type the missing Spanish word or phrase</label>
+    <div class="SpanishQuiz-inputRow">
+      <input id="sq-answer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="SpanishQuiz-btn SpanishQuiz-btn--primary" type="submit">Check answer</button>
+    </div>
+    <p class="SpanishQuiz-hint">Capitalization and extra spaces do not matter; accents do.</p>
+  </form>
+
+  <p class="SpanishQuiz-feedback" id="sq-feedback" role="status" aria-live="polite"></p>
+
+  <div class="SpanishQuiz-actions">
+    <button class="SpanishQuiz-btn SpanishQuiz-btn--primary" id="sq-next" type="button" hidden>Next question</button>
+    <button class="SpanishQuiz-btn" id="sq-reset" type="button">Reset progress</button>
+  </div>
+
+  <noscript><p class="SpanishQuiz-hint">Enable JavaScript to use the interactive quiz; the answer key below has the answers.</p></noscript>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById("spanish-quiz");
+    if (!root) return;
+
+    var PERFECT_GOAL = 3;
+    var STORE_KEY = "spanish-self-check-v1";
+    var questions = [
+      {
+        section: "Verbs",
+        prompt: "Yo ___ (tener) que terminar la tarea.",
+        answer: "tengo",
+        accept: ["tengo"],
+        options: ["tengo", "tienes", "tiene", "tenemos"],
+        explanation: "Tener is irregular in the yo form."
+      },
+      {
+        section: "Verbs",
+        prompt: "Nosotras ___ (dormir) ocho horas cada noche.",
+        answer: "dormimos",
+        accept: ["dormimos"],
+        options: ["dormimos", "duermo", "duermen", "dormís"],
+        explanation: "Stem-changing verbs keep the original vowel in nosotros."
+      },
+      {
+        section: "Verbs",
+        prompt: "Ellos ___ ___ (hablar) con la profesora ahora.",
+        answer: "están hablando",
+        accept: ["están hablando"],
+        options: ["están hablando", "está hablando", "están hablar", "hablan"],
+        explanation: "Present progressive: estar + -ando."
+      },
+      {
+        section: "Verbs",
+        prompt: "Marta ___ (levantarse) a las seis y media.",
+        answer: "se levanta",
+        accept: ["se levanta"],
+        options: ["se levanta", "se levantan", "le levanta", "se levanto"],
+        explanation: "The reflexive pronoun se matches Marta."
+      },
+      {
+        section: "Verbs",
+        prompt: "Veo a Juan todos los días. ___ veo en la escuela.",
+        answer: "Lo",
+        accept: ["lo"],
+        options: ["Lo", "Le", "La", "Los"],
+        explanation: "Lo is the direct object pronoun for Juan."
+      },
+      {
+        section: "Grammar",
+        prompt: "La sopa ___ fría.",
+        answer: "está",
+        accept: ["está"],
+        options: ["está", "es", "están", "son"],
+        explanation: "A temporary state or condition uses estar."
+      },
+      {
+        section: "Grammar",
+        prompt: "Nosotros ___ de México.",
+        answer: "somos",
+        accept: ["somos"],
+        options: ["somos", "estamos", "son", "estás"],
+        explanation: "Origin uses ser."
+      },
+      {
+        section: "Grammar",
+        prompt: "A mí me ___ las películas de acción.",
+        answer: "gustan",
+        accept: ["gustan"],
+        options: ["gustan", "gusta", "gusto", "gustas"],
+        explanation: "The plural subject las películas takes gustan."
+      },
+      {
+        section: "Grammar",
+        prompt: "Ana es más alta ___ su hermano.",
+        answer: "que",
+        accept: ["que"],
+        options: ["que", "de", "como", "más"],
+        explanation: "Use más... que for a comparison."
+      },
+      {
+        section: "Grammar",
+        prompt: "Yo ___ a la profesora de español.",
+        answer: "conozco",
+        accept: ["conozco"],
+        options: ["conozco", "sé", "conozca", "conoce"],
+        explanation: "Conocer is used for people; the personal a is already there."
+      },
+      {
+        section: "Vocabulary",
+        prompt: "Me lavo los dientes con el ___.",
+        answer: "cepillo de dientes",
+        accept: ["cepillo de dientes", "cepillo"],
+        options: ["cepillo de dientes", "despertador", "peine", "jabón"],
+        explanation: "Cepillo de dientes = toothbrush."
+      },
+      {
+        section: "Vocabulary",
+        prompt: "Tengo ___ porque no comí esta mañana.",
+        answer: "hambre",
+        accept: ["hambre", "mucha hambre"],
+        options: ["hambre", "sed", "sueño", "frío"],
+        explanation: "Tener hambre = to be hungry; mucha hambre also works."
+      },
+      {
+        section: "Vocabulary",
+        prompt: "Me duelen los ___ cuando leo sin luz.",
+        answer: "ojos",
+        accept: ["ojos"],
+        options: ["ojos", "oídos", "dientes", "brazos"],
+        explanation: "Los ojos = eyes; doler works like gustar."
+      }
+    ];
+
+    var promptEl = document.getElementById("sq-prompt");
+    var categoryEl = document.getElementById("sq-category");
+    var progressEl = document.getElementById("sq-progress");
+    var scoreEl = document.getElementById("sq-score");
+    var perfectEl = document.getElementById("sq-perfect");
+    var modeEl = document.getElementById("sq-mode");
+    var leadEl = document.getElementById("sq-lead");
+    var optionsEl = document.getElementById("sq-options");
+    var formEl = document.getElementById("sq-form");
+    var inputEl = document.getElementById("sq-answer");
+    var feedbackEl = document.getElementById("sq-feedback");
+    var nextEl = document.getElementById("sq-next");
+    var resetEl = document.getElementById("sq-reset");
+
+    var mode = "choice";
+    var perfectRounds = 0;
+    var index = 0;
+    var correct = 0;
+    var answered = 0;
+    var questionDone = false;
+    var roundDone = false;
+
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "{}");
+      if (saved && typeof saved.perfectRounds === "number" && saved.perfectRounds > 0) {
+        perfectRounds = Math.min(PERFECT_GOAL, saved.perfectRounds);
+      }
+      if (perfectRounds >= PERFECT_GOAL) {
+        mode = "typing";
+      }
+    } catch (error) {
+      perfectRounds = 0;
+      mode = "choice";
+    }
+
+    function saveProgress() {
+      try {
+        window.localStorage.setItem(STORE_KEY, JSON.stringify({
+          perfectRounds: perfectRounds,
+          mode: mode
+        }));
+      } catch (error) {
+        /* storage can be blocked; the quiz still works */
+      }
+    }
+
+    function shuffle(list) {
+      var copy = list.slice();
+      for (var i = copy.length - 1; i > 0; i -= 1) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var swap = copy[i];
+        copy[i] = copy[j];
+        copy[j] = swap;
+      }
+      return copy;
+    }
+
+    function current() {
+      return questions[index];
+    }
+
+    function normalize(value) {
+      return value
+        .trim()
+        .toLowerCase()
+        .replace(/[.!?]+$/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function stripAccents(value) {
+      if (value.normalize) {
+        return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      return value;
+    }
+
+    function isCorrect(value) {
+      var normalized = normalize(value);
+      return current().accept.some(function (answer) {
+        return normalize(answer) === normalized;
+      });
+    }
+
+    function updateHeader() {
+      perfectEl.textContent = "Perfect rounds: " + perfectRounds + " / " + PERFECT_GOAL;
+      modeEl.textContent = mode === "typing" ? "Typing mode" : "Multiple choice";
+      leadEl.textContent = mode === "typing"
+        ? "Type the missing answer. Capitalization and extra spaces do not matter; accents do."
+        : "Choose the correct answer. Choices shuffle each round; three perfect rounds unlock typing mode.";
+    }
+
+    function renderOptions(item) {
+      optionsEl.innerHTML = "";
+      shuffle(item.options).forEach(function (choice) {
+        var option = document.createElement("button");
+        option.type = "button";
+        option.className = "SpanishQuiz-option";
+        option.textContent = choice;
+        option.addEventListener("click", function () {
+          answerChoice(option, choice, item);
+        });
+        optionsEl.appendChild(option);
+      });
+    }
+
+    function renderQuestion() {
+      var item = current();
+      questionDone = false;
+      optionsEl.innerHTML = "";
+      inputEl.value = "";
+      inputEl.disabled = false;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "SpanishQuiz-feedback";
+      nextEl.hidden = true;
+      nextEl.textContent = index === questions.length - 1 ? "See results" : "Next question";
+      categoryEl.textContent = item.section;
+      promptEl.textContent = item.prompt;
+      progressEl.textContent = "Question " + (index + 1) + " of " + questions.length;
+      scoreEl.textContent = correct + " of " + answered + " correct";
+      updateHeader();
+
+      if (mode === "typing") {
+        formEl.hidden = false;
+        renderOptionsHidden();
+        inputEl.focus();
+      } else {
+        formEl.hidden = true;
+        renderOptions(item);
+      }
+    }
+
+    function renderOptionsHidden() {
+      optionsEl.innerHTML = "";
+    }
+
+    function answerChoice(option, choice, item) {
+      if (questionDone) return;
+
+      questionDone = true;
+      answered += 1;
+      var right = choice === item.answer;
+      if (right) correct += 1;
+
+      var options = optionsEl.querySelectorAll(".SpanishQuiz-option");
+      for (var i = 0; i < options.length; i += 1) {
+        options[i].setAttribute("aria-disabled", "true");
+        if (options[i].textContent === item.answer) {
+          options[i].classList.add("is-correct");
+        }
+      }
+      if (!right) option.classList.add("is-wrong");
+
+      feedbackEl.textContent = (right ? "Correct. " : "Not quite. The correct answer is " + item.answer + ". ") + item.explanation;
+      feedbackEl.className = "SpanishQuiz-feedback " + (right ? "is-correct" : "is-wrong");
+      scoreEl.textContent = correct + " of " + answered + " correct";
+      nextEl.hidden = false;
+    }
+
+    function submitTyping(event) {
+      event.preventDefault();
+      if (questionDone) return;
+
+      var value = inputEl.value;
+      if (!normalize(value)) {
+        feedbackEl.textContent = "Type an answer first.";
+        feedbackEl.className = "SpanishQuiz-feedback is-info";
+        return;
+      }
+
+      var item = current();
+      var right = isCorrect(value);
+      questionDone = true;
+      answered += 1;
+      if (right) correct += 1;
+      inputEl.disabled = true;
+
+      if (right) {
+        feedbackEl.textContent = "Correct. " + item.explanation;
+        feedbackEl.className = "SpanishQuiz-feedback is-correct";
+      } else if (stripAccents(normalize(value)) === stripAccents(normalize(item.answer))) {
+        feedbackEl.textContent = "Almost — check the accent. The answer is " + item.answer + ". " + item.explanation;
+        feedbackEl.className = "SpanishQuiz-feedback is-wrong";
+      } else {
+        feedbackEl.textContent = "Not quite. The answer is " + item.answer + ". " + item.explanation;
+        feedbackEl.className = "SpanishQuiz-feedback is-wrong";
+      }
+
+      scoreEl.textContent = correct + " of " + answered + " correct";
+      nextEl.hidden = false;
+    }
+
+    function finishRound() {
+      roundDone = true;
+      questionDone = false;
+      var total = questions.length;
+      var perfect = correct === total;
+      var wasTyping = mode === "typing";
+
+      if (perfect) {
+        perfectRounds = Math.min(PERFECT_GOAL, perfectRounds + 1);
+        if (perfectRounds >= PERFECT_GOAL) mode = "typing";
+        saveProgress();
+      }
+
+      categoryEl.textContent = "Results";
+      progressEl.textContent = total + " of " + total + " answered";
+      scoreEl.textContent = correct + " of " + total + " correct";
+      promptEl.textContent = perfect ? "Perfect round!" : "Round complete";
+      optionsEl.innerHTML = "";
+      formEl.hidden = true;
+      updateHeader();
+      nextEl.hidden = false;
+
+      if (perfect) {
+        if (wasTyping) {
+          feedbackEl.textContent = "All 13 correct. Typing mode is active; keep practicing.";
+          nextEl.textContent = "Try another typing round";
+        } else if (perfectRounds >= PERFECT_GOAL) {
+          feedbackEl.textContent = "All 13 correct! Typing mode unlocked. Next round you will type the answers.";
+          nextEl.textContent = "Start typing round";
+        } else {
+          feedbackEl.textContent = "All 13 correct! Perfect round " + perfectRounds + " of " + PERFECT_GOAL + ". " + (PERFECT_GOAL - perfectRounds) + " more to unlock typing mode.";
+          nextEl.textContent = "Start next round";
+        }
+        feedbackEl.className = "SpanishQuiz-feedback is-correct";
+      } else {
+        feedbackEl.textContent = "You scored " + correct + " of " + total + ". You need all 13 correct to count a perfect round.";
+        feedbackEl.className = "SpanishQuiz-feedback is-wrong";
+        nextEl.textContent = "Try again";
+      }
+    }
+
+    function nextQuestion() {
+      if (roundDone) {
+        startRound();
+        return;
+      }
+      if (!questionDone) return;
+      if (index === questions.length - 1) {
+        finishRound();
+        return;
+      }
+      index += 1;
+      renderQuestion();
+    }
+
+    function startRound() {
+      index = 0;
+      correct = 0;
+      answered = 0;
+      roundDone = false;
+      questionDone = false;
+      renderQuestion();
+    }
+
+    formEl.addEventListener("submit", submitTyping);
+    nextEl.addEventListener("click", nextQuestion);
+    resetEl.addEventListener("click", function () {
+      if ((perfectRounds > 0 || mode === "typing") && !window.confirm("Reset the quiz progress and return to multiple choice?")) {
+        return;
+      }
+      try {
+        window.localStorage.removeItem(STORE_KEY);
+      } catch (error) {
+        /* ignore blocked storage */
+      }
+      perfectRounds = 0;
+      mode = "choice";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "SpanishQuiz-feedback";
+      startRound();
+    });
+
+    startRound();
+  })();
+</script>

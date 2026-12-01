@@ -130,23 +130,6 @@ charts scroll sideways.
     line-height: 1.55;
   }
 
-  .SpanishQuiz {
-    margin: 1rem 0 1.5rem;
-  }
-  .SpanishQuiz h3 {
-    margin: 1.25rem 0 0.35rem;
-    font-size: 1rem;
-  }
-  .SpanishQuiz ol,
-  .SpanishAnswers ol {
-    margin: 0.4rem 0 0.75rem;
-    padding-left: 1.4rem;
-  }
-  .SpanishQuiz li,
-  .SpanishAnswers li {
-    margin-bottom: 0.45rem;
-  }
-
   .SpanishAnswers {
     margin: 1rem 0 1.5rem;
     padding: 0.75rem 1rem;
@@ -158,7 +141,11 @@ charts scroll sideways.
     font-weight: 700;
   }
   .SpanishAnswers ol {
-    margin-bottom: 0;
+    margin: 0.4rem 0 0;
+    padding-left: 1.4rem;
+  }
+  .SpanishAnswers li {
+    margin-bottom: 0.45rem;
   }
 
   @media (max-width: 640px) {
@@ -1042,34 +1029,7 @@ subject–verb agreement. Read it aloud once to catch missing words.
 
 ## 7. Self-check quiz {#self-check}
 
-Try these without looking back. The answer key is at the end.
-
-<div class="SpanishQuiz">
-  <h3>Verbs</h3>
-  <ol>
-    <li>Yo ___ (tener) que terminar la tarea.</li>
-    <li>Nosotras ___ (dormir) ocho horas cada noche.</li>
-    <li>Ellos ___ ___ (hablar) con la profesora ahora.</li>
-    <li>Marta ___ (levantarse) a las seis y media.</li>
-    <li>Veo a Juan todos los días. ___ veo en la escuela.</li>
-  </ol>
-
-  <h3>Grammar</h3>
-  <ol start="6">
-    <li>La sopa ___ fría.</li>
-    <li>Nosotros ___ de México.</li>
-    <li>A mí me ___ las películas de acción.</li>
-    <li>Ana es más alta ___ su hermano.</li>
-    <li>Yo ___ a la profesora de español.</li>
-  </ol>
-
-  <h3>Vocabulary</h3>
-  <ol start="11">
-    <li>Me lavo los dientes con el ___.</li>
-    <li>Tengo ___ porque no comí esta mañana.</li>
-    <li>Me duelen los ___ cuando leo sin luz.</li>
-  </ol>
-</div>
+{% include spanish-quiz.html %}
 
 <details class="SpanishAnswers">
   <summary>Show answer key</summary>
