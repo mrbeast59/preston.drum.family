@@ -37,6 +37,7 @@ charts scroll sideways.
   <a href="#culture">Culture</a>
   <a href="#speaking">Speaking</a>
   <a href="#writing">Writing</a>
+  <a href="#self-check">Self-check</a>
 </nav>
 
 <style>
@@ -127,6 +128,37 @@ charts scroll sideways.
     background: rgba(47, 133, 90, 0.07);
     font-size: 0.95rem;
     line-height: 1.55;
+  }
+
+  .SpanishQuiz {
+    margin: 1rem 0 1.5rem;
+  }
+  .SpanishQuiz h3 {
+    margin: 1.25rem 0 0.35rem;
+    font-size: 1rem;
+  }
+  .SpanishQuiz ol,
+  .SpanishAnswers ol {
+    margin: 0.4rem 0 0.75rem;
+    padding-left: 1.4rem;
+  }
+  .SpanishQuiz li,
+  .SpanishAnswers li {
+    margin-bottom: 0.45rem;
+  }
+
+  .SpanishAnswers {
+    margin: 1rem 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(127, 127, 127, 0.35);
+    border-radius: 4px;
+  }
+  .SpanishAnswers summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .SpanishAnswers ol {
+    margin-bottom: 0;
   }
 
   @media (max-width: 640px) {
@@ -1007,6 +1039,56 @@ A simple outline:
 Check before you turn it in: 10–15 sentences, two paragraphs, reflexive verbs,
 time expressions, sequencing words, **gustar**, family routines, accents, and
 subject–verb agreement. Read it aloud once to catch missing words.
+
+## 7. Self-check quiz {#self-check}
+
+Try these without looking back. The answer key is at the end.
+
+<div class="SpanishQuiz">
+  <h3>Verbs</h3>
+  <ol>
+    <li>Yo ___ (tener) que terminar la tarea.</li>
+    <li>Nosotras ___ (dormir) ocho horas cada noche.</li>
+    <li>Ellos ___ ___ (hablar) con la profesora ahora.</li>
+    <li>Marta ___ (levantarse) a las seis y media.</li>
+    <li>Veo a Juan todos los días. ___ veo en la escuela.</li>
+  </ol>
+
+  <h3>Grammar</h3>
+  <ol start="6">
+    <li>La sopa ___ fría.</li>
+    <li>Nosotros ___ de México.</li>
+    <li>A mí me ___ las películas de acción.</li>
+    <li>Ana es más alta ___ su hermano.</li>
+    <li>Yo ___ a la profesora de español.</li>
+  </ol>
+
+  <h3>Vocabulary</h3>
+  <ol start="11">
+    <li>Me lavo los dientes con el ___.</li>
+    <li>Tengo ___ porque no comí esta mañana.</li>
+    <li>Me duelen los ___ cuando leo sin luz.</li>
+  </ol>
+</div>
+
+<details class="SpanishAnswers">
+  <summary>Show answer key</summary>
+  <ol>
+    <li><strong>tengo</strong> — <em>tener</em> is irregular in the yo form.</li>
+    <li><strong>dormimos</strong> — the stem does not change in <em>nosotros</em>.</li>
+    <li><strong>están hablando</strong> — present progressive: <em>estar</em> + <em>-ando</em>.</li>
+    <li><strong>se levanta</strong> — the reflexive pronoun <em>se</em> matches Marta.</li>
+    <li><strong>Lo</strong> — direct object pronoun replacing Juan.</li>
+    <li><strong>está</strong> — a temporary state or condition uses <em>estar</em>.</li>
+    <li><strong>somos</strong> — origin uses <em>ser</em>.</li>
+    <li><strong>gustan</strong> — <em>las películas</em> is plural.</li>
+    <li><strong>que</strong> — <em>más... que</em> for a comparison.</li>
+    <li><strong>conozco</strong> — <em>conocer</em> is used for people; the personal <em>a</em> is already there.</li>
+    <li><strong>cepillo de dientes</strong> — toothbrush.</li>
+    <li><strong>hambre</strong> — <em>tener hambre</em> = to be hungry; <em>mucha hambre</em> also works.</li>
+    <li><strong>ojos</strong> — <em>los ojos</em> = eyes; <em>doler</em> works like <em>gustar</em>.</li>
+  </ol>
+</details>
 
 ## Practice and review {#practice}
 
