@@ -380,6 +380,12 @@
     var answered = 0;
     var questionDone = false;
     var roundDone = false;
+    var missed = [];
+    var reviewing = false;
+    var reviewQueue = [];
+    var reviewPos = 0;
+    var reviewCorrect = 0;
+    var reviewAnswered = 0;
 
     try {
       var saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "{}");
@@ -417,7 +423,7 @@
     }
 
     function current() {
-      return questions[index];
+      return questions[reviewing ? reviewQueue[reviewPos] : index];
     }
 
     function normalize(value) {
@@ -444,10 +450,21 @@
 
     function updateHeader() {
       perfectEl.textContent = "Perfect rounds: " + perfectRounds + " / " + PERFECT_GOAL;
-      modeEl.textContent = mode === "typing" ? "Typing mode" : "Multiple choice";
-      leadEl.textContent = mode === "typing"
-        ? "Type the missing answer. Capitalization and extra spaces do not matter; accents do."
-        : "Choose the correct answer. Choices shuffle each round; three perfect rounds unlock typing mode.";
+      if (reviewing) {
+        modeEl.textContent = "Review · " + (mode === "typing" ? "Typing" : "Multiple choice");
+        leadEl.textContent = "Reviewing only the questions you missed. Your full-round progress is unchanged.";
+      } else {
+        modeEl.textContent = mode === "typing" ? "Typing mode" : "Multiple choice";
+        leadEl.textContent = mode === "typing"
+          ? "Type the missing answer. Capitalization and extra spaces do not matter; accents do."
+          : "Choose the correct answer. Choices shuffle each round; three perfect rounds unlock typing mode.";
+      }
+    }
+
+    function updateScore() {
+      scoreEl.textContent = reviewing
+        ? "Review: " + reviewCorrect + " of " + reviewAnswered + " correct"
+        : correct + " of " + answered + " correct";
     }
 
     function renderOptions(item) {
@@ -473,11 +490,15 @@
       feedbackEl.textContent = "";
       feedbackEl.className = "SpanishQuiz-feedback";
       nextEl.hidden = true;
-      nextEl.textContent = index === questions.length - 1 ? "See results" : "Next question";
+      nextEl.textContent = reviewing
+        ? (reviewPos === reviewQueue.length - 1 ? "Finish review" : "Next review question")
+        : (index === questions.length - 1 ? "See results" : "Next question");
       categoryEl.textContent = item.section;
       promptEl.textContent = item.prompt;
-      progressEl.textContent = "Question " + (index + 1) + " of " + questions.length;
-      scoreEl.textContent = correct + " of " + answered + " correct";
+      progressEl.textContent = reviewing
+        ? "Review " + (reviewPos + 1) + " of " + reviewQueue.length
+        : "Question " + (index + 1) + " of " + questions.length;
+      updateScore();
       updateHeader();
 
       if (mode === "typing") {
@@ -498,9 +519,18 @@
       if (questionDone) return;
 
       questionDone = true;
-      answered += 1;
       var right = choice === item.answer;
-      if (right) correct += 1;
+      if (reviewing) {
+        reviewAnswered += 1;
+        if (right) reviewCorrect += 1;
+      } else {
+        answered += 1;
+        if (right) {
+          correct += 1;
+        } else {
+          missed.push(index);
+        }
+      }
 
       var options = optionsEl.querySelectorAll(".SpanishQuiz-option");
       for (var i = 0; i < options.length; i += 1) {
@@ -513,7 +543,7 @@
 
       feedbackEl.textContent = (right ? "Correct. " : "Not quite. The correct answer is " + item.answer + ". ") + item.explanation;
       feedbackEl.className = "SpanishQuiz-feedback " + (right ? "is-correct" : "is-wrong");
-      scoreEl.textContent = correct + " of " + answered + " correct";
+      updateScore();
       nextEl.hidden = false;
     }
 
@@ -531,8 +561,17 @@
       var item = current();
       var right = isCorrect(value);
       questionDone = true;
-      answered += 1;
-      if (right) correct += 1;
+      if (reviewing) {
+        reviewAnswered += 1;
+        if (right) reviewCorrect += 1;
+      } else {
+        answered += 1;
+        if (right) {
+          correct += 1;
+        } else {
+          missed.push(index);
+        }
+      }
       inputEl.disabled = true;
 
       if (right) {
@@ -546,7 +585,7 @@
         feedbackEl.className = "SpanishQuiz-feedback is-wrong";
       }
 
-      scoreEl.textContent = correct + " of " + answered + " correct";
+      updateScore();
       nextEl.hidden = false;
     }
 
@@ -556,6 +595,7 @@
       var total = questions.length;
       var perfect = correct === total;
       var wasTyping = mode === "typing";
+      reviewQueue = perfect ? [] : missed.slice();
 
       if (perfect) {
         perfectRounds = Math.min(PERFECT_GOAL, perfectRounds + 1);
@@ -584,6 +624,10 @@
           nextEl.textContent = "Start next round";
         }
         feedbackEl.className = "SpanishQuiz-feedback is-correct";
+      } else if (reviewQueue.length) {
+        feedbackEl.textContent = "You scored " + correct + " of " + total + ". Review " + reviewQueue.length + " missed question" + (reviewQueue.length === 1 ? "" : "s") + " before your next full round.";
+        feedbackEl.className = "SpanishQuiz-feedback is-wrong";
+        nextEl.textContent = "Review " + reviewQueue.length + " missed question" + (reviewQueue.length === 1 ? "" : "s");
       } else {
         feedbackEl.textContent = "You scored " + correct + " of " + total + ". You need all 13 correct to count a perfect round.";
         feedbackEl.className = "SpanishQuiz-feedback is-wrong";
@@ -591,12 +635,63 @@
       }
     }
 
-    function nextQuestion() {
-      if (roundDone) {
+    function startReview() {
+      if (!reviewQueue.length) {
         startRound();
         return;
       }
+      reviewing = true;
+      reviewPos = 0;
+      reviewCorrect = 0;
+      reviewAnswered = 0;
+      roundDone = false;
+      questionDone = false;
+      renderQuestion();
+    }
+
+    function finishReview() {
+      var total = reviewQueue.length;
+      var perfect = reviewCorrect === total;
+      reviewing = false;
+      roundDone = true;
+      questionDone = false;
+      categoryEl.textContent = "Review";
+      progressEl.textContent = "Review complete";
+      scoreEl.textContent = "Review: " + reviewCorrect + " of " + total + " correct";
+      promptEl.textContent = "Review complete";
+      optionsEl.innerHTML = "";
+      formEl.hidden = true;
+      nextEl.hidden = false;
+      nextEl.textContent = "Start next full round";
+      feedbackEl.textContent = perfect
+        ? "You got all " + total + " review questions right. Start a fresh full round when you're ready."
+        : "You got " + reviewCorrect + " of " + total + " review questions right. Review the explanations, then start a fresh full round.";
+      feedbackEl.className = "SpanishQuiz-feedback " + (perfect ? "is-correct" : "is-wrong");
+      updateHeader();
+      modeEl.textContent = "Review complete";
+      leadEl.textContent = "Review finished. Start a full round when you're ready.";
+      reviewQueue = [];
+    }
+
+    function nextQuestion() {
+      if (roundDone) {
+        if (reviewQueue.length) {
+          startReview();
+        } else {
+          startRound();
+        }
+        return;
+      }
       if (!questionDone) return;
+      if (reviewing) {
+        if (reviewPos === reviewQueue.length - 1) {
+          finishReview();
+          return;
+        }
+        reviewPos += 1;
+        renderQuestion();
+        return;
+      }
       if (index === questions.length - 1) {
         finishRound();
         return;
@@ -611,6 +706,12 @@
       answered = 0;
       roundDone = false;
       questionDone = false;
+      reviewing = false;
+      missed = [];
+      reviewQueue = [];
+      reviewPos = 0;
+      reviewCorrect = 0;
+      reviewAnswered = 0;
       renderQuestion();
     }
 
