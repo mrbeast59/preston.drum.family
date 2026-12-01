@@ -38,6 +38,7 @@ charts scroll sideways.
   <a href="#speaking">Speaking</a>
   <a href="#writing">Writing</a>
   <a href="#self-check">Self-check</a>
+  <a href="#vocab-drill">Vocab drill</a>
 </nav>
 
 <style>
@@ -1049,6 +1050,14 @@ subject–verb agreement. Read it aloud once to catch missing words.
     <li><strong>ojos</strong> — <em>los ojos</em> = eyes; <em>doler</em> works like <em>gustar</em>.</li>
   </ol>
 </details>
+
+## 8. Vocabulary drill {#vocab-drill}
+
+The core quiz above stays short for its perfect-round and typing progression.
+This drill covers every vocabulary item in the guide as multiple choice; choose
+a section or work through all 358.
+
+{% include spanish-vocab-quiz.html %}
 
 ## Practice and review {#practice}
 
