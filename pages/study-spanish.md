@@ -1054,8 +1054,8 @@ subject–verb agreement. Read it aloud once to catch missing words.
 ## 8. Vocabulary drill {#vocab-drill}
 
 The core quiz above stays short for its perfect-round and typing progression.
-This drill covers every vocabulary item in the guide as multiple choice; choose
-a section or work through all 358.
+This drill draws a 20-question round from every vocabulary list in the guide;
+each new round pulls a fresh set.
 
 {% include spanish-vocab-quiz.html %}
 

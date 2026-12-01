@@ -21,14 +21,6 @@
     display: none !important;
   }
 
-  #spanish-vocab-quiz .SpanishVocabQuiz-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.4rem 1rem;
-  }
-
   #spanish-vocab-quiz .SpanishVocabQuiz-mode {
     margin: 0;
     color: var(--sv-accent);
@@ -38,42 +30,11 @@
     text-transform: uppercase;
   }
 
-  #spanish-vocab-quiz .SpanishVocabQuiz-count {
-    margin: 0;
-    font-size: 0.82rem;
-    opacity: 0.78;
-  }
-
   #spanish-vocab-quiz .SpanishVocabQuiz-lead {
     margin: 0.55rem 0 0.85rem;
     font-size: 0.95rem;
     line-height: 1.5;
     opacity: 0.85;
-  }
-
-  #spanish-vocab-quiz .SpanishVocabQuiz-filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
-  }
-
-  #spanish-vocab-quiz .SpanishVocabQuiz-filter label {
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  #spanish-vocab-quiz .SpanishVocabQuiz-filter select {
-    flex: 1 1 14rem;
-    min-width: 0;
-    padding: 0.5rem 0.6rem;
-    border: 1.5px solid var(--sv-line);
-    border-radius: 9px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 0.9rem;
   }
 
   #spanish-vocab-quiz .SpanishVocabQuiz-status {
@@ -83,15 +44,6 @@
     margin-bottom: 0.75rem;
     font-size: 0.78rem;
     opacity: 0.8;
-  }
-
-  #spanish-vocab-quiz .SpanishVocabQuiz-kicker {
-    margin: 0 0 0.3rem;
-    color: var(--sv-accent);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
 
   #spanish-vocab-quiz .SpanishVocabQuiz-prompt {
@@ -159,9 +111,6 @@
   }
 
   #spanish-vocab-quiz .SpanishVocabQuiz-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     margin-top: 0.9rem;
   }
 
@@ -187,39 +136,27 @@
   }
 
   #spanish-vocab-quiz .SpanishVocabQuiz-option:focus-visible,
-  #spanish-vocab-quiz .SpanishVocabQuiz-btn:focus-visible,
-  #spanish-vocab-quiz .SpanishVocabQuiz-filter select:focus-visible {
+  #spanish-vocab-quiz .SpanishVocabQuiz-btn:focus-visible {
     outline: 3px solid var(--sv-accent);
     outline-offset: 3px;
   }
 </style>
 
 <div class="SpanishVocabQuiz" id="spanish-vocab-quiz">
-  <div class="SpanishVocabQuiz-top">
-    <p class="SpanishVocabQuiz-mode">Vocabulary · multiple choice</p>
-    <p class="SpanishVocabQuiz-count" id="svq-total"></p>
-  </div>
-
-  <p class="SpanishVocabQuiz-lead">Choose the English meaning for each Spanish word or phrase. Every vocabulary item in the guide is included; options shuffle each question.</p>
-
-  <div class="SpanishVocabQuiz-filter">
-    <label for="svq-section">Section</label>
-    <select id="svq-section"></select>
-  </div>
+  <p class="SpanishVocabQuiz-mode">Vocabulary · multiple choice</p>
+  <p class="SpanishVocabQuiz-lead">A 20-question round drawn from every vocabulary list in the guide. Each new round pulls a fresh set.</p>
 
   <div class="SpanishVocabQuiz-status">
     <span id="svq-progress">Question 1</span>
     <span id="svq-score">0 of 0 correct</span>
   </div>
 
-  <p class="SpanishVocabQuiz-kicker" id="svq-kicker"></p>
   <p class="SpanishVocabQuiz-prompt" id="svq-prompt"></p>
   <div class="SpanishVocabQuiz-options" id="svq-options"></div>
   <p class="SpanishVocabQuiz-feedback" id="svq-feedback" role="status" aria-live="polite"></p>
 
   <div class="SpanishVocabQuiz-actions">
     <button class="SpanishVocabQuiz-btn SpanishVocabQuiz-btn--primary" id="svq-next" type="button" hidden>Next question</button>
-    <button class="SpanishVocabQuiz-btn" id="svq-reset" type="button">Start over</button>
   </div>
 
   <noscript><p class="SpanishVocabQuiz-lead">Enable JavaScript to use the vocabulary drill.</p></noscript>
@@ -230,60 +167,49 @@
     var root = document.getElementById("spanish-vocab-quiz");
     if (!root) return;
 
-    var vocab = {{ site.data.spanish_vocab | jsonify }};
-    if (!vocab || !vocab.length) return;
+    var vocab = [];
+    var seen = {};
 
-    var sectionEl = document.getElementById("svq-section");
-    var totalEl = document.getElementById("svq-total");
-    var progressEl = document.getElementById("svq-progress");
-    var scoreEl = document.getElementById("svq-score");
-    var kickerEl = document.getElementById("svq-kicker");
-    var promptEl = document.getElementById("svq-prompt");
-    var optionsEl = document.getElementById("svq-options");
-    var feedbackEl = document.getElementById("svq-feedback");
-    var nextEl = document.getElementById("svq-next");
-    var resetEl = document.getElementById("svq-reset");
+    document.querySelectorAll(".SpanishVocab li").forEach(function (item) {
+      var termEl = item.querySelector("strong");
+      if (!termEl) return;
 
-    var sections = [];
-    var sectionCounts = {};
-    var meaningPool = [];
+      var term = termEl.textContent.trim();
+      var text = item.textContent.trim();
+      var meaning = text.slice(text.indexOf(term) + term.length).replace(/^\s*—\s*/, "").trim();
+      var key = term.toLowerCase() + "|" + meaning.toLowerCase();
+      if (!term || !meaning || seen[key]) return;
+
+      seen[key] = true;
+      vocab.push([term, meaning]);
+    });
+
+    if (vocab.length < 4) return;
+
+    var ROUND_SIZE = Math.min(20, vocab.length);
+    var meanings = [];
     var seenMeanings = {};
 
     vocab.forEach(function (item) {
-      if (!sectionCounts[item.section]) {
-        sections.push(item.section);
-        sectionCounts[item.section] = 0;
-      }
-      sectionCounts[item.section] += 1;
-      if (!seenMeanings[item.meaning]) {
-        seenMeanings[item.meaning] = true;
-        meaningPool.push(item.meaning);
+      if (!seenMeanings[item[1]]) {
+        seenMeanings[item[1]] = true;
+        meanings.push(item[1]);
       }
     });
 
-    var selectedSection = "all";
-    var pool = vocab.slice();
+    var round = [];
     var index = 0;
     var correct = 0;
     var answered = 0;
     var questionDone = false;
-    var drillDone = false;
+    var roundDone = false;
 
-    function buildSectionOptions() {
-      var allOption = document.createElement("option");
-      allOption.value = "all";
-      allOption.textContent = "All vocabulary (" + vocab.length + ")";
-      sectionEl.appendChild(allOption);
-
-      sections.forEach(function (section) {
-        var option = document.createElement("option");
-        option.value = section;
-        option.textContent = section + " (" + sectionCounts[section] + ")";
-        sectionEl.appendChild(option);
-      });
-
-      totalEl.textContent = vocab.length + " words";
-    }
+    var progressEl = document.getElementById("svq-progress");
+    var scoreEl = document.getElementById("svq-score");
+    var promptEl = document.getElementById("svq-prompt");
+    var optionsEl = document.getElementById("svq-options");
+    var feedbackEl = document.getElementById("svq-feedback");
+    var nextEl = document.getElementById("svq-next");
 
     function shuffle(list) {
       var copy = list.slice();
@@ -297,22 +223,21 @@
     }
 
     function render() {
-      var item = pool[index];
-      var choices = [item.meaning];
+      var item = round[index];
+      var choices = [item[1]];
       questionDone = false;
       optionsEl.innerHTML = "";
       feedbackEl.textContent = "";
       feedbackEl.className = "SpanishVocabQuiz-feedback";
       nextEl.hidden = true;
-      nextEl.textContent = index === pool.length - 1 ? "See results" : "Next question";
+      nextEl.textContent = index === round.length - 1 ? "See results" : "Next question";
 
-      kickerEl.textContent = item.section;
-      promptEl.textContent = "What does “" + item.term + "” mean?";
-      progressEl.textContent = "Question " + (index + 1) + " of " + pool.length;
+      promptEl.textContent = "What does “" + item[0] + "” mean?";
+      progressEl.textContent = "Question " + (index + 1) + " of " + round.length;
       scoreEl.textContent = correct + " of " + answered + " correct";
 
-      shuffle(meaningPool.filter(function (meaning) {
-        return meaning !== item.meaning;
+      shuffle(meanings.filter(function (meaning) {
+        return meaning !== item[1];
       })).slice(0, 3).forEach(function (meaning) {
         choices.push(meaning);
       });
@@ -334,47 +259,46 @@
 
       questionDone = true;
       answered += 1;
-      var right = choice === item.meaning;
+      var right = choice === item[1];
       if (right) correct += 1;
 
       var options = optionsEl.querySelectorAll(".SpanishVocabQuiz-option");
       for (var i = 0; i < options.length; i += 1) {
         options[i].setAttribute("aria-disabled", "true");
-        if (options[i].textContent === item.meaning) {
+        if (options[i].textContent === item[1]) {
           options[i].classList.add("is-correct");
         }
       }
       if (!right) option.classList.add("is-wrong");
 
       feedbackEl.textContent = right
-        ? "Correct — " + item.meaning + "."
-        : "Not quite. " + item.term + " means “" + item.meaning + "”.";
+        ? "Correct — " + item[1] + "."
+        : "Not quite. " + item[0] + " means “" + item[1] + "”.";
       feedbackEl.className = "SpanishVocabQuiz-feedback " + (right ? "is-correct" : "is-wrong");
       scoreEl.textContent = correct + " of " + answered + " correct";
       nextEl.hidden = false;
     }
 
     function finish() {
-      drillDone = true;
+      roundDone = true;
       questionDone = false;
-      kickerEl.textContent = "Results";
-      promptEl.textContent = "Vocabulary drill complete";
-      progressEl.textContent = pool.length + " of " + pool.length + " answered";
-      scoreEl.textContent = correct + " of " + pool.length + " correct";
+      promptEl.textContent = "Round complete";
+      progressEl.textContent = round.length + " of " + round.length + " answered";
+      scoreEl.textContent = correct + " of " + round.length + " correct";
       optionsEl.innerHTML = "";
       nextEl.hidden = false;
-      nextEl.textContent = "Start over";
-      feedbackEl.textContent = "You got " + correct + " of " + pool.length + " correct. Change the section or start over to keep practicing.";
-      feedbackEl.className = "SpanishVocabQuiz-feedback " + (correct === pool.length ? "is-correct" : "is-wrong");
+      nextEl.textContent = "New round";
+      feedbackEl.textContent = "You got " + correct + " of " + round.length + " correct.";
+      feedbackEl.className = "SpanishVocabQuiz-feedback " + (correct === round.length ? "is-correct" : "is-wrong");
     }
 
     function nextQuestion() {
-      if (!questionDone) return;
-      if (drillDone) {
-        startDrill();
+      if (roundDone) {
+        startRound();
         return;
       }
-      if (index === pool.length - 1) {
+      if (!questionDone) return;
+      if (index === round.length - 1) {
         finish();
         return;
       }
@@ -382,27 +306,17 @@
       render();
     }
 
-    function startDrill() {
+    function startRound() {
+      round = shuffle(vocab).slice(0, ROUND_SIZE);
       index = 0;
       correct = 0;
       answered = 0;
       questionDone = false;
-      drillDone = false;
+      roundDone = false;
       render();
     }
 
-    sectionEl.addEventListener("change", function () {
-      selectedSection = sectionEl.value;
-      pool = selectedSection === "all"
-        ? vocab.slice()
-        : vocab.filter(function (item) { return item.section === selectedSection; });
-      startDrill();
-    });
-
     nextEl.addEventListener("click", nextQuestion);
-    resetEl.addEventListener("click", startDrill);
-
-    buildSectionOptions();
-    startDrill();
+    startRound();
   })();
 </script>
