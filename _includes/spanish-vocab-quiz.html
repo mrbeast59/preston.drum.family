@@ -144,7 +144,7 @@
 
 <div class="SpanishVocabQuiz" id="spanish-vocab-quiz">
   <p class="SpanishVocabQuiz-mode">Vocabulary · multiple choice</p>
-  <p class="SpanishVocabQuiz-lead">A 20-question round drawn from every vocabulary list in the guide. Each new round pulls a fresh set.</p>
+  <p class="SpanishVocabQuiz-lead">Every vocabulary item in the guide, as multiple choice. Each new round reshuffles the full set.</p>
 
   <div class="SpanishVocabQuiz-status">
     <span id="svq-progress">Question 1</span>
@@ -186,7 +186,6 @@
 
     if (vocab.length < 4) return;
 
-    var ROUND_SIZE = Math.min(20, vocab.length);
     var meanings = [];
     var seenMeanings = {};
 
@@ -307,7 +306,7 @@
     }
 
     function startRound() {
-      round = shuffle(vocab).slice(0, ROUND_SIZE);
+      round = shuffle(vocab);
       index = 0;
       correct = 0;
       answered = 0;
