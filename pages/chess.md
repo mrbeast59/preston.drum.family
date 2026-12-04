@@ -190,6 +190,19 @@ permalink: /chess/
   .action-btn { min-height: 34px; padding: 6px 4px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: #5a666e; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
   .action-btn:hover, .action-btn:focus-visible { color: var(--green-ink); border-color: #b6c6a0; background: #f7faf4; outline: none; }
   .action-btn.danger:hover, .action-btn.danger:focus-visible { color: var(--red); border-color: #e3a6a4; background: #fff7f7; }
+  .fen-loader { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+  .fen-loader summary { color: #5f6b73; cursor: pointer; font-size: 11px; font-weight: 600; }
+  .fen-loader summary:hover, .fen-loader[open] summary { color: var(--green-ink); }
+  .fen-loader summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .fen-label { display: block; margin-top: 8px; color: #77838a; font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .fen-input { width: 100%; min-height: 64px; margin-top: 5px; padding: 7px 8px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: var(--ink); font: 11px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; resize: vertical; }
+  .fen-input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+  .fen-actions { display: flex; gap: 6px; margin-top: 6px; }
+  .fen-actions .action-btn { flex: 1; }
+  .fen-error { margin: 7px 0 0; color: var(--red); font-size: 10px; line-height: 1.4; }
+  .fen-error[hidden] { display: none; }
+  #confirmDiscardBtn { color: var(--red); border-color: #e3a6a4; }
+  #confirmDiscardBtn:hover, #confirmDiscardBtn:focus-visible { color: #a83a36; border-color: var(--red); background: #fff7f7; outline: 2px solid var(--red); outline-offset: 2px; }
   .export-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   .help { margin-top: 1px; padding: 0 1px; color: #77838a; font-size: 11px; line-height: 1.5; }
   .help summary { cursor: pointer; color: #5f6b73; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
@@ -340,6 +353,13 @@ permalink: /chess/
           <button type="button" data-level="master" aria-pressed="false">Master</button>
         </div></div>
         <button class="primary-btn" id="newGame" type="button">New game</button>
+        <details class="fen-loader" id="fenLoader">
+          <summary>Load FEN position</summary>
+          <label class="fen-label" for="fenInput">Paste a FEN</label>
+          <textarea class="fen-input" id="fenInput" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" aria-describedby="fenError"></textarea>
+          <div class="fen-actions"><button class="action-btn" id="loadFenBtn" type="button">Load position</button></div>
+          <p class="fen-error" id="fenError" role="alert" hidden></p>
+        </details>
       </section>
 
       <section class="card moves-card">
@@ -386,6 +406,15 @@ permalink: /chess/
   </div>
 </dialog>
 
+<dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <div class="modal-card">
+    <div class="eyebrow">CURRENT GAME</div>
+    <h2 id="confirmTitle">Discard this game?</h2>
+    <p id="confirmText">Your current position and moves will be lost. This cannot be undone.</p>
+    <div class="modal-actions"><button class="primary-btn" id="confirmCancel" type="button">Keep playing</button><button class="ghost-btn" id="confirmDiscardBtn" type="button">Discard game</button></div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr-only" id="live" aria-live="polite"></div>
 
@@ -409,6 +438,7 @@ permalink: /chess/
   const MATE = 100000;
   const STORAGE_KEY = 'midnight-gambit.settings.v1';
   const GAME_KEY = 'midnight-gambit.game.v1';
+  const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
   const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
   const sqName = (r, c) => `${FILES[c]}${8 - r}`;
@@ -889,6 +919,13 @@ permalink: /chess/
   const resultKicker = $('#resultKicker');
   const resultTitle = $('#resultTitle');
   const resultText = $('#resultText');
+  const confirmDialog = $('#confirmDialog');
+  const confirmCancel = $('#confirmCancel');
+  const confirmDiscardBtn = $('#confirmDiscardBtn');
+  const fenLoader = $('#fenLoader');
+  const fenInput = $('#fenInput');
+  const fenError = $('#fenError');
+  const loadFenBtn = $('#loadFenBtn');
 
   let settings = { side: 'w', level: 'club', sound: true };
   try {
@@ -954,8 +991,12 @@ permalink: /chess/
     try { localStorage.removeItem(GAME_KEY); } catch (e) {}
   }
 
+  function isCustomStart(start = timeline[0]) {
+    return !!start && toFen(start) !== START_FEN;
+  }
+
   function saveGame() {
-    if (isGameOver || !moveLog.length) {
+    if (isGameOver || (!moveLog.length && !isCustomStart())) {
       clearSavedGame();
       return;
     }
@@ -1004,10 +1045,11 @@ permalink: /chess/
       && ['w', 'b', '2'].includes(saved.playerSide)
       && LEVELS[saved.level]
       && Array.isArray(saved.timeline) && saved.timeline.length >= 1
-      && Array.isArray(saved.moveLog) && saved.moveLog.length > 0
+      && Array.isArray(saved.moveLog)
       && saved.moveLog.length === saved.timeline.length - 1
       && saved.timeline.every(isSavedState);
     if (!valid) { clearSavedGame(); return false; }
+    if (!saved.moveLog.length && !isCustomStart(saved.timeline[0])) { clearSavedGame(); return false; }
     for (let i = 0; i < saved.moveLog.length; i++) {
       const entry = saved.moveLog[i];
       if (!entry || typeof entry.san !== 'string' || (entry.color !== 'w' && entry.color !== 'b') || entry.color !== saved.timeline[i].turn) {
@@ -1034,12 +1076,122 @@ permalink: /chess/
     resultOverride = null;
     resultShown = false;
     isGameOver = false;
-    focusSq = state.lastMove ? sqName(state.lastMove.to.r, state.lastMove.to.c) : (playerSide === 'b' ? 'e7' : 'e2');
+    const focusKing = findKing(state, state.turn);
+    focusSq = state.lastMove ? sqName(state.lastMove.to.r, state.lastMove.to.c) : (focusKing ? sqName(focusKing.r, focusKing.c) : (playerSide === 'b' ? 'e7' : 'e2'));
     saveSettings();
     buildBoard();
     refreshAll();
     toast('Resumed your last game.');
     return true;
+  }
+
+  function parseFen(text) {
+    const raw = String(text || '').trim();
+    if (!raw) throw new Error('Paste a FEN first.');
+    const parts = raw.split(/\s+/);
+    if (parts.length < 4) throw new Error('A FEN needs at least four fields.');
+    if (parts[1] !== 'w' && parts[1] !== 'b') throw new Error('The side to move must be "w" or "b".');
+    if (parts[2] !== '-' && !/^[KQkq]{1,4}$/.test(parts[2])) throw new Error('Castling must be "-" or a combination of KQkq.');
+    if (parts[2] !== '-' && new Set(parts[2]).size !== parts[2].length) throw new Error('Castling rights cannot repeat.');
+    if (parts[3] !== '-' && !/^[a-h][36]$/.test(parts[3])) throw new Error('En passant must be "-" or a square on rank 3 or 6.');
+    const half = parts[4] === undefined ? 0 : Number(parts[4]);
+    const full = parts[5] === undefined ? 1 : Number(parts[5]);
+    if (!Number.isInteger(half) || half < 0) throw new Error('Halfmove clock must be a non-negative integer.');
+    if (!Number.isInteger(full) || full < 1) throw new Error('Fullmove number must be a positive integer.');
+    let next;
+    try { next = fromFen(raw); } catch (e) { throw new Error('That FEN could not be read. Check the board layout.'); }
+    next.half = half;
+    next.full = full;
+    let whiteKings = 0, blackKings = 0;
+    for (const row of next.board) for (const piece of row) {
+      if (piece === 'wK') whiteKings++;
+      else if (piece === 'bK') blackKings++;
+    }
+    if (whiteKings !== 1 || blackKings !== 1) throw new Error('A playable FEN needs exactly one king per side.');
+    for (let c = 0; c < 8; c++) {
+      if (next.board[0][c]?.[1] === 'P' || next.board[7][c]?.[1] === 'P') throw new Error('Pawns cannot sit on the first or eighth rank.');
+    }
+    if (next.ep) {
+      if (next.board[next.ep.r][next.ep.c]) throw new Error('The en passant square must be empty.');
+      if (next.ep.r !== (next.turn === 'w' ? 2 : 5)) throw new Error('The en passant square does not match the side to move.');
+    }
+    if (inCheck(next, OPP[next.turn])) throw new Error('The side not to move is in check.');
+    const status = getStatus(next, [cloneState(next)]);
+    if (status.kind === 'checkmate' || status.kind === 'stalemate' || status.kind === 'draw') throw new Error('That position is already over.');
+    return next;
+  }
+
+  function applyPosition(next) {
+    aiToken++;
+    clearTimeout(aiTimer);
+    aiThinking = false;
+    if (promotionDialog.open) promotionDialog.close();
+    if (resultDialog.open) resultDialog.close();
+    selected = null;
+    selectedMoves = [];
+    pendingPromotion = null;
+    resultOverride = null;
+    resultShown = false;
+    isGameOver = false;
+    state = cloneState(next);
+    timeline = [cloneState(state)];
+    moveLog = [];
+    const king = findKing(state, state.turn);
+    focusSq = king ? sqName(king.r, king.c) : 'e2';
+    buildBoard();
+    refreshAll();
+    saveGame();
+    if (mode === 'cpu' && state.turn === cpuColor) scheduleAI();
+  }
+
+  let pendingDiscard = null;
+  let confirmedDiscard = false;
+  let resumeAiAfterCancel = false;
+
+  function hasGameToDiscard() {
+    return !isGameOver && (moveLog.length > 0 || isCustomStart());
+  }
+
+  function confirmDiscard(action) {
+    if (!hasGameToDiscard()) { action(); return; }
+    if (confirmDialog.open) return;
+    pendingDiscard = action;
+    resumeAiAfterCancel = false;
+    if (aiThinking) {
+      aiToken++;
+      clearTimeout(aiTimer);
+      aiThinking = false;
+      resumeAiAfterCancel = true;
+      updateBoard();
+      updateStatus();
+      syncControls();
+    }
+    confirmDialog.showModal();
+    setTimeout(() => { if (confirmDialog.open) confirmCancel.focus({ preventScroll: true }); }, 20);
+  }
+
+  function requestNewGame(side = playerSide, nextLevel = level) {
+    confirmDiscard(() => newGame(side, nextLevel));
+  }
+
+  function loadFenFromInput() {
+    let next;
+    try {
+      next = parseFen(fenInput.value);
+    } catch (error) {
+      fenError.textContent = error.message || 'That FEN could not be read.';
+      fenError.hidden = false;
+      fenInput.focus();
+      return;
+    }
+    fenError.hidden = true;
+    fenError.textContent = '';
+    confirmDiscard(() => {
+      applyPosition(next);
+      fenInput.value = toFen(next);
+      fenLoader.open = false;
+      toast('Position loaded.');
+    });
   }
 
   function gameResultToken() {
@@ -1054,6 +1206,8 @@ permalink: /chess/
     const stamp = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
     const white = mode === 'local' ? 'White' : playerSide === 'w' ? 'You' : 'Aurelia';
     const black = mode === 'local' ? 'Black' : playerSide === 'b' ? 'You' : 'Aurelia';
+    const start = timeline[0] || state;
+    const startFen = toFen(start);
     const result = gameResultToken();
     const headers = [
       '[Event "Midnight Gambit"]',
@@ -1063,10 +1217,15 @@ permalink: /chess/
       `[Black "${black}"]`,
       `[Result "${result}"]`
     ];
+    if (startFen !== START_FEN) headers.push('[SetUp "1"]', `[FEN "${startFen}"]`);
     const parts = [];
+    let moveNumber = Number.isInteger(start.full) && start.full > 0 ? start.full : 1;
     for (let i = 0; i < moveLog.length; i++) {
-      if (moveLog[i].color === 'w') parts.push(`${Math.floor(i / 2) + 1}.`);
-      parts.push(moveLog[i].san);
+      const entry = moveLog[i];
+      if (entry.color === 'w') parts.push(`${moveNumber}.`);
+      else if (i === 0) parts.push(`${moveNumber}...`);
+      parts.push(entry.san);
+      if (entry.color === 'b') moveNumber++;
     }
     parts.push(result);
     return `${headers.join('\n')}\n\n${parts.join(' ')}\n`;
@@ -1256,23 +1415,38 @@ permalink: /chess/
       moveCount.textContent = '0 moves';
       return;
     }
+    const start = timeline[0] || state;
+    let moveNumber = Number.isInteger(start.full) && start.full > 0 ? start.full : 1;
     const rows = [];
-    for (let i = 0; i < moveLog.length; i += 2) {
+    let row = null;
+    const addRow = () => {
       const li = document.createElement('li');
       li.className = 'move-row';
       const num = document.createElement('span');
       num.className = 'num';
-      num.textContent = `${Math.floor(i / 2) + 1}.`;
+      num.textContent = `${moveNumber}.`;
       const white = document.createElement('span');
-      white.textContent = moveLog[i]?.san || '';
-      if (i === moveLog.length - 1) white.className = 'last';
       const black = document.createElement('span');
-      black.textContent = moveLog[i + 1]?.san || '';
-      if (i + 1 === moveLog.length - 1) black.className = 'last';
       li.append(num, white, black);
-      rows.push(li);
+      row = { li, white, black };
+      rows.push(row);
+      return row;
+    };
+    for (let i = 0; i < moveLog.length; i++) {
+      const entry = moveLog[i];
+      if (entry.color === 'w') {
+        const current = addRow();
+        current.white.textContent = entry.san;
+        if (i === moveLog.length - 1) current.white.className = 'last';
+      } else {
+        const current = row || addRow();
+        current.black.textContent = entry.san;
+        if (i === moveLog.length - 1) current.black.className = 'last';
+        row = null;
+        moveNumber++;
+      }
     }
-    moveListEl.replaceChildren(...rows);
+    moveListEl.replaceChildren(...rows.map((item) => item.li));
     moveListEl.scrollTop = moveListEl.scrollHeight;
     moveCount.textContent = `${moveLog.length} ${moveLog.length === 1 ? 'move' : 'moves'}`;
   }
@@ -1327,7 +1501,7 @@ permalink: /chess/
       setText(checkIndicator, gameStatus.check ? 'CHECK' : 'NO CHECK');
       checkIndicator.className = gameStatus.check ? 'check-on' : '';
     }
-    setText(moveTotal, `MOVE ${Math.floor(moveLog.length / 2) + 1}`);
+    setText(moveTotal, `MOVE ${Number.isInteger(state.full) && state.full > 0 ? state.full : 1}`);
     setText(phaseLabel, isGameOver ? 'FINAL' : gameStatus.check ? 'CHECK' : moveLog.length < 12 ? 'OPENING' : moveLog.length < 40 ? 'MIDDLEGAME' : 'ENDGAME');
     setText(lastMoveLabel, moveLog.length ? `LAST · ${moveLog[moveLog.length - 1].san}` : 'NO MOVES');
     thinkingEl.hidden = !aiThinking;
@@ -1578,15 +1752,40 @@ permalink: /chess/
     const button = event.target.closest('[data-side]');
     if (!button) return;
     initAudio();
-    newGame(button.dataset.side, level);
+    requestNewGame(button.dataset.side, level);
   });
   $('#levelGroup').addEventListener('click', (event) => {
     const button = event.target.closest('[data-level]');
     if (!button) return;
     initAudio();
-    newGame(playerSide, button.dataset.level);
+    requestNewGame(playerSide, button.dataset.level);
   });
-  $('#newGame').addEventListener('click', () => { initAudio(); newGame(); });
+  $('#newGame').addEventListener('click', () => { initAudio(); requestNewGame(); });
+  loadFenBtn.addEventListener('click', loadFenFromInput);
+  fenInput.addEventListener('input', () => {
+    if (!fenError.hidden) { fenError.hidden = true; fenError.textContent = ''; }
+  });
+  fenLoader.addEventListener('toggle', () => {
+    if (!fenLoader.open) return;
+    fenError.hidden = true;
+    fenError.textContent = '';
+    setTimeout(() => { if (fenLoader.open) fenInput.focus({ preventScroll: true }); }, 20);
+  });
+  confirmCancel.addEventListener('click', () => confirmDialog.close());
+  confirmDiscardBtn.addEventListener('click', () => {
+    const action = pendingDiscard;
+    pendingDiscard = null;
+    confirmedDiscard = true;
+    confirmDialog.close();
+    if (action) action();
+  });
+  confirmDialog.addEventListener('close', () => {
+    const confirmed = confirmedDiscard;
+    confirmedDiscard = false;
+    pendingDiscard = null;
+    if (!confirmed && resumeAiAfterCancel) scheduleAI();
+    resumeAiAfterCancel = false;
+  });
   $('#undo').addEventListener('click', undoMove);
   $('#flip').addEventListener('click', () => {
     flipped = !flipped;
@@ -1637,7 +1836,7 @@ permalink: /chess/
     toast(ok ? 'FEN copied to clipboard.' : 'Could not copy FEN.');
   });
   document.addEventListener('keydown', (event) => {
-    if (promotionDialog.open || resultDialog.open) return;
+    if (promotionDialog.open || resultDialog.open || confirmDialog.open) return;
     const tag = event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (event.key === 'Escape') {
