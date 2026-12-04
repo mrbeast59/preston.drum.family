@@ -201,8 +201,22 @@ permalink: /chess/
   .fen-actions .action-btn { flex: 1; }
   .fen-error { margin: 7px 0 0; color: var(--red); font-size: 10px; line-height: 1.4; }
   .fen-error[hidden] { display: none; }
-  #confirmDiscardBtn { color: var(--red); border-color: #e3a6a4; }
-  #confirmDiscardBtn:hover, #confirmDiscardBtn:focus-visible { color: #a83a36; border-color: var(--red); background: #fff7f7; outline: 2px solid var(--red); outline-offset: 2px; }
+  #confirmActionBtn { color: var(--red); border-color: #e3a6a4; }
+  #confirmActionBtn:hover, #confirmActionBtn:focus-visible { color: #a83a36; border-color: var(--red); background: #fff7f7; outline: 2px solid var(--red); outline-offset: 2px; }
+  .history { padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+  .history summary { color: #5f6b73; cursor: pointer; font-size: 11px; font-weight: 600; }
+  .history summary:hover, .history[open] summary { color: var(--green-ink); }
+  .history summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .history-count { display: inline-block; min-width: 16px; margin-left: 3px; padding: 1px 5px; border-radius: 9px; background: #f1f3f4; color: #7a868d; font-size: 9px; font-weight: 700; text-align: center; }
+  .history-empty { margin: 8px 0 0; color: #8a959b; font-size: 11px; }
+  .history-empty[hidden] { display: none; }
+  .history-list { list-style: none; margin: 2px 0 0; padding: 0; }
+  .history-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid #edf0f2; }
+  .history-row:first-child { border-top: 0; }
+  .history-main { flex: 1; min-width: 0; }
+  .history-main b { display: block; overflow: hidden; color: #343c41; font-size: 11px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+  .history-main small { display: block; margin-top: 1px; color: #7c8a92; font-size: 10px; line-height: 1.4; }
+  .history-copy { flex: none; min-height: 28px; padding: 4px 7px; font-size: 10px; }
   .export-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   .help { margin-top: 1px; padding: 0 1px; color: #77838a; font-size: 11px; line-height: 1.5; }
   .help summary { cursor: pointer; color: #5f6b73; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
@@ -377,6 +391,12 @@ permalink: /chess/
         <button class="action-btn danger" id="resign" type="button">Resign</button>
       </div>
 
+      <details class="history" id="historyPanel">
+        <summary>Recent games <span class="history-count" id="historyCount">0</span></summary>
+        <p class="history-empty" id="historyEmpty">No finished games yet.</p>
+        <ol class="history-list" id="historyList"></ol>
+      </details>
+
       <details class="help"><summary>How to play</summary><p>Tap a piece, then a highlighted square. Dots are legal moves; rings are captures. The CPU plays the opposite colour. Castling, en passant, promotion, checkmate, stalemate and draw rules are enforced. Use <kbd>U</kbd> to undo and <kbd>F</kbd> to flip the board. Your game saves in this browser, so you can leave and pick it up later.</p></details>
     </aside>
   </main>
@@ -408,10 +428,10 @@ permalink: /chess/
 
 <dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
   <div class="modal-card">
-    <div class="eyebrow">CURRENT GAME</div>
+    <div class="eyebrow" id="confirmEyebrow">CURRENT GAME</div>
     <h2 id="confirmTitle">Discard this game?</h2>
     <p id="confirmText">Your current position and moves will be lost. This cannot be undone.</p>
-    <div class="modal-actions"><button class="primary-btn" id="confirmCancel" type="button">Keep playing</button><button class="ghost-btn" id="confirmDiscardBtn" type="button">Discard game</button></div>
+    <div class="modal-actions"><button class="primary-btn" id="confirmCancel" type="button">Keep playing</button><button class="ghost-btn" id="confirmActionBtn" type="button">Discard game</button></div>
   </div>
 </dialog>
 
@@ -438,6 +458,8 @@ permalink: /chess/
   const MATE = 100000;
   const STORAGE_KEY = 'midnight-gambit.settings.v1';
   const GAME_KEY = 'midnight-gambit.game.v1';
+  const HISTORY_KEY = 'midnight-gambit.history.v1';
+  const HISTORY_LIMIT = 8;
   const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
   const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
@@ -921,11 +943,17 @@ permalink: /chess/
   const resultText = $('#resultText');
   const confirmDialog = $('#confirmDialog');
   const confirmCancel = $('#confirmCancel');
-  const confirmDiscardBtn = $('#confirmDiscardBtn');
+  const confirmEyebrow = $('#confirmEyebrow');
+  const confirmTitle = $('#confirmTitle');
+  const confirmText = $('#confirmText');
+  const confirmActionBtn = $('#confirmActionBtn');
   const fenLoader = $('#fenLoader');
   const fenInput = $('#fenInput');
   const fenError = $('#fenError');
   const loadFenBtn = $('#loadFenBtn');
+  const historyCount = $('#historyCount');
+  const historyEmpty = $('#historyEmpty');
+  const historyList = $('#historyList');
 
   let settings = { side: 'w', level: 'club', sound: true };
   try {
@@ -1133,6 +1161,7 @@ permalink: /chess/
     resultOverride = null;
     resultShown = false;
     isGameOver = false;
+    currentResultEntry = null;
     state = cloneState(next);
     timeline = [cloneState(state)];
     moveLog = [];
@@ -1144,18 +1173,21 @@ permalink: /chess/
     if (mode === 'cpu' && state.turn === cpuColor) scheduleAI();
   }
 
-  let pendingDiscard = null;
-  let confirmedDiscard = false;
+  let pendingConfirm = null;
+  let confirmedAction = false;
   let resumeAiAfterCancel = false;
 
-  function hasGameToDiscard() {
+  function hasLiveGame() {
     return !isGameOver && (moveLog.length > 0 || isCustomStart());
   }
 
-  function confirmDiscard(action) {
-    if (!hasGameToDiscard()) { action(); return; }
-    if (confirmDialog.open) return;
-    pendingDiscard = action;
+  function openConfirm(options, action) {
+    if (!action || confirmDialog.open) return;
+    pendingConfirm = action;
+    confirmEyebrow.textContent = options.eyebrow;
+    confirmTitle.textContent = options.title;
+    confirmText.textContent = options.text;
+    confirmActionBtn.textContent = options.confirmLabel;
     resumeAiAfterCancel = false;
     if (aiThinking) {
       aiToken++;
@@ -1168,6 +1200,26 @@ permalink: /chess/
     }
     confirmDialog.showModal();
     setTimeout(() => { if (confirmDialog.open) confirmCancel.focus({ preventScroll: true }); }, 20);
+  }
+
+  function confirmDiscard(action) {
+    if (!hasLiveGame()) { action(); return; }
+    openConfirm({
+      eyebrow: 'CURRENT GAME',
+      title: 'Discard this game?',
+      text: 'Your current position and moves will be lost. This cannot be undone.',
+      confirmLabel: 'Discard game'
+    }, action);
+  }
+
+  function confirmResign() {
+    if (!hasLiveGame()) { resign(); return; }
+    openConfirm({
+      eyebrow: 'CURRENT GAME',
+      title: 'Resign this game?',
+      text: 'The game ends immediately and counts as a loss. This cannot be undone.',
+      confirmLabel: 'Resign game'
+    }, resign);
   }
 
   function requestNewGame(side = playerSide, nextLevel = level) {
@@ -1201,11 +1253,17 @@ permalink: /chess/
     return '*';
   }
 
+  function pgnPlayers() {
+    return {
+      white: mode === 'local' ? 'White' : playerSide === 'w' ? 'You' : 'Aurelia',
+      black: mode === 'local' ? 'Black' : playerSide === 'b' ? 'You' : 'Aurelia'
+    };
+  }
+
   function buildPgn() {
     const date = new Date();
     const stamp = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
-    const white = mode === 'local' ? 'White' : playerSide === 'w' ? 'You' : 'Aurelia';
-    const black = mode === 'local' ? 'Black' : playerSide === 'b' ? 'You' : 'Aurelia';
+    const { white, black } = pgnPlayers();
     const start = timeline[0] || state;
     const startFen = toFen(start);
     const result = gameResultToken();
@@ -1229,6 +1287,95 @@ permalink: /chess/
     }
     parts.push(result);
     return `${headers.join('\n')}\n\n${parts.join(' ')}\n`;
+  }
+
+  let currentResultEntry = null;
+
+  function loadHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      if (!Array.isArray(list)) return [];
+      return list.filter((game) => game
+        && typeof game.pgn === 'string'
+        && typeof game.result === 'string'
+        && typeof game.white === 'string'
+        && typeof game.black === 'string'
+        && Number.isFinite(game.savedAt)
+        && Number.isInteger(game.moves)).slice(0, HISTORY_LIMIT);
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(list) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_LIMIT))); } catch (e) {}
+  }
+
+  function formatResultLabel(result) {
+    return result === '1/2-1/2' ? '½–½' : String(result).replace('-', '–');
+  }
+
+  function formatHistoryDate(stamp) {
+    if (!Number.isFinite(stamp)) return '';
+    try { return new Date(stamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; }
+  }
+
+  function renderHistory() {
+    const games = loadHistory();
+    setText(historyCount, String(games.length));
+    historyEmpty.hidden = games.length > 0;
+    if (!games.length) { historyList.replaceChildren(); return; }
+    const rows = games.map((game, index) => {
+      const li = document.createElement('li');
+      li.className = 'history-row';
+      const main = document.createElement('div');
+      main.className = 'history-main';
+      const title = document.createElement('b');
+      title.textContent = `${game.white} vs ${game.black}`;
+      const meta = document.createElement('small');
+      const bits = [formatResultLabel(game.result), game.reason || 'Result'];
+      if (game.level && LEVELS[game.level]) bits.push(LEVELS[game.level].name);
+      bits.push(`${game.moves} ${game.moves === 1 ? 'move' : 'moves'}`);
+      const when = formatHistoryDate(game.savedAt);
+      if (when) bits.push(when);
+      meta.textContent = bits.join(' · ');
+      main.append(title, meta);
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'action-btn history-copy';
+      copy.dataset.historyIndex = String(index);
+      copy.textContent = 'Copy PGN';
+      copy.setAttribute('aria-label', `Copy PGN: ${game.white} vs ${game.black}, ${formatResultLabel(game.result)}, ${game.moves} moves`);
+      li.append(main, copy);
+      return li;
+    });
+    historyList.replaceChildren(...rows);
+  }
+
+  function recordFinishedGame(info) {
+    if (!moveLog.length && !isCustomStart()) return;
+    const now = Date.now();
+    const entry = {
+      v: 1,
+      id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+      savedAt: now,
+      result: gameResultToken(),
+      reason: (info && info.title) || 'Result',
+      white: pgnPlayers().white,
+      black: pgnPlayers().black,
+      level: mode === 'cpu' ? level : null,
+      moves: moveLog.length,
+      pgn: buildPgn()
+    };
+    currentResultEntry = entry.id;
+    saveHistory([entry, ...loadHistory()]);
+    renderHistory();
+  }
+
+  function dropCurrentResultEntry() {
+    if (!currentResultEntry) return;
+    const id = currentResultEntry;
+    currentResultEntry = null;
+    saveHistory(loadHistory().filter((game) => game.id !== id));
+    renderHistory();
   }
 
   function toast(message) {
@@ -1534,6 +1681,7 @@ permalink: /chess/
     const info = getResultInfo();
     if (!info || resultShown) return;
     resultShown = true;
+    recordFinishedGame(info);
     resultKicker.textContent = info.kicker;
     resultTitle.textContent = info.title;
     resultText.textContent = info.text;
@@ -1565,6 +1713,7 @@ permalink: /chess/
     resultOverride = null;
     resultShown = false;
     isGameOver = false;
+    currentResultEntry = null;
     state = initialState();
     timeline = [cloneState(state)];
     moveLog = [];
@@ -1702,6 +1851,7 @@ permalink: /chess/
     moveLog = moveLog.slice(0, timeline.length - 1);
     selected = null;
     selectedMoves = [];
+    if (isGameOver) dropCurrentResultEntry();
     resultOverride = null;
     resultShown = false;
     isGameOver = false;
@@ -1772,17 +1922,17 @@ permalink: /chess/
     setTimeout(() => { if (fenLoader.open) fenInput.focus({ preventScroll: true }); }, 20);
   });
   confirmCancel.addEventListener('click', () => confirmDialog.close());
-  confirmDiscardBtn.addEventListener('click', () => {
-    const action = pendingDiscard;
-    pendingDiscard = null;
-    confirmedDiscard = true;
+  confirmActionBtn.addEventListener('click', () => {
+    const action = pendingConfirm;
+    pendingConfirm = null;
+    confirmedAction = true;
     confirmDialog.close();
     if (action) action();
   });
   confirmDialog.addEventListener('close', () => {
-    const confirmed = confirmedDiscard;
-    confirmedDiscard = false;
-    pendingDiscard = null;
+    const confirmed = confirmedAction;
+    confirmedAction = false;
+    pendingConfirm = null;
     if (!confirmed && resumeAiAfterCancel) scheduleAI();
     resumeAiAfterCancel = false;
   });
@@ -1793,7 +1943,7 @@ permalink: /chess/
     updatePlayers();
     toast(flipped ? 'Board flipped · Black at the bottom' : 'Board flipped · White at the bottom');
   });
-  $('#resign').addEventListener('click', resign);
+  $('#resign').addEventListener('click', confirmResign);
   $('#soundToggle').addEventListener('click', () => {
     soundOn = !soundOn;
     saveSettings();
@@ -1834,6 +1984,14 @@ permalink: /chess/
   $('#copyFen').addEventListener('click', async () => {
     const ok = await copyText(toFen(state));
     toast(ok ? 'FEN copied to clipboard.' : 'Could not copy FEN.');
+  });
+  historyList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-history-index]');
+    if (!button) return;
+    const game = loadHistory()[Number(button.dataset.historyIndex)];
+    if (!game) return;
+    const ok = await copyText(game.pgn);
+    toast(ok ? 'PGN copied to clipboard.' : 'Could not copy PGN.');
   });
   document.addEventListener('keydown', (event) => {
     if (promotionDialog.open || resultDialog.open || confirmDialog.open) return;
@@ -1887,6 +2045,7 @@ permalink: /chess/
     buildBoard();
     refreshAll();
   }
+  renderHistory();
   if (mode === 'cpu' && state.turn === cpuColor) scheduleAI();
 })();
 </script>
