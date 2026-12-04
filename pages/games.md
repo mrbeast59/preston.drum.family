@@ -35,6 +35,7 @@ permalink: /games/
   .games-hub .gh-card {
     --gh-accent: #81b64c;
     --gh-tint: #eef6e7;
+    position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -109,6 +110,35 @@ permalink: /games/
     transition: transform .16s ease;
   }
   .games-hub .gh-card:hover .gh-play span:last-child { transform: translateX(3px); }
+  .games-hub .gh-badge {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    z-index: 1;
+    padding: 3px 7px;
+    border: 1px solid rgba(0, 0, 0, .1);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .88);
+    color: #55636b;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .games-hub .gh-devices {
+    max-width: 640px;
+    margin: -8px 0 22px;
+    padding: 10px 14px;
+    border: 1px solid var(--gh-line);
+    border-left: 3px solid #6f57e8;
+    border-radius: 0 8px 8px 0;
+    background: #f7f8fa;
+    color: #5f6b73;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .games-hub .gh-devices b { color: var(--gh-ink); font-weight: 700; }
   .games-hub .gh-card--chess    { --gh-accent: #5f9134; --gh-tint: #eef6e7; }
   .games-hub .gh-card--beatwake { --gh-accent: #6f57e8; --gh-tint: #f0edff; }
   .games-hub .gh-card--aero     { --gh-accent: #1f9bd3; --gh-tint: #e7f5fc; }
@@ -138,6 +168,9 @@ permalink: /games/
     .games-hub .gh-lead b { color: #f0f4f5; }
     .games-hub .gh-note { color: #9ba7ad; }
     .games-hub .gh-note kbd { background: #232a2e; border-color: #3c454a; color: #d4dde1; }
+    .games-hub .gh-devices { background: #1d2428; border-color: #333d42; color: #aab5bb; }
+    .games-hub .gh-devices b { color: #f0f4f5; }
+    .games-hub .gh-badge { background: rgba(20, 26, 30, .88); border-color: rgba(255, 255, 255, .14); color: #c7d1d6; }
   }
   @media (prefers-reduced-motion: reduce) {
     .games-hub .gh-card, .games-hub .gh-play span:last-child { transition: none; }
@@ -147,6 +180,8 @@ permalink: /games/
 
 <div class="games-hub">
   <p class="gh-lead"><b>Five games, built from scratch.</b> Pick a card to play. No accounts, no downloads, no installs — just the browser.</p>
+
+  <p class="gh-devices"><b>Desktop only:</b> Aero Strike, Shibuya Street Run and Nippon Open Road need a keyboard. Chess and Beatwake also play with touch.</p>
 
   <div class="gh-grid">
 
@@ -198,6 +233,7 @@ permalink: /games/
     </a>
 
     <a class="gh-card gh-card--aero" href="{{ '/pages/rocket-league/' | relative_url }}">
+      <span class="gh-badge">Desktop only</span>
       <span class="gh-art" aria-hidden="true">
         <svg viewBox="0 0 160 120" fill="none">
           <path d="M34 90V42h64v48" stroke="#1f9bd3" stroke-width="5" stroke-linecap="round"/>
@@ -216,6 +252,7 @@ permalink: /games/
     </a>
 
     <a class="gh-card gh-card--shibuya" href="{{ '/pages/free-drive/' | relative_url }}">
+      <span class="gh-badge">Desktop only</span>
       <span class="gh-art" aria-hidden="true">
         <svg viewBox="0 0 160 120" fill="none">
           <path d="M62 104 76 44h8l14 60z" fill="#df3f76" opacity=".16"/>
@@ -240,6 +277,7 @@ permalink: /games/
     </a>
 
     <a class="gh-card gh-card--nippon" href="{{ '/japan-drive/' | relative_url }}">
+      <span class="gh-badge">Desktop only</span>
       <span class="gh-art" aria-hidden="true">
         <svg viewBox="0 0 160 120" fill="none">
           <circle cx="122" cy="28" r="14" fill="#d4552f" opacity=".16"/>

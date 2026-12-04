@@ -190,6 +190,7 @@ permalink: /chess/
   .action-btn { min-height: 34px; padding: 6px 4px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: #5a666e; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
   .action-btn:hover, .action-btn:focus-visible { color: var(--green-ink); border-color: #b6c6a0; background: #f7faf4; outline: none; }
   .action-btn.danger:hover, .action-btn.danger:focus-visible { color: var(--red); border-color: #e3a6a4; background: #fff7f7; }
+  .export-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   .help { margin-top: 1px; padding: 0 1px; color: #77838a; font-size: 11px; line-height: 1.5; }
   .help summary { cursor: pointer; color: #5f6b73; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
   .help p { margin: 8px 0 0; }
@@ -344,6 +345,10 @@ permalink: /chess/
       <section class="card moves-card">
         <div class="card-head"><h2>Moves</h2><span id="moveCount">0 moves</span></div>
         <ol class="move-list" id="moveList" aria-label="Move history"><li class="move-empty">No moves yet.</li></ol>
+        <div class="export-row">
+          <button class="action-btn" id="copyPgn" type="button">Copy PGN</button>
+          <button class="action-btn" id="copyFen" type="button">Copy FEN</button>
+        </div>
       </section>
 
       <div class="actions">
@@ -352,7 +357,7 @@ permalink: /chess/
         <button class="action-btn danger" id="resign" type="button">Resign</button>
       </div>
 
-      <details class="help"><summary>How to play</summary><p>Tap a piece, then a highlighted square. Dots are legal moves; rings are captures. The CPU plays the opposite colour. Castling, en passant, promotion, checkmate, stalemate and draw rules are enforced. Use <kbd>U</kbd> to undo and <kbd>F</kbd> to flip the board.</p></details>
+      <details class="help"><summary>How to play</summary><p>Tap a piece, then a highlighted square. Dots are legal moves; rings are captures. The CPU plays the opposite colour. Castling, en passant, promotion, checkmate, stalemate and draw rules are enforced. Use <kbd>U</kbd> to undo and <kbd>F</kbd> to flip the board. Your game saves in this browser, so you can leave and pick it up later.</p></details>
     </aside>
   </main>
 </div>
@@ -403,6 +408,7 @@ permalink: /chess/
   };
   const MATE = 100000;
   const STORAGE_KEY = 'midnight-gambit.settings.v1';
+  const GAME_KEY = 'midnight-gambit.game.v1';
 
   const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
   const sqName = (r, c) => `${FILES[c]}${8 - r}`;
@@ -503,6 +509,21 @@ permalink: /chess/
     const rights = `${s.castling.wK ? 'K' : ''}${s.castling.wQ ? 'Q' : ''}${s.castling.bK ? 'k' : ''}${s.castling.bQ ? 'q' : ''}` || '-';
     const ep = s.ep ? `${FILES[s.ep.c]}${8 - s.ep.r}` : '-';
     return `${rows} ${s.turn} ${rights} ${ep}`;
+  }
+
+  function toFen(s) {
+    const rows = s.board.map((row) => {
+      let out = '', blanks = 0;
+      for (const p of row) {
+        if (!p) { blanks++; continue; }
+        if (blanks) { out += blanks; blanks = 0; }
+        out += p[0] === 'w' ? p[1] : p[1].toLowerCase();
+      }
+      return out + (blanks ? blanks : '');
+    }).join('/');
+    const rights = `${s.castling.wK ? 'K' : ''}${s.castling.wQ ? 'Q' : ''}${s.castling.bK ? 'k' : ''}${s.castling.bQ ? 'q' : ''}` || '-';
+    const ep = s.ep ? sqName(s.ep.r, s.ep.c) : '-';
+    return `${rows} ${s.turn} ${rights} ${ep} ${s.half ?? 0} ${s.full ?? 1}`;
   }
 
   function isAttacked(board, r, c, by) {
@@ -906,6 +927,151 @@ permalink: /chess/
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ side: playerSide, level, sound: soundOn })); } catch (e) {}
   }
 
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function clearSavedGame() {
+    try { localStorage.removeItem(GAME_KEY); } catch (e) {}
+  }
+
+  function saveGame() {
+    if (isGameOver || !moveLog.length) {
+      clearSavedGame();
+      return;
+    }
+    try {
+      localStorage.setItem(GAME_KEY, JSON.stringify({
+        v: 1,
+        state,
+        timeline,
+        moveLog,
+        playerSide,
+        level,
+        flipped,
+        savedAt: Date.now()
+      }));
+    } catch (e) {
+      clearSavedGame();
+    }
+  }
+
+  function isSavedState(s) {
+    if (!s || !Array.isArray(s.board) || s.board.length !== 8 || !Array.isArray(s.captures)) return false;
+    if (s.turn !== 'w' && s.turn !== 'b') return false;
+    if (!s.castling || typeof s.castling !== 'object') return false;
+    if (!['wK', 'wQ', 'bK', 'bQ'].every((key) => typeof s.castling[key] === 'boolean')) return false;
+    if (!Number.isInteger(s.half) || !Number.isInteger(s.full)) return false;
+    for (const row of s.board) {
+      if (!Array.isArray(row) || row.length !== 8) return false;
+      for (const piece of row) {
+        if (piece === null) continue;
+        if (typeof piece !== 'string' || piece.length !== 2 || !PIECE_TYPES.has(piece[1]) || (piece[0] !== 'w' && piece[0] !== 'b')) return false;
+      }
+    }
+    if (s.ep !== null && !(s.ep && Number.isInteger(s.ep.r) && Number.isInteger(s.ep.c) && inBounds(s.ep.r, s.ep.c))) return false;
+    if (s.lastMove) {
+      const from = s.lastMove.from, to = s.lastMove.to;
+      if (!from || !to || !Number.isInteger(from.r) || !Number.isInteger(from.c) || !Number.isInteger(to.r) || !Number.isInteger(to.c)) return false;
+      if (!inBounds(from.r, from.c) || !inBounds(to.r, to.c)) return false;
+    }
+    return true;
+  }
+
+  function restoreGame() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(GAME_KEY) || 'null'); } catch (e) { saved = null; }
+    const valid = saved && saved.v === 1
+      && ['w', 'b', '2'].includes(saved.playerSide)
+      && LEVELS[saved.level]
+      && Array.isArray(saved.timeline) && saved.timeline.length >= 1
+      && Array.isArray(saved.moveLog) && saved.moveLog.length > 0
+      && saved.moveLog.length === saved.timeline.length - 1
+      && saved.timeline.every(isSavedState);
+    if (!valid) { clearSavedGame(); return false; }
+    for (let i = 0; i < saved.moveLog.length; i++) {
+      const entry = saved.moveLog[i];
+      if (!entry || typeof entry.san !== 'string' || (entry.color !== 'w' && entry.color !== 'b') || entry.color !== saved.timeline[i].turn) {
+        clearSavedGame();
+        return false;
+      }
+    }
+    const last = saved.timeline[saved.timeline.length - 1];
+    if (['checkmate', 'stalemate', 'draw'].includes(getStatus(last, saved.timeline).kind)) {
+      clearSavedGame();
+      return false;
+    }
+    playerSide = saved.playerSide;
+    level = saved.level;
+    mode = playerSide === '2' ? 'local' : 'cpu';
+    cpuColor = mode === 'cpu' ? (playerSide === 'w' ? 'b' : 'w') : null;
+    flipped = !!saved.flipped;
+    state = cloneState(last);
+    timeline = saved.timeline.map((item) => cloneState(item));
+    moveLog = saved.moveLog.map((entry) => ({ ...entry }));
+    selected = null;
+    selectedMoves = [];
+    pendingPromotion = null;
+    resultOverride = null;
+    resultShown = false;
+    isGameOver = false;
+    focusSq = state.lastMove ? sqName(state.lastMove.to.r, state.lastMove.to.c) : (playerSide === 'b' ? 'e7' : 'e2');
+    saveSettings();
+    buildBoard();
+    refreshAll();
+    toast('Resumed your last game.');
+    return true;
+  }
+
+  function gameResultToken() {
+    if (resultOverride) return resultOverride.winner === 'w' ? '1-0' : '0-1';
+    if (gameStatus.kind === 'checkmate') return gameStatus.winner === 'w' ? '1-0' : '0-1';
+    if (gameStatus.kind === 'stalemate' || gameStatus.kind === 'draw') return '1/2-1/2';
+    return '*';
+  }
+
+  function buildPgn() {
+    const date = new Date();
+    const stamp = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+    const white = mode === 'local' ? 'White' : playerSide === 'w' ? 'You' : 'Aurelia';
+    const black = mode === 'local' ? 'Black' : playerSide === 'b' ? 'You' : 'Aurelia';
+    const result = gameResultToken();
+    const headers = [
+      '[Event "Midnight Gambit"]',
+      '[Site "preston.drum.family"]',
+      `[Date "${stamp}"]`,
+      `[White "${white}"]`,
+      `[Black "${black}"]`,
+      `[Result "${result}"]`
+    ];
+    const parts = [];
+    for (let i = 0; i < moveLog.length; i++) {
+      if (moveLog[i].color === 'w') parts.push(`${Math.floor(i / 2) + 1}.`);
+      parts.push(moveLog[i].san);
+    }
+    parts.push(result);
+    return `${headers.join('\n')}\n\n${parts.join(' ')}\n`;
+  }
+
   function toast(message) {
     toastEl.textContent = message;
     toastEl.classList.add('on');
@@ -1234,6 +1400,7 @@ permalink: /chess/
     saveSettings();
     buildBoard();
     refreshAll();
+    saveGame();
     if (!silent) toast(`${mode === 'local' ? 'Two-player table' : `You are ${COLOR_NAMES[playerSide]}`} · ${LEVELS[level].name}`);
     if (mode === 'cpu' && state.turn === cpuColor) scheduleAI();
   }
@@ -1271,6 +1438,7 @@ permalink: /chess/
     focusSq = sqName(move.to.r, move.to.c);
     aiThinking = false;
     refreshAll();
+    saveGame();
     if (gameStatus.kind === 'checkmate' || gameStatus.kind === 'stalemate' || gameStatus.kind === 'draw' || resultOverride) playSound('end');
     else if (gameStatus.check) playSound('check');
     else if (move.promotion) playSound('promote');
@@ -1365,6 +1533,7 @@ permalink: /chess/
     isGameOver = false;
     if (promotionDialog.open) promotionDialog.close();
     refreshAll();
+    saveGame();
     if (mode === 'cpu' && state.turn === cpuColor) scheduleAI();
     announce('Move undone.');
   }
@@ -1380,6 +1549,7 @@ permalink: /chess/
     selectedMoves = [];
     resultShown = false;
     refreshAll();
+    saveGame();
   }
 
   /* ---------- events ---------- */
@@ -1458,6 +1628,14 @@ permalink: /chess/
   });
   $('#review').addEventListener('click', () => resultDialog.close());
   $('#rematch').addEventListener('click', () => newGame());
+  $('#copyPgn').addEventListener('click', async () => {
+    const ok = await copyText(buildPgn());
+    toast(ok ? 'PGN copied to clipboard.' : 'Could not copy PGN.');
+  });
+  $('#copyFen').addEventListener('click', async () => {
+    const ok = await copyText(toFen(state));
+    toast(ok ? 'FEN copied to clipboard.' : 'Could not copy FEN.');
+  });
   document.addEventListener('keydown', (event) => {
     if (promotionDialog.open || resultDialog.open) return;
     const tag = event.target.tagName;
@@ -1480,6 +1658,8 @@ permalink: /chess/
     get moveLog() { return moveLog; },
     get status() { return gameStatus; },
     get selected() { return selected; },
+    pgn: buildPgn,
+    fen: () => toFen(state),
     newGame,
     undo: undoMove,
     chooseAiMove: (key = level) => chooseAiMove(state, key),
@@ -1498,12 +1678,16 @@ permalink: /chess/
       focusSq = 'e1';
       buildBoard();
       refreshAll();
+      clearSavedGame();
     },
-    engine: { initialState, fromFen, legalMoves, applyMove, toSan, getStatus, inCheck, isAttacked, positionKey, insufficientMaterial, evaluateForSide, pseudoMoves }
+    engine: { initialState, fromFen, toFen, legalMoves, applyMove, toSan, getStatus, inCheck, isAttacked, positionKey, insufficientMaterial, evaluateForSide, pseudoMoves }
   };
 
-  buildBoard();
-  refreshAll();
+  const resumed = restoreGame();
+  if (!resumed) {
+    buildBoard();
+    refreshAll();
+  }
   if (mode === 'cpu' && state.turn === cpuColor) scheduleAI();
 })();
 </script>

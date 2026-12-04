@@ -18,6 +18,8 @@ title: "Shibuya Street Run"
   #place .city { font-size: 10px; letter-spacing: .24em; font-weight: 700; color: #aeb9c7; text-transform: uppercase; }
   #place .where { font-size: 21px; font-weight: 700; letter-spacing: .02em; margin-top: 2px; }
   #place .time { font-size: 11px; color: #9fb0c2; margin-top: 4px; letter-spacing: .04em; }
+  .all-games { position: fixed; top: 104px; left: 20px; z-index: 20; padding: 6px 10px; border: 1px solid rgba(255,255,255,.16); border-left: 3px solid #52e5ff; border-radius: 4px 10px 10px 4px; background: rgba(9,13,20,.72); color: #c8f6ff; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; backdrop-filter: blur(8px); }
+  .all-games:hover, .all-games:focus-visible { background: #52e5ff; color: #061018; outline: 2px solid #fff; outline-offset: 2px; }
   #help { position: absolute; top: 20px; right: 20px; padding: 12px 15px; font-size: 11px; line-height: 1.85; color: #c4ced9; letter-spacing: .02em; }
   #help b { display: inline-block; min-width: 102px; color: #fff; font-weight: 600; }
   #speedo { position: absolute; right: 22px; bottom: 22px; width: 210px; padding: 14px 18px 13px; text-align: right; }
@@ -65,6 +67,8 @@ title: "Shibuya Street Run"
   .garage-actions { display: flex; align-items: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
   #garage-close { padding: 12px 22px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #ffd166, #ff9f43); color: #17120b; font: inherit; font-size: 12px; font-weight: 900; letter-spacing: .12em; cursor: pointer; box-shadow: 0 8px 24px rgba(255, 159, 67, .22); }
   #garage-close:hover { filter: brightness(1.08); }
+  .garage-games { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; color: #c8f6ff; background: rgba(255,255,255,.05); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+  .garage-games:hover, .garage-games:focus-visible { border-color: #52e5ff; background: rgba(82,229,255,.12); outline: 2px solid #fff; outline-offset: 2px; }
   .garage-actions span { color: #7f91a3; font-size: 10px; letter-spacing: .04em; }
   @media (max-width: 760px) {
     #garage { padding: 12px; }
@@ -87,6 +91,7 @@ title: "Shibuya Street Run"
     #street .best { margin-top: 4px; font-size: 7px; }
     #place { top: 12px; left: 12px; padding: 9px 12px; min-width: 0; }
     #place .where { font-size: 17px; }
+    .all-games { top: 82px; left: 12px; }
     #toast { top: 78px; font-size: 11px; }
   }
 </style>
@@ -128,6 +133,7 @@ title: "Shibuya Street Run"
   </div>
   <div id="toast"></div>
 </div>
+<a class="all-games" href="{{ '/games/' | relative_url }}" aria-label="Back to all games">← All games</a>
 <div id="vignette"></div>
 <div id="garage" role="dialog" aria-modal="true" aria-label="Choose a car" aria-hidden="true">
   <div class="garage-panel">
@@ -137,6 +143,7 @@ title: "Shibuya Street Run"
     <div id="car-list" class="car-list"></div>
     <div class="garage-actions">
       <button id="garage-close" type="button">HIT THE STREETS</button>
+      <a class="garage-games" href="{{ '/games/' | relative_url }}">All games</a>
       <span>WASD drive · SPACE drift · R reset · C camera</span>
     </div>
   </div>

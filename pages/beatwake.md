@@ -18,6 +18,8 @@ permalink: /eea07153-c8c1-46d8-95c7-d13cc86e93d1
   .btn.alt{border-color:#ff4fa3;box-shadow:0 4px 0 #962b63}
   .btn:hover,.btn:focus-visible{background:#37f3c8;color:#07142a;outline:3px solid #fff;outline-offset:3px}
   .btn.alt:hover,.btn.alt:focus-visible{background:#ff4fa3}
+  .all-games{position:fixed;top:12px;left:12px;z-index:30;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;color:#c9f8ed;background:rgba(7,10,28,.78);border:1px solid #37f3c8;border-radius:4px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+  .all-games:hover,.all-games:focus-visible{background:#37f3c8;color:#07142a;outline:2px solid #fff;outline-offset:2px}
   .tg[aria-pressed=true]::after{content:": on"}
   .tg[aria-pressed=false]::after{content:": off"}
   .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1100px}
@@ -48,6 +50,7 @@ permalink: /eea07153-c8c1-46d8-95c7-d13cc86e93d1
   #toast.on{opacity:1}
   @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
+<a class="all-games" href="{{ '/games/' | relative_url }}" aria-label="Back to all games">← All games</a>
 <div id="stage">
   <canvas id="g" width="1200" height="600" aria-label="Beatwake game area"></canvas>
   <div id="hud" hidden><div id="pb"><i id="pf"></i><u id="bm"></u></div><span id="beat" aria-hidden="true">BEAT</span><span id="pt">0%</span><span id="at"></span><span id="flow" aria-live="polite"></span></div>

@@ -32,6 +32,8 @@ permalink: /japan-drive/
   #place .area { margin-top: 3px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 4px 18px rgba(0, 0, 0, .4); }
   #place .meta { margin-top: 5px; color: var(--muted); font-size: 10px; letter-spacing: .055em; }
   #place .meta b { color: #eaf3f5; font-weight: 700; }
+  .all-games { position: fixed; top: 108px; left: 18px; z-index: 20; padding: 6px 10px; border: 1px solid rgba(255,255,255,.16); border-left: 3px solid var(--sakura); border-radius: 4px 10px 10px 4px; background: rgba(8,13,17,.74); color: #ffd8e2; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; backdrop-filter: blur(8px); }
+  .all-games:hover, .all-games:focus-visible { background: var(--sakura); color: #1c0710; outline: 2px solid #fff; outline-offset: 2px; }
   #help { position: absolute; top: 18px; right: 18px; width: 190px; padding: 12px 14px; color: #bcc9cd; font-size: 10px; line-height: 1.9; letter-spacing: .02em; }
   #help b { display: inline-block; min-width: 77px; color: #fff; font-weight: 700; }
   #help .head { margin-bottom: 4px; color: var(--cyan); font-size: 8px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
@@ -106,6 +108,7 @@ permalink: /japan-drive/
     #place { top: 12px; left: 12px; min-width: 0; padding: 9px 12px 8px 14px; }
     #place .area { font-size: 17px; }
     #place .meta { font-size: 9px; }
+    .all-games { top: 82px; left: 12px; }
     #speedo { right: 12px; bottom: 12px; width: 166px; padding: 10px 12px; }
     #speed { font-size: 47px; }
     #gear { width: 30px; height: 30px; top: 11px; left: 11px; font-size: 15px; }
@@ -178,6 +181,7 @@ permalink: /japan-drive/
   </div>
 </div>
 
+<a class="all-games" href="{{ '/games/' | relative_url }}" aria-label="Back to all games">← All games</a>
 <div id="vignette"></div>
 <div id="rainFlash"></div>
 

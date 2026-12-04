@@ -61,6 +61,8 @@ title: "Aero Strike - Rocketball Arena"
   .btn.primary:hover { background: linear-gradient(95deg, #8fe8ff, #d5f7ff); }
   .btn.danger { color: #ffd8d0; border-color: rgba(255, 106, 61, .4); background: rgba(255, 106, 61, .1); }
   .btn.ghost { color: var(--muted); background: transparent; }
+  .all-games { position: fixed; top: 14px; left: 14px; z-index: 120; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 8px; color: #cfe9f8; background: rgba(7, 14, 24, .78); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; text-decoration: none; backdrop-filter: blur(10px); }
+  .all-games:hover, .all-games:focus-visible { color: #06111c; background: var(--azure); border-color: var(--azure); outline: 2px solid #fff; outline-offset: 2px; }
   .controls {
     display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 19px; margin-top: 24px;
     color: var(--muted); font-size: 10px; letter-spacing: .06em;
@@ -127,6 +129,8 @@ title: "Aero Strike - Rocketball Arena"
     #replay-ui { left: 14px; bottom: 12px; font-size: 9px; }
   }
 </style>
+
+<a class="all-games" href="{{ '/games/' | relative_url }}" aria-label="Back to all games">← All games</a>
 
 <div id="homescreen" class="menu-screen">
   <div class="menu-card">
