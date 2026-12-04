@@ -14,38 +14,164 @@
 {% endcomment %}
 
   <link rel="icon" href={{ "/favicon.svg" | relative_url }} type="image/svg+xml">
-{%- assign rl_page = site.pages | where: "name", "rocket-league.md" | first -%}
-{%- assign fd_page = site.pages | where: "name", "free-drive.md" | first -%}
+
+  <style>
+    .game-switcher {
+      width: min(420px, calc(100% - 28px));
+      max-width: min(420px, calc(100% - 28px));
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      margin: auto;
+      padding: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      color: #232a2e;
+      background: #fff;
+      border: 0;
+      border-radius: 14px;
+      box-shadow: 0 30px 80px rgba(12, 20, 24, .38);
+      font-family: "Segoe UI", Arial, sans-serif;
+      color-scheme: light;
+    }
+    .game-switcher::backdrop { background: rgba(18, 26, 30, .56); }
+    .game-switcher[open] { animation: gs-pop .16s ease-out; }
+    .game-switcher .gs-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px 10px;
+    }
+    .game-switcher .gs-kicker {
+      margin: 0 0 3px;
+      color: #8a959b;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .game-switcher .gs-title {
+      margin: 0;
+      color: #232a2e;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+    }
+    .game-switcher .gs-close {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      color: #5a666e;
+      background: #fff;
+      border: 1px solid #e1e5e8;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .game-switcher .gs-close:hover,
+    .game-switcher .gs-close:focus-visible { color: #232a2e; background: #f5f7f8; outline: 2px solid #b6c6a0; outline-offset: 1px; }
+    .game-switcher .gs-list { margin: 0; padding: 2px 10px 8px; list-style: none; }
+    .game-switcher .gs-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 10px;
+      color: #232a2e;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    .game-switcher .gs-item:hover,
+    .game-switcher .gs-item:focus-visible { background: #f3f7ef; outline: none; }
+    .game-switcher .gs-item:focus-visible { box-shadow: inset 0 0 0 2px #b6c6a0; }
+    .game-switcher .gs-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--gs-dot, #81b64c); }
+    .game-switcher .gs-name { display: block; color: #232a2e; font-size: 13px; font-weight: 600; line-height: 1.25; }
+    .game-switcher .gs-name small { display: block; margin-top: 1px; color: #8a959b; font-size: 10px; font-weight: 500; }
+    .game-switcher .gs-go { margin-left: auto; color: #9aa4aa; font-size: 13px; }
+    .game-switcher .gs-item:hover .gs-go,
+    .game-switcher .gs-item:focus-visible .gs-go { color: #5f9134; }
+    .game-switcher .gs-all {
+      display: block;
+      margin: 0 12px;
+      padding: 12px 10px 14px;
+      color: #4a7a24;
+      border-top: 1px solid #edf0f2;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    .game-switcher .gs-all:hover,
+    .game-switcher .gs-all:focus-visible { color: #3f6d23; text-decoration: underline; outline: none; }
+    @keyframes gs-pop {
+      from { opacity: 0; transform: translateY(6px) scale(.985); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .game-switcher[open] { animation: none; }
+    }
+  </style>
+
+  <template id="game-switcher-template">
+    <dialog class="game-switcher" id="gameSwitcher" aria-labelledby="gameSwitcherTitle">
+      <div class="gs-head">
+        <div>
+          <p class="gs-kicker">Preston’s Site</p>
+          <h2 class="gs-title" id="gameSwitcherTitle">Choose a game</h2>
+        </div>
+        <button class="gs-close" type="button" data-gs-close aria-label="Close game switcher">×</button>
+      </div>
+      <ul class="gs-list">
+        <li><a class="gs-item" href="{{ '/chess/' | relative_url }}" style="--gs-dot:#81b64c"><span class="gs-dot" aria-hidden="true"></span><span class="gs-name">Midnight Gambit <small>Chess · strategy</small></span><span class="gs-go" aria-hidden="true">→</span></a></li>
+        <li><a class="gs-item" href="{{ '/eea07153-c8c1-46d8-95c7-d13cc86e93d1' | relative_url }}" style="--gs-dot:#6f57e8"><span class="gs-dot" aria-hidden="true"></span><span class="gs-name">Beatwake <small>Rhythm runner</small></span><span class="gs-go" aria-hidden="true">→</span></a></li>
+        <li><a class="gs-item" href="{{ '/pages/rocket-league/' | relative_url }}" style="--gs-dot:#1f9bd3"><span class="gs-dot" aria-hidden="true"></span><span class="gs-name">Aero Strike <small>Rocketball arena</small></span><span class="gs-go" aria-hidden="true">→</span></a></li>
+        <li><a class="gs-item" href="{{ '/pages/free-drive/' | relative_url }}" style="--gs-dot:#df3f76"><span class="gs-dot" aria-hidden="true"></span><span class="gs-name">Shibuya Street Run <small>Endless runner</small></span><span class="gs-go" aria-hidden="true">→</span></a></li>
+        <li><a class="gs-item" href="{{ '/japan-drive/' | relative_url }}" style="--gs-dot:#d4552f"><span class="gs-dot" aria-hidden="true"></span><span class="gs-name">Nippon Open Road <small>Mountain driving</small></span><span class="gs-go" aria-hidden="true">→</span></a></li>
+      </ul>
+      <a class="gs-all" href="{{ '/games/' | relative_url }}">Browse all games →</a>
+    </dialog>
+  </template>
+
   <script>
     if (window.addEventListener) {
       var keys = [],
-        konami = "38,38,40,40,37,39,37,39,66,65";
+        konami = "38,38,40,40,37,39,37,39,66,65",
+        switcher = null;
 
-      var dialog = null;
-      function openDialog() {
-        if (!dialog) {
-          dialog = document.createElement("dialog");
-          dialog.innerHTML =
-            '<h2>Choose a game</h2>' +
-            '<ul>' +
-            '<li><a href="{{ "/eea07153-c8c1-46d8-95c7-d13cc86e93d1" | relative_url }}">Beatwake</a></li>' +
-            '<li><a href="{{ "/pages/rocket-league" | relative_url }}">Aero Strike</a></li>' +
-            '<li><a href="{{ "/pages/free-drive" | relative_url }}">Shibuya Street Run</a></li>' +
-            '<li><a href="{{ "/japan-drive/" | relative_url }}">Nippon Open Road</a></li>' +
-            '<li><a href="{{ "/chess/" | relative_url }}">Midnight Gambit · Chess</a></li>' +
-            '</ul>' +
-            '<form method="dialog"><button>Close</button></form>';
-          document.body.appendChild(dialog);
-        }
-        if (!dialog.open) dialog.showModal();
+      function buildSwitcher() {
+        if (switcher) return switcher;
+        var template = document.getElementById("game-switcher-template");
+        if (!template || !template.content || !document.body) return null;
+        switcher = template.content.firstElementChild.cloneNode(true);
+        document.body.appendChild(switcher);
+        switcher.addEventListener("click", function (event) {
+          if (event.target === switcher) switcher.close();
+        });
+        var close = switcher.querySelector("[data-gs-close]");
+        if (close) close.addEventListener("click", function () { switcher.close(); });
+        return switcher;
       }
 
-      window.addEventListener("keydown", function (e) {
-        keys.push(e.keyCode);
+      function openSwitcher() {
+        var dialog = buildSwitcher();
+        if (!dialog) return;
+        if (!dialog.open) dialog.showModal();
+        var first = dialog.querySelector(".gs-item");
+        if (first) setTimeout(function () { first.focus(); }, 20);
+      }
+
+      window.openGameSwitcher = openSwitcher;
+
+      window.addEventListener("keydown", function (event) {
+        keys.push(event.keyCode);
         if (keys.toString().indexOf(konami) >= 0) {
-          openDialog();
+          openSwitcher();
           keys = [];
-        };
+        }
       }, true);
-    };
+    }
   </script>

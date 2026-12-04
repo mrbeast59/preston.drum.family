@@ -49,12 +49,12 @@ permalink: /chess/
   .brand-mark {
     width: 40px; height: 40px; border-radius: 4px;
     display: grid; place-items: center;
-    font-size: 27px; line-height: 1; color: #fff;
     background: var(--green);
     border: 0;
     box-shadow: inset 0 -3px 0 rgba(0,0,0,.12);
-    font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif;
   }
+  .brand-mark svg { width: 26px; height: 26px; display: block; fill: #fff; }
+  .piece-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
   .brand-copy { display: flex; flex-direction: column; gap: 1px; }
   .brand-copy b { font-size: 17px; letter-spacing: -.02em; font-weight: 700; }
   .brand-copy small { color: #7c8a92; font-size: 8px; letter-spacing: .14em; font-weight: 600; text-transform: uppercase; }
@@ -94,18 +94,16 @@ permalink: /chess/
     flex: none; width: 30px; height: 30px; border-radius: 4px;
     display: grid; place-items: center; line-height: 1;
     background: #edf0f2; border: 1px solid var(--line);
-    font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif; font-size: 19px;
   }
-  .player-avatar.white { color: #4b5563; background: #f1f3f4; }
-  .player-avatar.black { color: #1f2933; background: #e4e8ea; }
+  .player-avatar svg { width: 21px; height: 21px; display: block; }
+  .player-avatar.white { background: #f1f3f4; }
+  .player-avatar.black { background: #e4e8ea; }
   .player-main { min-width: 0; display: flex; align-items: center; gap: 9px; }
   .player-name { display: flex; flex-direction: column; gap: 0; min-width: 0; }
   .player-name b { font-size: 12px; letter-spacing: 0; text-transform: none; white-space: nowrap; font-weight: 700; color: #2b3338; }
   .player-name small { color: var(--muted); font-size: 10px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .captured { flex: 1; min-width: 0; min-height: 17px; display: flex; align-items: center; justify-content: flex-end; gap: 0; overflow: hidden; white-space: nowrap; }
-  .cap-piece { font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif; font-size: 16px; line-height: 1; opacity: .9; }
-  .cap-piece.white { color: #fff; -webkit-text-stroke: .9px #4c4c4c; }
-  .cap-piece.black { color: #242424; -webkit-text-stroke: .7px rgba(255,255,255,.8); }
+  .cap-piece { width: 17px; height: 17px; display: block; flex: none; margin-left: -4px; opacity: .92; }
   .material { flex: none; min-width: 22px; text-align: right; color: #4b5563; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .board-shell {
     position: relative; padding: 0;
@@ -137,9 +135,10 @@ permalink: /chess/
   .square.in-check { background: radial-gradient(circle, rgba(238, 61, 61, .82), rgba(154, 22, 24, .52)); }
   .square.legal::after { content: ""; position: absolute; z-index: 3; width: 21%; aspect-ratio: 1; border-radius: 50%; background: rgba(18, 28, 20, .26); pointer-events: none; }
   .square.capture::after { content: ""; position: absolute; z-index: 3; width: 76%; aspect-ratio: 1; border: 3px solid rgba(18, 28, 20, .24); border-radius: 50%; background: transparent; pointer-events: none; }
-  .square .piece { position: relative; z-index: 2; display: block; line-height: 1; font-size: 9.6cqw; transform: translateY(-1%); pointer-events: none; user-select: none; }
-  .piece.white { color: #fff; -webkit-text-stroke: 1.25px #3b3b3b; text-shadow: 0 1px 1px rgba(0,0,0,.28); }
-  .piece.black { color: #242424; -webkit-text-stroke: 1px rgba(255, 255, 255, .8); text-shadow: 0 1px 1px rgba(0,0,0,.2); }
+  .square .piece { position: relative; z-index: 2; display: block; width: 92%; height: 92%; transform: translateY(-1%); pointer-events: none; user-select: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); }
+  .piece { fill: var(--pc-fill); stroke: var(--pc-line); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .piece.white { --pc-fill: #fbfbf7; --pc-line: #4a545a; }
+  .piece.black { --pc-fill: #2a3034; --pc-line: #121719; }
   .coord { position: absolute; z-index: 4; pointer-events: none; font: 600 9px/1 "Segoe UI", Arial, sans-serif; opacity: .7; }
   .coord.rank { top: 4%; left: 5%; }
   .coord.file { right: 5%; bottom: 4%; }
@@ -203,9 +202,8 @@ permalink: /chess/
   .promo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .promo-grid button { min-height: 73px; padding: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid #dfe4e7; border-radius: 4px; background: #f7f8f9; color: #5e6a72; cursor: pointer; font-size: 10px; font-weight: 600; text-transform: none; }
   .promo-grid button:hover, .promo-grid button:focus-visible { color: var(--green-ink); border-color: #a9c88b; background: var(--green-soft); outline: none; }
-  .promo-piece { font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif; font-size: 36px; line-height: 1; -webkit-text-stroke: 1px #3b3b3b; }
-  .promo-piece.white { color: #fff; }
-  .promo-piece.black { color: #242424; -webkit-text-stroke: 1px rgba(255,255,255,.8); }
+  .promo-piece { display: block; }
+  .promo-piece svg { width: 38px; height: 38px; display: block; }
   .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .modal-actions .primary-btn, .modal-actions .ghost-btn { width: auto; margin-top: 0; }
   .toast { position: fixed; left: 50%; bottom: 22px; z-index: 90; max-width: calc(100% - 32px); padding: 9px 13px; transform: translate(-50%, 10px); color: #fff; background: #323b40; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
@@ -219,16 +217,18 @@ permalink: /chess/
   }
   @media (max-width: 560px) {
     .topbar { padding: 10px 12px; }
-    .brand-mark { width: 35px; height: 35px; font-size: 24px; }
+    .brand-mark { width: 35px; height: 35px; }
+    .brand-mark svg { width: 22px; height: 22px; }
     .brand-copy b { font-size: 15px; }
     .brand-copy small { font-size: 7px; }
-    .ghost-btn.back-link { display: none; }
+    .ghost-btn { padding: 6px 8px; }
     .layout { width: calc(100% - 16px); padding-bottom: 22px; }
     .player-strip { min-height: 38px; }
-    .player-avatar { width: 26px; height: 26px; font-size: 17px; }
+    .player-avatar { width: 26px; height: 26px; }
+    .player-avatar svg { width: 18px; height: 18px; }
     .player-name b { font-size: 11px; }
     .player-name small { font-size: 9px; }
-    .cap-piece { font-size: 14px; }
+    .cap-piece { width: 14px; height: 14px; }
     .panel { gap: 8px; }
     .card { padding: 12px; }
     .status-card h1 { font-size: 19px; }
@@ -236,27 +236,69 @@ permalink: /chess/
     .move-list { max-height: 160px; }
     .coord { font-size: 8px; }
   }
+  @media (max-width: 380px) {
+    .topbar { padding: 10px; gap: 10px; }
+    .brand-copy b { font-size: 14px; white-space: nowrap; }
+    .brand-copy small { display: none; }
+    .top-actions { gap: 6px; }
+    .ghost-btn { padding: 6px; font-size: 10px; white-space: nowrap; }
+    .sound-dot { width: 6px; height: 6px; }
+  }
+  @media (max-width: 340px) {
+    .topbar { padding: 10px 8px; }
+    #soundLabel { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   }
 </style>
 
 <div class="app">
+  <svg class="piece-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="pc-k" viewBox="0 0 100 100">
+        <path d="M46.5 8H53.5V15.5H61V22.5H53.5V30H46.5V22.5H39V15.5H46.5Z"/>
+        <path d="M32 30.5H68L65 46C62 55 57 62 54 66L57 71H43L46 66C43 62 38 55 35 46Z"/>
+        <path d="M33 71H67L70 78H74V86A3 3 0 0 1 71 89H29A3 3 0 0 1 26 86V78H30Z"/>
+      </symbol>
+      <symbol id="pc-q" viewBox="0 0 100 100">
+        <path d="M24 31L30 21L36 31L43 18L50 31L57 18L64 31L70 21L76 31L72 46C68.5 54 64.5 60 61 64L64 71H36L39 64C35.5 60 31.5 54 28 46Z"/>
+        <path d="M34 71H66L69 78H74V86A3 3 0 0 1 71 89H29A3 3 0 0 1 26 86V78H31Z"/>
+      </symbol>
+      <symbol id="pc-r" viewBox="0 0 100 100">
+        <path d="M27 13H39V20H46V13H54V20H61V13H73V32L67 38V64H73V71H27V64H33V38L27 32Z"/>
+        <path d="M31 71H69L72 78H74V86A3 3 0 0 1 71 89H29A3 3 0 0 1 26 86V78H28Z"/>
+      </symbol>
+      <symbol id="pc-b" viewBox="0 0 100 100">
+        <path fill-rule="evenodd" d="M50 15C52.4 15 54.4 17 54.4 19.4C54.4 21 53.5 22.5 52.1 23.2C58.6 28 62.5 35.8 62.5 44.4C62.5 53.4 57.7 61.3 50 67C42.3 61.3 37.5 53.4 37.5 44.4C37.5 35.8 41.4 28 47.9 23.2C46.5 22.5 45.6 21 45.6 19.4C45.6 17 47.6 15 50 15ZM45 43.5L50.6 34.7L53.6 37.2L48 46Z"/>
+        <path d="M37.5 65.5H62.5L65 71H35Z"/>
+        <path d="M35 71H65L68 78H74V86A3 3 0 0 1 71 89H29A3 3 0 0 1 26 86V78H32Z"/>
+      </symbol>
+      <symbol id="pc-n" viewBox="0 0 100 100">
+        <path d="M68 71C68 59 68 49 65 41C62 33 56 27 48 24L51 14L43 18L38 11L35 20L26 23C21 25 18 29 18 34C18 38 20 41 23 43L30 38C32 43 33 48 33 54C33 60 32 66 32 71Z"/>
+        <path d="M33 71H67L70 78H74V86A3 3 0 0 1 71 89H29A3 3 0 0 1 26 86V78H30Z"/>
+      </symbol>
+      <symbol id="pc-p" viewBox="0 0 100 100">
+        <path d="M50 22C56.6 22 62 27.4 62 34C62 38.4 59.9 42.3 56.6 44.7C58.2 50.4 61.2 55.6 65.2 59.9C68.4 63.4 70 67.1 70 71H30C30 67.1 31.6 63.4 34.8 59.9C38.8 55.6 41.8 50.4 43.4 44.7C40.1 42.3 38 38.4 38 34C38 27.4 43.4 22 50 22Z"/>
+        <path d="M33 71H67L70 78H74V86A3 3 0 0 1 71 89H29A3 3 0 0 1 26 86V78H30Z"/>
+      </symbol>
+    </defs>
+  </svg>
   <header class="topbar">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="Back to Preston's site">
-      <span class="brand-mark" aria-hidden="true">♞</span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#pc-n"></use></svg></span>
       <span class="brand-copy"><b>Midnight Gambit</b><small>PLAY CHESS</small></span>
     </a>
     <div class="top-actions">
-      <button class="ghost-btn" id="soundToggle" type="button" aria-pressed="true"><span class="sound-dot" aria-hidden="true"></span><span id="soundLabel">Sound on</span></button>
-      <a class="ghost-btn back-link" href="{{ '/' | relative_url }}">Back</a>
+      <button class="ghost-btn" id="soundToggle" type="button" aria-pressed="true" aria-label="Sound on. Toggle sound"><span class="sound-dot" aria-hidden="true"></span><span id="soundLabel">Sound on</span></button>
+      <a class="ghost-btn games-link" href="{{ '/games/' | relative_url }}">All games</a>
     </div>
   </header>
 
   <main class="layout">
     <section class="board-stage" aria-label="Chess game">
       <div class="player-strip" id="topPlayer">
-        <span class="player-avatar" id="topAvatar" aria-hidden="true">♚</span>
+        <span class="player-avatar" id="topAvatar" aria-hidden="true"></span>
         <div class="player-main"><span class="player-name"><b id="topName">Aurelia</b><small id="topMeta">Computer · Club</small></span></div>
         <div class="captured" id="topCaptured"></div>
         <span class="material" id="topMaterial"></span>
@@ -267,7 +309,7 @@ permalink: /chess/
       </div>
 
       <div class="player-strip" id="bottomPlayer">
-        <span class="player-avatar" id="bottomAvatar" aria-hidden="true">♔</span>
+        <span class="player-avatar" id="bottomAvatar" aria-hidden="true"></span>
         <div class="player-main"><span class="player-name"><b id="bottomName">You</b><small id="bottomMeta">White · Club</small></span></div>
         <div class="captured" id="bottomCaptured"></div>
         <span class="material" id="bottomMaterial"></span>
@@ -321,10 +363,10 @@ permalink: /chess/
     <h2 id="promotionTitle">Choose a piece</h2>
     <p>Your pawn reached the final rank. Pick its new form.</p>
     <div class="promo-grid" id="promoGrid">
-      <button type="button" data-promo="Q"><span class="promo-piece white">♛</span><span>Queen</span></button>
-      <button type="button" data-promo="R"><span class="promo-piece white">♜</span><span>Rook</span></button>
-      <button type="button" data-promo="B"><span class="promo-piece white">♝</span><span>Bishop</span></button>
-      <button type="button" data-promo="N"><span class="promo-piece white">♞</span><span>Knight</span></button>
+      <button type="button" data-promo="Q"><span class="promo-piece"></span><span>Queen</span></button>
+      <button type="button" data-promo="R"><span class="promo-piece"></span><span>Rook</span></button>
+      <button type="button" data-promo="B"><span class="promo-piece"></span><span>Bishop</span></button>
+      <button type="button" data-promo="N"><span class="promo-piece"></span><span>Knight</span></button>
     </div>
     <button class="ghost-btn" id="promoCancel" type="button" style="width:100%;margin-top:9px">Cancel</button>
   </div>
@@ -350,7 +392,7 @@ permalink: /chess/
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const FILES = 'abcdefgh';
   const OPP = { w: 'b', b: 'w' };
-  const GLYPHS = { P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛', K: '♚' };
+  const PIECE_TYPES = new Set(['P', 'N', 'B', 'R', 'Q', 'K']);
   const NAMES = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
   const VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
   const COLOR_NAMES = { w: 'White', b: 'Black' };
@@ -364,6 +406,23 @@ permalink: /chess/
 
   const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
   const sqName = (r, c) => `${FILES[c]}${8 - r}`;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function pieceSvg(type, color, className = 'piece') {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', `${className} ${color === 'w' ? 'white' : 'black'}`);
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#pc-' + type.toLowerCase());
+    svg.append(use);
+    return svg;
+  }
+
+  function pieceMarkup(type, color, className = 'piece') {
+    return `<svg class="${className} ${color === 'w' ? 'white' : 'black'}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#pc-${type.toLowerCase()}"></use></svg>`;
+  }
 
   function emptyBoard() { return Array.from({ length: 8 }, () => Array(8).fill(null)); }
 
@@ -413,7 +472,7 @@ permalink: /chess/
         c += Number(ch);
       } else {
         const type = ch.toUpperCase();
-        if (!GLYPHS[type] || !inBounds(r, c)) throw new Error('Bad FEN piece');
+        if (!PIECE_TYPES.has(type) || !inBounds(r, c)) throw new Error('Bad FEN piece');
         board[r][c] = (ch === type ? 'w' : 'b') + type;
         c++;
       }
@@ -966,12 +1025,7 @@ permalink: /chess/
         file.textContent = FILES[flipped ? 7 - dc : dc];
         b.append(file);
       }
-      if (p) {
-        const piece = document.createElement('span');
-        piece.className = `piece ${p[0] === 'w' ? 'white' : 'black'}`;
-        piece.textContent = GLYPHS[p[1]];
-        b.append(piece);
-      }
+      if (p) b.append(pieceSvg(p[1], p[0]));
       const label = [b.dataset.sq, p ? `${COLOR_NAMES[p[0]].toLowerCase()} ${NAMES[p[1]]}` : 'empty'];
       if (isSelected) label.push('selected');
       if (isLegal) label.push(isCapture ? 'capture' : 'legal move');
@@ -1012,10 +1066,10 @@ permalink: /chess/
     row.classList.toggle('active', !isGameOver && state.turn === color);
     name.textContent = playerName(color);
     meta.textContent = playerMeta(color);
-    avatar.textContent = color === 'w' ? '♔' : '♚';
     avatar.className = `player-avatar ${color}`;
+    avatar.replaceChildren(pieceSvg('K', color));
     const pieces = state.captures.filter((c) => c.color !== color);
-    captured.innerHTML = pieces.map((c) => `<span class="cap-piece ${c.color}" aria-hidden="true">${GLYPHS[c.type]}</span>`).join('');
+    captured.innerHTML = pieces.map((c) => pieceMarkup(c.type, c.color, 'cap-piece piece')).join('');
     captured.setAttribute('aria-label', pieces.length ? `Captured: ${pieces.map((c) => COLOR_NAMES[c.color] + ' ' + NAMES[c.type]).join(', ')}` : 'No captured pieces');
     const mine = state.captures.filter((c) => c.color !== color).reduce((sum, c) => sum + VALUES[c.type], 0);
     const theirs = state.captures.filter((c) => c.color === color).reduce((sum, c) => sum + VALUES[c.type], 0);
@@ -1119,6 +1173,7 @@ permalink: /chess/
     for (const b of $$('#levelGroup [data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === level));
     setText($('#levelHint'), LEVELS[level].name);
     $('#soundToggle').setAttribute('aria-pressed', String(soundOn));
+    $('#soundToggle').setAttribute('aria-label', `Sound ${soundOn ? 'on' : 'off'}. Toggle sound`);
     setText($('#soundLabel'), soundOn ? 'Sound on' : 'Sound off');
     $('#resign').disabled = isGameOver;
     $('#undo').disabled = timeline.length <= 1 || (aiThinking && timeline.length <= 1);
@@ -1240,8 +1295,8 @@ permalink: /chess/
     const color = state.turn;
     for (const button of $$('[data-promo]', promoGrid)) {
       const glyph = $('.promo-piece', button);
-      glyph.className = `promo-piece ${color === 'w' ? 'white' : 'black'}`;
-      glyph.textContent = GLYPHS[button.dataset.promo];
+      glyph.className = 'promo-piece';
+      glyph.innerHTML = pieceMarkup(button.dataset.promo, color);
     }
     promotionDialog.showModal();
     setTimeout(() => promoGrid.querySelector('[data-promo="Q"]')?.focus({ preventScroll: true }), 20);

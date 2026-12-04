@@ -108,6 +108,7 @@ optima:
   #
   header_pages:
     - pages/home.md
+    - pages/games.md
     - pages/study.md
     - pages/drone.md
 #     - journal
@@ -122,6 +123,7 @@ optima:
   #
   footer_pages:
     - pages/home.md
+    - pages/games.md
     - pages/study.md
     - pages/drone.md
 #    - pages/math-practice.md
