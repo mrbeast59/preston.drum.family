@@ -17,6 +17,35 @@
     display: none !important;
   }
 
+  #bio-flashcards .BioFlash-units {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  #bio-flashcards .BioFlash-unit {
+    padding: 0.42rem 0.8rem;
+    border: 1.5px solid var(--bf-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #bio-flashcards .BioFlash-unit:hover {
+    border-color: var(--bf-accent);
+  }
+
+  #bio-flashcards .BioFlash-unit[aria-pressed="true"] {
+    border-color: var(--bf-accent);
+    background: var(--bf-accent);
+    color: #fff;
+  }
+
   #bio-flashcards .BioFlash-modes {
     display: inline-flex;
     gap: 0.25rem;
@@ -183,6 +212,7 @@
   #bio-flashcards .BioFlash-card:focus-visible,
   #bio-flashcards .BioFlash-btn:focus-visible,
   #bio-flashcards .BioFlash-mode:focus-visible,
+  #bio-flashcards .BioFlash-unit:focus-visible,
   #bio-flashcards .BioFlash-option:focus-visible {
     outline: 3px solid var(--bf-accent);
     outline-offset: 3px;
@@ -263,6 +293,11 @@
 </style>
 
 <div class="BioFlash" id="bio-flashcards">
+  <div class="BioFlash-units" role="group" aria-label="Vocabulary unit">
+    <button class="BioFlash-unit" data-unit="energy" type="button" aria-pressed="true">Unit 3 · Cellular Energy</button>
+    <button class="BioFlash-unit" data-unit="division" type="button" aria-pressed="false">Unit 4 · Cell Division</button>
+  </div>
+
   <div class="BioFlash-modes" role="group" aria-label="Study mode">
     <button class="BioFlash-mode" id="bio-mode-cards" type="button" aria-pressed="true">Flashcards</button>
     <button class="BioFlash-mode" id="bio-mode-quiz" type="button" aria-pressed="false">Quiz</button>
@@ -325,28 +360,78 @@
 
 <script>
   (function () {
-    var cards = [
-      { term: "ATP", def: "Adenosine triphosphate, the cell’s energy currency: energy is stored in its phosphate bonds and released when the last phosphate breaks off." },
-      { term: "ADP", def: "Adenosine diphosphate, what is left after ATP releases a phosphate. It can be recharged back into ATP." },
-      { term: "Cellular respiration", def: "The process cells use to break down glucose and release the energy as ATP." },
-      { term: "Aerobic respiration", def: "Cellular respiration that uses oxygen. It releases much more ATP than anaerobic respiration." },
-      { term: "Anaerobic respiration", def: "Cellular respiration that happens without oxygen. It releases little ATP and produces fermentation products." },
-      { term: "Glycolysis", def: "The first step of cellular respiration, where glucose is split into two pyruvate molecules in the cytoplasm." },
-      { term: "Krebs cycle", def: "A cycle of reactions in the mitochondrion that releases energy from pyruvate and gives off carbon dioxide. Also called the citric acid cycle." },
-      { term: "Electron transport chain (ETC)", def: "Proteins in the inner mitochondrial membrane that pass electrons along, pump protons, and make most of the cell’s ATP." },
-      { term: "Photosynthesis", def: "The process plants use to store light energy in glucose, using carbon dioxide and water and releasing oxygen." },
-      { term: "Fermentation", def: "An anaerobic pathway that regenerates NAD+ so glycolysis can continue. It makes lactic acid or alcohol and carbon dioxide." },
-      { term: "Lactic acid fermentation", def: "Fermentation that turns pyruvate into lactic acid. It happens in muscle cells during hard exercise." },
-      { term: "Alcoholic fermentation", def: "Fermentation that turns pyruvate into alcohol and carbon dioxide. Yeast does this in bread dough." },
-      { term: "Mitochondrion", def: "The organelle where aerobic respiration, the Krebs cycle, and the electron transport chain take place." },
-      { term: "Chloroplast", def: "The plant organelle where photosynthesis happens. It contains chlorophyll, which absorbs light." },
-      { term: "Glucose", def: "A simple sugar, C6H12O6, that cells break down to get energy." },
-      { term: "Pyruvate", def: "The three-carbon molecule made by glycolysis that enters the Krebs cycle when oxygen is available." },
-      { term: "Oxygen", def: "The final electron acceptor in the electron transport chain. Without it, aerobic respiration stops." }
-    ];
+    var units = {
+      energy: {
+        label: "Unit 3 · Cellular Energy",
+        cards: [
+          { term: "ATP", def: "Adenosine triphosphate, the cell’s energy currency: energy is stored in its phosphate bonds and released when the last phosphate breaks off." },
+          { term: "ADP", def: "Adenosine diphosphate, what is left after ATP releases a phosphate. It can be recharged back into ATP." },
+          { term: "Cellular respiration", def: "The process cells use to break down glucose and release the energy as ATP." },
+          { term: "Aerobic respiration", def: "Cellular respiration that uses oxygen. It releases much more ATP than anaerobic respiration." },
+          { term: "Anaerobic respiration", def: "Cellular respiration that happens without oxygen. It releases little ATP and produces fermentation products." },
+          { term: "Glycolysis", def: "The first step of cellular respiration, where glucose is split into two pyruvate molecules in the cytoplasm." },
+          { term: "Krebs cycle", def: "A cycle of reactions in the mitochondrion that releases energy from pyruvate and gives off carbon dioxide. Also called the citric acid cycle." },
+          { term: "Electron transport chain (ETC)", def: "Proteins in the inner mitochondrial membrane that pass electrons along, pump protons, and make most of the cell’s ATP." },
+          { term: "Photosynthesis", def: "The process plants use to store light energy in glucose, using carbon dioxide and water and releasing oxygen." },
+          { term: "Fermentation", def: "An anaerobic pathway that regenerates NAD+ so glycolysis can continue. It makes lactic acid or alcohol and carbon dioxide." },
+          { term: "Lactic acid fermentation", def: "Fermentation that turns pyruvate into lactic acid. It happens in muscle cells during hard exercise." },
+          { term: "Alcoholic fermentation", def: "Fermentation that turns pyruvate into alcohol and carbon dioxide. Yeast does this in bread dough." },
+          { term: "Mitochondrion", def: "The organelle where aerobic respiration, the Krebs cycle, and the electron transport chain take place." },
+          { term: "Chloroplast", def: "The plant organelle where photosynthesis happens. It contains chlorophyll, which absorbs light." },
+          { term: "Glucose", def: "A simple sugar, C6H12O6, that cells break down to get energy." },
+          { term: "Pyruvate", def: "The three-carbon molecule made by glycolysis that enters the Krebs cycle when oxygen is available." },
+          { term: "Oxygen", def: "The final electron acceptor in the electron transport chain. Without it, aerobic respiration stops." }
+        ]
+      },
+      division: {
+        label: "Unit 4 · Cell Division",
+        cards: [
+          { term: "Cell cycle", def: "The repeating sequence of growth, DNA replication, and division that produces new cells: interphase, M phase, and cytokinesis." },
+          { term: "Interphase", def: "The growth and DNA-replication stage of the cell cycle (G1, S, and G2); the cell is not dividing." },
+          { term: "G1 phase", def: "The first growth stage of interphase, when the cell grows and makes proteins and organelles." },
+          { term: "S phase", def: "The part of interphase when DNA is replicated, producing two sister chromatids per chromosome." },
+          { term: "G2 phase", def: "The second growth stage of interphase, when the cell prepares for division and checks the copied DNA." },
+          { term: "M phase", def: "The division stage of the cell cycle: mitosis followed by cytokinesis." },
+          { term: "Cytokinesis", def: "Division of the cytoplasm, producing two daughter cells after mitosis or meiosis." },
+          { term: "Chromosome", def: "A DNA molecule wrapped around proteins; it carries genes." },
+          { term: "Chromatid", def: "One of the two identical copies of a replicated chromosome, joined at the centromere." },
+          { term: "Chromatin", def: "The loose DNA-and-protein material in the nucleus during interphase." },
+          { term: "Centromere", def: "The region where sister chromatids are joined and where spindle fibers attach." },
+          { term: "Mitosis", def: "Division of the nucleus that produces two genetically identical diploid cells for growth and repair." },
+          { term: "Prophase", def: "First mitosis phase: chromatin condenses into chromosomes, the nuclear envelope breaks down, and the spindle forms." },
+          { term: "Metaphase", def: "Mitosis phase when chromosomes line up along the cell’s equator and spindle fibers attach to centromeres." },
+          { term: "Anaphase", def: "Mitosis phase when sister chromatids separate and move to opposite poles." },
+          { term: "Telophase", def: "Final mitosis phase: chromosomes decondense and nuclear envelopes re-form around two new nuclei." },
+          { term: "Binary fission", def: "Prokaryotic cell division in which circular DNA replicates and the cell pinches into two identical cells; it is not mitosis." },
+          { term: "Meiosis", def: "Two divisions that produce four genetically different haploid gametes and cut the chromosome number in half." },
+          { term: "Somatic cell", def: "A body cell; in humans it is diploid." },
+          { term: "Gamete", def: "A reproductive cell, such as a sperm or egg; it is haploid." },
+          { term: "Autosome", def: "A non-sex chromosome; humans have 22 pairs." },
+          { term: "Sex chromosome", def: "An X or Y chromosome, which determines biological sex." },
+          { term: "Diploid", def: "Having two sets of chromosomes (2n); human body cells have 46." },
+          { term: "Haploid", def: "Having one set of chromosomes (n); human gametes have 23." },
+          { term: "Zygote", def: "The diploid cell formed when a sperm fertilizes an egg." },
+          { term: "Homologous chromosomes", def: "A maternal and paternal pair with the same genes; they are similar, not identical." },
+          { term: "Karyotype", def: "A picture of an organism’s chromosomes arranged in homologous pairs by size." },
+          { term: "Synapsis", def: "The pairing of homologous chromosomes during prophase I of meiosis." },
+          { term: "Crossing over", def: "Exchange of segments between homologous chromatids during prophase I; it creates genetic variation." },
+          { term: "Tetrad", def: "The four chromatids of a paired homologous chromosome pair." },
+          { term: "Meiosis I", def: "First meiotic division: homologous chromosomes pair, cross over, and separate into two haploid cells." },
+          { term: "Meiosis II", def: "Second meiotic division: sister chromatids separate, producing four haploid cells." },
+          { term: "Spermatogenesis", def: "Male meiosis that produces four haploid sperm from one diploid germ cell." },
+          { term: "Oogenesis", def: "Female meiosis that produces one haploid egg and polar bodies; most cytoplasm goes to the egg." },
+          { term: "Polar body", def: "A small cell produced during oogenesis that usually does not become a gamete." },
+          { term: "G0 phase", def: "A resting state outside the cell cycle; some cells remain here and do not divide." }
+        ]
+      }
+    };
 
     var root = document.getElementById("bio-flashcards");
     if (!root) return;
+
+    var unit = "energy";
+    var cards = units[unit].cards;
+    var unitEls = root.querySelectorAll(".BioFlash-unit");
 
     var cardEl = document.getElementById("bio-card");
     var termEl = document.getElementById("bio-term");
@@ -425,7 +510,7 @@
 
     function render() {
       var item = current();
-      var total = knownTerms().length;
+      var total = cards.filter(function (card) { return !!known[card.term]; }).length;
       var isKnown = !!known[item.term];
 
       termEl.textContent = item.term;
@@ -597,6 +682,40 @@
 
     modeCardsEl.addEventListener("click", function () { setMode("cards"); });
     modeQuizEl.addEventListener("click", function () { setMode("quiz"); });
+
+    function setUnit(next) {
+      if (!units[next] || next === unit) return;
+
+      unit = next;
+      cards = units[unit].cards;
+      order = cards.map(function (_, i) { return i; });
+      index = 0;
+      flipped = false;
+      shuffled = false;
+      quizStarted = false;
+      quizFinished = false;
+      quizOrder = [];
+      quizPos = 0;
+      quizCorrect = 0;
+      quizAnswered = 0;
+      quizQuestionDone = false;
+
+      Array.prototype.forEach.call(unitEls, function (button) {
+        button.setAttribute("aria-pressed", button.getAttribute("data-unit") === unit ? "true" : "false");
+      });
+
+      if (quizPanel.hidden) {
+        render();
+      } else {
+        startQuiz();
+      }
+    }
+
+    Array.prototype.forEach.call(unitEls, function (button) {
+      button.addEventListener("click", function () {
+        setUnit(button.getAttribute("data-unit"));
+      });
+    });
 
     render();
   })();

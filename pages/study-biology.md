@@ -7,6 +7,36 @@ sitemap: false
 
 [← All subjects](/studying/)
 
+<nav class="BioUnits" aria-label="Biology units">
+  <a href="#chapter-4-test-week">Unit 3 · Cellular Energy</a>
+  <a href="#cell-division">Unit 4 · Cell Division</a>
+</nav>
+
+<style>
+  .BioUnits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.75rem;
+  }
+  .BioUnits a {
+    padding: 0.45rem 0.85rem;
+    border: 1.5px solid rgba(127, 127, 127, 0.4);
+    border-radius: 999px;
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .BioUnits a:hover {
+    border-color: #2f855a;
+  }
+  .BioUnits a:focus-visible {
+    outline: 3px solid #2f855a;
+    outline-offset: 3px;
+  }
+</style>
+
 ## Chapter 4 test week
 
 The week moves from aerobic respiration to anaerobic respiration, reviews
@@ -594,11 +624,172 @@ blank. Press **Check labels** on a filled diagram to see what is right.
 
 {% include bio-labeling.html %}
 
-## Chapter 4 vocabulary {#vocabulary}
+## Unit 4: Cell division — mitosis and meiosis {#cell-division}
 
-Seventeen cards for the words that show up on the test: ATP, glycolysis, the
-Krebs cycle, the electron transport chain, photosynthesis, and the two kinds of
-fermentation. Use the arrow keys or the buttons to move through the deck, or
-switch to Quiz for multiple-choice questions with a score you can reset.
+This unit covers the cell cycle, how prokaryotes and eukaryotes divide, and how
+meiosis makes gametes. The phase tables are written for both kinds of question:
+identify a stage from a picture, or identify it from a short description of what
+is happening.
+
+### The cell cycle {#cell-cycle}
+
+Most of a eukaryotic cell's life is spent in **interphase**, not in division.
+The cell cycle is interphase plus the **M phase** (mitosis and cytokinesis).
+
+<div class="StudyWeek">
+  <table>
+    <caption>The eukaryotic cell cycle</caption>
+    <thead>
+      <tr><th scope="col">Stage</th><th scope="col">What happens</th><th scope="col">What to notice</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">G1</th><td>Cell grows, makes proteins and organelles, and carries out its normal job.</td><td>First growth phase after division.</td></tr>
+      <tr><th scope="row">S</th><td>DNA is replicated; each chromosome now has two sister chromatids.</td><td>“S” stands for synthesis of DNA.</td></tr>
+      <tr><th scope="row">G2</th><td>Cell grows more and checks the copied DNA before division.</td><td>Second growth phase.</td></tr>
+      <tr><th scope="row">Interphase</th><td>G1, S, and G2 together. The nucleus is visible, but individual chromosomes are not condensed.</td><td>Chromatin, not X-shaped chromosomes.</td></tr>
+      <tr><th scope="row">M phase</th><td>Mitosis (prophase, metaphase, anaphase, telophase) followed by cytokinesis.</td><td>Chromosomes become visible and separate.</td></tr>
+      <tr><th scope="row">Cytokinesis</th><td>The cytoplasm divides, producing two daughter cells.</td><td>Cleavage furrow in animal cells; cell plate in plant cells.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+**Do all cells divide?** No. Mature neurons, mature red blood cells (which have
+lost their nucleus), and most skeletal muscle cells normally do not divide. Some
+cells pause temporarily in **G0** and may divide later; others leave the cycle
+permanently. Cells that divide do so to grow, repair tissue, or replace worn-out
+cells.
+
+### Chromosome vocabulary {#chromosome-vocabulary}
+
+- **Chromosome** — a DNA molecule wrapped around proteins; it carries genes.
+- **Chromatid** — one of the two copies (sister chromatids) of a replicated chromosome.
+- **Chromatin** — the loose DNA-and-protein material in the nucleus during interphase.
+- **Centromere** — the region where sister chromatids are joined and where spindle fibers attach.
+
+A replicated chromosome has two sister chromatids joined at one centromere.
+After anaphase, each chromatid becomes an individual chromosome in a daughter
+cell.
+
+### Mitosis {#mitosis}
+
+Mitosis produces two genetically identical cells with the same chromosome number
+as the parent cell, for growth and repair.
+
+<div class="StudyWeek">
+  <table>
+    <caption>Mitosis phases</caption>
+    <thead>
+      <tr><th scope="col">Phase</th><th scope="col">Key events</th><th scope="col">Picture clue</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Prophase</th><td>Chromatin condenses into visible chromosomes; the nuclear envelope breaks down; the spindle forms.</td><td>Chromosomes appear as distinct X shapes; the nucleus is disappearing.</td></tr>
+      <tr><th scope="row">Metaphase</th><td>Chromosomes line up along the middle of the cell; spindle fibers attach to centromeres.</td><td>Chromosomes are lined up at the cell's equator.</td></tr>
+      <tr><th scope="row">Anaphase</th><td>Sister chromatids separate and move to opposite poles.</td><td>V-shaped chromatids are being pulled apart.</td></tr>
+      <tr><th scope="row">Telophase</th><td>Chromosomes decondense; nuclear envelopes re-form; the spindle breaks down.</td><td>Two nuclei are forming at opposite ends.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+**Cytokinesis** usually begins during telophase. Animal cells pinch inward at a
+cleavage furrow; plant cells build a cell plate that becomes the new cell wall.
+
+**Binary fission** is prokaryotic cell division, not mitosis. The circular DNA
+replicates, the cell grows, and the cell pinches into two genetically identical
+cells. It is how bacteria divide. Some organelles, such as mitochondria and
+chloroplasts, also divide by binary fission.
+
+### Meiosis {#meiosis}
+
+Meiosis produces four genetically different haploid cells. In males, all four
+become sperm; in females, one becomes an egg and the others are polar bodies. It
+has two divisions, so the chromosome number is halved.
+
+<div class="StudyWeek">
+  <table>
+    <caption>Meiosis phases</caption>
+    <thead>
+      <tr><th scope="col">Phase</th><th scope="col">Key events</th><th scope="col">Picture clue</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Prophase I</th><td>Homologous chromosomes pair (synapsis) and form tetrads; crossing over exchanges segments; the nuclear envelope breaks down.</td><td>Paired chromosomes, often touching or crossed over.</td></tr>
+      <tr><th scope="row">Metaphase I</th><td>Homologous pairs line up at the equator; independent assortment occurs.</td><td>Pairs, not single chromosomes, line up.</td></tr>
+      <tr><th scope="row">Anaphase I</th><td>Homologous chromosomes separate and move to opposite poles; sister chromatids stay together.</td><td>X-shaped chromosomes move apart.</td></tr>
+      <tr><th scope="row">Telophase I</th><td>Two haploid cells form after cytokinesis; chromosomes may briefly uncoil.</td><td>Two cells, each with one chromosome from each pair.</td></tr>
+      <tr><th scope="row">Prophase II</th><td>Chromosomes condense again; a new spindle forms in each haploid cell.</td><td>Two cells preparing for a second division.</td></tr>
+      <tr><th scope="row">Metaphase II</th><td>Chromosomes line up individually at the equator in each cell.</td><td>Single chromosomes line up, not homologous pairs.</td></tr>
+      <tr><th scope="row">Anaphase II</th><td>Sister chromatids separate and move to opposite poles.</td><td>Chromatids are pulled apart in both cells.</td></tr>
+      <tr><th scope="row">Telophase II</th><td>Four haploid nuclei form; cytokinesis produces four haploid cells.</td><td>Four cells, each with half the original chromosome number.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+### Meiosis vocabulary {#meiosis-vocabulary}
+
+- **Somatic cell** — a body cell; diploid in humans.
+- **Gamete** — a reproductive cell (sperm or egg); haploid.
+- **Autosome** — a non-sex chromosome; humans have 22 pairs.
+- **Sex chromosome** — an X or Y chromosome; determines biological sex.
+- **Diploid** — having two sets of chromosomes (2n); human body cells have 46.
+- **Haploid** — having one set of chromosomes (n); human gametes have 23.
+- **Zygote** — the diploid cell formed when a sperm fertilizes an egg.
+- **Homologous chromosomes** — a maternal and paternal pair with the same genes; they are similar, not identical.
+- **Karyotype** — a picture of an organism's chromosomes arranged in homologous pairs by size.
+- **Synapsis** — the pairing of homologous chromosomes during prophase I.
+- **Crossing over** — the exchange of segments between homologous chromatids; it creates genetic variation.
+- **Tetrad** — the four chromatids of a paired homologous chromosome pair.
+
+### Mitosis vs. meiosis {#mitosis-vs-meiosis}
+
+<div class="StudyWeek StudyCompare">
+  <table>
+    <caption>Compare the two divisions</caption>
+    <thead>
+      <tr><th scope="col">Feature</th><th scope="col">Mitosis</th><th scope="col">Meiosis</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Purpose</th><td>Growth, repair, and asexual reproduction</td><td>Producing gametes for sexual reproduction</td></tr>
+      <tr><th scope="row">Divisions</th><td>One</td><td>Two</td></tr>
+      <tr><th scope="row">Daughter cells</th><td>Two diploid cells</td><td>Four haploid cells</td></tr>
+      <tr><th scope="row">Genetic result</th><td>Identical to the parent cell</td><td>Genetically different from the parent and from each other</td></tr>
+      <tr><th scope="row">Homologous pairing</th><td>No</td><td>Yes, in prophase I</td></tr>
+      <tr><th scope="row">Crossing over</th><td>No</td><td>Yes, in prophase I</td></tr>
+      <tr><th scope="row">Where it happens</th><td>Body (somatic) cells</td><td>Germ cells that make gametes</td></tr>
+    </tbody>
+  </table>
+</div>
+
+### Male vs. female meiosis {#male-female-meiosis}
+
+<div class="StudyWeek StudyCompare">
+  <table>
+    <caption>Gamete production</caption>
+    <thead>
+      <tr><th scope="col">Feature</th><th scope="col">Spermatogenesis (male)</th><th scope="col">Oogenesis (female)</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Starting cell</th><td>Diploid germ cell</td><td>Diploid germ cell</td></tr>
+      <tr><th scope="row">Products</th><td>Four haploid sperm</td><td>One haploid egg and polar bodies</td></tr>
+      <tr><th scope="row">Cytoplasm</th><td>Divided about equally</td><td>Unequal; most cytoplasm goes to the egg</td></tr>
+      <tr><th scope="row">Timing</th><td>Begins at puberty and continues</td><td>Begins before birth; primary oocytes pause in prophase I</td></tr>
+      <tr><th scope="row">Second division</th><td>Completed without fertilization</td><td>Secondary oocyte pauses in metaphase II until fertilization</td></tr>
+    </tbody>
+  </table>
+</div>
+
+### Picture and description clues {#cell-division-clues}
+
+- **Interphase:** nucleus visible, chromatin loose, no separate X-shaped chromosomes.
+- **Prophase:** chromosomes condense; nuclear envelope breaks down.
+- **Metaphase:** chromosomes or pairs lined up at the equator.
+- **Anaphase:** chromatids or homologous chromosomes moving apart.
+- **Telophase:** two nuclei re-forming; cytokinesis may be visible.
+- **Meiosis I vs. II:** homologous pairs separate in I; sister chromatids separate in II.
+- **Meiosis vs. mitosis:** meiosis produces four cells and halves the chromosome number.
+
+## Biology vocabulary {#vocabulary}
+
+Choose a unit, then flip cards or switch to Quiz. The deck remembers which terms
+you mark as known on this device. Unit 3 has 17 energy cards; Unit 4 has the cell
+division and meiosis terms from the new unit.
 
 {% include bio-flashcards.html %}
