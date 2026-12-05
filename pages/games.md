@@ -140,6 +140,7 @@ permalink: /games/
   }
   .games-hub .gh-devices b { color: var(--gh-ink); font-weight: 700; }
   .games-hub .gh-card--chess    { --gh-accent: #5f9134; --gh-tint: #eef6e7; }
+  .games-hub .gh-card--csgo     { --gh-accent: #c97a1c; --gh-tint: #fdf1e3; }
   .games-hub .gh-card--beatwake { --gh-accent: #6f57e8; --gh-tint: #f0edff; }
   .games-hub .gh-card--aero     { --gh-accent: #1f9bd3; --gh-tint: #e7f5fc; }
   .games-hub .gh-card--shibuya  { --gh-accent: #df3f76; --gh-tint: #fdebf2; }
@@ -179,11 +180,33 @@ permalink: /games/
 </style>
 
 <div class="games-hub">
-  <p class="gh-lead"><b>Five games, built from scratch.</b> Pick a card to play. No accounts, no downloads, no installs — just the browser.</p>
+  <p class="gh-lead"><b>Six games, built from scratch.</b> Pick a card to play. No accounts, no downloads, no installs — just the browser.</p>
 
-  <p class="gh-devices"><b>Desktop only:</b> Aero Strike, Shibuya Street Run and Nippon Open Road need a keyboard. Chess and Beatwake also play with touch.</p>
+  <p class="gh-devices"><b>Desktop only:</b> Aero Strike, Shibuya Street Run, Nippon Open Road and CSGO need a keyboard. Chess and Beatwake also play with touch.</p>
 
   <div class="gh-grid">
+
+    <a class="gh-card gh-card--csgo" href="{{ '/csgo/' | relative_url }}">
+      <span class="gh-badge">Desktop only</span>
+      <span class="gh-art" aria-hidden="true">
+        <svg viewBox="0 0 160 120" fill="none">
+          <path d="M30 96 52 42h58l20 54" stroke="#f0a03c" stroke-width="3" stroke-linejoin="round" opacity=".45"/>
+          <path d="M44 96V64h24v32M92 96V64h24v32" stroke="#f0a03c" stroke-width="2.5" opacity=".35"/>
+          <circle cx="80" cy="58" r="20" stroke="#f0a03c" stroke-width="3"/>
+          <circle cx="80" cy="58" r="7" fill="#f0a03c" opacity=".25"/>
+          <path d="M80 30v10M80 76v10M52 58h10M98 58h10" stroke="#f0a03c" stroke-width="3" stroke-linecap="round"/>
+          <path d="M62 100h36" stroke="#f0a03c" stroke-width="3" stroke-linecap="round" opacity=".25"/>
+          <path d="M28 32h18M28 40h10" stroke="#f0a03c" stroke-width="3" stroke-linecap="round" opacity=".3"/>
+          <rect x="112" y="24" width="16" height="16" rx="3" stroke="#f0a03c" stroke-width="2.5" opacity=".5"/>
+        </svg>
+      </span>
+      <span class="gh-copy">
+        <span class="gh-kicker">Tactical FPS · Keyboard</span>
+        <span class="gh-title">CSGO <em>Dust Protocol</em></span>
+        <span class="gh-sub">Buy your kit, plant the bomb, and hold the site against three CT bots.</span>
+      </span>
+      <span class="gh-play"><span>Play CSGO</span><span aria-hidden="true">→</span></span>
+    </a>
 
     <a class="gh-card gh-card--chess" href="{{ '/chess/' | relative_url }}">
       <span class="gh-art" aria-hidden="true">
