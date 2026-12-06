@@ -1,0 +1,294 @@
+import { collectionNames, rarityMeta, weaponGroups } from '../data/skins';
+import {
+  RARITY_LABELS,
+  WEAR_ORDER,
+  type FilterStore,
+  type SortKey,
+  type StoreChange,
+} from '../types/skin';
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className = '',
+  text = '',
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+interface OptionRef {
+  name: string;
+  input: HTMLInputElement;
+  count: HTMLElement;
+}
+
+interface CollectionRef extends OptionRef {
+  label: HTMLLabelElement;
+  searchName: string;
+}
+
+function makeSection(title: string, extraClass = ''): { section: HTMLElement; body: HTMLElement } {
+  const section = element('section', `filter-section${extraClass ? ` ${extraClass}` : ''}`);
+  const heading = element('h2', 'filter-heading', title);
+  const body = element('div', 'filter-body');
+  section.append(heading, body);
+  return { section, body };
+}
+
+function makeOption(
+  value: string,
+  label: string,
+  count: number,
+): OptionRef & { labelEl: HTMLLabelElement } {
+  const row = element('label', 'filter-option');
+  const input = element('input', 'filter-checkbox') as HTMLInputElement;
+  input.type = 'checkbox';
+  input.value = value;
+  const text = element('span', 'option-label', label);
+  const countEl = element('span', 'option-count', String(count));
+  row.append(input, text, countEl);
+  return { name: value, input, count: countEl, labelEl: row };
+}
+
+function isActive(state: ReturnType<FilterStore['getState']>): boolean {
+  return Boolean(
+    state.q ||
+      state.weapons.length ||
+      state.rarities.length ||
+      state.collections.length ||
+      state.stattrak ||
+      state.souvenir ||
+      state.wear,
+  );
+}
+
+export function createSidebar(root: HTMLElement, store: FilterStore): void {
+  root.classList.add('sidebar-inner');
+  root.replaceChildren();
+
+  // --- Search ---------------------------------------------------------------
+  const searchBox = element('div', 'search-box');
+  const searchIcon = element('span', 'search-icon');
+  searchIcon.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4.5 4.5"></path></svg>';
+  const searchInput = element('input', 'search-input') as HTMLInputElement;
+  searchInput.id = 'skin-search';
+  searchInput.type = 'search';
+  searchInput.placeholder = 'Search weapon or finish…';
+  searchInput.setAttribute('aria-label', 'Search skins by weapon or finish');
+  searchInput.autocomplete = 'off';
+  const searchClear = element('button', 'search-clear', 'Clear') as HTMLButtonElement;
+  searchClear.type = 'button';
+  searchClear.setAttribute('aria-label', 'Clear search');
+  searchBox.append(searchIcon, searchInput, searchClear);
+  root.append(searchBox);
+
+  let searchTimer = 0;
+  const applySearchSoon = (): void => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => store.setQuery(searchInput.value), 150);
+  };
+  searchInput.addEventListener('input', () => {
+    applySearchSoon();
+    searchClear.hidden = searchInput.value.length === 0;
+  });
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      window.clearTimeout(searchTimer);
+      searchInput.value = '';
+      store.setQuery('');
+      searchClear.hidden = true;
+    }
+  });
+  searchClear.addEventListener('click', () => {
+    window.clearTimeout(searchTimer);
+    searchInput.value = '';
+    store.setQuery('');
+    searchClear.hidden = true;
+    searchInput.focus();
+  });
+  searchClear.hidden = true;
+
+  // --- Weapons --------------------------------------------------------------
+  const weaponSection = makeSection('Weapons');
+  const weaponRefs: OptionRef[] = [];
+  const initialCounts = store.getCounts();
+  for (const group of weaponGroups) {
+    const groupEl = element('div', 'weapon-group');
+    groupEl.append(element('h3', 'weapon-group-title', group.category));
+    for (const weapon of group.weapons) {
+      const option = makeOption(
+        weapon.name,
+        weapon.name,
+        initialCounts.weapons[weapon.name] ?? weapon.count,
+      );
+      option.input.addEventListener('change', () => store.toggleWeapon(weapon.name));
+      groupEl.append(option.labelEl);
+      weaponRefs.push(option);
+    }
+    weaponSection.body.append(groupEl);
+  }
+  root.append(weaponSection.section);
+
+  // --- Rarity ---------------------------------------------------------------
+  const raritySection = makeSection('Rarity');
+  const rarityRefs: OptionRef[] = [];
+  for (const rarity of rarityMeta) {
+    const row = element('label', 'filter-option filter-option--rarity');
+    const input = element('input', 'filter-checkbox') as HTMLInputElement;
+    input.type = 'checkbox';
+    input.value = rarity.name;
+    const dot = element('span', 'rarity-dot');
+    dot.style.backgroundColor = rarity.color;
+    const label = element('span', 'option-label', RARITY_LABELS[rarity.name] ?? rarity.name);
+    const countEl = element('span', 'option-count', String(rarity.count));
+    row.append(input, dot, label, countEl);
+    input.addEventListener('change', () => store.toggleRarity(rarity.name));
+    raritySection.body.append(row);
+    rarityRefs.push({ name: rarity.name, input, count: countEl });
+  }
+  root.append(raritySection.section);
+
+  // --- Collections ----------------------------------------------------------
+  const collectionSection = makeSection('Collections', 'filter-section--collections');
+  const collectionSearch = element('input', 'collection-search') as HTMLInputElement;
+  collectionSearch.type = 'search';
+  collectionSearch.placeholder = 'Find a collection…';
+  collectionSearch.setAttribute('aria-label', 'Filter collection list');
+  const collectionList = element('div', 'collection-list');
+  const collectionRefs: CollectionRef[] = [];
+  for (const name of collectionNames) {
+    const option = makeOption(
+      name,
+      name,
+      initialCounts.collections[name] ?? 0,
+    );
+    option.labelEl.classList.add('filter-option--collection');
+    option.input.addEventListener('change', () => store.toggleCollection(name));
+    collectionList.append(option.labelEl);
+    collectionRefs.push({
+      name,
+      input: option.input,
+      count: option.count,
+      label: option.labelEl,
+      searchName: name.toLocaleLowerCase(),
+    });
+  }
+  collectionSearch.addEventListener('input', () => {
+    const query = collectionSearch.value.trim().toLocaleLowerCase();
+    for (const ref of collectionRefs) {
+      ref.label.hidden = query.length > 0 && !ref.searchName.includes(query);
+    }
+  });
+  collectionSearch.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      collectionSearch.value = '';
+      for (const ref of collectionRefs) ref.label.hidden = false;
+    }
+  });
+  const collectionGroup = element('div', 'collection-group');
+  collectionGroup.append(collectionSearch, collectionList);
+  collectionSection.body.append(collectionGroup);
+  root.append(collectionSection.section);
+
+  // --- Flags and wear -------------------------------------------------------
+  const refineSection = makeSection('Flags & wear');
+  const flags: Array<{ key: 'stattrak' | 'souvenir'; label: string }> = [
+    { key: 'stattrak', label: 'StatTrak' },
+    { key: 'souvenir', label: 'Souvenir' },
+  ];
+  const flagInputs: Record<'stattrak' | 'souvenir', HTMLInputElement> = {
+    stattrak: element('input', 'toggle-input') as HTMLInputElement,
+    souvenir: element('input', 'toggle-input') as HTMLInputElement,
+  };
+  for (const flag of flags) {
+    const row = element('label', 'toggle-row');
+    const label = element('span', 'toggle-label', flag.label);
+    const input = flagInputs[flag.key];
+    input.type = 'checkbox';
+    input.setAttribute('aria-label', flag.label);
+    input.addEventListener('change', () => store.setFlag(flag.key, input.checked));
+    row.append(label, input);
+    refineSection.body.append(row);
+  }
+
+  const wearRow = element('label', 'select-row');
+  const wearLabel = element('span', 'select-label', 'Wear');
+  const wearSelect = element('select', 'wear-select') as HTMLSelectElement;
+  wearSelect.setAttribute('aria-label', 'Filter by wear');
+  const anyWear = element('option', '', 'Any wear') as HTMLOptionElement;
+  anyWear.value = '';
+  wearSelect.append(anyWear);
+  for (const wear of WEAR_ORDER) {
+    const option = element('option', '', wear) as HTMLOptionElement;
+    option.value = wear;
+    wearSelect.append(option);
+  }
+  wearSelect.addEventListener('change', () => store.setWear(wearSelect.value));
+  wearRow.append(wearLabel, wearSelect);
+  refineSection.body.append(wearRow);
+  root.append(refineSection.section);
+
+  // --- Sort -----------------------------------------------------------------
+  const sortSection = makeSection('Sort by');
+  const sortSelect = element('select', 'sort-select') as HTMLSelectElement;
+  sortSelect.setAttribute('aria-label', 'Sort skins');
+  const sortOptions: Array<[SortKey, string]> = [
+    ['name', 'Name A–Z'],
+    ['weapon', 'Weapon'],
+    ['rarity', 'Rarity'],
+    ['float', 'Float range width'],
+  ];
+  for (const [value, label] of sortOptions) {
+    const option = element('option', '', label) as HTMLOptionElement;
+    option.value = value;
+    sortSelect.append(option);
+  }
+  sortSelect.addEventListener('change', () => {
+    const value = sortSelect.value as SortKey;
+    store.setSort(value);
+  });
+  sortSection.body.append(sortSelect);
+  root.append(sortSection.section);
+
+  // --- Clear ----------------------------------------------------------------
+  const clearButton = element('button', 'clear-filters', 'Clear all filters') as HTMLButtonElement;
+  clearButton.type = 'button';
+  clearButton.addEventListener('click', () => {
+    window.clearTimeout(searchTimer);
+    store.clear();
+  });
+  root.append(clearButton);
+
+  const patch = (change: StoreChange): void => {
+    const { state, counts } = change;
+    if (document.activeElement !== searchInput && searchInput.value !== state.q) {
+      searchInput.value = state.q;
+    }
+    searchClear.hidden = searchInput.value.length === 0;
+
+    for (const ref of weaponRefs) {
+      ref.input.checked = state.weapons.includes(ref.name);
+      ref.count.textContent = String(counts.weapons[ref.name] ?? 0);
+    }
+    for (const ref of rarityRefs) {
+      ref.input.checked = state.rarities.includes(ref.name);
+      ref.count.textContent = String(counts.rarities[ref.name] ?? 0);
+    }
+    for (const ref of collectionRefs) {
+      ref.input.checked = state.collections.includes(ref.name);
+      ref.count.textContent = String(counts.collections[ref.name] ?? 0);
+    }
+
+    flagInputs.stattrak.checked = state.stattrak;
+    flagInputs.souvenir.checked = state.souvenir;
+    wearSelect.value = state.wear;
+    sortSelect.value = state.sort;
+    root.classList.toggle('has-active', isActive(state));
+  };
+
+  store.subscribe(patch);
+}

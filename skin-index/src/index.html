@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d0b" />
+    <meta
+      name="description"
+      content="Skin Index — an independent, complete browser for Counter-Strike 2 and CS:GO weapon finishes."
+    />
+    <title>Skin Index — CS2 / CS:GO Finish Archive</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Skin Index home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="brand-lockup">
+            <span class="brand-name">SKIN INDEX</span>
+            <span class="brand-sub">CS2 / CS:GO finish archive</span>
+          </span>
+        </a>
+        <div class="topbar-meta">
+          <span class="topbar-dataset">DATASET · BYMYKEL CSGO-API</span>
+          <span class="topbar-rule" aria-hidden="true"></span>
+          <span class="topbar-note">FAN-MADE REFERENCE</span>
+          <button
+            id="filtersToggle"
+            class="filters-toggle"
+            type="button"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            <span aria-hidden="true">☰</span> Filters
+          </button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside id="sidebar" class="sidebar" aria-label="Skin filters"></aside>
+        <button
+          id="sidebarScrim"
+          class="sidebar-scrim"
+          type="button"
+          aria-label="Close filters"
+          tabindex="-1"
+          hidden
+        ></button>
+
+        <main class="main">
+          <section class="archive-head" aria-labelledby="archiveTitle">
+            <div class="archive-title-wrap">
+              <p class="archive-kicker">WEAPON FINISH ARCHIVE / COMPLETE INDEX</p>
+              <h1 id="archiveTitle" class="archive-title">
+                SKIN <span class="archive-title-outline">INDEX</span>
+              </h1>
+              <p class="archive-lede">
+                Every weapon finish in Counter-Strike 2 and CS:GO, pulled from the
+                live community dataset. Search it, filter it, inspect its float
+                window.
+              </p>
+            </div>
+            <dl class="stat-strip" aria-label="Dataset totals">
+              <div class="stat">
+                <dt>Finishes</dt>
+                <dd data-stat="skins">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Weapons</dt>
+                <dd data-stat="weapons">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Collections</dt>
+                <dd data-stat="collections">—</dd>
+              </div>
+              <div class="stat">
+                <dt>Knife finishes</dt>
+                <dd data-stat="knives">—</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div class="results-bar">
+            <p class="results-count" aria-live="polite">
+              <strong id="resultCount">—</strong>
+              <span>of <span data-total>—</span> skins shown</span>
+            </p>
+            <div id="activeFilters" class="active-filters" aria-label="Active filters"></div>
+          </div>
+
+          <div id="grid" class="grid-scroll" aria-label="Skin results"></div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
