@@ -1297,7 +1297,7 @@ export function createWorld(THREE) {
     B: {
       mainStage: { x: -13.2, z: 2.0, look: { x: -13, z: -10 } },
       supportStage: { x: -13.2, z: 6.5, look: { x: -13, z: -10 } },
-      lurkStage: { x: -17.5, z: -1.5, look: { x: -21, z: -12 } },
+      lurkStage: { x: -15.0, z: -1.5, look: { x: -21, z: -12 } },
       mainAttack: { x: -17.4, z: -16.0, look: { x: -21, z: -19 } },
       lurkAttack: { x: -27.0, z: -15.0, look: { x: -21, z: -19 } },
       postHolds: [
