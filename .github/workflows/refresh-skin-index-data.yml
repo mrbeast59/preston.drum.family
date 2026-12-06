@@ -1,0 +1,88 @@
+name: Refresh Skin Index data
+
+on:
+  schedule:
+    # Daily at 04:17 UTC, before the 05:00 Pages build.
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: skin-index-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: skin-index/package-lock.json
+
+      - name: Install Skin Index dependencies
+        working-directory: skin-index
+        run: npm ci
+
+      - name: Rebuild skins
+        working-directory: skin-index
+        env:
+          SKIN_INDEX_REFRESH: "1"
+        run: npm run build:data
+
+      - name: Rebuild cases
+        working-directory: skin-index
+        env:
+          SKIN_INDEX_REFRESH: "1"
+        run: npm run build:cases
+
+      - name: Validate refreshed data
+        working-directory: skin-index
+        env:
+          REFRESH_SUMMARY_PATH: ${{ runner.temp }}/skin-index-refresh.md
+          REFRESH_REQUIRE_BASE: "1"
+        run: node scripts/validate-refresh.mjs
+
+      - name: Add refresh summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/skin-index-refresh.md" ]; then
+            cat "$RUNNER_TEMP/skin-index-refresh.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Check for data changes
+        id: changes
+        run: |
+          if git diff --quiet -- skin-index/data/skins.json skin-index/data/cases.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No data changes; no PR opened." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "### Data diff" >> "$GITHUB_STEP_SUMMARY"
+            git diff --stat -- skin-index/data/skins.json skin-index/data/cases.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open or update data-refresh PR
+        if: steps.changes.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/skin-index-data-refresh
+          base: main
+          delete-branch: true
+          add-paths: |
+            skin-index/data/skins.json
+            skin-index/data/cases.json
+          commit-message: Refresh Skin Index data
+          title: Refresh Skin Index data
+          body-path: ${{ runner.temp }}/skin-index-refresh.md

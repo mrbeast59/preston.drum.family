@@ -2,6 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// The scheduled refresh workflow opts into accepting new upstream totals;
+// manual and strict runs keep the exact expectation checks below.
+const REFRESH = process.env.SKIN_INDEX_REFRESH === '1';
 const SOURCE =
   'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/crates.json';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -144,14 +147,27 @@ function main() {
 
     if (cases.length === 0) throw new Error('normalisation produced zero cases');
 
-    assertEqual('case count', cases.length, EXPECTED.cases);
-    assertEqual('contained item count', totalItems, EXPECTED.items);
+    if (REFRESH) {
+      console.log(
+        '[build-cases] refresh mode: exact totals may change; structural checks still enforced',
+      );
+      for (const rarity of EXPECTED.mainRarities) {
+        if (!mainRarities.includes(rarity)) {
+          throw new Error(
+            `main rarity tier missing: ${rarity} (found: ${mainRarities.join(', ')})`,
+          );
+        }
+      }
+    } else {
+      assertEqual('case count', cases.length, EXPECTED.cases);
+      assertEqual('contained item count', totalItems, EXPECTED.items);
+      assertEqual(
+        'main rarity tiers',
+        mainRarities.join(', '),
+        EXPECTED.mainRarities.join(', '),
+      );
+    }
     assertEqual('cases with an empty item list', emptyCases, EXPECTED.emptyCases);
-    assertEqual(
-      'main rarity tiers',
-      mainRarities.join(', '),
-      EXPECTED.mainRarities.join(', '),
-    );
     if (!rareRarities.includes('Extraordinary')) {
       throw new Error(
         `rare list is missing Extraordinary (found: ${rareRarities.join(', ')})`,

@@ -2,6 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// The scheduled refresh workflow opts into accepting new upstream totals;
+// manual and strict runs keep the exact expectation checks below.
+const REFRESH = process.env.SKIN_INDEX_REFRESH === '1';
 const SOURCE =
   'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -168,19 +171,25 @@ function main() {
     const collectionNames = new Set(skins.flatMap((skin) => skin.collections));
     const weaponNames = Object.keys(weaponCounts);
 
-    assertEqual('finish count', skins.length, EXPECTED.finishes);
-    assertEqual('weapon count', weaponNames.length, EXPECTED.weapons);
-    assertEqual('collection count', collectionNames.size, EXPECTED.collections);
+    if (REFRESH) {
+      console.log(
+        '[build-data] refresh mode: exact totals may change; structural checks still enforced',
+      );
+    } else {
+      assertEqual('finish count', skins.length, EXPECTED.finishes);
+      assertEqual('weapon count', weaponNames.length, EXPECTED.weapons);
+      assertEqual('collection count', collectionNames.size, EXPECTED.collections);
+      for (const [category, count] of Object.entries(EXPECTED.categories)) {
+        assertEqual(`category ${category}`, categoryCounts[category] ?? 0, count);
+      }
+      for (const [rarity, count] of Object.entries(EXPECTED.rarities)) {
+        assertEqual(`rarity ${rarity}`, rarityCounts[rarity] ?? 0, count);
+      }
+      for (const [weapon, count] of Object.entries(EXPECTED.topWeapons)) {
+        assertEqual(`weapon ${weapon}`, weaponCounts[weapon] ?? 0, count);
+      }
+    }
     assertEqual('unique id count', new Set(ids).size, skins.length);
-    for (const [category, count] of Object.entries(EXPECTED.categories)) {
-      assertEqual(`category ${category}`, categoryCounts[category] ?? 0, count);
-    }
-    for (const [rarity, count] of Object.entries(EXPECTED.rarities)) {
-      assertEqual(`rarity ${rarity}`, rarityCounts[rarity] ?? 0, count);
-    }
-    for (const [weapon, count] of Object.entries(EXPECTED.topWeapons)) {
-      assertEqual(`weapon ${weapon}`, weaponCounts[weapon] ?? 0, count);
-    }
     const badImages = skins.filter((skin) => !/^https:\/\/\S+$/.test(skin.image));
     assertEqual('images without https', badImages.length, 0);
     const incomplete = skins.filter((skin) => !skin.id || !skin.name || !skin.weapon);
@@ -194,15 +203,24 @@ function main() {
     console.log(`[build-data] weapons: ${weaponNames.length}`);
     console.log(`[build-data] collections: ${collectionNames.size}`);
     console.log('[build-data] categories:');
-    for (const [category, count] of Object.entries(EXPECTED.categories)) {
+    const categoryEntries = Object.entries(categoryCounts).sort(([a], [b]) =>
+      a.localeCompare(b),
+    );
+    for (const [category, count] of categoryEntries) {
       console.log(`  ${category.padEnd(12)} ${count}`);
     }
     console.log('[build-data] rarities:');
-    for (const [rarity, count] of Object.entries(EXPECTED.rarities)) {
+    const rarityEntries = Object.entries(rarityCounts).sort(([a], [b]) =>
+      a.localeCompare(b),
+    );
+    for (const [rarity, count] of rarityEntries) {
       console.log(`  ${rarity.padEnd(20)} ${count}`);
     }
     console.log('[build-data] top weapons:');
-    for (const [weapon, count] of Object.entries(EXPECTED.topWeapons)) {
+    const topWeaponEntries = Object.entries(weaponCounts)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 6);
+    for (const [weapon, count] of topWeaponEntries) {
       console.log(`  ${weapon.padEnd(12)} ${count}`);
     }
     console.log(
