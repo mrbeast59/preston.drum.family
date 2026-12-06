@@ -7,6 +7,7 @@
   "scripts": {
     "fetch": "node scripts/build-data.mjs",
     "build:data": "node scripts/build-data.mjs",
+    "build:cases": "node scripts/build-cases.mjs",
     "validate": "tsx scripts/validate-skins.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

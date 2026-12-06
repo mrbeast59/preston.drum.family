@@ -1,4 +1,4 @@
-import type { FilterStore, GridHandle, Skin } from '../types/skin';
+import type { FilterStore, Skin } from '../types/skin';
 import { createCard } from './card';
 
 const BATCH_SIZE = 72;
@@ -25,7 +25,7 @@ function describeFilters(store: FilterStore): string {
     : 'No filters are active — the dataset returned an empty result.';
 }
 
-export function createGrid(options: GridOptions): GridHandle {
+export function createGrid(options: GridOptions): void {
   const { container, store, onSelect } = options;
 
   const canvas = document.createElement('div');
@@ -184,15 +184,6 @@ export function createGrid(options: GridOptions): GridHandle {
     if (rendered < results.length) observer.observe(sentinel);
   }
 
-  reset(false);
+  // Subscribing invokes the listener immediately, so this paints the first grid.
   store.subscribe(() => reset(true));
-
-  return {
-    refresh(): void {
-      reset(true);
-    },
-    scrollToTop(): void {
-      container.scrollTop = 0;
-    },
-  };
 }

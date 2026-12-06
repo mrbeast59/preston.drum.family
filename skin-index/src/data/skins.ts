@@ -10,18 +10,15 @@ export const skins = rawSkins as unknown as Skin[];
 export interface WeaponMeta {
   name: string;
   category: string;
-  count: number;
 }
 
-const weaponCounts = new Map<string, { category: string; count: number }>();
+const weaponCategories = new Map<string, string>();
 for (const skin of skins) {
-  const entry = weaponCounts.get(skin.weapon) ?? { category: skin.category, count: 0 };
-  entry.count += 1;
-  weaponCounts.set(skin.weapon, entry);
+  weaponCategories.set(skin.weapon, skin.category);
 }
 
-export const weapons: WeaponMeta[] = [...weaponCounts.entries()]
-  .map(([name, meta]) => ({ name, category: meta.category, count: meta.count }))
+const weapons: WeaponMeta[] = [...weaponCategories.entries()]
+  .map(([name, category]) => ({ name, category }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
 export const weaponGroups: { category: string; weapons: WeaponMeta[] }[] = CATEGORY_ORDER.map(
@@ -46,7 +43,6 @@ export const rarityMeta = RARITY_ORDER.map((name) => {
   return {
     name,
     color: skin?.rarityColor ?? '#8b8b8b',
-    count: skins.filter((entry) => entry.rarity === name).length,
   };
 });
 
@@ -61,6 +57,4 @@ export const totals = {
   weapons: weapons.length,
   collections: referencedCollections.size,
   knives: skins.filter((skin) => skin.category === 'Knives').length,
-  stattrak: skins.filter((skin) => skin.stattrak).length,
-  souvenir: skins.filter((skin) => skin.souvenir).length,
 };

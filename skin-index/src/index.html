@@ -23,6 +23,24 @@
           </span>
         </a>
         <div class="topbar-meta">
+          <div class="view-switch" role="group" aria-label="Browse mode">
+            <button
+              type="button"
+              class="view-switch__btn is-active"
+              data-view="skins"
+              aria-pressed="true"
+            >
+              Skins
+            </button>
+            <button
+              type="button"
+              class="view-switch__btn"
+              data-view="cases"
+              aria-pressed="false"
+            >
+              Cases
+            </button>
+          </div>
           <span class="topbar-dataset">DATASET · BYMYKEL CSGO-API</span>
           <span class="topbar-rule" aria-hidden="true"></span>
           <span class="topbar-note">FAN-MADE REFERENCE</span>
@@ -50,7 +68,7 @@
         ></button>
 
         <main class="main">
-          <section class="archive-head" aria-labelledby="archiveTitle">
+          <section id="skinsHead" class="archive-head" aria-labelledby="archiveTitle">
             <div class="archive-title-wrap">
               <p class="archive-kicker">WEAPON FINISH ARCHIVE / COMPLETE INDEX</p>
               <h1 id="archiveTitle" class="archive-title">
@@ -82,7 +100,7 @@
             </dl>
           </section>
 
-          <div class="results-bar">
+          <div id="skinsBar" class="results-bar">
             <p class="results-count" aria-live="polite">
               <strong id="resultCount">—</strong>
               <span>of <span data-total>—</span> finishes</span>
@@ -91,6 +109,65 @@
           </div>
 
           <div id="grid" class="grid-scroll" aria-label="Skin results"></div>
+
+          <section id="casesView" class="cases-view" hidden aria-labelledby="casesTitle">
+            <header class="archive-head">
+              <div class="archive-title-wrap">
+                <p class="archive-kicker">CONTAINER ARCHIVE / WEAPON CASES</p>
+                <h1 id="casesTitle" class="archive-title">
+                  CASE <span class="archive-title-outline">INDEX</span>
+                </h1>
+                <p class="archive-lede">
+                  Every weapon case in the game, with its full contents and the
+                  real drop odds. Openings are <strong>simulated</strong> — no
+                  money, purchases, real items or trades.
+                </p>
+              </div>
+              <dl class="stat-strip" aria-label="Case totals">
+                <div class="stat">
+                  <dt>Cases</dt>
+                  <dd data-case-stat="cases">—</dd>
+                </div>
+                <div class="stat">
+                  <dt>Contents</dt>
+                  <dd data-case-stat="items">—</dd>
+                </div>
+                <div class="stat">
+                  <dt>Oldest</dt>
+                  <dd data-case-stat="oldest">—</dd>
+                </div>
+                <div class="stat">
+                  <dt>Newest</dt>
+                  <dd data-case-stat="newest">—</dd>
+                </div>
+              </dl>
+            </header>
+
+            <div class="results-bar">
+              <div class="case-search-box">
+                <span class="search-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m16.5 16.5 4.5 4.5"></path>
+                  </svg>
+                </span>
+                <input
+                  id="case-search"
+                  class="case-search-input"
+                  type="search"
+                  placeholder="Search cases…"
+                  aria-label="Search weapon cases by name"
+                  autocomplete="off"
+                />
+              </div>
+              <p class="results-count" aria-live="polite">
+                <strong id="caseCount">—</strong>
+                <span>of <span id="caseTotal">—</span> cases</span>
+              </p>
+            </div>
+
+            <div id="caseGrid" class="grid-scroll" aria-label="Weapon cases"></div>
+          </section>
         </main>
       </div>
     </div>

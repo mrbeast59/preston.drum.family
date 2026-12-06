@@ -7,15 +7,6 @@ interface DetailOptions {
   onCollection?: (collection: string) => void;
 }
 
-function formatFloat(value: number): string {
-  return value.toFixed(4);
-}
-
-function floatRange(skin: Skin): string {
-  if (skin.minFloat === null || skin.maxFloat === null) return 'Not applicable';
-  return `${formatFloat(skin.minFloat)} – ${formatFloat(skin.maxFloat)}`;
-}
-
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className?: string,
@@ -25,14 +16,6 @@ function element<K extends keyof HTMLElementTagNameMap>(
   if (className) node.className = className;
   if (typeof text === 'string') node.textContent = text;
   return node;
-}
-
-function addStat(list: HTMLElement, label: string, value: string): void {
-  const item = element('div', 'detail-stat');
-  const term = element('dt', 'detail-stat-label', label);
-  const detail = element('dd', 'detail-stat-value', value);
-  item.append(term, detail);
-  list.append(item);
 }
 
 function addSection(body: HTMLElement, title: string): HTMLElement {
@@ -66,7 +49,6 @@ export function createDetail(
   closeButton.type = 'button';
   closeButton.setAttribute('aria-label', 'Close details');
 
-  const layout = element('div', 'detail-layout');
   const media = element('div', 'detail-media');
   const image = element('img', 'detail-image');
   image.loading = 'eager';
@@ -79,8 +61,7 @@ export function createDetail(
   const body = element('div', 'detail-body');
 
   media.append(image, fallback);
-  layout.append(media, body);
-  dialog.append(closeButton, layout);
+  dialog.append(closeButton, media, body);
   overlay.append(dialog);
   root.append(overlay);
 
@@ -125,14 +106,7 @@ export function createDetail(
     subline.append(rarity);
     if (flags.childElementCount > 0) subline.append(flags);
 
-    const stats = element('dl', 'detail-stats');
-    addStat(stats, 'Float range', floatRange(skin));
-    addStat(stats, 'Finish', skin.finish);
-    addStat(stats, 'Weapon', skin.weapon);
-    addStat(stats, 'Category', skin.category);
-    addStat(stats, 'Collections', String(skin.collections.length));
-
-    body.append(eyebrow, title, subline, stats);
+    body.append(eyebrow, title, subline);
 
     const floatSection = addSection(body, 'Float window');
     floatSection.append(createFloatBar(skin));

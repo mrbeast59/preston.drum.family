@@ -102,7 +102,7 @@ function sortResults(rows: Skin[], sort: SortKey): Skin[] {
   return sorted;
 }
 
-type Facet = 'category' | 'weapons' | 'rarities' | 'collections' | 'wears' | null;
+type Facet = 'category' | 'weapons' | 'rarities' | 'collections' | null;
 
 export function createFilterStore(skins: readonly Skin[]): FilterStore {
   const allSkins = [...skins];
@@ -123,7 +123,6 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
     weapons: {},
     rarities: {},
     collections: {},
-    wears: {},
   };
 
   function matches(skin: Skin, skip: Facet): boolean {
@@ -145,7 +144,7 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
     ) {
       return false;
     }
-    if (skip !== 'wears' && state.wear && !skin.wears.includes(state.wear)) {
+    if (state.wear && !skin.wears.includes(state.wear)) {
       return false;
     }
     if (state.stattrak && !skin.stattrak) return false;
@@ -164,7 +163,6 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
       weapons: {},
       rarities: {},
       collections: {},
-      wears: {},
     };
 
     for (const skin of allSkins) {
@@ -181,11 +179,6 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
       if (matches(skin, 'collections')) {
         for (const collection of skin.collections) {
           next.collections[collection] = (next.collections[collection] ?? 0) + 1;
-        }
-      }
-      if (matches(skin, 'wears')) {
-        for (const wear of skin.wears) {
-          next.wears[wear] = (next.wears[wear] ?? 0) + 1;
         }
       }
     }
@@ -205,6 +198,8 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
     if (state.souvenir) params.set('sv', '1');
     if (state.wear) params.set('wear', state.wear);
     if (state.sort !== DEFAULT_SORT) params.set('sort', state.sort);
+    // The cases view owns this param; filtering skins must not drop it.
+    if (url.searchParams.get('view') === 'cases') params.set('view', 'cases');
     const search = params.toString();
     window.history.replaceState(
       null,

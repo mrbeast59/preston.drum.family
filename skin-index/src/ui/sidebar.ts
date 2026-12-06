@@ -157,7 +157,7 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
       const option = makeOption(
         weapon.name,
         weapon.name,
-        initialCounts.weapons[weapon.name] ?? weapon.count,
+        initialCounts.weapons[weapon.name] ?? 0,
       );
       option.input.addEventListener('change', () => store.toggleWeapon(weapon.name));
       groupEl.append(option.labelEl);
@@ -180,7 +180,11 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
     const dot = element('span', 'rarity-dot');
     dot.style.backgroundColor = rarity.color;
     const label = element('span', 'option-label', RARITY_LABELS[rarity.name] ?? rarity.name);
-    const countEl = element('span', 'option-count', String(rarity.count));
+    const countEl = element(
+      'span',
+      'option-count',
+      String(initialCounts.rarities[rarity.name] ?? 0),
+    );
     row.append(input, dot, label, countEl);
     input.addEventListener('change', () => store.toggleRarity(rarity.name));
     raritySection.body.append(row);

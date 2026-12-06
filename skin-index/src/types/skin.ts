@@ -75,10 +75,9 @@ export interface FilterCounts {
   weapons: Record<string, number>;
   rarities: Record<string, number>;
   collections: Record<string, number>;
-  wears: Record<string, number>;
 }
 
-export type StoreReason = 'init' | 'query' | 'filters' | 'sort' | 'reset' | 'url';
+export type StoreReason = 'init' | 'query' | 'filters' | 'sort' | 'reset';
 
 export interface StoreChange {
   state: FilterState;
@@ -102,11 +101,6 @@ export interface FilterStore {
   setFlag(flag: 'stattrak' | 'souvenir', on: boolean): void;
   clear(): void;
   subscribe(listener: (change: StoreChange) => void): () => void;
-}
-
-export interface GridHandle {
-  refresh(): void;
-  scrollToTop(): void;
 }
 
 export interface DetailHandle {
