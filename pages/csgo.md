@@ -157,6 +157,14 @@ permalink: /csgo/
     line-height: 1;
     text-shadow: 0 2px 8px rgba(0, 0, 0, .5);
   }
+  #rankHud {
+    display: block;
+    margin-top: 3px;
+    color: var(--t);
+    font: 700 7px/1.2 var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
   .round-clock.urgent b { color: var(--danger); }
 
   #killfeed {
@@ -287,6 +295,15 @@ permalink: /csgo/
   }
   .vital b { display: block; margin-top: 1px; font-size: 24px; font-weight: 800; line-height: 1; }
   .vital.low b { color: var(--danger); }
+  .vital { position: relative; }
+  .helmet-badge {
+    position: absolute;
+    right: 7px;
+    top: 6px;
+    color: #9fc6df;
+    font: 800 7px/1 var(--mono);
+    letter-spacing: .1em;
+  }
 
   #money {
     position: absolute;
@@ -335,6 +352,15 @@ permalink: /csgo/
   #reserve { color: #9b9486; font-size: 15px; font-weight: 700; }
   #ammoBox.low #ammo { color: var(--danger); }
   #ammoBox.reloading #ammo { color: var(--t); }
+  #grenadeHud {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-top: 4px;
+    color: #c9b27f;
+    font: 800 8px/1.2 var(--mono);
+    letter-spacing: .12em;
+  }
 
   #radarWrap {
     position: absolute;
@@ -751,6 +777,26 @@ permalink: /csgo/
     font-size: 14px;
     line-height: 1.6;
   }
+  .rank-card {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 10px;
+    margin: 16px auto 0;
+    padding: 8px 13px;
+    color: #d9d2c4;
+    background: rgba(240, 160, 60, .07);
+    border: 1px solid rgba(240, 160, 60, .22);
+    border-left: 2px solid var(--t);
+    border-radius: 5px;
+    text-align: left;
+  }
+  .rank-kicker { color: var(--dim); font: 800 8px/1.3 var(--mono); letter-spacing: .2em; }
+  .rank-card b { color: var(--t); font: 800 11px/1.3 var(--mono); letter-spacing: .06em; }
+  .rank-card em { color: #d8d1c3; font: 700 10px/1.3 var(--mono); font-style: normal; }
+  .rank-card small { color: #778077; font: 600 8px/1.3 var(--mono); letter-spacing: .08em; }
+  .rank-policy { max-width: 560px; margin: 8px auto 0; color: #7f8880; font-size: 9px; line-height: 1.6; }
   .diff-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -826,7 +872,7 @@ permalink: /csgo/
   .fan-note { margin: 14px 0 0; color: #5f665f; font-size: 9px; line-height: 1.5; }
 
   /* ---------------------------------------------------------- BUY PHASE --- */
-  .buy-card { width: min(660px, 100%); }
+  .buy-card { width: min(880px, 100%); max-height: calc(100vh - 32px); }
   .buy-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; text-align: left; }
   .buy-head h2, .panel-card h2 { margin: 6px 0 0; font-size: clamp(28px, 4vw, 38px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
   .buy-meta { flex: none; text-align: right; }
@@ -848,20 +894,45 @@ permalink: /csgo/
     border-radius: 3px;
     font: 700 12px/1.4 var(--mono);
   }
+  .buy-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 16px;
+  }
+  .buy-tab {
+    min-height: 28px;
+    padding: 6px 10px;
+    color: #9aa39a;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+    font: 800 8px/1 var(--mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .buy-tab:hover, .buy-tab:focus-visible { color: #fff; border-color: rgba(240, 160, 60, .55); outline: none; }
+  .buy-tab[aria-selected="true"] { color: #1a1207; background: var(--t); border-color: var(--t); }
   .buy-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 9px;
-    margin-top: 20px;
+    gap: 8px;
+    margin-top: 10px;
+    padding-right: 4px;
+    max-height: min(46vh, 440px);
+    overflow-y: auto;
     text-align: left;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(240, 160, 60, .4) transparent;
   }
   .buy-item {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 3px;
-    min-height: 108px;
-    padding: 14px 14px 42px;
+    min-height: 86px;
+    padding: 10px 12px 34px;
     color: #ece6d9;
     background: rgba(255, 255, 255, .045);
     border: 1px solid var(--line);
@@ -872,9 +943,9 @@ permalink: /csgo/
   }
   .buy-item:hover, .buy-item:focus-visible { border-color: rgba(240, 160, 60, .6); background: rgba(240, 160, 60, .08); transform: translateY(-2px); outline: none; }
   .buy-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .bi-name { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
-  .bi-sub { color: #8e968f; font: 600 9px/1.4 var(--mono); letter-spacing: .04em; }
-  .bi-price { margin-top: auto; color: var(--good); font: 800 13px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  .bi-name { font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+  .bi-sub { color: #8e968f; font: 600 8.5px/1.4 var(--mono); letter-spacing: .04em; }
+  .bi-price { margin-top: auto; color: var(--good); font: 800 11px/1 var(--mono); font-variant-numeric: tabular-nums; }
   .buy-item.owned { border-color: rgba(127, 191, 77, .45); background: rgba(127, 191, 77, .07); cursor: default; }
   .buy-item.owned::after {
     content: "OWNED";
@@ -923,6 +994,7 @@ permalink: /csgo/
   .banner.win #roundResultTitle { color: var(--good); }
   #roundResultSub { margin-top: 4px; color: #a9b1a9; font-size: 11px; letter-spacing: .04em; }
   #roundScore { margin-top: 8px; color: #e8e1d3; font: 700 11px/1 var(--mono); letter-spacing: .14em; }
+  #roundRankNote { margin-top: 7px; color: var(--t); font: 700 8px/1.4 var(--mono); letter-spacing: .1em; }
 
   .death {
     position: fixed;
@@ -945,6 +1017,9 @@ permalink: /csgo/
   #matchOver .panel-card { text-align: center; }
   #matchScore { margin: 10px 0 0; color: #e8e1d3; font: 800 16px/1.2 var(--mono); letter-spacing: .14em; }
   #matchStats { min-height: 18px; margin: 10px 0 0; color: #8e968f; font-size: 11px; line-height: 1.6; }
+  #matchRank { min-height: 18px; margin: 10px 0 0; color: var(--t); font: 800 11px/1.4 var(--mono); letter-spacing: .06em; }
+  #matchRank.win { color: var(--good); }
+  #matchRank.loss { color: var(--danger); }
   .panel-card .primary { margin-top: 20px; }
 
   /* ----------------------------------------------------------- SETTINGS --- */
@@ -1109,6 +1184,9 @@ permalink: /csgo/
     #ammoBox { right: 14px; }
     #money { top: 224px; left: 14px; right: auto; bottom: auto; }
   }
+  @media (min-width: 621px) and (max-width: 980px) {
+    body.hide-radar #money { top: 64px; }
+  }
   @media (max-width: 820px) {
     .loading-screen { grid-template-columns: 1fr; grid-template-rows: 42vh 1fr; }
     .load-art { clip-path: none; background-position: 26% 26%; }
@@ -1128,8 +1206,10 @@ permalink: /csgo/
     .logo { font-size: clamp(54px, 16vw, 88px); }
     .diff-row { grid-template-columns: 1fr; }
     .diff { min-height: 0; padding: 9px 12px; }
-    .buy-grid { grid-template-columns: 1fr; }
-    .buy-item { min-height: 0; padding: 11px 13px 36px; }
+    .buy-tabs { gap: 4px; }
+    .buy-tab { flex: 1 1 auto; }
+    .buy-grid { grid-template-columns: 1fr; max-height: 44vh; }
+    .buy-item { min-height: 0; padding: 10px 12px 32px; }
     .buy-head { flex-direction: column; gap: 8px; }
     .buy-meta { text-align: left; }
     #topbar { top: 8px; gap: 4px; }
@@ -1172,6 +1252,79 @@ permalink: /csgo/
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   }
+
+  /* -------------------------------------------------------- aim range --- */
+  body.range-mode #topbar,
+  body.range-mode #killfeed,
+  body.range-mode #radarWrap,
+  body.range-mode #money,
+  body.range-mode #vitals,
+  body.range-mode #objective,
+  body.range-mode #bombBanner,
+  body.range-mode #plantPrompt,
+  body.range-mode #defusePrompt { display: none !important; }
+  #rangeHud {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 16;
+    width: min(284px, calc(100vw - 24px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding: 14px 16px 12px;
+    background: var(--panel-strong);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .5);
+    font-family: var(--mono);
+  }
+  #rangeHud .range-kicker { margin: 0; color: var(--t); font: 800 8px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+  #rangeHud h2 { margin: 4px 0 10px; font: 800 17px/1.1 var(--sans); letter-spacing: -.01em; }
+  .range-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .range-hide { flex: none; min-height: 24px; padding: 3px 8px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 3px; font: 800 8px/1 var(--mono); letter-spacing: .1em; cursor: pointer; }
+  .range-hide:hover, .range-hide:focus-visible { color: var(--ink); border-color: rgba(255, 255, 255, .4); }
+  #rangeHud.collapsed { width: auto; padding: 9px 12px; }
+  #rangeHud.collapsed #rangeBody { display: none; }
+  #rangeHud.collapsed h2 { margin: 2px 0 0; font-size: 14px; }
+  .range-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-bottom: 10px; padding: 9px 10px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line-soft); border-radius: 4px; }
+  .range-stats span { display: block; color: var(--dim); font: 700 8px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .range-stats b { color: var(--ink); font: 800 14px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+  .range-drill { margin: 0 0 9px; background: rgba(240, 160, 60, .09); border-color: rgba(240, 160, 60, .3); }
+  .range-drill b { color: var(--t); }
+  .range-drill-btn { width: 100%; min-height: 32px; margin: 0 0 2px; color: #13100a; background: var(--t); border: 0; border-radius: 3px; font: 800 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .range-drill-btn:hover, .range-drill-btn:focus-visible { background: #ffc06a; }
+  .range-note.drill-note { margin-top: -2px; color: var(--muted); }
+  #rangeHud.drilling { border-color: rgba(240, 160, 60, .55); }
+  #rangeHud.drilling .range-drill { box-shadow: inset 0 0 0 1px rgba(240, 160, 60, .16); }
+  .range-row { display: grid; grid-template-columns: 50px 1fr auto; align-items: center; gap: 8px; margin: 7px 0; color: var(--muted); font: 700 9px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .range-row input[type="number"] { width: 100%; min-height: 26px; padding: 3px 6px; color: var(--ink); background: rgba(0, 0, 0, .4); border: 1px solid var(--line); border-radius: 3px; font: 700 11px/1 var(--mono); }
+  .range-row input[type="range"] { width: 100%; accent-color: var(--t); }
+  .range-row output { min-width: 40px; color: var(--ink); font: 800 10px/1 var(--mono); text-align: right; }
+  .range-scope { margin: 8px 0 0; padding: 6px 8px; color: #e7ddca; background: rgba(240, 160, 60, .1); border: 1px solid rgba(240, 160, 60, .28); border-radius: 3px; font: 700 9px/1.3 var(--mono); letter-spacing: .05em; text-align: center; text-transform: uppercase; }
+  body.range-scoped .range-scope { color: #13100a; background: var(--t); }
+  .range-actions { display: flex; gap: 6px; margin-top: 9px; }
+  .range-actions button { flex: 1; min-height: 30px; padding: 5px 8px; font: 800 8px/1 var(--mono); letter-spacing: .08em; }
+  .range-note { margin: 9px 0 0; color: var(--dim); font: 500 8.5px/1.5 var(--mono); }
+  .range-note kbd { font-size: 8px; }
+  #scopeOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 0 30vh, rgba(3, 4, 4, .45) 30.4vh, rgba(2, 3, 3, .97) 54vh);
+  }
+  #scopeOverlay::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 60vh;
+    height: 60vh;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, .8);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  }
 </style>
 
 <canvas id="game" aria-label="CSGO game view"></canvas>
@@ -1180,7 +1333,7 @@ permalink: /csgo/
   <div id="damage"></div>
   <div id="topbar">
     <div class="team team-t"><span class="team-tag">T</span><b id="scoreT">0</b></div>
-    <div class="round-clock"><span id="roundLabel">ROUND 1</span><b id="timer">1:30</b></div>
+    <div class="round-clock"><span id="roundLabel">ROUND 1</span><b id="timer">1:30</b><small id="rankHud">GN2 · 1000</small></div>
     <div class="team team-ct"><b id="scoreCT">0</b><span class="team-tag">CT</span></div>
   </div>
   <div id="killfeed"></div>
@@ -1188,12 +1341,13 @@ permalink: /csgo/
   <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
   <div id="vitals">
     <div class="vital"><span class="vital-label">HP</span><b id="health">100</b></div>
-    <div class="vital"><span class="vital-label">ARMOR</span><b id="armor">0</b></div>
+    <div class="vital"><span class="vital-label">ARMOR</span><b id="armor">0</b><span id="helmetBadge" class="helmet-badge" hidden>HELMET</span></div>
   </div>
   <div id="money"><span class="vital-label">$</span><b id="moneyValue">4000</b></div>
   <div id="ammoBox">
     <span id="weaponName">USP-S</span>
     <div class="ammo-line"><b id="ammo">12</b><span class="ammo-sep">/</span><span id="reserve">36</span></div>
+    <div id="grenadeHud" hidden></div>
   </div>
   <div id="radarWrap"><canvas id="radar" width="360" height="360" aria-label="Tactical radar"></canvas><span id="radarLabel">DUST</span></div>
   <div id="objective">Plant the bomb at A or B</div>
@@ -1204,6 +1358,42 @@ permalink: /csgo/
   <div id="lockHint" hidden>CLICK TO CAPTURE MOUSE</div>
   <div id="fps">60 FPS</div>
 </div>
+
+<div id="scopeOverlay" hidden aria-hidden="true"></div>
+
+<section id="rangeHud" hidden aria-label="Aim and sensitivity range">
+  <div class="range-head">
+    <div>
+      <p class="range-kicker">Sensitivity range</p>
+      <h2>Tune your aim</h2>
+    </div>
+    <button id="rangeHide" class="range-hide" type="button" aria-expanded="true" aria-controls="rangeBody">HIDE</button>
+  </div>
+  <div id="rangeBody">
+  <div class="range-stats">
+    <div><span>eDPI</span><b id="rangeEdpi">800</b></div>
+    <div><span>Scoped eDPI</span><b id="rangeScopedEdpi">800</b></div>
+    <div><span>Shots</span><b id="rangeShots">0</b></div>
+    <div><span>Hits</span><b id="rangeHits">0</b></div>
+    <div><span>Accuracy</span><b id="rangeAccuracy">0%</b></div>
+    <div><span>Bullseye</span><b id="rangeCenters">0</b></div>
+  </div>
+  <div class="range-stats range-drill">
+    <div><span>Time</span><b id="rangeDrillTime">30.0</b></div>
+    <div><span>Score</span><b id="rangeDrillScore">0</b></div>
+    <div><span>Chain</span><b id="rangeDrillMult">×1.0</b></div>
+    <div><span>Best</span><b id="rangeDrillBest">—</b></div>
+  </div>
+  <button id="rangeDrillBtn" class="range-drill-btn" type="button">START RANGE RUSH · 30S</button>
+  <p class="range-note drill-note">30 seconds · plate 10 · bullseye 25 · chain ×2 · <kbd>G</kbd> starts or stops.</p>
+  <label class="range-row"><span>DPI</span><input id="rangeDpi" type="number" min="100" max="32000" step="50" value="800"></label>
+  <label class="range-row"><span>Sens</span><input id="rangeSens" type="range" min="0.2" max="3" step="0.01" value="1"><output id="rangeSensVal">1.00</output></label>
+  <label class="range-row"><span>Scoped</span><input id="rangeScoped" type="range" min="0.4" max="2" step="0.01" value="1"><output id="rangeScopedVal">1.00×</output></label>
+  <p class="range-scope" id="rangeScopedState">RMB or Q to scope (scoped sens) · [ ] to nudge sens</p>
+  <div class="range-actions"><button id="rangeReset" class="ghost small" type="button">RESET SCORES</button><button id="rangeExit" class="ghost small" type="button">EXIT RANGE</button></div>
+  <p class="range-note">Click the range to capture the mouse. DPI is set in your mouse software; the field only feeds the eDPI readout. <kbd>Esc</kbd> releases the mouse; <kbd>Esc</kbd> again returns to the menu.</p>
+  </div>
+</section>
 
 <section id="loadingScreen" class="loading-screen" aria-label="Loading CSGO">
   <div class="load-art">
@@ -1231,6 +1421,13 @@ permalink: /csgo/
     <p class="kicker">Dust Protocol · Browser Tactical FPS</p>
     <h1 class="logo">CSGO</h1>
     <p class="tagline">One operative, three sites, one bomb. Buy your kit, take the compound, and hold the site until it blows.</p>
+    <div class="rank-card" aria-live="polite">
+      <span class="rank-kicker">RANKED</span>
+      <b id="rankName">Gold Nova II</b>
+      <em id="rankElo">1000 ELO</em>
+      <small id="rankRecord">0W · 0L · 0 MATCHES</small>
+    </div>
+    <p class="rank-policy">Leaving an active ranked match — reload, close, navigation, Restart, or the range — counts as a loss.</p>
     <div class="diff-row" role="group" aria-label="Difficulty">
       <button type="button" class="diff" data-difficulty="casual" aria-pressed="true"><b>CASUAL</b><span>Slow reactions, forgiving aim</span></button>
       <button type="button" class="diff" data-difficulty="competitive" aria-pressed="false"><b>COMPETITIVE</b><span>Standard bot skill</span></button>
@@ -1238,9 +1435,10 @@ permalink: /csgo/
     </div>
     <div class="start-actions">
       <button id="startBtn" class="primary" type="button">DEPLOY</button>
+      <button id="practiceBtnMenu" class="ghost" type="button">AIM RANGE</button>
       <button id="settingsBtnStart" class="ghost" type="button">SETTINGS</button>
     </div>
-    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>E</kbd> plant · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
+    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>G</kbd> grenade · <kbd>E</kbd> plant · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
     <p class="fan-note">A fan-made browser shooter inspired by Counter-Strike. Not affiliated with Valve.</p>
   </div>
 </section>
@@ -1249,12 +1447,9 @@ permalink: /csgo/
   <a class="all-games" href="{{ '/games/' | relative_url }}">← All games</a>
   <div class="buy-card">
     <div class="buy-head"><div><p class="kicker">Buy phase</p><h2>Kit up</h2></div><div class="buy-meta"><span>BANK</span><b id="buyMoney">$4000</b><span id="buyTimer">20</span></div></div>
-    <div class="buy-grid">
-      <button type="button" class="buy-item" data-buy="rifle" data-price="2700"><span class="bi-name">AK-47</span><span class="bi-sub">Rifle · Solar Strike · 30 rounds</span><span class="bi-price">$2700</span></button>
-      <button type="button" class="buy-item" data-buy="armor" data-price="650"><span class="bi-name">Kevlar</span><span class="bi-sub">Armor · 100</span><span class="bi-price">$650</span></button>
-      <button type="button" class="buy-item" data-buy="ammo" data-price="100"><span class="bi-name">Ammo</span><span class="bi-sub">Refill reserve</span><span class="bi-price">$100</span></button>
-    </div>
-    <p id="buyNote">Pick a loadout. Your rifle and armor are lost if you die.</p>
+    <div class="buy-tabs" id="buyTabs" role="tablist" aria-label="Buy categories"></div>
+    <div class="buy-grid" id="buyGrid"></div>
+    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades. Your primary, armor, helmet and grenades are lost if you die.</p>
     <button id="buyDeploy" class="primary" type="button">START ROUND</button>
   </div>
 </section>
@@ -1267,7 +1462,7 @@ permalink: /csgo/
     <div class="slider-row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step="0.05" value="0.7"><output id="volVal">70%</output></div>
     <div class="pause-actions"><button id="resumeBtn" class="primary" type="button">RESUME</button><button id="restartBtn" class="ghost" type="button">RESTART MATCH</button></div>
     <button id="settingsBtn" class="ghost pause-settings" type="button">ALL SETTINGS</button>
-    <p class="pause-note">Esc releases the mouse. Resume recaptures it.</p>
+    <p class="pause-note">Esc releases the mouse. Resume recaptures it. Restart or leaving the page during a ranked match counts as a loss.</p>
   </div>
 </section>
 
@@ -1298,7 +1493,7 @@ permalink: /csgo/
           <div class="setting-row"><div class="setting-label">Refresh rate</div><div class="setting-control"><span id="refreshInfo" class="setting-value">Browser managed</span></div></div>
           <div class="setting-row"><div class="setting-label">Aspect ratio<small>4:3 renders at 4:3 and stretches to fill the window.</small></div><div class="setting-control"><select id="aspectSelect"><option value="native">Native (window)</option><option value="stretched43">4:3 stretched</option></select></div></div>
           <div class="setting-row"><div class="setting-label">Render scale<small>Lower values can improve performance.</small></div><div class="setting-control"><select id="renderScaleSelect"><option value="1">100%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option></select></div></div>
-          <div class="setting-row"><div class="setting-label">Graphics quality<small>High keeps more distance visible; low fades the far scene sooner.</small></div><div class="setting-control"><select id="graphicsSelect"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div></div>
+          <div class="setting-row"><div class="setting-label">Draw distance<small>High keeps more distance visible; low fades the far scene sooner and may help performance.</small></div><div class="setting-control"><select id="graphicsSelect"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div></div>
           <div class="setting-row"><div class="setting-label">Brightness</div><div class="setting-control"><input id="brightness" type="range" min="70" max="130" step="1" value="100"><output id="brightnessVal">100%</output></div></div>
           <p class="settings-note">Fullscreen uses the browser API where allowed; if the browser blocks it, the page switches to in-page fullscreen with an Exit control. The browser cannot set the monitor refresh rate or true resolution; render scale changes the internal 3D buffer and the HUD stays at native resolution.</p>
         </section>
@@ -1306,8 +1501,11 @@ permalink: /csgo/
           <div class="setting-row"><div class="setting-label">Mouse DPI<small>Reference only — set DPI in your mouse software. Used for the eDPI readout.</small></div><div class="setting-control"><input id="dpi" type="number" min="100" max="32000" step="50" value="800"></div></div>
           <div class="setting-row"><div class="setting-label">Sensitivity</div><div class="setting-control"><input id="settingsSens" type="range" min="0.2" max="3" step="0.01" value="1"><output id="settingsSensVal">1.00</output></div></div>
           <div class="setting-row"><div class="setting-label">eDPI<small>DPI × in-game sensitivity.</small></div><div class="setting-control"><output id="edpi" class="setting-value">800</output></div></div>
+          <div class="setting-row"><div class="setting-label">Scoped sensitivity<small>Turn multiplier while a scoped weapon is zoomed. 1.00 matches your hip-fire speed.</small></div><div class="setting-control"><input id="scopedSens" type="range" min="0.4" max="2" step="0.01" value="1"><output id="scopedSensVal">1.00×</output></div></div>
+          <div class="setting-row"><div class="setting-label">Scoped eDPI<small>eDPI × scoped sensitivity.</small></div><div class="setting-control"><output id="scopedEdpi" class="setting-value">800</output></div></div>
+          <div class="setting-row"><div class="setting-label">Practice range<small>Static and strafing plates. Tune DPI, sensitivity and scoped sensitivity live. Opening it during a ranked match forfeits that match.</small></div><div class="setting-control"><button id="practiceBtnSettings" class="ghost small" type="button">OPEN RANGE</button></div></div>
           <div class="setting-row"><div class="setting-label">Invert Y<small>Flip vertical mouse look.</small></div><div class="setting-control"><label class="check"><input id="invertY" type="checkbox"> Enabled</label></div></div>
-          <p class="settings-note">The browser cannot read your mouse software or configure DPI. Sensitivity applies live; eDPI is a comparison aid. This build has no scoped rifle, so there is no separate scoped sensitivity.</p>
+          <p class="settings-note">The browser cannot read your mouse software or configure DPI. Sensitivity applies live; eDPI is a comparison aid. Scoped sensitivity applies to scoped weapons in both the range and the match.</p>
         </section>
         <section class="settings-pane" data-settings-pane="controls" hidden>
           <div class="settings-subhead">Keybindings</div>
@@ -1357,13 +1555,13 @@ permalink: /csgo/
   <button id="fullscreenFallbackExit" class="ghost small" type="button">EXIT FULLSCREEN</button>
 </div>
 
-<section id="roundBanner" class="banner" hidden><p id="roundResultTitle">ROUND WON</p><p id="roundResultSub">Site secured</p><p id="roundScore">T 1 — 0 CT</p></section>
+<section id="roundBanner" class="banner" hidden><p id="roundResultTitle">ROUND WON</p><p id="roundResultSub">Site secured</p><p id="roundScore">T 1 — 0 CT</p><p id="roundRankNote"></p></section>
 
 <section id="deathScreen" class="death" hidden><p>ELIMINATED</p><span>Spectating · the round continues</span></section>
 
 <section id="matchOver" class="screen" hidden>
   <a class="all-games" href="{{ '/games/' | relative_url }}">← All games</a>
-  <div class="panel-card"><p class="kicker">Match complete</p><h2 id="matchTitle">Victory</h2><p id="matchScore">T 5 — 3 CT</p><p id="matchStats"></p><button id="playAgainBtn" class="primary" type="button">PLAY AGAIN</button></div>
+  <div class="panel-card"><p class="kicker">Match complete</p><h2 id="matchTitle">Victory</h2><p id="matchScore">T 5 — 3 CT</p><p id="matchStats"></p><p id="matchRank"></p><button id="playAgainBtn" class="primary" type="button">PLAY AGAIN</button></div>
 </section>
 
 <div id="errorBox" hidden><b>CSGO could not start</b><span id="errorText">The 3D engine failed to load.</span></div>

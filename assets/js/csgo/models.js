@@ -312,7 +312,7 @@ function weaponSkinTexture(THREE, type) {
 }
 
 export function createWeaponModel(THREE, kind) {
-  const type = kind === 'pistol' ? 'pistol' : 'rifle';
+  const type = ['pistol', 'smg', 'rifle', 'sniper', 'shotgun', 'lmg'].includes(kind) ? kind : 'rifle';
   const group = new THREE.Group();
   group.name = 'viewmodel-' + type;
 
@@ -320,19 +320,21 @@ export function createWeaponModel(THREE, kind) {
   const matPolymer = standard(THREE, 0x2b3036, 0.78, 0.04);
   const matGlove = standard(THREE, 0x4f565e, 0.85, 0.02);
   const matGold = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.34, metalness: 0.22, emissive: 0x2a1a04, emissiveIntensity: 0.25 });
-  const matSkin = new THREE.MeshStandardMaterial({ map: weaponSkinTexture(THREE, type), roughness: 0.55, metalness: 0.1 });
+  const matSkin = new THREE.MeshStandardMaterial({ map: weaponSkinTexture(THREE, type === 'pistol' ? 'pistol' : 'rifle'), roughness: 0.55, metalness: 0.1 });
   const matGoldSkin = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.4, metalness: 0.15 });
+  const tube = (radius, length, material, x, y, z) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 8), material);
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.set(x, y, z);
+    return mesh;
+  };
 
   if (type === 'rifle') {
     const receiver = box(THREE, 0.08, 0.1, 0.3, matSkin, 0, 0, -0.04);
     const handguard = box(THREE, 0.065, 0.075, 0.2, matSkin, 0, 0.005, -0.24);
     const rail = box(THREE, 0.05, 0.018, 0.26, matMetal, 0, 0.06, -0.16);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.22, 8), matMetal);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(0, 0.018, -0.38);
-    const muzzleRing = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.035, 8), matGold);
-    muzzleRing.rotation.x = Math.PI / 2;
-    muzzleRing.position.set(0, 0.018, -0.46);
+    const barrel = tube(0.017, 0.22, matMetal, 0, 0.018, -0.38);
+    const muzzleRing = tube(0.024, 0.035, matGold, 0, 0.018, -0.46);
     const stock = box(THREE, 0.055, 0.085, 0.16, matSkin, 0, -0.01, 0.17);
     const butt = box(THREE, 0.06, 0.11, 0.03, matPolymer, 0, -0.01, 0.26);
     const grip = box(THREE, 0.05, 0.13, 0.06, matPolymer, 0, -0.1, 0.05);
@@ -348,7 +350,7 @@ export function createWeaponModel(THREE, kind) {
     const hand2 = box(THREE, 0.07, 0.09, 0.1, matGlove, 0, -0.11, 0.06);
     group.add(receiver, handguard, rail, barrel, muzzleRing, stock, butt, grip, magazine,
       magBand, accent, frontSight, rearSight, charging, hand, hand2);
-  } else {
+  } else if (type === 'pistol') {
     const slide = box(THREE, 0.055, 0.07, 0.22, matSkin, 0, 0.03, -0.04);
     const frame = box(THREE, 0.05, 0.045, 0.14, matSkin, 0, -0.035, -0.01);
     const grip = box(THREE, 0.048, 0.13, 0.065, matPolymer, 0, -0.1, 0.04);
@@ -358,18 +360,83 @@ export function createWeaponModel(THREE, kind) {
     const sight = box(THREE, 0.015, 0.018, 0.015, matGold, 0, 0.075, -0.13);
     const hammer = box(THREE, 0.02, 0.025, 0.02, matMetal, 0, 0.055, 0.07);
     const hand = box(THREE, 0.065, 0.085, 0.1, matGlove, 0, -0.1, 0.05);
-    const suppressor = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.17, 10), matMetal);
-    suppressor.rotation.x = Math.PI / 2;
-    suppressor.position.set(0, 0.018, -0.21);
-    const suppBand = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.022, 10), matGold);
-    suppBand.rotation.x = Math.PI / 2;
-    suppBand.position.set(0, 0.018, -0.15);
+    const suppressor = tube(0.032, 0.17, matMetal, 0, 0.018, -0.21);
+    const suppBand = tube(0.036, 0.022, matGold, 0, 0.018, -0.15);
     group.add(slide, frame, grip, trigger, guard, sight, hammer, hand, suppressor, suppBand);
+  } else if (type === 'smg') {
+    const receiver = box(THREE, 0.075, 0.09, 0.26, matSkin, 0, 0, -0.02);
+    const handguard = box(THREE, 0.055, 0.06, 0.13, matSkin, 0, 0.005, -0.19);
+    const rail = box(THREE, 0.04, 0.016, 0.2, matMetal, 0, 0.052, -0.12);
+    const barrel = tube(0.015, 0.14, matMetal, 0, 0.015, -0.29);
+    const muzzleRing = tube(0.021, 0.03, matGold, 0, 0.015, -0.36);
+    const stock = box(THREE, 0.04, 0.06, 0.13, matPolymer, 0, 0.005, 0.17);
+    const grip = box(THREE, 0.045, 0.12, 0.06, matPolymer, 0, -0.1, 0.06);
+    grip.rotation.x = -0.2;
+    const magazine = box(THREE, 0.038, 0.16, 0.06, matMetal, 0, -0.11, -0.03);
+    magazine.rotation.x = 0.16;
+    const magBand = box(THREE, 0.042, 0.02, 0.065, matGold, 0, -0.05, -0.03);
+    const sight = box(THREE, 0.016, 0.04, 0.016, matMetal, 0, 0.08, -0.18);
+    const hand = box(THREE, 0.06, 0.07, 0.1, matGlove, 0, -0.1, -0.15);
+    const hand2 = box(THREE, 0.06, 0.08, 0.09, matGlove, 0, -0.1, 0.06);
+    group.add(receiver, handguard, rail, barrel, muzzleRing, stock, grip, magazine, magBand, sight, hand, hand2);
+  } else if (type === 'sniper') {
+    const receiver = box(THREE, 0.08, 0.095, 0.4, matSkin, 0, 0, -0.04);
+    const barrel = tube(0.014, 0.42, matMetal, 0, 0.018, -0.44);
+    const shroud = box(THREE, 0.05, 0.05, 0.24, matSkin, 0, 0.018, -0.36);
+    const muzzleRing = tube(0.02, 0.035, matGold, 0, 0.018, -0.66);
+    const stock = box(THREE, 0.055, 0.1, 0.26, matSkin, 0, -0.005, 0.2);
+    const cheek = box(THREE, 0.06, 0.035, 0.14, matPolymer, 0, 0.06, 0.15);
+    const butt = box(THREE, 0.06, 0.12, 0.03, matPolymer, 0, -0.005, 0.34);
+    const grip = box(THREE, 0.045, 0.12, 0.06, matPolymer, 0, -0.1, 0.05);
+    grip.rotation.x = -0.22;
+    const magazine = box(THREE, 0.04, 0.13, 0.08, matMetal, 0, -0.1, -0.1);
+    magazine.rotation.x = 0.12;
+    const scopeBody = tube(0.042, 0.2, matMetal, 0, 0.115, -0.04);
+    const scopeFront = tube(0.052, 0.03, matGold, 0, 0.115, -0.14);
+    const scopeBack = tube(0.048, 0.03, matMetal, 0, 0.115, 0.07);
+    const bolt = box(THREE, 0.07, 0.015, 0.015, matMetal, 0.065, 0.045, 0.03);
+    const hand = box(THREE, 0.06, 0.08, 0.1, matGlove, 0, -0.1, -0.22);
+    const hand2 = box(THREE, 0.06, 0.09, 0.09, matGlove, 0, -0.1, 0.06);
+    group.add(receiver, barrel, shroud, muzzleRing, stock, cheek, butt, grip, magazine,
+      scopeBody, scopeFront, scopeBack, bolt, hand, hand2);
+  } else if (type === 'shotgun') {
+    const receiver = box(THREE, 0.08, 0.1, 0.28, matSkin, 0, 0, 0);
+    const barrel = tube(0.025, 0.42, matMetal, 0, 0.03, -0.4);
+    const heatShield = box(THREE, 0.065, 0.05, 0.2, matSkin, 0, 0.03, -0.28);
+    const pump = box(THREE, 0.065, 0.055, 0.17, matPolymer, 0, -0.02, -0.3);
+    const stock = box(THREE, 0.055, 0.1, 0.24, matSkin, 0, -0.01, 0.2);
+    const butt = box(THREE, 0.06, 0.12, 0.03, matPolymer, 0, -0.01, 0.33);
+    const grip = box(THREE, 0.045, 0.1, 0.06, matPolymer, 0, -0.08, 0.1);
+    grip.rotation.x = -0.2;
+    const sight = box(THREE, 0.016, 0.035, 0.016, matGold, 0, 0.08, -0.12);
+    const hand = box(THREE, 0.065, 0.08, 0.11, matGlove, 0, -0.07, -0.2);
+    const hand2 = box(THREE, 0.06, 0.09, 0.1, matGlove, 0, -0.09, 0.06);
+    group.add(receiver, barrel, heatShield, pump, stock, butt, grip, sight, hand, hand2);
+  } else {
+    const receiver = box(THREE, 0.1, 0.11, 0.4, matSkin, 0, 0, -0.02);
+    const barrel = tube(0.022, 0.36, matMetal, 0, 0.02, -0.4);
+    const shroud = box(THREE, 0.08, 0.08, 0.2, matSkin, 0, 0.02, -0.3);
+    const muzzleRing = tube(0.028, 0.04, matGold, 0, 0.02, -0.59);
+    const stock = box(THREE, 0.06, 0.1, 0.24, matSkin, 0, 0, 0.25);
+    const butt = box(THREE, 0.07, 0.13, 0.04, matPolymer, 0, 0, 0.39);
+    const grip = box(THREE, 0.05, 0.12, 0.07, matPolymer, 0, -0.1, 0.08);
+    grip.rotation.x = -0.2;
+    const boxMag = box(THREE, 0.11, 0.16, 0.13, matMetal, 0, -0.13, -0.08);
+    const magBand = box(THREE, 0.115, 0.02, 0.135, matGold, 0, -0.07, -0.08);
+    const rail = box(THREE, 0.05, 0.018, 0.24, matMetal, 0, 0.065, -0.16);
+    const bipodL = box(THREE, 0.015, 0.16, 0.015, matMetal, -0.05, -0.07, -0.3);
+    bipodL.rotation.z = 0.3;
+    const bipodR = box(THREE, 0.015, 0.16, 0.015, matMetal, 0.05, -0.07, -0.3);
+    bipodR.rotation.z = -0.3;
+    const hand = box(THREE, 0.07, 0.08, 0.11, matGlove, 0, -0.1, -0.18);
+    const hand2 = box(THREE, 0.07, 0.09, 0.1, matGlove, 0, -0.1, 0.08);
+    group.add(receiver, barrel, shroud, muzzleRing, stock, butt, grip, boxMag, magBand, rail, bipodL, bipodR, hand, hand2);
   }
 
   const muzzle = new THREE.Object3D();
   muzzle.name = 'muzzle';
-  muzzle.position.set(0, type === 'rifle' ? 0.018 : 0.03, type === 'rifle' ? -0.49 : -0.3);
+  const muzzleZ = { pistol: -0.3, smg: -0.38, rifle: -0.49, sniper: -0.72, shotgun: -0.66, lmg: -0.63 }[type];
+  muzzle.position.set(0, type === 'pistol' ? 0.03 : 0.018, muzzleZ);
   group.add(muzzle);
 
   group.userData.kind = type;

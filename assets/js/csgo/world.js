@@ -1,10 +1,10 @@
 // CSGO - Dust Protocol map, collision, ray tests and bot navigation.
 // Dependency-free ES module: Three.js is passed in by the caller.
 
-const MIN_X = -24;
-const MIN_Z = -22;
-const COLS = 48;
-const ROWS = 40;
+const MIN_X = -32;
+const MIN_Z = -28;
+const COLS = 64;
+const ROWS = 52;
 const WALL_H = 4.8;
 const CELL = 1;
 
@@ -205,18 +205,24 @@ export function createWorld(THREE) {
     }
   }
 
-  carve(-8, 8, 8, 17);        // T spawn courtyard
-  carve(-4, -2, 4, 8);        // mid corridor
-  carve(-9, -12, 9, -2);      // mid plaza
-  carve(9, -18, 17, 8);       // long A
-  carve(8, 8, 16, 12);        // T to long
-  carve(8, -20, 21, -12);     // A site
-  carve(-16, -18, -9, 8);     // B tunnels
-  carve(-16, 6, -8, 10);      // T to tunnels
-  carve(-21, -20, -8, -12);   // B site
-  carve(-8, -20, 8, -10);     // CT rotate
-  carve(8, -9, 10, -7);       // mid catwalk door
-  carve(-10, -8, -9, -6);     // mid to tunnels door
+  carve(-10, 10, 10, 22);     // T spawn courtyard
+  carve(-4, 2, 4, 12);        // mid corridor
+  carve(-10, -10, 10, 2);     // top mid / catwalk plaza
+  carve(6, -12, 16, -6);      // catwalk to A
+  carve(10, -16, 18, 10);     // A long
+  carve(6, 8, 26, 14);        // T to A long
+  carve(14, -24, 28, -14);    // A site
+  carve(14, -16, 20, -8);     // A ramp / firebox
+  carve(24, -24, 30, -18);    // palace
+  carve(8, -28, 18, -22);     // CT to A
+  carve(-16, -16, -10, 10);   // B apartments
+  carve(-26, 8, -6, 14);      // T to B apartments
+  carve(-28, -24, -14, -14);  // B site
+  carve(-20, -16, -14, -8);   // B short / underpass
+  carve(-18, -28, -8, -22);   // CT to B
+  carve(-10, -28, 10, -20);   // CT spawn
+  carve(-6, -22, 6, -8);      // CT mid / jungle
+  carve(-16, -10, -6, 2);     // B window connector
 
   // --- Merge solid cells into a handful of wall boxes ------------------------
   const used = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
@@ -296,7 +302,7 @@ export function createWorld(THREE) {
     roughness: 1,
     metalness: 0
   });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 110, 1, 1), floorMat);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 144, 1, 1), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, -2);
   floor.name = 'floor';
@@ -317,9 +323,9 @@ export function createWorld(THREE) {
   const dustCount = 260;
   const dustPositions = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
-    dustPositions[i * 3] = (Math.random() - 0.5) * 46;
+    dustPositions[i * 3] = (Math.random() - 0.5) * 62;
     dustPositions[i * 3 + 1] = 0.3 + Math.random() * 4.2;
-    dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 38 - 2;
+    dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 52 - 2;
   }
   dustGeom.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
   const dust = new THREE.Points(dustGeom, new THREE.PointsMaterial({
@@ -410,44 +416,48 @@ export function createWorld(THREE) {
 
   // --- Props ----------------------------------------------------------------
   // Site A
-  crateStack(10.6, -18.4, 1.5, 1.4);
-  crate(18.6, -18.3, 1.7, 1.5);
-  crate(12.6, -13.3, 1.4, 1.3);
-  crate(18.2, -13.6, 1.2, 1.2);
-  barrel(16.8, -19.1);
-  barrel(9.4, -14.1);
+  crateStack(16.5, -21.5, 1.5, 1.4);
+  crate(25.5, -21.6, 1.7, 1.5);
+  crate(22.4, -17.2, 1.4, 1.3);
+  crate(25.4, -15.8, 1.2, 1.2);
+  barrel(21.5, -23.2);
+  barrel(27.2, -17.4);
+  // Palace
+  crate(28.6, -21.4, 1.4, 1.3);
   // Site B
-  crateStack(-10.6, -18.4, 1.5, 1.4);
-  crate(-18.6, -18.3, 1.7, 1.5);
-  crate(-12.6, -13.3, 1.4, 1.3);
-  crate(-18.2, -13.6, 1.2, 1.2);
-  barrel(-16.8, -19.1);
-  barrel(-9.4, -14.1);
-  // Long A
-  crate(13.2, 1.5, 1.4, 1.3);
-  crate(15.1, -5.2, 1.2, 1.2);
-  crate(10.2, -10.6, 1.1, 1.1);
-  barrel(16.2, -13.4);
-  // Tunnels
-  crate(-12.4, 1.6, 1.3, 1.2);
-  crate(-13.6, -4.4, 1.2, 1.2);
-  crate(-10.6, -10.6, 1.1, 1.1);
-  barrel(-15.2, -13.4);
-  // Mid
-  crate(-3.2, -5.6, 1.3, 1.2);
-  crate(3.4, -7.8, 1.3, 1.3);
-  crate(-7.2, -9.4, 1.2, 1.1);
-  crate(6.6, -4.4, 1.2, 1.2);
-  barrel(0.2, -10.4);
-  barrel(-6.4, -3.4);
-  // Spawns and CT
-  crate(4.2, 12.6, 1.3, 1.2);
-  crate(-4.2, 12.6, 1.3, 1.2);
-  barrel(6.4, 15.3);
-  barrel(-6.4, 15.3);
-  truck(0.4, -18.4);
-  crate(5.6, -17.8, 1.2, 1.2);
-  crate(-5.6, -17.8, 1.2, 1.2);
+  crateStack(-16.5, -21.5, 1.5, 1.4);
+  crate(-25.5, -21.6, 1.7, 1.5);
+  crate(-22.4, -17.2, 1.4, 1.3);
+  crate(-25.4, -15.8, 1.2, 1.2);
+  barrel(-21.5, -23.2);
+  barrel(-27.2, -17.4);
+  // A long
+  crate(11.3, 4.5, 1.4, 1.3);
+  crate(15.4, -2.2, 1.2, 1.2);
+  crate(11.0, -12.6, 1.1, 1.1);
+  barrel(16.6, -8.2);
+  // B apartments
+  crate(-14.4, 3.4, 1.3, 1.2);
+  crate(-14.6, -4.6, 1.2, 1.2);
+  crate(-14.6, -9.6, 1.1, 1.1);
+  barrel(-11.4, -10.4);
+  // Mid and catwalk
+  crate(-3.0, 0.2, 1.3, 1.2);
+  crate(3.6, -4.8, 1.3, 1.3);
+  crate(-7.4, -7.4, 1.2, 1.1);
+  crate(4.6, -10.0, 1.2, 1.2);
+  barrel(2.6, -12.6);
+  barrel(-6.4, 0.2);
+  // T spawn
+  crate(4.4, 14.2, 1.3, 1.2);
+  crate(-4.4, 14.2, 1.3, 1.2);
+  barrel(6.6, 16.2);
+  barrel(-6.6, 16.2);
+  truck(-7.6, 19.2);
+  // CT spawn
+  crate(7.6, -26.8, 1.2, 1.2);
+  crate(-7.6, -26.8, 1.2, 1.2);
+  barrel(8.4, -26.4);
 
   // Low cover walls (one cell thick, waist high).
   function lowWall(x, z, w, d, h = 1.15) {
@@ -457,9 +467,9 @@ export function createWorld(THREE) {
     group.add(mesh);
     colliders.push({ minX: x - w / 2, maxX: x + w / 2, minY: 0, maxY: h, minZ: z - d / 2, maxZ: z + d / 2 });
   }
-  lowWall(0, -9.2, 5.4, 0.5);
-  lowWall(9.2, -6.2, 0.5, 2.6);
-  lowWall(-9.6, -4.6, 0.45, 2.4);
+  lowWall(-6.6, -6.8, 4.4, 0.5);
+  lowWall(17.2, -7.2, 0.5, 2.6);
+  lowWall(-6.4, -10.0, 2.4, 0.45);
 
   // --- Set dressing ---------------------------------------------------------
   const creamMat = new THREE.MeshStandardMaterial({ color: 0xf1e5cf, roughness: 0.88 });
@@ -695,17 +705,14 @@ export function createWorld(THREE) {
     group.add(ledge);
   }
 
-  addFacade(14, 2.25, -19.94, 7.2, 4.5, 0, 0);
-  addFacade(-14, 2.25, -19.94, 7.2, 4.5, 0, 1);
-  addFacade(20.94, 2.25, -4, 7.2, 4.5, -Math.PI / 2, 2);
-  addFacade(-20.94, 2.25, -4, 7.2, 4.5, Math.PI / 2, 0);
-  addFacade(0, 2.25, 17.94, 7.2, 4.5, Math.PI, 1);
-  addFacade(7.94, 2.25, 13, 5, 4.3, -Math.PI / 2, 2);
-  addFacade(-7.94, 2.25, 13, 5, 4.3, Math.PI / 2, 0);
-  addFacade(6, 2.15, 8.06, 3.6, 4.2, 0, 1);
-  addFacade(-6, 2.15, 8.06, 3.6, 4.2, 0, 2);
+  addFacade(0, 2.25, 21.94, 7.2, 4.5, Math.PI, 1);
+  addFacade(27.94, 2.25, -16, 3.6, 4.5, -Math.PI / 2, 0);
+  addFacade(-27.94, 2.25, -16, 3.6, 4.5, Math.PI / 2, 1);
+  addFacade(0, 2.25, -27.94, 7.2, 4.5, 0, 2);
+  addFacade(9.94, 2.25, 18, 5, 4.3, -Math.PI / 2, 0);
+  addFacade(-9.94, 2.25, 18, 5, 4.3, Math.PI / 2, 2);
 
-  for (const [doorX, doorZ, doorRy] of [[14, -19.78, 0], [-14, -19.78, 0], [20.78, -4, -Math.PI / 2], [0, 17.78, Math.PI]]) {
+  for (const [doorX, doorZ, doorRy] of [[0, 21.78, Math.PI], [27.78, -16, -Math.PI / 2], [-27.78, -16, Math.PI / 2], [0, -27.78, 0]]) {
     const door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.2, 0.1), darkWoodMat);
     door.position.set(doorX, 1.1, doorZ);
     door.rotation.y = doorRy;
@@ -713,38 +720,37 @@ export function createWorld(THREE) {
   }
 
   function addSiteArch(letter, x, z, direction) {
-    const ry = direction === 'east' ? -Math.PI / 2 : Math.PI / 2;
-    const nx = direction === 'east' ? -1 : 1;
+    const ry = { south: 0, north: Math.PI, east: -Math.PI / 2, west: Math.PI / 2 }[direction] || 0;
+    const arch = new THREE.Group();
     const face = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 5.3), archMats[letter]);
-    face.position.set(x, 2.65, z);
-    face.rotation.y = ry;
-    group.add(face);
-    const archX = x + nx * 0.2;
-    for (const dz of [-2.5, 2.5]) {
+    face.position.set(0, 2.65, 0);
+    arch.add(face);
+    for (const dx of [-2.5, 2.5]) {
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.5, 0.42), creamMat);
-      pillar.position.set(archX, 1.25, z + dz);
-      group.add(pillar);
+      pillar.position.set(dx, 1.25, 0.2);
+      arch.add(pillar);
       const cap = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.58), stoneTrimMat);
-      cap.position.set(archX, 2.52, z + dz);
-      group.add(cap);
+      cap.position.set(dx, 2.52, 0.2);
+      arch.add(cap);
     }
     const torus = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.17, 6, 22, Math.PI), creamMat);
-    torus.position.set(archX, 2.5, z);
-    torus.rotation.y = Math.PI / 2;
-    group.add(torus);
+    torus.position.set(0, 2.5, 0.2);
+    arch.add(torus);
     const key = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.42, 0.52), stoneTrimMat);
-    key.position.set(archX, 5.02, z);
-    group.add(key);
+    key.position.set(0, 5.02, 0.2);
+    arch.add(key);
     const banner = new THREE.Mesh(
       new THREE.PlaneGeometry(1.7, 1.2),
       new THREE.MeshStandardMaterial({ map: bannerTexture(THREE, letter), roughness: 0.92, side: THREE.DoubleSide })
     );
-    banner.position.set(archX + nx * 0.05, 4.18, z);
-    banner.rotation.y = ry;
-    group.add(banner);
+    banner.position.set(0, 4.18, 0.25);
+    arch.add(banner);
+    arch.position.set(x, 0, z);
+    arch.rotation.y = ry;
+    group.add(arch);
   }
-  addSiteArch('A', 20.9, -16, 'east');
-  addSiteArch('B', -20.9, -16, 'west');
+  addSiteArch('A', 21, -23.9, 'south');
+  addSiteArch('B', -21, -23.9, 'south');
 
   function archGate(x, z, span) {
     const gate = new THREE.Group();
@@ -766,8 +772,8 @@ export function createWorld(THREE) {
     gate.position.set(x, 0, z);
     group.add(gate);
   }
-  archGate(0, -1.6, 6.0);
-  archGate(-12, 9.2, 5.4);
+  archGate(0, 10.4, 5.6);
+  archGate(0, 1.4, 6.0);
 
   function palm(x, z, scale = 1, collide = false) {
     const tree = new THREE.Group();
@@ -799,18 +805,18 @@ export function createWorld(THREE) {
       colliders.push({ minX: x - 0.28, maxX: x + 0.28, minY: 0, maxY: 1.1, minZ: z - 0.28, maxZ: z + 0.28 });
     }
   }
-  palm(20.1, -19.2, 1.05, true);
-  palm(-20.1, -19.2, 1.05, true);
-  palm(7.0, 16.2, 0.9, true);
-  palm(-7.0, 16.2, 0.9, true);
-  palm(22.6, -13, 1.2);
-  palm(-22.6, -13, 1.2);
-  palm(22.6, 1, 1.1);
-  palm(-22.6, 1, 1.1);
-  palm(11.5, 19.6, 1.25);
-  palm(-11.5, 19.6, 1.1);
-  palm(0, 20.4, 1.2);
-  palm(26, 8, 1.15);
+  palm(34, -26, 1.15);
+  palm(-34, -26, 1.1);
+  palm(34, 12, 1.05);
+  palm(-34, 12, 1.0);
+  palm(0, 25.4, 1.2);
+  palm(14, 25.4, 1.1);
+  palm(-14, 25.4, 1.0);
+  palm(0, -31.4, 1.15);
+  palm(18, 25.8, 1.15);
+  palm(-34, -2, 1.1);
+  palm(34, -2, 1.05);
+  palm(-18, 25.8, 1.05);
 
   function lamp(x, z) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.2, 6), darkWoodMat);
@@ -823,9 +829,11 @@ export function createWorld(THREE) {
     head.position.set(x + 1.02, 4.12, z);
     group.add(head);
   }
-  lamp(4.1, 8.2);
-  lamp(-11.8, 8.2);
-  lamp(18.1, -9.8);
+  lamp(4.6, 11.4);
+  lamp(-4.6, 11.4);
+  lamp(18.4, -13.6);
+  lamp(-18.4, -13.6);
+  lamp(0, -21.6);
 
   function car(x, z, rot = 0) {
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0x6f8a84, roughness: 0.65, metalness: 0.2 });
@@ -849,7 +857,7 @@ export function createWorld(THREE) {
     }
     colliders.push({ minX: x - 1.0, maxX: x + 1.0, minY: 0, maxY: 1.3, minZ: z - 1.9, maxZ: z + 1.9 });
   }
-  car(5.8, 16.1, 0.1);
+  car(7.8, 18.6, 0.1);
 
   const stripeMat = new THREE.MeshStandardMaterial({ map: stripeTexture(THREE), roughness: 0.95, side: THREE.DoubleSide });
   function awning(x, y, z, w, d, ry) {
@@ -863,11 +871,11 @@ export function createWorld(THREE) {
       group.add(post);
     }
   }
-  awning(14, 3.0, -19.45, 3.3, 1.5, 0);
-  awning(0, 3.0, 17.45, 4.0, 1.4, Math.PI);
+  awning(24, 3.0, -23.45, 3.3, 1.5, 0);
+  awning(-24, 3.0, -23.45, 3.3, 1.5, 0);
 
   const rugMat = new THREE.MeshStandardMaterial({ map: rugTexture(THREE), roughness: 0.95, side: THREE.DoubleSide });
-  for (const site of [{ x: 14, z: -14.1 }, { x: -14, z: -14.1 }]) {
+  for (const site of [{ x: 21, z: -16.2 }, { x: -21, z: -16.2 }]) {
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.6), rugMat);
     rug.rotation.x = -Math.PI / 2;
     rug.position.set(site.x, 0.02, site.z);
@@ -883,12 +891,12 @@ export function createWorld(THREE) {
     bush.scale.y = 1.2;
     group.add(bush);
   }
-  plantPot(17.4, -19.3);
-  plantPot(10.6, -19.3);
-  plantPot(-17.4, -19.3);
-  plantPot(-10.6, -19.3);
-  plantPot(-6.2, 17.2);
-  plantPot(6.2, 17.2);
+  plantPot(16.2, -23.4);
+  plantPot(26, -23.4);
+  plantPot(-16.2, -23.4);
+  plantPot(-26, -23.4);
+  plantPot(-8.8, 11.4);
+  plantPot(8.8, 11.4);
 
   const stall = new THREE.Group();
   for (const [dx, dz] of [[-1.4, -0.9], [1.4, -0.9], [-1.4, 0.9], [1.4, 0.9]]) {
@@ -899,10 +907,10 @@ export function createWorld(THREE) {
   const stallRoof = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.07, 2.2), stripeMat);
   stallRoof.position.y = 2.5;
   stall.add(stallRoof);
-  stall.position.set(-5.4, 0, 15.8);
+  stall.position.set(-7.4, 0, 12.8);
   group.add(stall);
-  crate(-5.4, 15.8, 1.2, 0.95);
-  crate(-6.3, 16.5, 0.9, 0.75);
+  crate(-7.4, 12.8, 1.2, 0.95);
+  crate(-8.2, 13.6, 0.9, 0.75);
 
   function dish(x, y, z) {
     const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.8, 5), darkWoodMat);
@@ -914,8 +922,8 @@ export function createWorld(THREE) {
     face.rotation.y = 0.5;
     group.add(face);
   }
-  dish(19.2, 5.1, -19.4);
-  dish(-18.8, 5.2, 3.6);
+  dish(40, 12.6, 8);
+  dish(-38, 14.6, -6);
 
   for (const [x, z, w, h, d, tone, ry] of [
     [-34, -28, 10, 12, 8, 0xd6c19e, 0.1],
@@ -950,10 +958,10 @@ export function createWorld(THREE) {
     finial.position.set(x, y + 1.2 + r, z);
     group.add(finial);
   }
-  dome(-30, -30, 5, 14);
-  dome(28, -30, 4, 12);
-  dome(-36, 18, 4.5, 10);
-  dome(34, 20, 3.5, 9);
+  dome(-34, -28, 4, 11.8);
+  dome(24, -36, 4, 12.8);
+  dome(-36, 16, 4.5, 8.8);
+  dome(38, -22, 3.5, 9.8);
 
   function minaret(x, z, h) {
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, h, 10), creamMat);
@@ -1006,8 +1014,8 @@ export function createWorld(THREE) {
 
   // --- Bomb sites ------------------------------------------------------------
   const sites = [
-    { name: 'A', x: 14, z: -16, r: 3.4 },
-    { name: 'B', x: -14, z: -16, r: 3.4 }
+    { name: 'A', x: 21, z: -19, r: 3.6 },
+    { name: 'B', x: -21, z: -19, r: 3.6 }
   ];
   for (const site of sites) {
     const decal = new THREE.Mesh(
@@ -1021,21 +1029,35 @@ export function createWorld(THREE) {
 
   // --- Navigation graph ------------------------------------------------------
   const navNodes = [
-    { x: 0, z: 14 }, { x: 5.6, z: 13.6 }, { x: -5.6, z: 13.6 },
-    { x: 12, z: 10.4 }, { x: -12, z: 9.4 },
-    { x: 12, z: 4 }, { x: 12, z: -3 }, { x: 12.6, z: -10.6 },
-    { x: 13.8, z: -15.6 }, { x: 9.8, z: -15.6 }, { x: 18.2, z: -15.8 },
-    { x: -12, z: 3 }, { x: -12, z: -4 }, { x: -12.6, z: -10.6 },
-    { x: -13.8, z: -15.6 }, { x: -9.8, z: -15.6 }, { x: -18.2, z: -15.8 },
-    { x: 0, z: 7.4 }, { x: 0, z: 1 }, { x: 0, z: -4.6 }, { x: 0, z: -8.4 },
-    { x: -6, z: -6 }, { x: 5.8, z: -6.4 },
-    { x: 9, z: -8 }, { x: -9.4, z: -7 },
-    { x: 0, z: -13 }, { x: 0, z: -15.4 }, { x: 5, z: -15.4 }, { x: -5, z: -15.4 }
+    // T spawn and mid
+    { x: 0, z: 18 }, { x: -6, z: 18 }, { x: 6, z: 18 }, { x: -6, z: 13 }, { x: 6, z: 13 },
+    { x: 0, z: 12 }, { x: 0, z: 8 }, { x: 0, z: 4 }, { x: -3, z: 6 }, { x: 3, z: 6 },
+    // top mid
+    { x: 0, z: -2 }, { x: -5, z: -4 }, { x: 5, z: -4 }, { x: -7, z: -8 }, { x: 0, z: -8 }, { x: 7, z: -8 },
+    // catwalk and A ramp
+    { x: 10, z: -9 }, { x: 13, z: -9 }, { x: 15, z: -11 }, { x: 17, z: -13 }, { x: 18, z: -11 },
+    // A long
+    { x: 13, z: 7 }, { x: 13, z: 1 }, { x: 13, z: -4 }, { x: 13, z: -9 }, { x: 15, z: -14 }, { x: 16, z: -16 },
+    // A site and palace
+    { x: 18, z: -18 }, { x: 21, z: -17 }, { x: 22, z: -21 }, { x: 25, z: -19 }, { x: 26, z: -22 }, { x: 27, z: -15 }, { x: 28, z: -20 },
+    // B apartments and connector
+    { x: -13, z: 6 }, { x: -13, z: 1 }, { x: -13, z: -4 }, { x: -13, z: -9 }, { x: -15, z: -12 },
+    { x: -9, z: -6 }, { x: -9, z: -1 }, { x: -12, z: -9 }, { x: -17, z: -11 }, { x: -17, z: -14 },
+    // Walk around the mid low wall instead of clipping through it.
+    { x: -9.7, z: -8.4 }, { x: -9.7, z: -5.2 }, { x: -4.6, z: -8.2 },
+    // B site
+    { x: -19, z: -18 }, { x: -21, z: -17 }, { x: -23, z: -21 }, { x: -25, z: -18 }, { x: -26, z: -22 }, { x: -27, z: -15 }, { x: -18, z: -22 },
+    // CT spawn and rotations
+    { x: 0, z: -24 }, { x: -5, z: -23 }, { x: 5, z: -23 }, { x: 0, z: -26 },
+    { x: 12, z: -23 }, { x: 15, z: -23 }, { x: -12, z: -23 }, { x: -15, z: -23 },
+    // CT mid / jungle
+    { x: 0, z: -21 }, { x: 0, z: -18 }, { x: 0, z: -14 }, { x: 0, z: -11 }, { x: -4, z: -12 }, { x: 4, z: -12 }
   ];
   const edges = navNodes.map(() => []);
 
   function navVisible(a, b) {
     for (const box of sightRects) if (segmentHitsBox(a.x, a.z, b.x, b.z, box)) return false;
+    for (const box of colliders) if (segmentHitsBox(a.x, a.z, b.x, b.z, box)) return false;
     return true;
   }
 
@@ -1099,7 +1121,14 @@ export function createWorld(THREE) {
       path.unshift({ x: navNodes[node].x, z: navNodes[node].z });
       node = cameFrom.get(node);
     }
-    const last = path[path.length - 1] || navNodes[start];
+    const startNode = navNodes[start];
+    const first = path[0] || { x: toX, z: toZ };
+    if (!navVisible({ x: fromX, z: fromZ }, first)
+      && Math.hypot(fromX - startNode.x, fromZ - startNode.z) > 0.45
+      && navVisible({ x: fromX, z: fromZ }, startNode)) {
+      path.unshift({ x: startNode.x, z: startNode.z });
+    }
+    const last = path[path.length - 1] || startNode;
     if (navVisible(last, { x: toX, z: toZ })) path.push({ x: toX, z: toZ });
     return path;
   }
@@ -1172,6 +1201,12 @@ export function createWorld(THREE) {
       const t = rayBox(ax, eyeA, az, nx, (eyeB - eyeA) / len, nz, len, c);
       if (t < len) return false;
     }
+    // Crates, barrels and other solid props block sight; low cover only blocks
+    // a crouched target, so CTs have to use real angles instead of seeing through props.
+    for (const c of colliders) {
+      const t = rayBox(ax, eyeA, az, nx, (eyeB - eyeA) / len, nz, len, c);
+      if (t < len - 0.02) return false;
+    }
     return true;
   }
 
@@ -1180,12 +1215,108 @@ export function createWorld(THREE) {
   for (const node of navNodes) if (solidAt(node.x, node.z)) warnings.push(`nav node inside wall at ${node.x},${node.z}`);
   if (warnings.length && typeof console !== 'undefined') console.warn('[csgo world]', warnings.join('; '));
 
-  const spawn = { x: 0, z: 14, yaw: 0 };
+  const spawn = { x: 0, z: 17, yaw: 0 };
+  // CTs start together at CT spawn, then split into site/mid roles during live.
   const botSpawns = [
-    { x: 12.2, z: -16.2, post: 'A' },
-    { x: -12.2, z: -16.2, post: 'B' },
-    { x: 0, z: -14.4, post: 'mid', yaw: Math.PI / 2 }
+    { x: 1.8, z: -25.8, post: 'A', yaw: 0 },
+    { x: -1.8, z: -25.8, post: 'B', yaw: 0 },
+    { x: 0, z: -23.2, post: 'mid', yaw: 0 }
   ];
+  const tBotSpawns = [
+    { x: -2.0, z: 16.0, role: 'entry', stage: 'mainStage', yaw: Math.PI },
+    { x: 2.0, z: 16.0, role: 'support', stage: 'supportStage', yaw: Math.PI },
+    { x: 0, z: 14.8, role: 'lurk', stage: 'lurkStage', yaw: Math.PI }
+  ];
+  // Map-specific holds, retake guards and flank routes. Keeping these beside the
+  // geometry lets the AI move with the map instead of patrolling fixed circles.
+  const tactical = {
+    A: {
+      holds: [
+        { x: 26.8, z: -20.1, look: { x: 17.5, z: -14.8 } }, // palace
+        { x: 18.6, z: -22.4, look: { x: 21.0, z: -19.0 } }, // CT entrance
+        { x: 18.0, z: -16.6, look: { x: 13.0, z: -9.5 } }, // ramp
+        { x: 21.6, z: -20.4, look: { x: 15.0, z: -19.0 } } // default
+      ],
+      guards: [
+        { x: 18.2, z: -14.5, look: { x: 21.0, z: -19.0 } },
+        { x: 14.8, z: -18.5, look: { x: 21.0, z: -19.0 } },
+        { x: 18.6, z: -22.4, look: { x: 21.0, z: -19.0 } },
+        { x: 26.8, z: -20.1, look: { x: 21.0, z: -19.0 } }
+      ],
+      flank: [{ x: 0, z: -11.2 }, { x: 7, z: -8 }, { x: 13, z: -9.5 }],
+      cutoff: { x: 13.2, z: -9.4, look: { x: 21, z: -19 } }
+    },
+    B: {
+      holds: [
+        { x: -18.6, z: -22.4, look: { x: -21.0, z: -19.0 } }, // CT entrance
+        { x: -24.0, z: -22.9, look: { x: -17.0, z: -15.4 } }, // site
+        { x: -17.4, z: -16.0, look: { x: -13.0, z: -9.5 } }, // short
+        { x: -21.6, z: -20.4, look: { x: -15.0, z: -19.0 } } // default
+      ],
+      guards: [
+        { x: -18.2, z: -14.5, look: { x: -21.0, z: -19.0 } },
+        { x: -14.8, z: -18.5, look: { x: -21.0, z: -19.0 } },
+        { x: -18.6, z: -22.4, look: { x: -21.0, z: -19.0 } },
+        { x: -24.0, z: -22.9, look: { x: -21.0, z: -19.0 } }
+      ],
+      flank: [{ x: 0, z: -11.2 }, { x: -7.8, z: -4.4 }, { x: -14.5, z: -9.2 }],
+      cutoff: { x: -13.2, z: -9.4, look: { x: -21, z: -19 } }
+    },
+    mid: {
+      holds: [
+        { x: 0.4, z: -11.2, look: { x: 0, z: -2 } }, // jungle
+        { x: 0, z: -17.4, look: { x: 0, z: -8 } }, // CT mid
+        { x: 5.6, z: -2.6, look: { x: 0, z: 8 } }, // top mid
+        { x: -7.8, z: -4.4, look: { x: -13, z: -9 } } // connector
+      ],
+      guards: [
+        { x: 0, z: -17.4, look: { x: 0, z: -2 } },
+        { x: 5.6, z: -2.6, look: { x: 0, z: 8 } },
+        { x: -7.8, z: -4.4, look: { x: -13, z: -9 } }
+      ],
+      flank: [{ x: 0, z: -8 }, { x: 7, z: -8 }, { x: 13, z: -9.5 }],
+      cutoff: { x: 0, z: -8, look: { x: 0, z: 8 } }
+    }
+  };
+  // T-side staging, execute and post-plant positions. Entry and support use the
+  // same lane at different depths; the lurk takes the alternate route.
+  const tacticalT = {
+    A: {
+      mainStage: { x: 13.2, z: 2.0, look: { x: 13, z: -10 } },
+      supportStage: { x: 13.2, z: 6.5, look: { x: 13, z: -10 } },
+      lurkStage: { x: 17.5, z: -1.5, look: { x: 21, z: -12 } },
+      mainAttack: { x: 18.0, z: -16.6, look: { x: 21, z: -19 } },
+      lurkAttack: { x: 27.0, z: -15.0, look: { x: 21, z: -19 } },
+      postHolds: [
+        { x: 26.8, z: -20.1, look: { x: 17, z: -20 } },
+        { x: 18.0, z: -16.6, look: { x: 13, z: -9 } },
+        { x: 14.8, z: -18.5, look: { x: 21, z: -19 } },
+        { x: 21.0, z: -16.4, look: { x: 18, z: -24 } }
+      ]
+    },
+    B: {
+      mainStage: { x: -13.2, z: 2.0, look: { x: -13, z: -10 } },
+      supportStage: { x: -13.2, z: 6.5, look: { x: -13, z: -10 } },
+      lurkStage: { x: -17.5, z: -1.5, look: { x: -21, z: -12 } },
+      mainAttack: { x: -17.4, z: -16.0, look: { x: -21, z: -19 } },
+      lurkAttack: { x: -27.0, z: -15.0, look: { x: -21, z: -19 } },
+      postHolds: [
+        { x: -24.0, z: -22.9, look: { x: -15, z: -20 } },
+        { x: -18.6, z: -22.4, look: { x: -21, z: -19 } },
+        { x: -17.4, z: -16.0, look: { x: -13, z: -9 } },
+        { x: -14.8, z: -18.5, look: { x: -21, z: -19 } }
+      ]
+    }
+  };
+  for (const [area, plan] of Object.entries(tactical)) {
+    const spots = [...plan.holds, ...plan.guards, ...plan.flank, plan.cutoff];
+    for (const spot of spots) if (solidAt(spot.x, spot.z)) warnings.push(`${area} tactical spot inside wall at ${spot.x},${spot.z}`);
+  }
+  for (const [area, plan] of Object.entries(tacticalT)) {
+    const spots = [plan.mainStage, plan.supportStage, plan.lurkStage, plan.mainAttack, plan.lurkAttack, ...plan.postHolds];
+    for (const spot of spots) if (solidAt(spot.x, spot.z)) warnings.push(`T ${area} tactical spot inside wall at ${spot.x},${spot.z}`);
+  }
+  if (warnings.length && typeof console !== 'undefined') console.warn('[csgo world]', warnings.join('; '));
 
   return {
     group,
@@ -1195,6 +1326,9 @@ export function createWorld(THREE) {
     sites,
     spawn,
     botSpawns,
+    tBotSpawns,
+    tactical,
+    tacticalT,
     bounds: { minX: MIN_X, maxX: MIN_X + COLS, minZ: MIN_Z, maxZ: MIN_Z + ROWS },
     nav: { nodes: navNodes, findPath },
     move,
