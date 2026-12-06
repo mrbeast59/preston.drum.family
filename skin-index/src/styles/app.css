@@ -18,7 +18,7 @@
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", "Cascadia Code", Menlo,
     Consolas, monospace;
   --topbar-h: 62px;
-  --radius: 2px;
+  --radius: 10px;
 }
 
 *,
@@ -290,7 +290,9 @@ a {
   gap: 0;
   margin: 0;
   border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: linear-gradient(180deg, rgba(24, 30, 22, 0.7), rgba(13, 17, 12, 0.7));
+  overflow: hidden;
 }
 
 .stat {
@@ -505,6 +507,70 @@ a {
   text-transform: uppercase;
 }
 
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 25px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.category-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.category-chip.is-active {
+  border-color: rgba(216, 255, 62, 0.55);
+  background: rgba(216, 255, 62, 0.1);
+  color: var(--acid);
+}
+
+.category-chip__count {
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.category-chip.is-active .category-chip__count {
+  color: var(--acid-dim);
+}
+
+.weapon-list {
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.weapon-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.weapon-list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--line-strong);
+  background-clip: content-box;
+}
+
 .filter-section {
   padding: 13px 0 7px;
   border-top: 1px solid var(--line);
@@ -646,6 +712,64 @@ a {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding-top: 8px;
+}
+
+.collection-dropdown {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(8, 11, 8, 0.45);
+  overflow: hidden;
+}
+
+.collection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px;
+  color: var(--muted);
+  font-size: 10.5px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.collection-summary::-webkit-details-marker {
+  display: none;
+}
+
+.collection-summary::after {
+  content: "+";
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.collection-dropdown[open] .collection-summary::after {
+  content: "−";
+}
+
+.collection-summary-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection-summary-count {
+  flex: 0 0 auto;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collection-group .collection-search,
+.collection-group .collection-list {
+  margin: 0 7px;
+}
+
+.collection-group .collection-list {
+  margin-bottom: 7px;
 }
 
 .collection-search {
@@ -809,8 +933,16 @@ a {
 }
 
 .grid-canvas {
-  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 14px;
   width: 100%;
+  align-items: stretch;
+}
+
+.grid-sentinel {
+  width: 100%;
+  height: 1px;
 }
 
 .grid-row {
@@ -886,7 +1018,11 @@ a {
   overflow: hidden;
   border-bottom: 1px solid rgba(255, 255, 255, 0.045);
   background:
-    radial-gradient(70% 65% at 50% 54%, rgba(216, 255, 62, 0.07), transparent 70%),
+    radial-gradient(
+      70% 65% at 50% 54%,
+      color-mix(in srgb, var(--rarity, var(--acid)) 17%, transparent),
+      transparent 70%
+    ),
     linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 65%);
 }
 
@@ -967,15 +1103,15 @@ a {
   display: inline-flex;
   align-items: center;
   height: 15px;
-  padding: 0 5px;
+  padding: 0 4px;
   border: 1px solid var(--line-strong);
-  border-radius: 1px;
+  border-radius: 3px;
   background: rgba(8, 10, 8, 0.7);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 6px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
 }
 
 .badge--st {
@@ -995,6 +1131,7 @@ a {
   gap: 0;
   min-height: 0;
   padding: 9px 11px 11px;
+  border-left: 2px solid var(--rarity, var(--line-strong));
 }
 
 .skin-card__rarity {
@@ -1155,7 +1292,7 @@ body.detail-open {
   max-height: min(780px, calc(100dvh - 44px));
   overflow: hidden;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--panel);
   box-shadow: 0 40px 120px rgba(0, 0, 0, 0.65);
 }
@@ -1194,7 +1331,11 @@ body.detail-open {
   overflow: hidden;
   border-right: 1px solid var(--line);
   background:
-    radial-gradient(60% 55% at 50% 48%, rgba(216, 255, 62, 0.07), transparent 72%),
+    radial-gradient(
+      60% 55% at 50% 48%,
+      color-mix(in srgb, var(--rarity, var(--acid)) 19%, transparent),
+      transparent 72%
+    ),
     linear-gradient(160deg, #161c15, #0b0e0b);
 }
 
@@ -1386,9 +1527,17 @@ body.detail-open {
 .collection-tag {
   padding: 4px 7px;
   border: 1px solid var(--line);
-  border-radius: 1px;
+  border-radius: 3px;
+  background: transparent;
   color: var(--muted);
   font-size: 9.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.collection-tag:hover {
+  border-color: var(--acid-dim);
+  color: var(--acid);
 }
 
 .detail-note {
@@ -1456,14 +1605,33 @@ body.detail-open {
   position: absolute;
   top: -4px;
   bottom: -4px;
+  z-index: 3;
   border: 1px solid var(--acid);
   background: rgba(216, 255, 62, 0.16);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
 
+.float-mask {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(4, 6, 4, 0.78);
+}
+
+.float-mask--left {
+  left: 0;
+}
+
+.float-mask--right {
+  right: 0;
+}
+
 .float-marker {
   position: absolute;
   top: 27px;
+  z-index: 4;
   color: var(--acid);
   font-family: var(--font-mono);
   font-size: 7px;
@@ -1689,6 +1857,11 @@ body.detail-open {
 
   .grid-scroll {
     padding: 12px 1px 40px;
+  }
+
+  .grid-canvas {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
   }
 
   .skin-card__name {

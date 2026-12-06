@@ -5,7 +5,8 @@
   "type": "module",
   "description": "A complete, filterable Counter-Strike 2 / CS:GO skin browser.",
   "scripts": {
-    "fetch": "tsx scripts/fetch-skins.ts",
+    "fetch": "node scripts/build-data.mjs",
+    "build:data": "node scripts/build-data.mjs",
     "validate": "tsx scripts/validate-skins.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

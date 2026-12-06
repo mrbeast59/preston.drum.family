@@ -1,5 +1,6 @@
 import { collectionNames, rarityMeta, weaponGroups } from '../data/skins';
 import {
+  CATEGORY_ORDER,
   RARITY_LABELS,
   WEAR_ORDER,
   type FilterStore,
@@ -55,6 +56,7 @@ function makeOption(
 function isActive(state: ReturnType<FilterStore['getState']>): boolean {
   return Boolean(
     state.q ||
+      state.category ||
       state.weapons.length ||
       state.rarities.length ||
       state.collections.length ||
@@ -88,7 +90,7 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
   let searchTimer = 0;
   const applySearchSoon = (): void => {
     window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(() => store.setQuery(searchInput.value), 150);
+    searchTimer = window.setTimeout(() => store.setQuery(searchInput.value), 140);
   };
   searchInput.addEventListener('input', () => {
     applySearchSoon();
@@ -112,10 +114,42 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
   });
   searchClear.hidden = true;
 
+  // --- Categories -----------------------------------------------------------
+  const initialCounts = store.getCounts();
+  const categoryBar = element('div', 'category-chips');
+  categoryBar.setAttribute('role', 'group');
+  categoryBar.setAttribute('aria-label', 'Filter by category');
+  const categoryRefs: Array<{
+    key: string;
+    button: HTMLButtonElement;
+    count: HTMLElement;
+  }> = [];
+  const categoryEntries = [
+    { key: '', label: 'All' },
+    ...CATEGORY_ORDER.map((category) => ({ key: category, label: category })),
+  ];
+  for (const entry of categoryEntries) {
+    const button = element('button', 'category-chip') as HTMLButtonElement;
+    button.type = 'button';
+    button.setAttribute('aria-pressed', 'false');
+    const label = element('span', 'category-chip__label', entry.label);
+    const count = element(
+      'span',
+      'category-chip__count',
+      String(initialCounts.categories[entry.key || 'All'] ?? 0),
+    );
+    button.append(label, count);
+    button.addEventListener('click', () => store.setCategory(entry.key));
+    categoryBar.append(button);
+    categoryRefs.push({ key: entry.key, button, count });
+  }
+  root.append(categoryBar);
+
   // --- Weapons --------------------------------------------------------------
   const weaponSection = makeSection('Weapons');
   const weaponRefs: OptionRef[] = [];
-  const initialCounts = store.getCounts();
+  const weaponGroupRefs: Array<{ category: string; element: HTMLElement }> = [];
+  const weaponList = element('div', 'weapon-list');
   for (const group of weaponGroups) {
     const groupEl = element('div', 'weapon-group');
     groupEl.append(element('h3', 'weapon-group-title', group.category));
@@ -129,8 +163,10 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
       groupEl.append(option.labelEl);
       weaponRefs.push(option);
     }
-    weaponSection.body.append(groupEl);
+    weaponList.append(groupEl);
+    weaponGroupRefs.push({ category: group.category, element: groupEl });
   }
+  weaponSection.body.append(weaponList);
   root.append(weaponSection.section);
 
   // --- Rarity ---------------------------------------------------------------
@@ -191,7 +227,21 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
   });
   const collectionGroup = element('div', 'collection-group');
   collectionGroup.append(collectionSearch, collectionList);
-  collectionSection.body.append(collectionGroup);
+  const collectionDropdown = element('details', 'collection-dropdown') as HTMLDetailsElement;
+  const collectionSummary = element('summary', 'collection-summary');
+  const collectionSummaryLabel = element(
+    'span',
+    'collection-summary-label',
+    'Collections',
+  );
+  const collectionSummaryCount = element(
+    'span',
+    'collection-summary-count',
+    String(collectionNames.length),
+  );
+  collectionSummary.append(collectionSummaryLabel, collectionSummaryCount);
+  collectionDropdown.append(collectionSummary, collectionGroup);
+  collectionSection.body.append(collectionDropdown);
   root.append(collectionSection.section);
 
   // --- Flags and wear -------------------------------------------------------
@@ -239,8 +289,8 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
   const sortOptions: Array<[SortKey, string]> = [
     ['name', 'Name A–Z'],
     ['weapon', 'Weapon'],
-    ['rarity', 'Rarity'],
-    ['float', 'Float range width'],
+    ['rarity', 'Rarest first'],
+    ['float', 'Float range'],
   ];
   for (const [value, label] of sortOptions) {
     const option = element('option', '', label) as HTMLOptionElement;
@@ -255,7 +305,7 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
   root.append(sortSection.section);
 
   // --- Clear ----------------------------------------------------------------
-  const clearButton = element('button', 'clear-filters', 'Clear all filters') as HTMLButtonElement;
+  const clearButton = element('button', 'clear-filters', 'Reset all filters') as HTMLButtonElement;
   clearButton.type = 'button';
   clearButton.addEventListener('click', () => {
     window.clearTimeout(searchTimer);
@@ -265,11 +315,23 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
 
   const patch = (change: StoreChange): void => {
     const { state, counts } = change;
-    if (document.activeElement !== searchInput && searchInput.value !== state.q) {
+    if (
+      (change.reason === 'reset' || document.activeElement !== searchInput) &&
+      searchInput.value !== state.q
+    ) {
       searchInput.value = state.q;
     }
     searchClear.hidden = searchInput.value.length === 0;
 
+    for (const ref of categoryRefs) {
+      const active = state.category === ref.key;
+      ref.button.classList.toggle('is-active', active);
+      ref.button.setAttribute('aria-pressed', String(active));
+      ref.count.textContent = String(counts.categories[ref.key || 'All'] ?? 0);
+    }
+    for (const ref of weaponGroupRefs) {
+      ref.element.hidden = Boolean(state.category && state.category !== ref.category);
+    }
     for (const ref of weaponRefs) {
       ref.input.checked = state.weapons.includes(ref.name);
       ref.count.textContent = String(counts.weapons[ref.name] ?? 0);
@@ -282,6 +344,12 @@ export function createSidebar(root: HTMLElement, store: FilterStore): void {
       ref.input.checked = state.collections.includes(ref.name);
       ref.count.textContent = String(counts.collections[ref.name] ?? 0);
     }
+    collectionSummaryLabel.textContent = state.collections.length
+      ? state.collections.length === 1
+        ? state.collections[0]
+        : `${state.collections.length} collections`
+      : 'Collections';
+    collectionSummaryCount.textContent = String(collectionNames.length);
 
     flagInputs.stattrak.checked = state.stattrak;
     flagInputs.souvenir.checked = state.souvenir;

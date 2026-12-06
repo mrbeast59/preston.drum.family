@@ -3,6 +3,10 @@ import { createFloatBar } from './float-bar';
 
 let detailSequence = 0;
 
+interface DetailOptions {
+  onCollection?: (collection: string) => void;
+}
+
 function formatFloat(value: number): string {
   return value.toFixed(4);
 }
@@ -43,7 +47,10 @@ function addSection(body: HTMLElement, title: string): HTMLElement {
  * Full-screen finish detail overlay. One instance is created per page.
  * All data is written with textContent; no dataset strings become markup.
  */
-export function createDetail(root: HTMLElement = document.body): DetailHandle {
+export function createDetail(
+  root: HTMLElement = document.body,
+  options: DetailOptions = {},
+): DetailHandle {
   detailSequence += 1;
   const titleId = `detail-title-${detailSequence}`;
 
@@ -95,10 +102,11 @@ export function createDetail(root: HTMLElement = document.body): DetailHandle {
   const render = (skin: Skin): void => {
     body.replaceChildren();
 
-    const eyebrow = element('p', 'detail-eyebrow', `${skin.category} · ${skin.weapon}`);
+    const eyebrow = element('p', 'detail-eyebrow', `${skin.weapon} · ${skin.category}`);
 
-    const title = element('h2', 'detail-title', skin.name);
+    const title = element('h2', 'detail-title', skin.finish);
     title.id = titleId;
+    title.title = skin.name;
 
     const subline = element('div', 'detail-subline');
 
@@ -155,7 +163,16 @@ export function createDetail(root: HTMLElement = document.body): DetailHandle {
     } else {
       const collectionList = element('ul', 'collection-list');
       for (const collection of skin.collections) {
-        collectionList.append(element('li', 'collection-tag', collection));
+        const item = element('li');
+        const link = element('button', 'collection-tag', collection) as HTMLButtonElement;
+        link.type = 'button';
+        link.title = `Filter by ${collection}`;
+        link.addEventListener('click', () => {
+          close();
+          options.onCollection?.(collection);
+        });
+        item.append(link);
+        collectionList.append(item);
       }
       collectionSection.append(collectionList);
     }
@@ -176,7 +193,7 @@ export function createDetail(root: HTMLElement = document.body): DetailHandle {
       fallback.hidden = false;
     };
     image.alt = `${skin.name} finish`;
-    image.src = skin.imageUrl;
+    image.src = skin.image;
 
     body.scrollTop = 0;
   };

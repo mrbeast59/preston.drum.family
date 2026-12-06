@@ -32,13 +32,13 @@ export function createCard(skin: Skin, onSelect: (skin: Skin) => void): HTMLElem
   if (skin.stattrak) {
     const st = document.createElement('span');
     st.className = 'badge badge--st';
-    st.textContent = 'ST';
+    st.textContent = 'StatTrak';
     flags.append(st);
   }
   if (skin.souvenir) {
     const sv = document.createElement('span');
     sv.className = 'badge badge--sv';
-    sv.textContent = 'SV';
+    sv.textContent = 'Souvenir';
     flags.append(sv);
   }
 
@@ -48,7 +48,7 @@ export function createCard(skin: Skin, onSelect: (skin: Skin) => void): HTMLElem
   image.decoding = 'async';
   image.referrerPolicy = 'no-referrer';
   image.alt = `${skin.name} finish`;
-  image.src = skin.imageUrl;
+  image.src = skin.image;
   image.addEventListener('error', () => {
     card.classList.add('is-broken');
   });
@@ -73,7 +73,7 @@ export function createCard(skin: Skin, onSelect: (skin: Skin) => void): HTMLElem
 
   const name = document.createElement('h3');
   name.className = 'skin-card__name';
-  name.textContent = skin.name;
+  name.textContent = skin.finish;
   name.title = skin.name;
 
   const meta = document.createElement('div');

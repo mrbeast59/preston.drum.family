@@ -20,7 +20,9 @@ const filtersToggle = requireElement<HTMLButtonElement>('#filtersToggle');
 const scrim = requireElement<HTMLButtonElement>('#sidebarScrim');
 
 const store = createFilterStore(skins);
-const detail = createDetail();
+const detail = createDetail(document.body, {
+  onCollection: (collection) => store.setCollection(collection),
+});
 const grid = createGrid({
   container: gridContainer,
   store,
@@ -75,6 +77,9 @@ function activeChips(change: StoreChange): Chip[] {
   const chips: Chip[] = [];
   if (state.q) {
     chips.push({ label: `“${state.q}”`, remove: () => store.setQuery('') });
+  }
+  if (state.category) {
+    chips.push({ label: state.category, remove: () => store.setCategory('') });
   }
   for (const weapon of state.weapons) {
     chips.push({ label: weapon, remove: () => store.toggleWeapon(weapon) });

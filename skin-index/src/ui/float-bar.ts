@@ -62,6 +62,19 @@ export function createFloatBar(skin: Skin): HTMLElement {
   allowed.style.width = `${Math.max(0, max - min) * 100}%`;
   bar.append(allowed);
 
+  if (min > 0) {
+    const leftMask = document.createElement('span');
+    leftMask.className = 'float-mask float-mask--left';
+    leftMask.style.width = `${min * 100}%`;
+    bar.append(leftMask);
+  }
+  if (max < 1) {
+    const rightMask = document.createElement('span');
+    rightMask.className = 'float-mask float-mask--right';
+    rightMask.style.width = `${(1 - max) * 100}%`;
+    bar.append(rightMask);
+  }
+
   const minMarker = document.createElement('span');
   minMarker.className = 'float-marker float-marker--min';
   minMarker.style.left = `${min * 100}%`;

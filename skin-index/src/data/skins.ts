@@ -1,5 +1,4 @@
 import rawSkins from '../../data/skins.json';
-import rawCollections from '../../data/collections.json';
 import {
   CATEGORY_ORDER,
   RARITY_ORDER,
@@ -7,14 +6,6 @@ import {
 } from '../types/skin';
 
 export const skins = rawSkins as unknown as Skin[];
-
-export interface CollectionMeta {
-  id: string;
-  name: string;
-  image: string;
-}
-
-export const collectionIndex = rawCollections as unknown as CollectionMeta[];
 
 export interface WeaponMeta {
   name: string;

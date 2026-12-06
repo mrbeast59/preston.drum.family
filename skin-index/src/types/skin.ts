@@ -13,7 +13,7 @@ export interface Skin {
   collections: string[];
   stattrak: boolean;
   souvenir: boolean;
-  imageUrl: string;
+  image: string;
 }
 
 export const RARITY_ORDER = [
@@ -60,6 +60,7 @@ export type SortKey = 'name' | 'weapon' | 'rarity' | 'float';
 
 export interface FilterState {
   q: string;
+  category: string;
   weapons: string[];
   rarities: string[];
   collections: string[];
@@ -70,6 +71,7 @@ export interface FilterState {
 }
 
 export interface FilterCounts {
+  categories: Record<string, number>;
   weapons: Record<string, number>;
   rarities: Record<string, number>;
   collections: Record<string, number>;
@@ -90,7 +92,9 @@ export interface FilterStore {
   getResults(): readonly Skin[];
   getCounts(): FilterCounts;
   setQuery(query: string): void;
+  setCategory(category: string): void;
   setSort(sort: SortKey): void;
+  setCollection(collection: string): void;
   toggleWeapon(weapon: string): void;
   toggleRarity(rarity: string): void;
   toggleCollection(collection: string): void;

@@ -16,6 +16,7 @@ const DEFAULT_SORT: SortKey = 'name';
 function defaultState(): FilterState {
   return {
     q: '',
+    category: '',
     weapons: [],
     rarities: [],
     collections: [],
@@ -42,10 +43,18 @@ function readUrlState(skins: readonly Skin[]): FilterState {
   const weaponNames = new Set(skins.map((skin) => skin.weapon));
   const rarityNames = new Set(skins.map((skin) => skin.rarity));
   const collectionNames = new Set(skins.flatMap((skin) => skin.collections));
+  const categoryNames = new Set(skins.map((skin) => skin.category));
+  const weaponCategories = new Map(
+    skins.map((skin) => [skin.weapon, skin.category] as const),
+  );
 
   state.q = (params.get('q') ?? '').trim();
-  state.weapons = uniqueStrings(params.getAll('weapon')).filter((name) =>
-    weaponNames.has(name),
+  const category = params.get('category') ?? '';
+  state.category = categoryNames.has(category) ? category : '';
+  state.weapons = uniqueStrings(params.getAll('weapon')).filter(
+    (name) =>
+      weaponNames.has(name) &&
+      (!state.category || weaponCategories.get(name) === state.category),
   );
   state.rarities = uniqueStrings(params.getAll('rarity')).filter((name) =>
     rarityNames.has(name),
@@ -93,7 +102,7 @@ function sortResults(rows: Skin[], sort: SortKey): Skin[] {
   return sorted;
 }
 
-type Facet = 'weapons' | 'rarities' | 'collections' | 'wears' | null;
+type Facet = 'category' | 'weapons' | 'rarities' | 'collections' | 'wears' | null;
 
 export function createFilterStore(skins: readonly Skin[]): FilterStore {
   const allSkins = [...skins];
@@ -110,6 +119,7 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
 
   let results: Skin[] = [];
   let counts: FilterCounts = {
+    categories: {},
     weapons: {},
     rarities: {},
     collections: {},
@@ -119,6 +129,9 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
   function matches(skin: Skin, skip: Facet): boolean {
     const query = state.q.toLocaleLowerCase();
     if (query && !(searchText.get(skin.id) ?? '').includes(query)) return false;
+    if (skip !== 'category' && state.category && skin.category !== state.category) {
+      return false;
+    }
     if (skip !== 'weapons' && state.weapons.length > 0 && !state.weapons.includes(skin.weapon)) {
       return false;
     }
@@ -147,6 +160,7 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
     );
 
     const next: FilterCounts = {
+      categories: {},
       weapons: {},
       rarities: {},
       collections: {},
@@ -154,6 +168,10 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
     };
 
     for (const skin of allSkins) {
+      if (matches(skin, 'category')) {
+        next.categories.All = (next.categories.All ?? 0) + 1;
+        next.categories[skin.category] = (next.categories[skin.category] ?? 0) + 1;
+      }
       if (matches(skin, 'weapons')) {
         next.weapons[skin.weapon] = (next.weapons[skin.weapon] ?? 0) + 1;
       }
@@ -179,6 +197,7 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
     const url = new URL(window.location.href);
     const params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
+    if (state.category) params.set('category', state.category);
     for (const weapon of state.weapons) params.append('weapon', weapon);
     for (const rarity of state.rarities) params.append('rarity', rarity);
     for (const collection of state.collections) params.append('collection', collection);
@@ -213,10 +232,28 @@ export function createFilterStore(skins: readonly Skin[]): FilterStore {
       state.q = next;
       emit('query');
     },
+    setCategory(category: string): void {
+      const valid = category === '' || allSkins.some((skin) => skin.category === category);
+      if (!valid || category === state.category) return;
+      state.category = category;
+      if (category) {
+        const weaponsInCategory = new Set(
+          allSkins
+            .filter((skin) => skin.category === category)
+            .map((skin) => skin.weapon),
+        );
+        state.weapons = state.weapons.filter((weapon) => weaponsInCategory.has(weapon));
+      }
+      emit('filters');
+    },
     setSort(sort: SortKey): void {
       if (!SORT_KEYS.includes(sort) || sort === state.sort) return;
       state.sort = sort;
       emit('sort');
+    },
+    setCollection(collection: string): void {
+      state.collections = collection ? [collection] : [];
+      emit('filters');
     },
     toggleWeapon(weapon: string): void {
       state.weapons = toggle(state.weapons, weapon);

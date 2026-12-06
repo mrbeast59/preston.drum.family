@@ -1,10 +1,7 @@
 import type { FilterStore, GridHandle, Skin } from '../types/skin';
 import { createCard } from './card';
-import { createVirtualList } from './virtual-list';
 
-const ROW_HEIGHT = 282; // 264px card + 18px row gap
-const CARD_MIN_WIDTH = 208;
-const GAP = 14;
+const BATCH_SIZE = 72;
 
 export interface GridOptions {
   container: HTMLElement;
@@ -16,6 +13,7 @@ function describeFilters(store: FilterStore): string {
   const state = store.getState();
   const parts: string[] = [];
   if (state.q.trim()) parts.push(`search “${state.q.trim()}”`);
+  if (state.category) parts.push(`category ${state.category}`);
   if (state.weapons.length) parts.push(`weapon ${state.weapons.join(', ')}`);
   if (state.rarities.length) parts.push(`rarity ${state.rarities.join(', ')}`);
   if (state.collections.length) parts.push(`collection ${state.collections.join(', ')}`);
@@ -30,9 +28,37 @@ function describeFilters(store: FilterStore): string {
 export function createGrid(options: GridOptions): GridHandle {
   const { container, store, onSelect } = options;
 
+  const canvas = document.createElement('div');
+  canvas.className = 'grid-canvas';
+  container.append(canvas);
+
+  const sentinel = document.createElement('div');
+  sentinel.className = 'grid-sentinel';
+  sentinel.setAttribute('aria-hidden', 'true');
+  sentinel.hidden = true;
+  container.append(sentinel);
+
   const cardCache = new Map<string, HTMLElement>();
-  let results: readonly Skin[] = store.getResults();
+  let results: readonly Skin[] = [];
+  let rendered = 0;
   let emptyState: HTMLElement | null = null;
+  let loadingFrame = 0;
+  let hasScrolled = false;
+
+  container.addEventListener(
+    'scroll',
+    () => {
+      hasScrolled = true;
+    },
+    { passive: true },
+  );
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) appendBatch();
+    },
+    { root: container, rootMargin: '600px 0px' },
+  );
 
   function cardFor(skin: Skin): HTMLElement {
     let card = cardCache.get(skin.id);
@@ -42,24 +68,6 @@ export function createGrid(options: GridOptions): GridHandle {
     }
     return card;
   }
-
-  const list = createVirtualList({
-    viewport: container,
-    rowHeight: ROW_HEIGHT,
-    minColumnWidth: CARD_MIN_WIDTH,
-    gap: GAP,
-    renderRow: (rowIndex, columns) => {
-      const row = document.createElement('div');
-      row.className = 'grid-row';
-      const rowStart = rowIndex * columns;
-      for (let offset = 0; offset < columns; offset += 1) {
-        const skin = results[rowStart + offset];
-        if (!skin) break;
-        row.append(cardFor(skin));
-      }
-      return row;
-    },
-  });
 
   function removeEmptyState(): void {
     emptyState?.remove();
@@ -92,28 +100,99 @@ export function createGrid(options: GridOptions): GridHandle {
     emptyState = wrap;
   }
 
-  function sync(resetScroll: boolean): void {
-    results = store.getResults();
-    if (results.length === 0) {
-      showEmptyState();
-    } else {
-      removeEmptyState();
-    }
-    list.setItemCount(results.length);
-    if (resetScroll) list.scrollToTop();
+  function updateCounter(): void {
+    container.dataset.rendered = String(rendered);
+    container.dataset.datasetTotal = String(results.length);
   }
 
-  sync(false);
-  store.subscribe((change) => {
-    sync(change.reason !== 'init');
-  });
+  function sentinelNearViewport(): boolean {
+    const containerRect = container.getBoundingClientRect();
+    const sentinelRect = sentinel.getBoundingClientRect();
+    return sentinelRect.top <= containerRect.bottom + 600;
+  }
+
+  function atBottom(): boolean {
+    if (!hasScrolled || container.clientHeight <= 0) return false;
+    const remaining =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+    return remaining <= 4;
+  }
+
+  function scheduleAppend(): void {
+    if (loadingFrame) return;
+    loadingFrame = window.requestAnimationFrame(() => {
+      loadingFrame = 0;
+      appendBatch();
+    });
+  }
+
+  function appendBatch(): void {
+    if (rendered >= results.length) {
+      sentinel.hidden = true;
+      observer.unobserve(sentinel);
+      return;
+    }
+
+    const wasAtBottom = atBottom();
+    const batch = results.slice(rendered, rendered + BATCH_SIZE);
+    const fragment = document.createDocumentFragment();
+    for (const skin of batch) fragment.append(cardFor(skin));
+    canvas.append(fragment);
+    rendered += batch.length;
+    updateCounter();
+
+    if (rendered >= results.length) {
+      sentinel.hidden = true;
+      observer.unobserve(sentinel);
+      return;
+    }
+
+    sentinel.hidden = false;
+    observer.observe(sentinel);
+    // If the user reached the end, keep appending in 72-card batches and stay
+    // pinned to the growing bottom. This prevents a single End/scroll gesture
+    // from stopping after the first batch when the sentinel moves below view.
+    if (wasAtBottom) {
+      container.scrollTop = container.scrollHeight;
+      scheduleAppend();
+    } else if (sentinelNearViewport()) {
+      scheduleAppend();
+    }
+  }
+
+  function reset(resetScroll: boolean): void {
+    results = store.getResults();
+    if (loadingFrame) window.cancelAnimationFrame(loadingFrame);
+    loadingFrame = 0;
+    observer.disconnect();
+    canvas.replaceChildren();
+    rendered = 0;
+    removeEmptyState();
+    updateCounter();
+
+    if (resetScroll) container.scrollTop = 0;
+    hasScrolled = false;
+
+    if (results.length === 0) {
+      sentinel.hidden = true;
+      showEmptyState();
+      return;
+    }
+
+    sentinel.hidden = false;
+    appendBatch();
+    if (rendered < results.length) observer.observe(sentinel);
+  }
+
+  reset(false);
+  store.subscribe(() => reset(true));
 
   return {
     refresh(): void {
-      sync(true);
+      reset(true);
     },
     scrollToTop(): void {
-      list.scrollToTop();
+      container.scrollTop = 0;
     },
   };
 }
