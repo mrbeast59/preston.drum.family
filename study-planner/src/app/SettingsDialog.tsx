@@ -1,22 +1,25 @@
-import { CalendarCheck2, ExternalLink } from 'lucide-react'
+import { CalendarCheck2, CalendarPlus, ExternalLink } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { Field, FieldGroup, Input, Segmented } from '../components/Field'
-import { breakOptions, dailyLimitOptions, focusOptions, type Settings } from '../data'
+import { breakOptions, dailyLimitOptions, focusOptions, type Item, type Settings } from '../data'
 import { connectGoogleCalendar, disconnectGoogleCalendar, useGoogleCalendar } from '../lib/gcal'
+import { exportToAppleCalendar } from '../lib/ics'
 import { formatDuration } from '../lib/format'
 
 /** Daily limit and the focus timer's rhythm. */
 export function SettingsDialog({
   open,
   settings,
+  items,
   onClose,
   onSave,
 }: {
   open: boolean
   settings: Settings
+  items: Item[]
   onClose: () => void
   onSave: (s: Settings) => void
 }) {
@@ -57,8 +60,28 @@ export function SettingsDialog({
           <Segmented name="Break" value={draft.breakMinutes} options={breakOptions} onChange={(v) => setDraft((d) => ({ ...d, breakMinutes: v }))} format={(v) => `${v}m`} />
         </FieldGroup>
         <GoogleCalendarSection />
+        <AppleCalendarSection items={items} />
       </div>
     </Dialog>
+  )
+}
+
+function AppleCalendarSection({ items }: { items: Item[] }) {
+  return (
+    <section aria-label="Apple Calendar" className="space-y-3 border-t border-line pt-5">
+      <h3 className="text-[15px] font-semibold tracking-[-0.01em]">Apple Calendar</h3>
+      <p className="text-[14px] leading-[1.45] text-ink-soft">
+        Apple Calendar does not let websites add events directly. Instead, the planner makes a calendar file (.ics). Open the file and Apple Calendar adds the events
+        (sessions at 4pm on their day, tests all day). You can also use a card's ••• menu to add one card at a time.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="secondary" size="sm" disabled={items.length === 0} onClick={() => exportToAppleCalendar(items)}>
+          <CalendarPlus size={15} aria-hidden />
+          Add all to Apple Calendar
+        </Button>
+        {items.length === 0 && <span className="text-[13px] text-ink-soft">Nothing planned yet.</span>}
+      </div>
+    </section>
   )
 }
 

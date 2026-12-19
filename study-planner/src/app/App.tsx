@@ -8,6 +8,7 @@ import { type Item, type Settings, type Subject } from '../data'
 import { addDays, dayLabel, isISODate, todayISO, type ISODate } from '../lib/dates'
 import { formatDuration, uid } from '../lib/format'
 import { addToGoogleCalendar, removeFromGoogleCalendar, useGoogleCalendar } from '../lib/gcal'
+import { addToAppleCalendar } from '../lib/ics'
 import { readiness, rebalance } from '../lib/insights'
 import type { Plan } from '../lib/plan'
 import { navigate, useRoute } from '../lib/router'
@@ -165,6 +166,14 @@ export function App() {
               .catch((e: unknown) => notify(e instanceof Error ? e.message : 'Could not remove the event from Google Calendar'))
           }
         : undefined,
+      addToAppleCalendar: (item) => {
+        try {
+          addToAppleCalendar(item)
+          notify(`Calendar file ready for ${item.title}. Open it to add the event to Apple Calendar.`)
+        } catch {
+          notify('Could not make the calendar file. Try again.')
+        }
+      },
     }),
     // Readiness reads the latest state; re-create when it changes so test cards update.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -387,6 +396,7 @@ export function App() {
         <SettingsDialog
           open={settingsOpen}
           settings={settings}
+          items={items}
           onClose={() => setSettingsOpen(false)}
           onSave={(s: Settings) => {
             dispatch({ type: 'settings', patch: s })

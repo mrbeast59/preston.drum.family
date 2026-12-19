@@ -30,6 +30,8 @@ export type CardActions = {
   /** Set only while Google Calendar is linked. */
   addToCalendar?: (item: Item) => void
   removeFromCalendar?: (item: Item) => void
+  /** Download a calendar file for Apple Calendar. */
+  addToAppleCalendar?: (item: Item) => void
 }
 
 export function SessionCard({
@@ -105,14 +107,18 @@ export function SessionCard({
     }, 280)
   }
 
-  const calendarItem: MenuItem[] =
-    actions.addToCalendar && actions.removeFromCalendar
+  const calendarItem: MenuItem[] = [
+    ...(actions.addToCalendar && actions.removeFromCalendar
       ? [
           item.gcalEventId
             ? { label: 'Remove from Google Calendar', icon: <CalendarMinus />, onSelect: () => actions.removeFromCalendar!(item) }
             : { label: 'Add to Google Calendar', icon: <CalendarPlus />, onSelect: () => actions.addToCalendar!(item) },
         ]
-      : []
+      : []),
+    ...(actions.addToAppleCalendar
+      ? [{ label: 'Add to Apple Calendar', icon: <CalendarPlus />, onSelect: () => actions.addToAppleCalendar!(item) } satisfies MenuItem]
+      : []),
+  ]
 
   const menu: MenuItem[] = isTest
     ? [

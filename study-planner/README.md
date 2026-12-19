@@ -32,6 +32,11 @@ Beyond the board:
   application client and add this site's address to its authorized JavaScript
   origins. Once linked, a card's menu adds it to your primary calendar
   (sessions at 4pm on their day, tests all day) and removes it again.
+- **Apple Calendar**: Apple has no browser sign-in that lets a website add
+  events, so the planner gives a calendar file (`.ics`). In More → Daily limit
+  & timer, "Add all to Apple Calendar" makes one file with every planned
+  card. A card's ••• menu has "Add to Apple Calendar" for one card. Opening
+  the file adds the events to Apple Calendar (sessions at 4pm, tests all day).
 - **Print a week** (`/print?d=YYYY-MM-DD`): a white one-page sheet sized to
   screenshot cleanly and to print landscape.
 - **Onboarding**: an empty planner (More → Start fresh) shows a welcome panel
