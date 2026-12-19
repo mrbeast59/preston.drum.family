@@ -58,6 +58,14 @@ jobs:
       - name: Build Skin Index
         working-directory: skin-index
         run: npm run build
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install Study Planner dependencies
+        working-directory: study-planner
+        run: bun install --frozen-lockfile
+      - name: Build Study Planner (static)
+        working-directory: study-planner
+        run: bun run build:static
       - name: Build with Jekyll
         # Outputs to the './_site' directory by default
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
@@ -70,6 +78,13 @@ jobs:
           rm -rf _site/skin-index
           mkdir -p _site/skin-index
           cp -R skin-index/dist/. _site/skin-index/
+      - name: Add Study Planner to the site
+        # The Jekyll page at /study-planner/ embeds the static build in an
+        # iframe. study-planner/ is excluded from Jekyll, so copy the build
+        # into _site/study-planner/app/ beside the generated page.
+        run: |
+          mkdir -p _site/study-planner/app
+          cp -R study-planner/dist-static/. _site/study-planner/app/
       - name: Upload artifact
         # Automatically uploads an artifact from the './_site' directory by default
         uses: actions/upload-pages-artifact@v4

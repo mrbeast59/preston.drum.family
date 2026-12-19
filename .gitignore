@@ -24,3 +24,5 @@ artifacts/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+dist-static
