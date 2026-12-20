@@ -118,6 +118,7 @@ optima:
   header_pages:
     - pages/home.md
     - pages/games.md
+    - pages/entertainment.md
     - pages/study.md
     - pages/study-planner.md
     - pages/drone.md
@@ -134,6 +135,7 @@ optima:
   footer_pages:
     - pages/home.md
     - pages/games.md
+    - pages/entertainment.md
     - pages/study.md
     - pages/study-planner.md
     - pages/drone.md
