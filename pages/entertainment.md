@@ -1,6 +1,6 @@
 ---
 layout: page
-short_title: Entertainment
+short_title: Entertainments
 title: Entertainment
 permalink: /entertainment/
 ---
