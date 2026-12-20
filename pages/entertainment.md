@@ -56,6 +56,20 @@ permalink: /entertainment/
     border-color: #cbd7cc;
     box-shadow: 0 0 0 3px rgba(217, 43, 58, .14);
   }
+  .ent-hub .ent-platform {
+    flex: none;
+    height: 42px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: #f1f4f5;
+    color: var(--eh-ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ent-hub .ent-platform:focus-visible { outline: 2px solid var(--eh-accent); outline-offset: 2px; }
   .ent-hub .ent-search-input {
     flex: 1;
     min-width: 0;
@@ -87,6 +101,38 @@ permalink: /entertainment/
   .ent-hub .ent-search-btn:focus-visible { outline: 2px solid var(--eh-ink); outline-offset: 2px; }
   .ent-hub .ent-search-btn:disabled { opacity: .65; cursor: wait; }
   .ent-hub .ent-search-hint { margin: 8px 2px 0; color: var(--eh-muted); font-size: 12px; line-height: 1.5; }
+
+  .ent-hub .ent-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+  }
+  .ent-hub .ent-topic {
+    padding: 7px 14px;
+    border: 1px solid var(--eh-line);
+    border-radius: 999px;
+    background: var(--eh-card);
+    color: var(--eh-ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: background .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .ent-hub .ent-topic:hover { border-color: #cbd7cc; color: var(--eh-accent); }
+  .ent-hub .ent-topic:focus-visible { outline: 2px solid var(--eh-accent); outline-offset: 2px; }
+  .ent-hub .ent-topic[aria-pressed="true"] {
+    border-color: #c42432;
+    background: #c42432;
+    color: #ffffff;
+  }
+  .ent-hub .ent-topic[aria-pressed="true"]:hover {
+    border-color: #a51d2a;
+    background: #a51d2a;
+    color: #ffffff;
+  }
 
   .ent-hub .ent-featured {
     display: grid;
@@ -296,6 +342,120 @@ permalink: /entertainment/
   .ent-hub a.ent-watch.ent-featured-watch:focus-visible { color: #ffffff; background: #a51d2a; }
   .ent-hub a.ent-watch.ent-featured-watch:focus-visible { outline: 2px solid var(--eh-ink); outline-offset: 2px; }
 
+  .ent-hub .ent-result-item { position: relative; }
+  .ent-hub .ent-fav {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .72);
+    color: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .ent-hub .ent-fav:hover { background: rgba(0, 0, 0, .9); }
+  .ent-hub .ent-fav:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+  .ent-hub .ent-fav[aria-pressed="true"] { background: #c42432; }
+  .ent-hub .ent-fav[aria-pressed="true"]:hover { background: #a51d2a; }
+
+  .ent-hub .ent-favorites {
+    margin: 34px 0 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--eh-line);
+  }
+  .ent-hub .ent-fav-empty { margin: 0; color: var(--eh-muted); font-size: 13px; line-height: 1.55; }
+  .ent-hub .ent-fav-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ent-hub .ent-fav-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--eh-card);
+    border: 1px solid var(--eh-line);
+    border-radius: 12px;
+  }
+  .ent-hub .ent-fav-name {
+    flex: 1;
+    min-width: 0;
+    color: var(--eh-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .ent-hub .ent-fav-btn {
+    flex: none;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .ent-hub .ent-fav-see { color: var(--eh-accent); }
+  .ent-hub .ent-fav-see:hover { color: #b41f2d; text-decoration: underline; }
+  .ent-hub .ent-fav-remove { color: var(--eh-muted); font-weight: 600; }
+  .ent-hub .ent-fav-remove:hover { color: var(--eh-ink); text-decoration: underline; }
+  .ent-hub .ent-fav-btn:focus-visible { outline: 2px solid var(--eh-accent); outline-offset: 2px; }
+
+  .ent-hub.ent-mode-insta .ent-youtube { display: none !important; }
+
+  .ent-hub .ent-insta { margin: 0 0 34px; scroll-margin-top: 18px; }
+  .ent-hub .ent-insta-status { margin: 0 0 14px; color: var(--eh-muted); font-size: 12px; line-height: 1.5; }
+  .ent-hub .ent-insta-frame {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 0 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--eh-line);
+    border-radius: 12px;
+  }
+  .ent-hub .ent-insta-frame iframe { display: block; width: 100%; height: 620px; border: 0; }
+  .ent-hub a.ent-results-link.ent-insta-link { display: inline-block; margin: 0 0 4px; }
+  .ent-hub .ent-insta-samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+  }
+  .ent-hub .ent-insta-samples-label { color: var(--eh-muted); font-size: 12px; }
+  .ent-hub .ent-insta-sample {
+    padding: 6px 12px;
+    border: 1px solid var(--eh-line);
+    border-radius: 999px;
+    background: var(--eh-card);
+    color: var(--eh-ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .ent-hub .ent-insta-sample:hover { border-color: #cbd7cc; color: var(--eh-accent); }
+  .ent-hub .ent-insta-sample:focus-visible { outline: 2px solid var(--eh-accent); outline-offset: 2px; }
+
   .ent-hub .ent-note {
     margin: 24px 0 0;
     color: #8a959b;
@@ -310,9 +470,11 @@ permalink: /entertainment/
   }
   @media (max-width: 820px) {
     .ent-hub .ent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ent-hub .ent-fav-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 600px) {
     .ent-hub .ent-grid { grid-template-columns: 1fr; }
+    .ent-hub .ent-fav-list { grid-template-columns: 1fr; }
     .ent-hub .ent-featured { padding: 12px; }
     .ent-hub .ent-search-btn { padding: 0 15px; }
   }
@@ -328,14 +490,18 @@ permalink: /entertainment/
     .ent-hub .ent-card:hover,
     .ent-hub .ent-card:focus-within { border-color: #4a565c; box-shadow: 0 16px 34px rgba(0, 0, 0, .35); }
     .ent-hub .ent-clear:hover,
+    .ent-hub .ent-topic:hover,
     .ent-hub .ent-search:focus-within { border-color: #4a565c; }
     .ent-hub .ent-note { color: #9ba7ad; }
+    .ent-hub .ent-platform { background: #2a3338; }
     .ent-hub a.ent-watch:hover,
     .ent-hub a.ent-watch:focus-visible { color: #ff9aa2; }
     .ent-hub a.ent-results-link:hover { color: #ff9aa2; }
+    .ent-hub .ent-fav-see:hover { color: #ff9aa2; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ent-hub .ent-card,
+    .ent-hub .ent-topic,
     .ent-hub .ent-watch span { transition: none; }
     .ent-hub .ent-card:hover,
     .ent-hub .ent-card:focus-within { transform: none; }
@@ -343,11 +509,15 @@ permalink: /entertainment/
 </style>
 
 <div class="ent-hub">
-  <p class="ent-lead"><b>Watch YouTube right here.</b> Search for any video, or paste a YouTube link. Pick a result to play it in the big player.</p>
+  <p class="ent-lead"><b>Watch YouTube and Instagram right here.</b> Use the menu to pick YouTube or Instagram. Search YouTube for any video, or paste a link to watch it on the page.</p>
 
-  <section class="ent-search-box" aria-label="Search YouTube">
+  <section class="ent-search-box" aria-label="Search YouTube or Instagram">
     <form class="ent-search" id="entSearchForm" role="search">
-      <label class="ent-sr" for="entSearchInput">Search YouTube or paste a video link</label>
+      <select class="ent-platform" id="entPlatform" aria-label="Choose YouTube or Instagram">
+        <option value="youtube" selected>YouTube</option>
+        <option value="instagram">Instagram</option>
+      </select>
+      <label class="ent-sr" for="entSearchInput">Search or paste a link</label>
       <input
         class="ent-search-input"
         id="entSearchInput"
@@ -360,10 +530,20 @@ permalink: /entertainment/
       >
       <button class="ent-search-btn" id="entSearchBtn" type="submit">Search</button>
     </form>
-    <p class="ent-search-hint">Type words to search YouTube. You can also paste a link like <b>youtube.com/watch?v=…</b> to play it here.</p>
+    <div class="ent-topics ent-youtube" role="group" aria-label="Quick topics">
+      <button class="ent-topic" type="button" data-topic="Music" aria-pressed="false">Music</button>
+      <button class="ent-topic" type="button" data-topic="Gaming" aria-pressed="false">Gaming</button>
+      <button class="ent-topic" type="button" data-topic="Science" aria-pressed="false">Science</button>
+      <button class="ent-topic" type="button" data-topic="Comedy" aria-pressed="false">Comedy</button>
+      <button class="ent-topic" type="button" data-topic="Movies" aria-pressed="false">Movies</button>
+      <button class="ent-topic" type="button" data-topic="Sports" aria-pressed="false">Sports</button>
+      <button class="ent-topic" type="button" data-topic="Cooking" aria-pressed="false">Cooking</button>
+      <button class="ent-topic" type="button" data-topic="Learning" aria-pressed="false">Learning</button>
+    </div>
+    <p class="ent-search-hint"><span id="entHintYT">Type words to search YouTube. Tap a topic for a quick search. You can also paste a link like <b>youtube.com/watch?v=…</b> to play it here.</span><span id="entHintIG" hidden>Paste an Instagram post or reel link like <b>instagram.com/p/…</b> to watch it here. Press Search to look for something on Instagram.</span></p>
   </section>
 
-  <section class="ent-featured" id="entNowPlaying" aria-labelledby="entFeaturedTitle">
+  <section class="ent-featured ent-youtube" id="entNowPlaying" aria-labelledby="entFeaturedTitle">
     <div class="ent-player" id="entNowPlayer">
       <lite-youtube
         videoid="iWWWyG5ZwG8"
@@ -380,7 +560,7 @@ permalink: /entertainment/
     </div>
   </section>
 
-  <section class="ent-results" id="entResults" aria-labelledby="entResultsTitle" hidden>
+  <section class="ent-results ent-youtube" id="entResults" aria-labelledby="entResultsTitle" hidden>
     <div class="ent-results-head">
       <h2 class="ent-heading" id="entResultsTitle">Search results</h2>
       <button class="ent-clear" id="entClear" type="button">Clear search</button>
@@ -389,9 +569,22 @@ permalink: /entertainment/
     <ul class="ent-grid" id="entResultsGrid"></ul>
   </section>
 
-  <h2 class="ent-heading">More to watch</h2>
+  <section class="ent-insta" id="entInstagram" aria-labelledby="entInstaTitle" hidden>
+    <h2 class="ent-heading" id="entInstaTitle">Instagram</h2>
+    <p class="ent-insta-status" id="entInstaStatus" role="status" aria-live="polite">Paste an Instagram post or reel link, or pick a post below.</p>
+    <div class="ent-insta-frame" id="entInstaFrame" hidden></div>
+    <a class="ent-results-link ent-insta-link" id="entInstaLink" href="https://www.instagram.com/" target="_blank" rel="noopener" hidden>Open on Instagram ↗</a>
+    <div class="ent-insta-samples">
+      <span class="ent-insta-samples-label">Try:</span>
+      <button class="ent-insta-sample" type="button" data-kind="p" data-code="Dg74rqNj37P" data-label="NASA">NASA</button>
+      <button class="ent-insta-sample" type="button" data-kind="p" data-code="DhG3c_rDEuu" data-label="National Geographic">National Geographic</button>
+    </div>
+    <p class="ent-note">Instagram posts load from instagram.com. Private posts, and some posts that need a sign-in, may not show. Instagram does not let this page search, so Search opens Instagram in a new tab.</p>
+  </section>
 
-  <ul class="ent-grid">
+  <h2 class="ent-heading ent-youtube">More to watch</h2>
+
+  <ul class="ent-grid ent-youtube">
     <li class="ent-card">
       <div class="ent-player">
         <lite-youtube
@@ -495,7 +688,13 @@ permalink: /entertainment/
     </li>
   </ul>
 
-  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. Search results come from a public YouTube front end (Invidious).</p>
+  <section class="ent-favorites ent-youtube" id="entFavorites" aria-labelledby="entFavoritesTitle">
+    <h2 class="ent-heading" id="entFavoritesTitle">Favorite creators</h2>
+    <p class="ent-fav-empty" id="entFavEmpty">No favorites yet. Search for videos, then tap the star on a video to save its creator here.</p>
+    <ul class="ent-fav-list" id="entFavList"></ul>
+  </section>
+
+  <p class="ent-note ent-youtube">Videos are hosted on YouTube and load from there. You need an internet connection to watch. Search results come from a public YouTube front end (Invidious).</p>
 </div>
 
 <script>
@@ -509,7 +708,16 @@ permalink: /entertainment/
   ];
   const MAX_RESULTS = 24;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+  const IG_CODE = /^[A-Za-z0-9_-]{5,20}$/;
 
+  const hub = document.querySelector('.ent-hub');
+  const platformSel = $('entPlatform');
+  const hintYT = $('entHintYT');
+  const hintIG = $('entHintIG');
+  const instaSection = $('entInstagram');
+  const instaStatus = $('entInstaStatus');
+  const instaFrame = $('entInstaFrame');
+  const instaLink = $('entInstaLink');
   const form = $('entSearchForm');
   const input = $('entSearchInput');
   const searchBtn = $('entSearchBtn');
@@ -526,7 +734,88 @@ permalink: /entertainment/
   const nowDesc = $('entNowDesc');
   const nowLink = $('entNowLink');
 
+  const topicButtons = Array.from(document.querySelectorAll('.ent-hub .ent-topic'));
+
   let searchToken = 0;
+  const FAV_KEY = 'entFavoriteChannels';
+  const favList = $('entFavList');
+  const favEmpty = $('entFavEmpty');
+  let favorites = loadFavorites();
+
+  function loadFavorites() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        return saved.filter((name) => typeof name === 'string' && name.trim()).slice(0, 60);
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function saveFavorites() {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+    } catch (e) {}
+  }
+
+  function isFavorite(name) {
+    return favorites.indexOf(name) !== -1;
+  }
+
+  function toggleFavorite(name) {
+    if (!name || name === 'YouTube') return;
+    const index = favorites.indexOf(name);
+    if (index === -1) favorites.push(name);
+    else favorites.splice(index, 1);
+    saveFavorites();
+    syncFavButtons();
+    renderFavorites();
+  }
+
+  function syncFavButtons() {
+    document.querySelectorAll('.ent-hub .ent-fav').forEach((button) => {
+      const on = isFavorite(button.dataset.author);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.setAttribute('aria-label', (on ? 'Remove ' + button.dataset.author + ' from favorites' : 'Favorite ' + button.dataset.author));
+      button.textContent = on ? '★' : '☆';
+    });
+  }
+
+  function renderFavorites() {
+    favList.replaceChildren();
+    favEmpty.hidden = favorites.length > 0;
+    favorites.forEach((name) => {
+      const li = document.createElement('li');
+      li.className = 'ent-fav-item';
+      const label = document.createElement('span');
+      label.className = 'ent-fav-name';
+      label.textContent = name;
+      const see = document.createElement('button');
+      see.type = 'button';
+      see.className = 'ent-fav-btn ent-fav-see';
+      see.textContent = 'See videos';
+      see.setAttribute('aria-label', 'See videos from ' + name);
+      see.addEventListener('click', () => {
+        input.value = name;
+        markTopic(null);
+        runSearch(name);
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ent-fav-btn ent-fav-remove';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', 'Remove ' + name + ' from favorites');
+      remove.addEventListener('click', () => toggleFavorite(name));
+      li.append(label, see, remove);
+      favList.append(li);
+    });
+  }
+
+  function markTopic(name) {
+    topicButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', button.dataset.topic === name ? 'true' : 'false');
+    });
+  }
 
   function parseVideoLink(text) {
     const value = text.trim();
@@ -551,6 +840,82 @@ permalink: /entertainment/
     }
     id = (id || '').split('?')[0];
     return VIDEO_ID.test(id) ? id : null;
+  }
+
+  function parseInstaLink(text) {
+    const value = text.trim();
+    if (!/instagram\.com|instagr\.am/i.test(value)) return null;
+    let url;
+    try {
+      url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+    } catch (e) {
+      return null;
+    }
+    const host = url.hostname.replace(/^(www|m)\./i, '').toLowerCase();
+    if (host !== 'instagram.com' && host !== 'instagr.am') return null;
+    const match = url.pathname.match(/^\/(?:[^/]+\/)?(p|reel|reels|tv)\/([^/?#]+)/);
+    if (!match) return null;
+    const code = match[2];
+    if (!IG_CODE.test(code)) return null;
+    return { kind: match[1].indexOf('reel') === 0 ? 'reel' : 'p', code: code };
+  }
+
+  function setInstaStatus(text, linkHref) {
+    instaStatus.replaceChildren();
+    instaStatus.append(document.createTextNode(text));
+    if (linkHref) {
+      instaStatus.append(document.createTextNode(' '));
+      const link = document.createElement('a');
+      link.className = 'ent-results-link';
+      link.href = linkHref;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Open on Instagram ↗';
+      instaStatus.append(link);
+    }
+  }
+
+  function loadInstaPost(code, kind, label) {
+    if (!IG_CODE.test(code || '')) return;
+    const path = (kind === 'reel' ? 'reel' : 'p') + '/' + code + '/';
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.instagram.com/' + path + 'embed/';
+    frame.title = label ? 'Instagram post from ' + label : 'Instagram post';
+    frame.loading = 'lazy';
+    frame.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    instaFrame.replaceChildren(frame);
+    instaFrame.hidden = false;
+    instaLink.href = 'https://www.instagram.com/' + path;
+    instaLink.hidden = false;
+    setInstaStatus(label ? 'Showing a post from ' + label + ' on Instagram.' : 'Showing this post on Instagram.');
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    instaSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function applyPlatform() {
+    const insta = platformSel.value === 'instagram';
+    hub.classList.toggle('ent-mode-insta', insta);
+    instaSection.hidden = !insta;
+    hintYT.hidden = insta;
+    hintIG.hidden = !insta;
+    input.placeholder = insta ? 'Paste an Instagram post or reel link' : 'Search YouTube or paste a video link';
+    if (insta) markTopic(null);
+  }
+
+  function openInstagramSearch(query) {
+    const handle = query.replace(/^@/, '');
+    let url;
+    if (query.charAt(0) === '@' && /^[A-Za-z0-9_.]{1,30}$/.test(handle)) {
+      url = 'https://www.instagram.com/' + encodeURIComponent(handle) + '/';
+    } else {
+      url = 'https://www.instagram.com/explore/search/keyword/?q=' + encodeURIComponent(query);
+    }
+    setInstaStatus('Instagram does not let this page search without an account. Instagram opened in a new tab.', url);
+    window.open(url, '_blank', 'noopener');
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    instaSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
   function formatDuration(seconds) {
@@ -649,6 +1014,7 @@ permalink: /entertainment/
 
     videos.forEach((item) => {
       const li = document.createElement('li');
+      li.className = 'ent-result-item';
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'ent-card ent-result';
@@ -696,8 +1062,18 @@ permalink: /entertainment/
       button.setAttribute('aria-label', 'Play ' + (item.title || 'video') + (item.author ? ' by ' + item.author : ''));
       button.addEventListener('click', () => playVideo(item.videoId, item.title, item.author, 'search'));
       li.append(button);
+      if (item.author) {
+        const fav = document.createElement('button');
+        fav.type = 'button';
+        fav.className = 'ent-fav';
+        fav.dataset.author = item.author;
+        fav.textContent = '☆';
+        fav.addEventListener('click', () => toggleFavorite(item.author));
+        li.append(fav);
+      }
       resultsGrid.append(li);
     });
+    syncFavButtons();
 
     setStatus(videos.length + (videos.length === 1 ? ' video' : ' videos') + ' found for “' + query + '”. Pick one to play it above.');
   }
@@ -738,6 +1114,7 @@ permalink: /entertainment/
     resultsGrid.replaceChildren();
     statusEl.replaceChildren();
     resultsTitle.textContent = 'Search results';
+    markTopic(null);
     input.value = '';
     input.focus();
   }
@@ -751,12 +1128,58 @@ permalink: /entertainment/
     }
     const linkedId = parseVideoLink(query);
     if (linkedId) {
+      if (platformSel.value !== 'youtube') {
+        platformSel.value = 'youtube';
+        applyPlatform();
+      }
       playVideo(linkedId, 'YouTube video', 'YouTube', 'link');
       return;
     }
+    const insta = parseInstaLink(query);
+    if (insta) {
+      if (platformSel.value !== 'instagram') {
+        platformSel.value = 'instagram';
+        applyPlatform();
+      }
+      loadInstaPost(insta.code, insta.kind, '');
+      return;
+    }
+    if (platformSel.value === 'instagram') {
+      if (/^(https?:\/\/|www\.)/i.test(query)) {
+        setInstaStatus('That link is not an Instagram post or reel link. Paste a link like instagram.com/p/… to watch it here.');
+        return;
+      }
+      openInstagramSearch(query);
+      return;
+    }
+    markTopic(null);
     runSearch(query);
   });
 
+  platformSel.addEventListener('change', applyPlatform);
+
+  document.querySelectorAll('.ent-hub .ent-insta-sample').forEach((button) => {
+    button.addEventListener('click', () => {
+      const code = button.dataset.code;
+      const kind = button.dataset.kind || 'p';
+      input.value = 'https://www.instagram.com/' + (kind === 'reel' ? 'reel/' : 'p/') + code + '/';
+      loadInstaPost(code, kind, button.dataset.label || '');
+    });
+  });
+
+  topicButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const topic = button.dataset.topic;
+      if (!topic) return;
+      input.value = topic;
+      markTopic(topic);
+      runSearch(topic);
+    });
+  });
+
   clearBtn.addEventListener('click', clearSearch);
+
+  applyPlatform();
+  renderFavorites();
 })();
 </script>
