@@ -122,7 +122,16 @@ permalink: /entertainment/
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 0 0 20px;
+    margin: 0 0 10px;
+  }
+  .ent-hub .ent-creator-chips { align-items: center; margin: 0 0 20px; }
+  .ent-hub .ent-chips-label {
+    flex: none;
+    margin-right: 2px;
+    color: var(--eh-muted);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
   }
   .ent-hub .ent-chip {
     flex: none;
@@ -462,10 +471,11 @@ permalink: /entertainment/
     .ent-hub .ent-chips {
       flex-wrap: nowrap;
       overflow-x: auto;
-      margin: 0 -14px 18px;
+      margin: 0 -14px 10px;
       padding: 0 14px 4px;
       scrollbar-width: none;
     }
+    .ent-hub .ent-creator-chips { margin-bottom: 18px; }
     .ent-hub .ent-chips::-webkit-scrollbar { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -509,6 +519,16 @@ permalink: /entertainment/
     <button class="ent-chip" type="button" data-topic="Sports" aria-pressed="false">Sports</button>
     <button class="ent-chip" type="button" data-topic="Cooking" aria-pressed="false">Cooking</button>
     <button class="ent-chip" type="button" data-topic="Learning" aria-pressed="false">Learning</button>
+  </div>
+
+  <div class="ent-chips ent-creator-chips" role="group" aria-label="Creator shortcuts">
+    <span class="ent-chips-label">Creators</span>
+    <button class="ent-chip" type="button" data-topic="Patty Mayo" data-creator="Patty Mayo" aria-pressed="false">Patty Mayo</button>
+    <button class="ent-chip" type="button" data-topic="MrBeast" data-creator="MrBeast" aria-pressed="false">MrBeast</button>
+    <button class="ent-chip" type="button" data-topic="Airrack" data-creator="Airrack" aria-pressed="false">Airrack</button>
+    <button class="ent-chip" type="button" data-topic="Mark Rober" data-creator="Mark Rober" aria-pressed="false">Mark Rober</button>
+    <button class="ent-chip" type="button" data-topic="Dude Perfect" data-creator="Dude Perfect" aria-pressed="false">Dude Perfect</button>
+    <button class="ent-chip" type="button" data-topic="Kurzgesagt" data-creator="Kurzgesagt" aria-pressed="false">Kurzgesagt</button>
   </div>
 
   <section class="ent-featured" id="entNowPlaying" aria-labelledby="entFeaturedTitle">
@@ -556,7 +576,7 @@ permalink: /entertainment/
     <ul class="ent-fav-list" id="entFavList"></ul>
   </section>
 
-  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. Popular videos and search results come from a public YouTube front end (Invidious).</p>
+  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Tap a creator or a topic, or use Search to find any video. Search results and popular videos come from public YouTube front ends. If one server is down, the page tries another.</p>
 </div>
 
 <script>
@@ -564,9 +584,10 @@ permalink: /entertainment/
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const SEARCH_SERVERS = [
-    'https://invidious.f5.si',
-    'https://yt.chocolatemoo53.com'
+  const SOURCES = [
+    { kind: 'invidious', base: 'https://invidious.f5.si' },
+    { kind: 'piped', base: 'https://pipedapi.ducks.party' },
+    { kind: 'piped', base: 'https://api.piped.private.coffee' }
   ];
   const MAX_RESULTS = 24;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -804,29 +825,127 @@ permalink: /entertainment/
         if (!response.ok) throw new Error('Server error');
         return response.json();
       })
-      .then((data) => {
-        if (!Array.isArray(data)) throw new Error('Bad data');
-        return data;
-      })
       .finally(() => clearTimeout(timer));
   }
 
-  function fetchSearch(base, query) {
-    return fetchJson(base, '/api/v1/search?q=' + encodeURIComponent(query) + '&type=video');
+  function normalizeVideo(item) {
+    if (!item || typeof item !== 'object') return null;
+    let videoId = '';
+    let author = '';
+    let lengthSeconds;
+    let viewCount;
+    let publishedText = '';
+    if (typeof item.videoId === 'string') {
+      videoId = item.videoId;
+      author = item.author || '';
+      lengthSeconds = item.lengthSeconds;
+      viewCount = item.viewCount;
+      publishedText = item.publishedText || '';
+    } else if (item.type === 'stream' && typeof item.url === 'string') {
+      const match = /[?&]v=([A-Za-z0-9_-]{11})/.exec(item.url);
+      videoId = match ? match[1] : '';
+      author = item.uploaderName || '';
+      lengthSeconds = item.duration;
+      viewCount = item.views;
+      publishedText = item.uploadedDate || '';
+    }
+    if (!VIDEO_ID.test(videoId)) return null;
+    return {
+      videoId: videoId,
+      title: typeof item.title === 'string' ? item.title : '',
+      author: typeof author === 'string' && author ? author : 'YouTube',
+      lengthSeconds: lengthSeconds,
+      viewCount: viewCount,
+      publishedText: typeof publishedText === 'string' ? publishedText : '',
+      isShort: item.isShort === true
+    };
   }
 
-  function fetchPopular(base) {
-    return fetchJson(base, '/api/v1/popular');
+  function fetchSearchFrom(source, query) {
+    const request = source.kind === 'piped'
+      ? fetchJson(source.base, '/search?q=' + encodeURIComponent(query) + '&filter=videos')
+        .then((data) => {
+          if (!data || !Array.isArray(data.items)) throw new Error('Bad data');
+          return data.items;
+        })
+      : fetchJson(source.base, '/api/v1/search?q=' + encodeURIComponent(query) + '&type=video')
+        .then((data) => {
+          if (!Array.isArray(data)) throw new Error('Bad data');
+          return data;
+        });
+    return request.then((items) => items.map(normalizeVideo).filter((item) => item && !item.isShort));
+  }
+
+  function fetchPopularFrom(source) {
+    const request = source.kind === 'piped'
+      ? fetchJson(source.base, '/trending?region=US').then((data) => {
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+        if (!list) throw new Error('Bad data');
+        return list;
+      })
+      : fetchJson(source.base, '/api/v1/popular').then((data) => {
+        if (!Array.isArray(data)) throw new Error('Bad data');
+        return data;
+      });
+    return request.then((items) => {
+      const videos = items.map(normalizeVideo).filter(Boolean);
+      const withDuration = videos.filter((item) => Number(item.lengthSeconds) > 0);
+      const list = (withDuration.length >= 5 ? withDuration : videos).slice(0, MAX_RESULTS);
+      if (!list.length) throw new Error('No popular videos');
+      return list;
+    });
   }
 
   function fromAnyServer(makeRequest) {
-    if (typeof Promise.any === 'function') {
-      return Promise.any(SEARCH_SERVERS.map((base) => makeRequest(base)));
-    }
-    return SEARCH_SERVERS.reduce(
-      (chain, base) => chain.catch(() => makeRequest(base)),
-      Promise.reject(new Error('Start request'))
-    );
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let failed = 0;
+      let backupsStarted = false;
+      let timer = 0;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value);
+      };
+      const fail = (error) => {
+        failed++;
+        if (failed >= SOURCES.length && !settled) {
+          settled = true;
+          clearTimeout(timer);
+          reject(error);
+        }
+      };
+      const attempt = (source) => {
+        let request;
+        try {
+          request = Promise.resolve(makeRequest(source));
+        } catch (error) {
+          fail(error);
+          return;
+        }
+        request.then(finish, fail);
+      };
+      const startBackups = () => {
+        if (backupsStarted || settled) return;
+        backupsStarted = true;
+        SOURCES.slice(1).forEach(attempt);
+      };
+      let primary;
+      try {
+        primary = Promise.resolve(makeRequest(SOURCES[0]));
+      } catch (error) {
+        fail(error);
+        startBackups();
+        return;
+      }
+      primary.then(finish, (error) => {
+        clearTimeout(timer);
+        fail(error);
+        startBackups();
+      });
+      timer = setTimeout(startBackups, 1500);
+    });
   }
 
   function renderCard(item, source) {
@@ -909,12 +1028,8 @@ permalink: /entertainment/
   function loadPopular() {
     popularStatus.hidden = false;
     popularStatus.textContent = 'Loading popular videos…';
-    fromAnyServer(fetchPopular)
-      .then((items) => {
-        const videos = items
-          .filter((item) => item && VIDEO_ID.test(item.videoId || '') && Number(item.lengthSeconds) > 0)
-          .slice(0, MAX_RESULTS);
-        if (!videos.length) throw new Error('No popular videos');
+    fromAnyServer(fetchPopularFrom)
+      .then((videos) => {
         popularGrid.replaceChildren();
         videos.forEach((item) => popularGrid.append(renderCard(item, 'popular')));
         syncFavButtons();
@@ -927,24 +1042,24 @@ permalink: /entertainment/
       });
   }
 
-  function renderResults(items, query) {
-    const videos = items
-      .filter((item) => item && item.type === 'video' && VIDEO_ID.test(item.videoId || ''))
+  function renderResults(items, query, creator) {
+    const key = (creator || '').toLowerCase();
+    const videos = (key ? items.filter((item) => String(item.author || '').toLowerCase().includes(key)) : items)
       .slice(0, MAX_RESULTS);
     resultsGrid.replaceChildren();
 
     if (!videos.length) {
-      setStatus('No videos found for “' + query + '”. Try other words.');
+      setStatus('No videos found for “' + (creator || query) + '”. Try other words.');
       return;
     }
 
     videos.forEach((item) => resultsGrid.append(renderCard(item, 'search')));
     syncFavButtons();
 
-    setStatus(videos.length + (videos.length === 1 ? ' video' : ' videos') + ' found for “' + query + '”. Pick one to play it above.');
+    setStatus(videos.length + (videos.length === 1 ? ' video' : ' videos') + ' found for “' + (creator || query) + '”. Pick one to play it above.');
   }
 
-  function runSearch(query) {
+  function runSearch(query, creator) {
     const token = ++searchToken;
     homeSection.hidden = true;
     resultsSection.hidden = false;
@@ -955,10 +1070,10 @@ permalink: /entertainment/
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     resultsSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 
-    fromAnyServer((base) => fetchSearch(base, query))
+    fromAnyServer((source) => fetchSearchFrom(source, query))
       .then((items) => {
         if (token !== searchToken) return;
-        renderResults(items, query);
+        renderResults(items, query, creator);
       })
       .catch(() => {
         if (token !== searchToken) return;
@@ -1008,7 +1123,7 @@ permalink: /entertainment/
       if (!topic) return;
       input.value = topic;
       markTopic(topic);
-      runSearch(topic);
+      runSearch(topic, button.dataset.creator || null);
     });
   });
 
