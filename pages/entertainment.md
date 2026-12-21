@@ -629,7 +629,8 @@ permalink: /entertainment/
     { kind: 'piped', base: 'https://api.piped.private.coffee' }
   ];
   const MAX_RESULTS = 24;
-  const CHANNEL_AUTO_PAGES = 3;
+  const CHANNEL_TARGET_VIDEOS = 360;
+  const CHANNEL_MAX_PAGES = 15;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const AVATAR_COLORS = ['#c42432', '#1c62b9', '#147a52', '#b0601c', '#7a3fb0', '#0f7c8a', '#a12b6f', '#5c6b16'];
 
@@ -987,24 +988,31 @@ permalink: /entertainment/
     return fetchChannelFrom(next.source, next.channelId, options);
   }
 
-  function autoLoadChannel(firstResult, token) {
+  function autoLoadChannel(firstResult, token, onProgress) {
     const items = firstResult.items.slice();
     const seen = new Set(items.map((item) => item.videoId));
     let next = firstResult.next;
     let pages = 1;
+    if (onProgress) onProgress(items.length);
     const step = () => {
-      if (!next || pages >= CHANNEL_AUTO_PAGES || token !== searchToken) return Promise.resolve();
+      if (!next || items.length >= CHANNEL_TARGET_VIDEOS || pages >= CHANNEL_MAX_PAGES || token !== searchToken) {
+        return Promise.resolve();
+      }
       return fetchChannelNext(next)
         .then((result) => {
           if (token !== searchToken) return;
+          let added = 0;
           result.items.forEach((item) => {
             if (!seen.has(item.videoId)) {
               seen.add(item.videoId);
               items.push(item);
+              added++;
             }
           });
           next = result.next;
           pages++;
+          if (!added) return;
+          if (onProgress) onProgress(items.length);
           return step();
         })
         .catch(() => {});
@@ -1249,7 +1257,10 @@ permalink: /entertainment/
           renderResults(result, query, creator);
           return;
         }
-        return autoLoadChannel(result, token).then((loaded) => {
+        return autoLoadChannel(result, token, (count) => {
+          if (token !== searchToken) return;
+          setStatus('Loading videos from “' + query + '”… ' + count + ' loaded');
+        }).then((loaded) => {
           if (token !== searchToken) return;
           renderResults(loaded, query, creator);
         });
