@@ -5,6 +5,10 @@
 
   <body>
 
+    {%- if page.desktop_only -%}
+      {%- include desktop-only-guard.html -%}
+    {%- endif -%}
+
     {{ content }}
 
   </body>

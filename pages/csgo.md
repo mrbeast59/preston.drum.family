@@ -2,6 +2,8 @@
 layout: game
 title: "CSGO - Dust Protocol"
 permalink: /csgo/
+desktop_only: true
+desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to jump, reload, plant and buy."
 ---
 
 <style>
@@ -1573,9 +1575,18 @@ permalink: /csgo/
 <script type="importmap">
   { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
-<script type="module" src="{{ '/assets/js/csgo/main.js' | relative_url }}"></script>
 <script>
   (function () {
+    if (window.__desktopOnlyBlocked) return;
+    var script = document.createElement('script');
+    script.type = 'module';
+    script.src = '{{ '/assets/js/csgo/main.js' | relative_url }}';
+    document.body.appendChild(script);
+  })();
+</script>
+<script>
+  (function () {
+    if (window.__desktopOnlyBlocked) return;
     var shown = false;
     function fail(message) {
       if (shown) return;

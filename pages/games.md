@@ -182,7 +182,7 @@ permalink: /games/
 <div class="games-hub">
   <p class="gh-lead"><b>Six games, built from scratch.</b> Pick a card to play. No accounts, no downloads, no installs — just the browser.</p>
 
-  <p class="gh-devices"><b>Desktop only:</b> Aero Strike, Shibuya Street Run, Nippon Open Road and CSGO need a keyboard. Chess and Beatwake also play with touch.</p>
+  <p class="gh-devices"><b>Desktop only:</b> Aero Strike, Shibuya Street Run, Nippon Open Road and CSGO need a keyboard. They are blocked on phones and tablets, with a warning that says why. Chess and Beatwake also play with touch.</p>
 
   <div class="gh-grid">
 

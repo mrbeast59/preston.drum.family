@@ -1,6 +1,8 @@
 ---
 layout: game
 title: "Shibuya Street Run"
+desktop_only: true
+desktop_reason: "Shibuya Street Run uses WASD or the arrow keys to drive, Space to drift, and keys like R, C and T for reset, camera and the drift trial."
 ---
 
 <style>
@@ -155,6 +157,9 @@ title: "Shibuya Street Run"
 
 <script type="module">
   import * as THREE from 'three';
+
+  // Desktop only: do not build the game on phones and tablets.
+  if (!window.__desktopOnlyBlocked) {
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -2765,4 +2770,6 @@ title: "Shibuya Street Run"
     get garageOpen() { return garageOpen; },
     get driftTrial() { return driftTrial; }
   };
+
+  }
 </script>

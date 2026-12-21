@@ -2,6 +2,8 @@
 layout: game
 title: "Nippon Open Road"
 permalink: /japan-drive/
+desktop_only: true
+desktop_reason: "Nippon Open Road uses WASD or the arrow keys to drive, Space for the handbrake, and keys like C, M and T for camera, map and time."
 ---
 
 <style>
@@ -223,4 +225,12 @@ permalink: /japan-drive/
 <script type="importmap">
   { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
-<script type="module" src="/assets/js/japan-drive.js?v=20261112"></script>
+<script>
+  (function () {
+    if (window.__desktopOnlyBlocked) return;
+    var script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/assets/js/japan-drive.js?v=20261112';
+    document.body.appendChild(script);
+  })();
+</script>

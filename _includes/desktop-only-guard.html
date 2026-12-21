@@ -1,0 +1,157 @@
+{% comment %}
+  Desktop-only guard for game pages.
+  Add "desktop_only: true" and "desktop_reason: ..." to the page front matter.
+  On phones and tablets this hides the game and shows a warning that says why.
+  On a computer it does nothing.
+{% endcomment %}
+<style>
+  .desktop-only-guard { display: none; }
+  html.desktop-only-blocked,
+  html.desktop-only-blocked body {
+    height: auto !important;
+    min-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: auto !important;
+    display: block !important;
+    background: #0b1017 !important;
+  }
+  html.desktop-only-blocked body > *:not(.desktop-only-guard) { display: none !important; }
+  html.desktop-only-blocked .desktop-only-guard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px 18px;
+    background: radial-gradient(circle at 50% 15%, #17283a, #0b1017 72%);
+    color: #eef4fa;
+    color-scheme: dark;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    line-height: 1.5;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .desktop-only-guard *,
+  .desktop-only-guard *::before,
+  .desktop-only-guard *::after { box-sizing: border-box; }
+  .desktop-only-guard .game-blocked-card {
+    width: min(100%, 440px);
+    margin: auto;
+    padding: 28px 22px 24px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(23, 33, 46, .96), rgba(13, 19, 27, .96));
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .5);
+  }
+  .desktop-only-guard .game-blocked-icon {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: rgba(255, 176, 74, .14);
+    color: #ffb04a;
+  }
+  .desktop-only-guard .game-blocked-icon svg { display: block; width: 40px; height: 40px; }
+  .desktop-only-guard .game-blocked-badge {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255, 176, 74, .45);
+    border-radius: 999px;
+    color: #ffcf8f;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .desktop-only-guard .game-blocked-title {
+    margin: 0 0 10px;
+    color: #ffffff;
+    font-size: clamp(22px, 6vw, 28px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  .desktop-only-guard .game-blocked-reason {
+    margin: 0 0 8px;
+    color: #c8d4e0;
+    font-size: 15px;
+  }
+  .desktop-only-guard .game-blocked-reason b { color: #ffffff; font-weight: 700; }
+  .desktop-only-guard .game-blocked-help {
+    margin: 0 0 18px;
+    color: #9fb0c2;
+    font-size: 14px;
+  }
+  .desktop-only-guard .game-blocked-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 16px;
+  }
+  .desktop-only-guard .game-blocked-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .desktop-only-guard .game-blocked-btn--main { background: #ffb04a; color: #1b1204; }
+  .desktop-only-guard .game-blocked-btn--main:hover { background: #ffc172; }
+  .desktop-only-guard .game-blocked-btn--ghost {
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: rgba(255, 255, 255, .05);
+    color: #eef4fa;
+  }
+  .desktop-only-guard .game-blocked-btn--ghost:hover { background: rgba(255, 255, 255, .12); }
+  .desktop-only-guard .game-blocked-btn:focus-visible { outline: 2px solid #ffb04a; outline-offset: 2px; }
+  .desktop-only-guard .game-blocked-more {
+    margin: 0;
+    color: #8fa0b2;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .desktop-only-guard .game-blocked-more a { color: #9fd0ff; font-weight: 600; }
+  .desktop-only-guard .game-blocked-more a:hover { text-decoration: underline; }
+</style>
+<main class="desktop-only-guard" aria-labelledby="desktopOnlyTitle">
+  <div class="game-blocked-card">
+    <div class="game-blocked-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M6 8.5h12"/></svg>
+    </div>
+    <span class="game-blocked-badge">Desktop only</span>
+    <h1 class="game-blocked-title" id="desktopOnlyTitle">{{ page.title | default: "This game" }} needs a computer</h1>
+    <p class="game-blocked-reason"><b>Why:</b> {{ page.desktop_reason | default: "This game uses a keyboard and mouse." }}</p>
+    <p class="game-blocked-help">It cannot run on a phone or tablet. Open this page on a laptop or desktop computer to play.</p>
+    <div class="game-blocked-actions">
+      <a class="game-blocked-btn game-blocked-btn--main" href="{{ '/games/' | relative_url }}">← Back to all games</a>
+      <a class="game-blocked-btn game-blocked-btn--ghost" href="{{ '/chess/' | relative_url }}">Play Chess</a>
+      <a class="game-blocked-btn game-blocked-btn--ghost" href="{{ '/eea07153-c8c1-46d8-95c7-d13cc86e93d1' | relative_url }}">Play Beatwake</a>
+    </div>
+    <p class="game-blocked-more">Chess and Beatwake also work with touch. See the <a href="{{ '/games/' | relative_url }}">games page</a> to pick another.</p>
+  </div>
+</main>
+<script>
+  (function () {
+    var touchOnly = false;
+    try {
+      touchOnly = window.matchMedia
+        ? window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches
+        : /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    } catch (error) {
+      touchOnly = false;
+    }
+    if (touchOnly) {
+      document.documentElement.classList.add('desktop-only-blocked');
+      window.__desktopOnlyBlocked = true;
+    }
+  })();
+</script>

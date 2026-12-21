@@ -1,6 +1,8 @@
 ---
 layout: game
 title: "Aero Strike - Rocketball Arena"
+desktop_only: true
+desktop_reason: "Aero Strike uses WASD to drive, Space to jump and flip, and Shift to boost."
 ---
 
 <style type="text/css">
@@ -221,6 +223,9 @@ title: "Aero Strike - Rocketball Arena"
 
 <script type="module">
   import * as THREE from 'three';
+
+  // Desktop only: do not build the game on phones and tablets.
+  if (!window.__desktopOnlyBlocked) {
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -1108,4 +1113,6 @@ title: "Aero Strike - Rocketball Arena"
   setScoreUi();
   updateTimerDisplay();
   animate(loopToken);
+
+  }
 </script>
