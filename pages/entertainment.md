@@ -541,29 +541,29 @@ permalink: /entertainment/
 
   <div class="ent-chips ent-creator-chips" role="group" aria-label="Creator shortcuts">
     <span class="ent-chips-label">Creators</span>
-    <button class="ent-chip" type="button" data-topic="Patty Mayo" data-creator="Patty Mayo" aria-pressed="false">Patty Mayo</button>
-    <button class="ent-chip" type="button" data-topic="MrBeast" data-creator="MrBeast" aria-pressed="false">MrBeast</button>
-    <button class="ent-chip" type="button" data-topic="Airrack" data-creator="Airrack" aria-pressed="false">Airrack</button>
-    <button class="ent-chip" type="button" data-topic="PewDiePie" data-creator="PewDiePie" aria-pressed="false">PewDiePie</button>
-    <button class="ent-chip" type="button" data-topic="Stokes Twins" data-creator="Stokes Twins" aria-pressed="false">Stokes Twins</button>
-    <button class="ent-chip" type="button" data-topic="Zach King" data-creator="Zach King" aria-pressed="false">Zach King</button>
-    <button class="ent-chip" type="button" data-topic="Ryan Trahan" data-creator="Ryan Trahan" aria-pressed="false">Ryan Trahan</button>
-    <button class="ent-chip" type="button" data-topic="SSSniperWolf" data-creator="SSSniperWolf" aria-pressed="false">SSSniperWolf</button>
-    <button class="ent-chip" type="button" data-topic="Rebecca Zamolo" data-creator="Rebecca Zamolo" aria-pressed="false">Rebecca Zamolo</button>
-    <button class="ent-chip" type="button" data-topic="Unspeakable" data-creator="Unspeakable" aria-pressed="false">Unspeakable</button>
-    <button class="ent-chip" type="button" data-topic="Topper Guild" data-creator="Topper Guild" aria-pressed="false">Topper Guild</button>
-    <button class="ent-chip" type="button" data-topic="Lachlan" data-creator="Lachlan" aria-pressed="false">Lachlan</button>
-    <button class="ent-chip" type="button" data-topic="PrestonPlayz" data-creator="PrestonPlayz" aria-pressed="false">PrestonPlayz</button>
-    <button class="ent-chip" type="button" data-topic="Kids Diana Show" data-creator="Kids Diana Show" aria-pressed="false">Kids Diana Show</button>
-    <button class="ent-chip" type="button" data-topic="Like Nastya" data-creator="Like Nastya" aria-pressed="false">Like Nastya</button>
-    <button class="ent-chip" type="button" data-topic="Vlad and Niki" data-creator="Vlad and Niki" aria-pressed="false">Vlad and Niki</button>
-    <button class="ent-chip" type="button" data-topic="Cocomelon" data-creator="Cocomelon" aria-pressed="false">Cocomelon</button>
-    <button class="ent-chip" type="button" data-topic="Kai Cenat" data-creator="Kai Cenat" aria-pressed="false">Kai Cenat</button>
-    <button class="ent-chip" type="button" data-topic="Alan Becker" data-creator="Alan Becker" aria-pressed="false">Alan Becker</button>
-    <button class="ent-chip" type="button" data-topic="TED-Ed" data-creator="TED-Ed" aria-pressed="false">TED-Ed</button>
-    <button class="ent-chip" type="button" data-topic="Mark Rober" data-creator="Mark Rober" aria-pressed="false">Mark Rober</button>
-    <button class="ent-chip" type="button" data-topic="Dude Perfect" data-creator="Dude Perfect" aria-pressed="false">Dude Perfect</button>
-    <button class="ent-chip" type="button" data-topic="Kurzgesagt" data-creator="Kurzgesagt" aria-pressed="false">Kurzgesagt</button>
+    <button class="ent-chip" type="button" data-topic="Patty Mayo" data-creator="Patty Mayo" data-channel="UCEYLdM2bdhmw-TS3c0TjFNw" aria-pressed="false">Patty Mayo</button>
+    <button class="ent-chip" type="button" data-topic="MrBeast" data-creator="MrBeast" data-channel="UCX6OQ3DkcsbYNE6H8uQQuVA" aria-pressed="false">MrBeast</button>
+    <button class="ent-chip" type="button" data-topic="Airrack" data-creator="Airrack" data-channel="UCyps-v4WNjWDnYRKmZ4BUGw" aria-pressed="false">Airrack</button>
+    <button class="ent-chip" type="button" data-topic="PewDiePie" data-creator="PewDiePie" data-channel="UC-lHJZR3Gqxm24_Vd_AJ5Yw" aria-pressed="false">PewDiePie</button>
+    <button class="ent-chip" type="button" data-topic="Stokes Twins" data-creator="Stokes Twins" data-channel="UCbp9MyKCTEww4CxEzc_Tp0Q" aria-pressed="false">Stokes Twins</button>
+    <button class="ent-chip" type="button" data-topic="Zach King" data-creator="Zach King" data-channel="UCq8DICunczvLuJJq414110A" aria-pressed="false">Zach King</button>
+    <button class="ent-chip" type="button" data-topic="Ryan Trahan" data-creator="Ryan Trahan" data-channel="UCnmGIkw-KdI0W5siakKPKog" aria-pressed="false">Ryan Trahan</button>
+    <button class="ent-chip" type="button" data-topic="SSSniperWolf" data-creator="SSSniperWolf" data-channel="UCpB959t8iPrxQWj7G6n0ctQ" aria-pressed="false">SSSniperWolf</button>
+    <button class="ent-chip" type="button" data-topic="Rebecca Zamolo" data-creator="Rebecca Zamolo" data-channel="UCfw8x3VR-ElcaWW2Tg_jgSA" aria-pressed="false">Rebecca Zamolo</button>
+    <button class="ent-chip" type="button" data-topic="Unspeakable" data-creator="Unspeakable" data-channel="UCwIWAbIeu0xI0ReKWOcw3eg" aria-pressed="false">Unspeakable</button>
+    <button class="ent-chip" type="button" data-topic="Topper Guild" data-creator="Topper Guild" data-channel="UCPuEAY09CtdTzFNWuqVZgDw" aria-pressed="false">Topper Guild</button>
+    <button class="ent-chip" type="button" data-topic="Lachlan" data-creator="Lachlan" data-channel="UCh7EqOZt7EvO2osuKbIlpGg" aria-pressed="false">Lachlan</button>
+    <button class="ent-chip" type="button" data-topic="PrestonPlayz" data-creator="PrestonPlayz" data-channel="UCJZam2u1G0syq3kyqrCXrNw" aria-pressed="false">PrestonPlayz</button>
+    <button class="ent-chip" type="button" data-topic="Kids Diana Show" data-creator="Kids Diana Show" data-channel="UCk8GzjMOrta8yxDcKfylJYw" aria-pressed="false">Kids Diana Show</button>
+    <button class="ent-chip" type="button" data-topic="Like Nastya" data-creator="Like Nastya" data-channel="UCJplp5SjeGSdVdwsfb9Q7lQ" aria-pressed="false">Like Nastya</button>
+    <button class="ent-chip" type="button" data-topic="Vlad and Niki" data-creator="Vlad and Niki" data-channel="UCvlE5gTbOvjiolFlEm-c_Ow" aria-pressed="false">Vlad and Niki</button>
+    <button class="ent-chip" type="button" data-topic="Cocomelon" data-creator="Cocomelon" data-channel="UCbCmjCuTUZos6Inko4u57UQ" aria-pressed="false">Cocomelon</button>
+    <button class="ent-chip" type="button" data-topic="Kai Cenat" data-creator="Kai Cenat" data-channel="UCoEmptob-eEGKk18c2VplJg" aria-pressed="false">Kai Cenat</button>
+    <button class="ent-chip" type="button" data-topic="Alan Becker" data-creator="Alan Becker" data-channel="UCbKWv2x9t6u8yZoB3KcPtnw" aria-pressed="false">Alan Becker</button>
+    <button class="ent-chip" type="button" data-topic="TED-Ed" data-creator="TED-Ed" data-channel="UCsooa4yRKGN_zEE8iknghZA" aria-pressed="false">TED-Ed</button>
+    <button class="ent-chip" type="button" data-topic="Mark Rober" data-creator="Mark Rober" data-channel="UCY1kMZp36IQSyNx_9h4mpCg" aria-pressed="false">Mark Rober</button>
+    <button class="ent-chip" type="button" data-topic="Dude Perfect" data-creator="Dude Perfect" data-channel="UCRijo3ddMTht_IHyNSNXpNQ" aria-pressed="false">Dude Perfect</button>
+    <button class="ent-chip" type="button" data-topic="Kurzgesagt" data-creator="Kurzgesagt" data-channel="UCsXVk37bltHxD1rDPwtNM8Q" aria-pressed="false">Kurzgesagt</button>
   </div>
 
   <section class="ent-featured" id="entNowPlaying" aria-labelledby="entFeaturedTitle">
@@ -629,6 +629,7 @@ permalink: /entertainment/
     { kind: 'piped', base: 'https://api.piped.private.coffee' }
   ];
   const MAX_RESULTS = 24;
+  const CHANNEL_AUTO_PAGES = 3;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const AVATAR_COLORS = ['#c42432', '#1c62b9', '#147a52', '#b0601c', '#7a3fb0', '#0f7c8a', '#a12b6f', '#5c6b16'];
 
@@ -753,7 +754,13 @@ permalink: /entertainment/
       see.addEventListener('click', () => {
         input.value = name;
         markTopic(null);
-        runSearch(name);
+        const match = findCreatorChip(name);
+        if (match) {
+          markTopic(match.dataset.topic);
+          runSearch(match.dataset.topic, match.dataset.creator, match.dataset.channel);
+        } else {
+          runSearch(name);
+        }
       });
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -764,6 +771,22 @@ permalink: /entertainment/
       li.append(label, see, remove);
       favList.append(li);
     });
+  }
+
+  function creatorMatches(creator, name) {
+    const a = creator.toLowerCase().trim();
+    const b = name.toLowerCase().trim();
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const escaped = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)').test(b);
+  }
+
+  function findCreatorChip(name) {
+    const chips = topicButtons.filter((button) => button.dataset.channel && button.dataset.creator);
+    return chips.find((button) => button.dataset.creator.toLowerCase() === name.toLowerCase())
+      || chips.find((button) => creatorMatches(button.dataset.creator, name))
+      || null;
   }
 
   function markTopic(name) {
@@ -928,6 +951,65 @@ permalink: /entertainment/
           next: items.length ? { source: source, page: page + 1 } : null
         };
       });
+  }
+
+  function fetchChannelFrom(source, channelId, options) {
+    const opts = options || {};
+    const isNextPage = !!(opts.nextpage || opts.continuation);
+    if (source.kind === 'piped') {
+      const path = opts.nextpage
+        ? '/nextpage/channel/' + encodeURIComponent(channelId) + '?nextpage=' + encodeURIComponent(opts.nextpage)
+        : '/channel/' + encodeURIComponent(channelId);
+      return fetchJson(source.base, path).then((data) => {
+        if (!data || !Array.isArray(data.relatedStreams)) throw new Error('Bad data');
+        const items = data.relatedStreams.map(normalizeVideo).filter((item) => item && !item.isShort);
+        if (!items.length && !isNextPage) throw new Error('No videos');
+        return {
+          items: items,
+          next: data.nextpage ? { source: source, channelId: channelId, nextpage: String(data.nextpage) } : null
+        };
+      });
+    }
+    const cont = opts.continuation ? '?continuation=' + encodeURIComponent(opts.continuation) : '';
+    return fetchJson(source.base, '/api/v1/channels/' + encodeURIComponent(channelId) + '/videos' + cont).then((data) => {
+      if (!data || !Array.isArray(data.videos)) throw new Error('Bad data');
+      const items = data.videos.map(normalizeVideo).filter(Boolean);
+      if (!items.length && !isNextPage) throw new Error('No videos');
+      return {
+        items: items,
+        next: data.continuation ? { source: source, channelId: channelId, continuation: String(data.continuation) } : null
+      };
+    });
+  }
+
+  function fetchChannelNext(next) {
+    const options = next.continuation ? { continuation: next.continuation } : { nextpage: next.nextpage };
+    return fetchChannelFrom(next.source, next.channelId, options);
+  }
+
+  function autoLoadChannel(firstResult, token) {
+    const items = firstResult.items.slice();
+    const seen = new Set(items.map((item) => item.videoId));
+    let next = firstResult.next;
+    let pages = 1;
+    const step = () => {
+      if (!next || pages >= CHANNEL_AUTO_PAGES || token !== searchToken) return Promise.resolve();
+      return fetchChannelNext(next)
+        .then((result) => {
+          if (token !== searchToken) return;
+          result.items.forEach((item) => {
+            if (!seen.has(item.videoId)) {
+              seen.add(item.videoId);
+              items.push(item);
+            }
+          });
+          next = result.next;
+          pages++;
+          return step();
+        })
+        .catch(() => {});
+    };
+    return step().then(() => ({ items: items, next: token === searchToken ? next : null }));
   }
 
   function fetchPopularFrom(source) {
@@ -1128,7 +1210,7 @@ permalink: /entertainment/
 
   function renderResults(result, query, creator) {
     const seen = new Set();
-    const videos = filterVideos(result.items, creator, seen).slice(0, MAX_RESULTS);
+    const videos = filterVideos(result.items, creator, seen);
     resultsGrid.replaceChildren();
     searchState = { query: query, creator: creator || null, next: result.next || null, seen: seen, count: videos.length };
     setMoreMessage('');
@@ -1145,7 +1227,7 @@ permalink: /entertainment/
     updateMoreButton();
   }
 
-  function runSearch(query, creator) {
+  function runSearch(query, creator, channelId) {
     const token = ++searchToken;
     searchState = null;
     loadingMore = false;
@@ -1153,24 +1235,33 @@ permalink: /entertainment/
     updateMoreButton();
     homeSection.hidden = true;
     resultsSection.hidden = false;
-    resultsTitle.textContent = 'Search results for “' + query + '”';
+    resultsTitle.textContent = channelId ? 'Videos from “' + query + '”' : 'Search results for “' + query + '”';
     resultsGrid.replaceChildren();
-    setStatus('Searching YouTube…');
+    setStatus(channelId ? 'Loading videos from “' + query + '”…' : 'Searching YouTube…');
     searchBtn.disabled = true;
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     resultsSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 
-    fromAnyServer((source) => fetchSearchFrom(source, query))
+    fromAnyServer((source) => (channelId ? fetchChannelFrom(source, channelId) : fetchSearchFrom(source, query)))
       .then((result) => {
         if (token !== searchToken) return;
-        renderResults(result, query, creator);
+        if (!channelId) {
+          renderResults(result, query, creator);
+          return;
+        }
+        return autoLoadChannel(result, token).then((loaded) => {
+          if (token !== searchToken) return;
+          renderResults(loaded, query, creator);
+        });
       })
       .catch(() => {
         if (token !== searchToken) return;
         searchState = null;
         updateMoreButton();
         setStatus(
-          'Search could not load right now. Try again, or',
+          channelId
+            ? 'Could not load videos from “' + query + '” right now. Try again, or'
+            : 'Search could not load right now. Try again, or',
           'https://www.youtube.com/results?search_query=' + encodeURIComponent(query)
         );
       })
@@ -1190,22 +1281,25 @@ permalink: /entertainment/
     setMoreMessage('');
     updateMoreButton();
 
-    fetchSearchFrom(next.source, state.query, options)
+    const request = (next.continuation || next.channelId)
+      ? fetchChannelNext(next)
+      : fetchSearchFrom(next.source, state.query, options);
+    request
       .then((result) => {
         if (token !== searchToken || searchState !== state) return;
         loadingMore = false;
-        const fresh = filterVideos(result.items, state.creator, state.seen).slice(0, MAX_RESULTS);
+        const fresh = filterVideos(result.items, state.creator, state.seen);
         state.next = result.next || null;
         if (fresh.length) {
           fresh.forEach((item) => resultsGrid.append(renderCard(item, 'search')));
           state.count += fresh.length;
           syncFavButtons();
           updateResultStatus();
-          if (!state.next) setMoreMessage('That is all the videos found for this search.');
+          if (!state.next) setMoreMessage(state.creator ? 'That is all the videos found for “' + state.creator + '”.' : 'That is all the videos found for this search.');
         } else if (state.next) {
           setMoreMessage('No new videos on this page. Tap Load more again.');
         } else {
-          setMoreMessage('No more videos found for this search.');
+          setMoreMessage('No more videos found.');
         }
         updateMoreButton();
       })
@@ -1256,7 +1350,7 @@ permalink: /entertainment/
       if (!topic) return;
       input.value = topic;
       markTopic(topic);
-      runSearch(topic, button.dataset.creator || null);
+      runSearch(topic, button.dataset.creator || null, button.dataset.channel || null);
     });
   });
 
