@@ -117,6 +117,31 @@ permalink: /entertainment/
   .ent-hub .ent-search-btn:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
   .ent-hub .ent-search-btn:disabled { opacity: .6; cursor: wait; }
   .ent-hub .ent-search-btn svg { display: block; width: 20px; height: 20px; fill: currentColor; }
+  .ent-hub .ent-page-switch {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+    padding: 3px;
+    background: #1f1f1f;
+    border: 1px solid #303030;
+    border-radius: 999px;
+  }
+  .ent-hub .ent-page-link {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    color: var(--eh-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .ent-hub .ent-page-link:hover { background: #303030; }
+  .ent-hub .ent-page-link.is-active { background: #f1f1f1; color: #0f0f0f; }
+  .ent-hub .ent-page-link.is-active:hover { background: #f1f1f1; }
+  .ent-hub .ent-page-link:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
 
   .ent-hub .ent-chips {
     display: flex;
@@ -510,6 +535,10 @@ permalink: /entertainment/
       <span class="ent-logo-mark"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
       <span class="ent-logo-text">YouTube</span>
     </span>
+    <nav class="ent-page-switch" aria-label="Choose a page">
+      <a class="ent-page-link is-active" href="/entertainment/" aria-current="page">YouTube</a>
+      <a class="ent-page-link" href="/instagram/">Instagram</a>
+    </nav>
     <form class="ent-search" id="entSearchForm" role="search">
       <label class="ent-sr" for="entSearchInput">Search YouTube</label>
       <input
@@ -629,8 +658,8 @@ permalink: /entertainment/
     { kind: 'piped', base: 'https://api.piped.private.coffee' }
   ];
   const MAX_RESULTS = 24;
-  const CHANNEL_TARGET_VIDEOS = 360;
-  const CHANNEL_MAX_PAGES = 15;
+  const CHANNEL_TARGET_VIDEOS = 1000;
+  const CHANNEL_MAX_PAGES = 50;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const AVATAR_COLORS = ['#c42432', '#1c62b9', '#147a52', '#b0601c', '#7a3fb0', '#0f7c8a', '#a12b6f', '#5c6b16'];
 
