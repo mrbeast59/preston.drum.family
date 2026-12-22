@@ -426,6 +426,66 @@ permalink: /instagram/
     <a class="ig-chip" href="https://www.instagram.com/espn/" target="_blank" rel="noopener">ESPN</a>
   </div>
 
+  <div class="ig-chips" role="group" aria-label="Popular creators">
+    <span class="ig-chips-label">Creators</span>
+    <a class="ig-chip" href="https://www.instagram.com/zachking/" target="_blank" rel="noopener">Zach King</a>
+    <a class="ig-chip" href="https://www.instagram.com/ishowspeed/" target="_blank" rel="noopener">IShowSpeed</a>
+    <a class="ig-chip" href="https://www.instagram.com/pewdiepie/" target="_blank" rel="noopener">PewDiePie</a>
+    <a class="ig-chip" href="https://www.instagram.com/stokestwins/" target="_blank" rel="noopener">Stokes Twins</a>
+    <a class="ig-chip" href="https://www.instagram.com/kaicenat/" target="_blank" rel="noopener">Kai Cenat</a>
+    <a class="ig-chip" href="https://www.instagram.com/brentrivera/" target="_blank" rel="noopener">Brent Rivera</a>
+    <a class="ig-chip" href="https://www.instagram.com/alanchikinchow/" target="_blank" rel="noopener">Alan Chikin Chow</a>
+    <a class="ig-chip" href="https://www.instagram.com/topperguild/" target="_blank" rel="noopener">Topper Guild</a>
+    <a class="ig-chip" href="https://www.instagram.com/rebeccazamolo/" target="_blank" rel="noopener">Rebecca Zamolo</a>
+    <a class="ig-chip" href="https://www.instagram.com/ryantrahan/" target="_blank" rel="noopener">Ryan Trahan</a>
+    <a class="ig-chip" href="https://www.instagram.com/sssniperwolf/" target="_blank" rel="noopener">SSSniperWolf</a>
+    <a class="ig-chip" href="https://www.instagram.com/unspeakable/" target="_blank" rel="noopener">Unspeakable</a>
+    <a class="ig-chip" href="https://www.instagram.com/benazelart/" target="_blank" rel="noopener">Ben Azelart</a>
+    <a class="ig-chip" href="https://www.instagram.com/jesser/" target="_blank" rel="noopener">Jesser</a>
+    <a class="ig-chip" href="https://www.instagram.com/khaby00/" target="_blank" rel="noopener">Khaby Lame</a>
+    <a class="ig-chip" href="https://www.instagram.com/markrober/" target="_blank" rel="noopener">Mark Rober</a>
+    <a class="ig-chip" href="https://www.instagram.com/dudeperfect/" target="_blank" rel="noopener">Dude Perfect</a>
+    <a class="ig-chip" href="https://www.instagram.com/airrack/" target="_blank" rel="noopener">Airrack</a>
+    <a class="ig-chip" href="https://www.instagram.com/kurzgesagt/" target="_blank" rel="noopener">Kurzgesagt</a>
+    <a class="ig-chip" href="https://www.instagram.com/sidemen/" target="_blank" rel="noopener">Sidemen</a>
+    <a class="ig-chip" href="https://www.instagram.com/ksi/" target="_blank" rel="noopener">KSI</a>
+    <a class="ig-chip" href="https://www.instagram.com/loganpaul/" target="_blank" rel="noopener">Logan Paul</a>
+    <a class="ig-chip" href="https://www.instagram.com/mrwhosetheboss/" target="_blank" rel="noopener">Mrwhosetheboss</a>
+    <a class="ig-chip" href="https://www.instagram.com/mkbhd/" target="_blank" rel="noopener">Marques Brownlee</a>
+    <a class="ig-chip" href="https://www.instagram.com/veritasium/" target="_blank" rel="noopener">Veritasium</a>
+    <a class="ig-chip" href="https://www.instagram.com/dreamwastaken/" target="_blank" rel="noopener">Dream</a>
+    <a class="ig-chip" href="https://www.instagram.com/jacksepticeye/" target="_blank" rel="noopener">Jacksepticeye</a>
+    <a class="ig-chip" href="https://www.instagram.com/dantdm/" target="_blank" rel="noopener">DanTDM</a>
+    <a class="ig-chip" href="https://www.instagram.com/dhar.mann/" target="_blank" rel="noopener">Dhar Mann</a>
+    <a class="ig-chip" href="https://www.instagram.com/aphmau_/" target="_blank" rel="noopener">Aphmau</a>
+    <a class="ig-chip" href="https://www.instagram.com/prestonplayz/" target="_blank" rel="noopener">PrestonPlayz</a>
+    <a class="ig-chip" href="https://www.instagram.com/lachlan/" target="_blank" rel="noopener">Lachlan</a>
+    <a class="ig-chip" href="https://www.instagram.com/ninja/" target="_blank" rel="noopener">Ninja</a>
+    <a class="ig-chip" href="https://www.instagram.com/tommyinnit/" target="_blank" rel="noopener">TommyInnit</a>
+    <a class="ig-chip" href="https://www.instagram.com/kreekcraft/" target="_blank" rel="noopener">KreekCraft</a>
+    <a class="ig-chip" href="https://www.instagram.com/daviddobrik/" target="_blank" rel="noopener">David Dobrik</a>
+    <a class="ig-chip" href="https://www.instagram.com/jakepaul/" target="_blank" rel="noopener">Jake Paul</a>
+    <a class="ig-chip" href="https://www.instagram.com/theodd1sout/" target="_blank" rel="noopener">TheOdd1sOut</a>
+    <a class="ig-chip" href="https://www.instagram.com/dailydoseofinternet/" target="_blank" rel="noopener">Daily Dose Of Internet</a>
+    <a class="ig-chip" href="https://www.instagram.com/linustech/" target="_blank" rel="noopener">Linus Tech Tips</a>
+    <a class="ig-chip" href="https://www.instagram.com/jelly/" target="_blank" rel="noopener">Jelly</a>
+    <a class="ig-chip" href="https://www.instagram.com/fgteev/" target="_blank" rel="noopener">FGTeeV</a>
+    <a class="ig-chip" href="https://www.instagram.com/ssundeeyt/" target="_blank" rel="noopener">SSundee</a>
+    <a class="ig-chip" href="https://www.instagram.com/ryansworld/" target="_blank" rel="noopener">Ryan's World</a>
+    <a class="ig-chip" href="https://www.instagram.com/kidsdianashow/" target="_blank" rel="noopener">Kids Diana Show</a>
+    <a class="ig-chip" href="https://www.instagram.com/likenastya/" target="_blank" rel="noopener">Like Nastya</a>
+    <a class="ig-chip" href="https://www.instagram.com/cocomelon/" target="_blank" rel="noopener">Cocomelon</a>
+    <a class="ig-chip" href="https://www.instagram.com/bellapoarch/" target="_blank" rel="noopener">Bella Poarch</a>
+    <a class="ig-chip" href="https://www.instagram.com/charlidamelio/" target="_blank" rel="noopener">Charli D'Amelio</a>
+    <a class="ig-chip" href="https://www.instagram.com/addisonraee/" target="_blank" rel="noopener">Addison Rae</a>
+    <a class="ig-chip" href="https://www.instagram.com/alanbecker/" target="_blank" rel="noopener">Alan Becker</a>
+    <a class="ig-chip" href="https://www.instagram.com/jidion_/" target="_blank" rel="noopener">JiDion</a>
+    <a class="ig-chip" href="https://www.instagram.com/kaneljoseph/" target="_blank" rel="noopener">Kanel Joseph</a>
+    <a class="ig-chip" href="https://www.instagram.com/joe.bartolozzi/" target="_blank" rel="noopener">Joe Bart</a>
+    <a class="ig-chip" href="https://www.instagram.com/familyfriendly/" target="_blank" rel="noopener">Family Friendly</a>
+    <a class="ig-chip" href="https://www.instagram.com/realpatrickthomas/" target="_blank" rel="noopener">Patty Mayo</a>
+  </div>
+
   <section class="ig-feed" id="igFeed" aria-labelledby="igFeedTitle">
     <div class="ig-feed-head">
       <h2 class="ig-heading" id="igFeedTitle">Reels to scroll</h2>
@@ -434,6 +494,57 @@ permalink: /instagram/
     <p class="ig-feed-note">Scroll with a mouse, or swipe the dark bar at the bottom of each video on a phone, to move to the next video. You can also use the Previous and Next buttons. Instagram does not let this page start a video by itself, so tap a video to play it. Only the video on screen and the next one load, so a video stops when you scroll away.</p>
     <div class="ig-reels-wrap">
       <div class="ig-reels" id="igReels" tabindex="0" role="region" aria-label="Instagram reels and posts. Scroll up or down for the next video.">
+        <article class="ig-reel" data-ig-code="Dgw7LLTNfj8" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgolulTxV3F" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DYIpXm2zMvD" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DfU1-9nhdfK" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgqYf0PhKf_" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DcmaPYJBIdQ" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg7n0-ThzL6" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgDFf6dpMHs" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhI7pKoi5CO" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgaJUJqpFF9" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhGizBqSpRB" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DaBl5BoDr46" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Da-1cUJtMsv" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgixqmPNxIZ" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgaiODlihF3" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg0szTZzCN9" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhGDm7TTrcO" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Df_ev-OB6se" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgDFB0gDcvV" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Df5ErgYMwxM" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DbNthenAGsF" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DaxzP84s5Rg" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="De1qD8BIi0m" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DewWx88x2Ld" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DZA5XnOgLKg" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DXHkB9HjBg1" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DanwZGJo6Hf" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Db80FN-Bawz" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dd9jv8DFSfZ" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgqiBrUhvHO" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Df3w-T3zzEQ" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DWrOPmnAPeZ" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dc_HdnIuNll" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg-4c7tpKFK" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dekp36sPc5A" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg0P5BAtBoN" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="De43QxXIUy4" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DX9VwJENxHw" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dgx1HFnBFfd" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhBhavpImk5" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dgi2CQsvo-K" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DXuptVrRIO1" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhKz7ZDp5MC" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgpzwayhlKu" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DfShxG-vSuQ" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhGyoEoMTOP" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhFtEwgBp6h" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DaTWh3KoaTK" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhG0YNGx1Gl" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhB83bnR44v" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DeNrT9WOLJ2" data-ig-kind="reel"></article>
         <article class="ig-reel" data-ig-code="DgshSNRulGu" data-ig-kind="reel"></article>
         <article class="ig-reel" data-ig-code="Dg5qpysAhFc" data-ig-kind="reel"></article>
         <article class="ig-reel" data-ig-code="DhEoN8qg0Lf" data-ig-kind="reel"></article>
@@ -456,9 +567,9 @@ permalink: /instagram/
       </div>
       <div class="ig-reel-controls">
         <button class="ig-reel-btn" id="igReelPrev" type="button"><span aria-hidden="true">↑</span> Previous</button>
-        <span class="ig-reel-count" id="igReelCount" aria-live="polite">1 / 19</span>
+        <span class="ig-reel-count" id="igReelCount" aria-live="polite">1 / 70</span>
         <button class="ig-reel-btn" id="igReelNext" type="button">Next <span aria-hidden="true">↓</span></button>
-        <a class="ig-open" id="igReelOpen" href="https://www.instagram.com/reel/DgshSNRulGu/" target="_blank" rel="noopener">Open on Instagram <span aria-hidden="true">↗</span></a>
+        <a class="ig-open" id="igReelOpen" href="https://www.instagram.com/reel/Dgw7LLTNfj8/" target="_blank" rel="noopener">Open on Instagram <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
