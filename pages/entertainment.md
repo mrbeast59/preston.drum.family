@@ -98,6 +98,7 @@ permalink: /entertainment/
   }
   .ent-hub .ent-search-input::placeholder { color: #888888; opacity: 1; }
   .ent-hub .ent-search-input:focus { border-color: #1c62b9; }
+  .ent-hub .ent-search-input:focus-visible { outline: 2px solid var(--eh-link); outline-offset: -2px; }
   .ent-hub .ent-search-btn {
     flex: none;
     display: grid;
@@ -142,6 +143,25 @@ permalink: /entertainment/
   .ent-hub .ent-page-link.is-active { background: #f1f1f1; color: #0f0f0f; }
   .ent-hub .ent-page-link.is-active:hover { background: #f1f1f1; }
   .ent-hub .ent-page-link:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
+  .ent-hub .ent-read-toggle {
+    flex: none;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid #303030;
+    border-radius: 999px;
+    background: #1f1f1f;
+    color: var(--eh-ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .ent-hub .ent-read-toggle:hover { background: #303030; }
+  .ent-hub .ent-read-toggle:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
+  .ent-hub .ent-read-toggle[aria-pressed="true"] { background: #f1f1f1; border-color: #f1f1f1; color: #0f0f0f; }
+  .ent-hub .ent-read-toggle[aria-pressed="true"]:hover { background: #d9d9d9; }
 
   .ent-hub .ent-chips {
     display: flex;
@@ -228,6 +248,7 @@ permalink: /entertainment/
     line-height: 1.55;
   }
 
+  .ent-hub .ent-player-wrap { min-width: 0; }
   .ent-hub .ent-player {
     position: relative;
     overflow: hidden;
@@ -235,11 +256,13 @@ permalink: /entertainment/
     background: #000000;
     border-radius: 12px;
   }
-  .ent-hub .ent-player lite-youtube {
-    display: block;
-    width: 100%;
-    max-width: none;
+  .ent-hub .ent-player:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 3px; }
+  .ent-hub .ent-player:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
     border-radius: 0;
+    background: #000000;
   }
   .ent-hub .ent-player iframe {
     position: absolute;
@@ -247,6 +270,78 @@ permalink: /entertainment/
     width: 100%;
     height: 100%;
     border: 0;
+  }
+  .ent-hub .ent-facade {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #000000;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .ent-hub .ent-facade:focus-visible { outline: 2px solid var(--eh-link); outline-offset: -4px; }
+  .ent-hub .ent-facade-poster {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ent-hub .ent-facade-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 68px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    filter: grayscale(100%);
+    transition: filter .1s cubic-bezier(0, 0, .2, 1);
+    pointer-events: none;
+  }
+  .ent-hub .ent-facade-play svg { display: block; width: 100%; height: 100%; }
+  .ent-hub .ent-facade:hover .ent-facade-play,
+  .ent-hub .ent-facade:focus-visible .ent-facade-play { filter: none; }
+  .ent-hub .ent-player-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+  }
+  .ent-hub .ent-ctl {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #272727;
+    color: var(--eh-ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .ent-hub .ent-ctl:hover { background: #3f3f3f; }
+  .ent-hub .ent-ctl:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
+  .ent-hub .ent-ctl[aria-pressed="true"] { background: #f1f1f1; color: #0f0f0f; }
+  .ent-hub .ent-ctl[aria-pressed="true"]:hover { background: #d9d9d9; }
+  .ent-hub .ent-ctl:disabled { opacity: .45; cursor: default; background: #272727; color: var(--eh-ink); }
+  .ent-hub .ent-ctl svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+  .ent-hub .ent-ctl-cc { font-size: 13px; letter-spacing: .02em; }
+  .ent-hub .ent-keys {
+    margin: 8px 0 0;
+    color: var(--eh-muted);
+    font-size: 12px;
+    line-height: 1.5;
   }
 
   .ent-hub a.ent-watch:link,
@@ -499,6 +594,64 @@ permalink: /entertainment/
     line-height: 1.6;
   }
 
+  .ent-hub.ent-readable {
+    --eh-ink: #ffffff;
+    --eh-muted: #e8e8e8;
+    --eh-soft: #d6d6d6;
+    --eh-line: #6e6e6e;
+    --eh-chip: #333333;
+    --eh-card: #262626;
+    --eh-link: #9bd4ff;
+  }
+  .ent-hub.ent-readable .ent-chip { padding: 10px 14px; font-size: 17px; }
+  .ent-hub.ent-readable .ent-chips-label { font-size: 15px; }
+  .ent-hub.ent-readable .ent-search-input { height: 46px; padding: 0 18px; font-size: 17px; }
+  .ent-hub.ent-readable .ent-search-btn { width: 68px; height: 46px; }
+  .ent-hub.ent-readable .ent-page-link { height: 34px; padding: 0 14px; font-size: 15px; }
+  .ent-hub.ent-readable .ent-read-toggle { height: 38px; padding: 0 14px; font-size: 15px; }
+  .ent-hub.ent-readable .ent-heading { font-size: 24px; }
+  .ent-hub.ent-readable .ent-featured-title { font-size: 24px; }
+  .ent-hub.ent-readable .ent-kicker { font-size: 14px; }
+  .ent-hub.ent-readable .ent-meta { font-size: 15px; }
+  .ent-hub.ent-readable .ent-result .ent-meta { font-size: 14px; }
+  .ent-hub.ent-readable .ent-desc,
+  .ent-hub.ent-readable .ent-results-status,
+  .ent-hub.ent-readable .ent-feed-status { font-size: 15px; }
+  .ent-hub.ent-readable .ent-title { font-size: 17px; }
+  .ent-hub.ent-readable .ent-duration { font-size: 14px; }
+  .ent-hub.ent-readable .ent-clear { padding: 8px 14px; font-size: 14px; }
+  .ent-hub.ent-readable .ent-more { padding: 12px 20px; font-size: 16px; }
+  .ent-hub.ent-readable a.ent-watch:link,
+  .ent-hub.ent-readable a.ent-watch:visited { padding: 11px 16px; font-size: 15px; }
+  .ent-hub.ent-readable .ent-more-msg,
+  .ent-hub.ent-readable .ent-note { font-size: 14px; }
+  .ent-hub.ent-readable .ent-fav-name { font-size: 16px; }
+  .ent-hub.ent-readable .ent-fav-btn { padding: 7px 10px; font-size: 14px; }
+  .ent-hub.ent-readable .ent-fav-empty { font-size: 15px; }
+  .ent-hub.ent-readable .ent-ctl { width: 46px; height: 46px; }
+  .ent-hub.ent-readable .ent-ctl svg { width: 26px; height: 26px; }
+  .ent-hub.ent-readable .ent-ctl-cc { font-size: 16px; }
+  .ent-hub.ent-readable .ent-keys { font-size: 14px; color: var(--eh-ink); }
+  .ent-hub.ent-readable .ent-avatar { width: 38px; height: 38px; font-size: 16px; }
+  .ent-hub.ent-readable .ent-results-link { text-decoration: underline; }
+  .ent-hub.ent-readable a:focus-visible,
+  .ent-hub.ent-readable button:focus-visible,
+  .ent-hub.ent-readable input:focus-visible,
+  .ent-hub.ent-readable .ent-player:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: #9bd4ff;
+    outline-offset: 3px;
+  }
+  @media (prefers-contrast: more) {
+    .ent-hub {
+      --eh-ink: #ffffff;
+      --eh-muted: #e8e8e8;
+      --eh-soft: #d0d0d0;
+      --eh-line: #666666;
+      --eh-link: #9bd4ff;
+    }
+  }
   @media (max-width: 980px) {
     .ent-hub .ent-featured { grid-template-columns: 1fr; gap: 14px; }
   }
@@ -523,6 +676,7 @@ permalink: /entertainment/
   }
   @media (prefers-reduced-motion: reduce) {
     .ent-hub .ent-chip,
+    .ent-hub .ent-facade-play,
     .ent-hub .ent-thumb img { transition: none; }
     .ent-hub .ent-result:hover .ent-thumb img,
     .ent-hub .ent-result:focus-visible .ent-thumb img { transform: none; }
@@ -539,6 +693,7 @@ permalink: /entertainment/
       <a class="ent-page-link is-active" href="/entertainment/" aria-current="page">YouTube</a>
       <a class="ent-page-link" href="/instagram/">Instagram</a>
     </nav>
+    <button class="ent-read-toggle" id="entReadToggle" type="button" aria-pressed="false" aria-label="High contrast and larger text" title="High contrast and larger text">High contrast, big text</button>
     <form class="ent-search" id="entSearchForm" role="search">
       <label class="ent-sr" for="entSearchInput">Search YouTube</label>
       <input
@@ -605,15 +760,72 @@ permalink: /entertainment/
     <button class="ent-chip" type="button" data-topic="Mark Rober" data-creator="Mark Rober" data-channel="UCY1kMZp36IQSyNx_9h4mpCg" aria-pressed="false">Mark Rober</button>
     <button class="ent-chip" type="button" data-topic="Dude Perfect" data-creator="Dude Perfect" data-channel="UCRijo3ddMTht_IHyNSNXpNQ" aria-pressed="false">Dude Perfect</button>
     <button class="ent-chip" type="button" data-topic="Kurzgesagt" data-creator="Kurzgesagt" data-channel="UCsXVk37bltHxD1rDPwtNM8Q" aria-pressed="false">Kurzgesagt</button>
+    <button class="ent-chip" type="button" data-topic="Alan's Universe" data-creator="Alan's Universe" data-channel="UC5gxP-2QqIh_09djvlm9Xcg" aria-pressed="false">Alan's Universe</button>
+    <button class="ent-chip" type="button" data-topic="MrBeast 2" data-creator="MrBeast 2" data-channel="UC4-79UOlP48-QNGgCko5p2g" aria-pressed="false">MrBeast 2</button>
+    <button class="ent-chip" type="button" data-topic="IShowSpeed" data-creator="IShowSpeed" data-channel="UCWsDFcIhY2DBi3GB5uykGXA" aria-pressed="false">IShowSpeed</button>
+    <button class="ent-chip" type="button" data-topic="MrBeast Gaming" data-creator="MrBeast Gaming" data-channel="UCIPPMRA040LQr5QPyJEbmXA" aria-pressed="false">MrBeast Gaming</button>
+    <button class="ent-chip" type="button" data-topic="Ben Azelart" data-creator="Ben Azelart" data-channel="UCwVg9btOceLQuNCdoQk9CXg" aria-pressed="false">Ben Azelart</button>
+    <button class="ent-chip" type="button" data-topic="Jesser" data-creator="Jesser" data-channel="UCQIUhhcmXsu6cN6n3y9-Pww" aria-pressed="false">Jesser</button>
+    <button class="ent-chip" type="button" data-topic="Brent Rivera" data-creator="Brent Rivera" data-channel="UC56D-IHcUvLVFTX_8NpQMXg" aria-pressed="false">Brent Rivera</button>
+    <button class="ent-chip" type="button" data-topic="Ryan's World" data-creator="Ryan's World" data-channel="UChGJGhZ9SOOHvBB0Y4DOO_w" aria-pressed="false">Ryan's World</button>
+    <button class="ent-chip" type="button" data-topic="Beast Reacts" data-creator="Beast Reacts" data-channel="UCUaT_39o1x6qWjz7K2pWcgw" aria-pressed="false">Beast Reacts</button>
+    <button class="ent-chip" type="button" data-topic="Dream" data-creator="Dream" data-channel="UCTkXRDQl0luXxVQrRQvWS6w" aria-pressed="false">Dream</button>
+    <button class="ent-chip" type="button" data-topic="Jacksepticeye" data-creator="jacksepticeye" data-channel="UCYzPXprvl5Y-Sf0g4vX-m6g" aria-pressed="false">Jacksepticeye</button>
+    <button class="ent-chip" type="button" data-topic="Diana and Roma" data-creator="Diana and Roma EN" data-channel="UCl_P0sCqxOdQpMwuajdXkRg" aria-pressed="false">Diana and Roma</button>
+    <button class="ent-chip" type="button" data-topic="DanTDM" data-creator="DanTDM" data-channel="UCS5Oz6CHmeoF7vSad0qqXfw" aria-pressed="false">DanTDM</button>
+    <button class="ent-chip" type="button" data-topic="Dhar Mann" data-creator="Dhar Mann Studios" data-channel="UC_hK9fOxyy_TM8FJGXIyG8Q" aria-pressed="false">Dhar Mann</button>
+    <button class="ent-chip" type="button" data-topic="FGTeeV" data-creator="FGTeeV" data-channel="UCC-RHF_77zQdKcA75hr5oTQ" aria-pressed="false">FGTeeV</button>
+    <button class="ent-chip" type="button" data-topic="SSundee" data-creator="SSundee" data-channel="UCke6I9N4KfC968-yRcd5YRg" aria-pressed="false">SSundee</button>
+    <button class="ent-chip" type="button" data-topic="Aphmau" data-creator="Aphmau" data-channel="UCzYfz8uibvnB7Yc1LjePi4g" aria-pressed="false">Aphmau</button>
+    <button class="ent-chip" type="button" data-topic="Logan Paul" data-creator="Logan Paul" data-channel="UCG8rbF3g2AMX70yOd8vqIZg" aria-pressed="false">Logan Paul</button>
+    <button class="ent-chip" type="button" data-topic="Sidemen" data-creator="Sidemen" data-channel="UCDogdKl7t7NHzQ95aEwkdMw" aria-pressed="false">Sidemen</button>
+    <button class="ent-chip" type="button" data-topic="Ninja" data-creator="Ninja" data-channel="UCAW-NpUFkMyCNrvRSSGIvDQ" aria-pressed="false">Ninja</button>
+    <button class="ent-chip" type="button" data-topic="Jelly" data-creator="Jelly" data-channel="UC0DZmkupLYwc0yDsfocLh0A" aria-pressed="false">Jelly</button>
+    <button class="ent-chip" type="button" data-topic="Mrwhosetheboss" data-creator="Mrwhosetheboss" data-channel="UCMiJRAwDNSNzuYeN2uWa0pA" aria-pressed="false">Mrwhosetheboss</button>
+    <button class="ent-chip" type="button" data-topic="Marques Brownlee" data-creator="Marques Brownlee" data-channel="UCBJycsmduvYEL83R_U4JriQ" aria-pressed="false">Marques Brownlee</button>
+    <button class="ent-chip" type="button" data-topic="Veritasium" data-creator="Veritasium" data-channel="UCHnyfMqiRRG1u-2MsSQLbXA" aria-pressed="false">Veritasium</button>
+    <button class="ent-chip" type="button" data-topic="Jake Paul" data-creator="Jake Paul" data-channel="UCcgVECVN4OKV6DH1jLkqmcA" aria-pressed="false">Jake Paul</button>
+    <button class="ent-chip" type="button" data-topic="TheOdd1sOut" data-creator="TheOdd1sOut" data-channel="UCo8bcnLyZH8tBIH9V1mLgqQ" aria-pressed="false">TheOdd1sOut</button>
+    <button class="ent-chip" type="button" data-topic="Daily Dose Of Internet" data-creator="Daily Dose Of Internet" data-channel="UCdC0An4ZPNr_YiFiYoVbwaw" aria-pressed="false">Daily Dose Of Internet</button>
+    <button class="ent-chip" type="button" data-topic="KSI" data-creator="KSI" data-channel="UCGmnsW623G1r-Chmo5RB4Yw" aria-pressed="false">KSI</button>
+    <button class="ent-chip" type="button" data-topic="KreekCraft" data-creator="KreekCraft" data-channel="UCxsk7hqE_CwZWGEJEkGanbA" aria-pressed="false">KreekCraft</button>
+    <button class="ent-chip" type="button" data-topic="David Dobrik" data-creator="David Dobrik" data-channel="UCmh5gdwCx6lN7gEC20leNVA" aria-pressed="false">David Dobrik</button>
+    <button class="ent-chip" type="button" data-topic="Linus Tech Tips" data-creator="Linus Tech Tips" data-channel="UCXuqSBlHAE6Xw-yeJA0Tunw" aria-pressed="false">Linus Tech Tips</button>
+    <button class="ent-chip" type="button" data-topic="TommyInnit" data-creator="TommyInnit" data-channel="UC5p_l5ZeB_wGjO_yDXwiqvw" aria-pressed="false">TommyInnit</button>
   </div>
 
   <section class="ent-featured" id="entNowPlaying" aria-labelledby="entFeaturedTitle">
-    <div class="ent-player" id="entNowPlayer">
-      <lite-youtube
-        videoid="iWWWyG5ZwG8"
-        playlabel="Play: Car Thief Gets Instant Karma (the FINAL Glitterbomb 6.0)"
-        params="rel=0"
-      ></lite-youtube>
+    <div class="ent-player-wrap" id="entPlayerWrap">
+      <div class="ent-player" id="entNowPlayer" role="region" aria-label="YouTube video player: Car Thief Gets Instant Karma" aria-describedby="entKeysHint" tabindex="-1">
+        <button class="ent-facade" id="entFacade" type="button" aria-label="Play: Car Thief Gets Instant Karma (the FINAL Glitterbomb 6.0)">
+          <img class="ent-facade-poster" src="https://i.ytimg.com/vi/iWWWyG5ZwG8/hqdefault.jpg" alt="" width="480" height="360" decoding="async">
+          <span class="ent-facade-play" aria-hidden="true">
+            <svg viewBox="0 0 68 48" aria-hidden="true" focusable="false"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="ent-player-bar" role="group" aria-label="Video player controls">
+        <button class="ent-ctl" id="entBack" type="button" aria-label="Back 5 seconds" title="Back 5 seconds (Left arrow)" aria-keyshortcuts="ArrowLeft" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700">5</text></svg>
+        </button>
+        <button class="ent-ctl ent-ctl-main" id="entPlay" type="button" aria-label="Play video" title="Play or pause (Space or K)" aria-keyshortcuts="Space K">
+          <svg class="ent-ic-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="ent-ic-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button class="ent-ctl" id="entForward" type="button" aria-label="Forward 5 seconds" title="Forward 5 seconds (Right arrow)" aria-keyshortcuts="ArrowRight" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="translate(24 0) scale(-1 1)"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></g><text x="12" y="16" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700">5</text></svg>
+        </button>
+        <button class="ent-ctl" id="entMute" type="button" aria-label="Mute" aria-pressed="false" title="Mute (M)" aria-keyshortcuts="M" disabled>
+          <svg class="ent-ic-vol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg class="ent-ic-vol-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+        <button class="ent-ctl ent-ctl-cc" id="entCaptions" type="button" aria-label="Captions" aria-pressed="false" title="Captions (C)" aria-keyshortcuts="C" disabled><span aria-hidden="true">CC</span></button>
+        <button class="ent-ctl" id="entFullscreen" type="button" aria-label="Fullscreen" title="Fullscreen (F)" aria-keyshortcuts="F" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        </button>
+      </div>
+      <p class="ent-keys" id="entKeysHint">Keyboard: Space or K play or pause · ← → seek 5 seconds · ↑ ↓ volume · M mute · C captions · F fullscreen · 0–9 jump</p>
+      <p class="ent-sr" id="entPlayerStatus" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     <div class="ent-featured-copy">
       <span class="ent-kicker" id="entNowKicker">Featured video</span>
@@ -696,6 +908,38 @@ permalink: /entertainment/
   const nowMeta = $('entNowMeta');
   const nowDesc = $('entNowDesc');
   const nowLink = $('entNowLink');
+  const hub = document.querySelector('.ent-hub');
+  const playerWrap = $('entPlayerWrap');
+  const facade = $('entFacade');
+  const ctlBack = $('entBack');
+  const ctlPlay = $('entPlay');
+  const ctlForward = $('entForward');
+  const ctlMute = $('entMute');
+  const ctlCaptions = $('entCaptions');
+  const ctlFullscreen = $('entFullscreen');
+  const playerStatus = $('entPlayerStatus');
+  const readToggle = $('entReadToggle');
+
+  const READ_KEY = 'entReadableText';
+  const FEATURED_ID = 'iWWWyG5ZwG8';
+  let currentVideo = { id: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' };
+  let ytPlayer = null;
+  let ytReady = false;
+  let ytLoading = false;
+  let ytFailed = false;
+  let ytApiPromise = null;
+  let playerStartedId = null;
+  let focusPlayerOnReady = false;
+  let wasFullscreen = false;
+  let playing = false;
+  let muted = false;
+  let volume = 100;
+  let captionsPref = false;
+  let captionsApplied = false;
+  let captionsPending = false;
+  let captionsAnnounce = false;
+  let captionsTimer = 0;
+  let announceTimer = 0;
 
   const topicButtons = Array.from(document.querySelectorAll('.ent-hub .ent-chip'));
 
@@ -903,23 +1147,461 @@ permalink: /entertainment/
     }
   }
 
-  function playVideo(id, title, author, source) {
-    if (!VIDEO_ID.test(id || '')) return;
+  function announce(text) {
+    if (!playerStatus) return;
+    playerStatus.textContent = '';
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => { playerStatus.textContent = text; }, 40);
+  }
+
+  function updatePlayerLabels() {
+    const title = currentVideo.title || 'YouTube video';
+    if (nowPlayer) nowPlayer.setAttribute('aria-label', 'YouTube video player: ' + title);
+    if (facade) facade.setAttribute('aria-label', 'Play: ' + title);
+    if (ytPlayer && ytReady && typeof ytPlayer.getIframe === 'function') {
+      const frame = ytPlayer.getIframe();
+      if (frame) frame.title = title;
+    }
+  }
+
+  function isFullscreen() {
+    return (document.fullscreenElement || document.webkitFullscreenElement) === nowPlayer;
+  }
+
+  function setPlayIcon(isPlaying) {
+    playing = !!isPlaying;
+    if (!ctlPlay) return;
+    ctlPlay.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+    ctlPlay.title = (playing ? 'Pause' : 'Play') + ' (Space or K)';
+    const playIcon = ctlPlay.querySelector('.ent-ic-play');
+    const pauseIcon = ctlPlay.querySelector('.ent-ic-pause');
+    if (playIcon) playIcon.hidden = playing;
+    if (pauseIcon) pauseIcon.hidden = !playing;
+  }
+
+  function updateControls() {
+    const ready = ytReady;
+    ctlBack.disabled = !ready;
+    ctlForward.disabled = !ready;
+    ctlMute.disabled = !ready;
+    ctlCaptions.disabled = !ready;
+    ctlFullscreen.disabled = !ready;
+    ctlPlay.disabled = ytLoading || ytFailed;
+    ctlMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    ctlMute.title = (muted ? 'Unmute' : 'Mute') + ' (M)';
+    const volOn = ctlMute.querySelector('.ent-ic-vol');
+    const volOff = ctlMute.querySelector('.ent-ic-vol-off');
+    if (volOn) volOn.hidden = muted;
+    if (volOff) volOff.hidden = !muted;
+    ctlCaptions.setAttribute('aria-pressed', captionsApplied ? 'true' : 'false');
+    const fsLabel = isFullscreen() ? 'Exit fullscreen' : 'Fullscreen';
+    ctlFullscreen.setAttribute('aria-label', fsLabel);
+    ctlFullscreen.title = fsLabel + ' (F)';
+    setPlayIcon(playing);
+  }
+
+  function getOrigin() {
+    const origin = window.location.origin;
+    return /^https?:\/\//.test(origin) ? origin : undefined;
+  }
+
+  function loadYtApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (ytApiPromise) return ytApiPromise;
+    ytApiPromise = new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof previous === 'function') {
+          try { previous(); } catch (e) {}
+        }
+        resolve();
+      };
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      script.onerror = () => reject(new Error('Could not load the YouTube player'));
+      document.head.appendChild(script);
+    });
+    return ytApiPromise;
+  }
+
+  function renderFallback(info) {
+    ytReady = false;
+    ytFailed = true;
+    ytLoading = false;
+    ytPlayer = null;
     const frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&autoplay=1&playsinline=1';
-    frame.title = title || 'YouTube video player';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + info.id + '?rel=0&autoplay=1&playsinline=1';
+    frame.title = info.title || 'YouTube video player';
     frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     nowPlayer.replaceChildren(frame);
+    nowPlayer.tabIndex = 0;
+    updateControls();
+    announce('The extra player controls are not available right now. Use the buttons in the video.');
+  }
 
-    nowKicker.textContent = source === 'link' ? 'Now playing · From a link' : 'Now playing';
-    nowTitle.textContent = title || 'YouTube video';
-    nowMeta.textContent = author || 'YouTube';
-    nowDesc.textContent = source === 'link'
-      ? 'This video is playing from the link you pasted.'
-      : 'This video is playing on this page. Open it on YouTube to like, comment, or share.';
-    nowLink.href = 'https://www.youtube.com/watch?v=' + id;
+  function startPlayer(info) {
+    if (ytLoading || ytReady) return;
+    ytLoading = true;
+    ytFailed = false;
+    playerStartedId = info.id;
+    nowPlayer.replaceChildren();
+    nowPlayer.tabIndex = 0;
+    const holder = document.createElement('div');
+    holder.className = 'ent-yt-holder';
+    nowPlayer.appendChild(holder);
+    updateControls();
+    loadYtApi().then(() => {
+      const vars = { autoplay: 1, playsinline: 1, rel: 0 };
+      const origin = getOrigin();
+      if (origin) vars.origin = origin;
+      ytPlayer = new window.YT.Player(holder, {
+        host: 'https://www.youtube-nocookie.com',
+        videoId: playerStartedId,
+        playerVars: vars,
+        events: {
+          onReady: onPlayerReady,
+          onStateChange: onPlayerStateChange,
+          onApiChange: onPlayerApiChange,
+          onAutoplayBlocked: onAutoplayBlocked,
+          onError: onPlayerError
+        }
+      });
+    }).catch(() => {
+      renderFallback(currentVideo);
+    });
+  }
+
+  function onPlayerReady() {
+    ytLoading = false;
+    ytReady = true;
+    updateControls();
+    updatePlayerLabels();
+    const startId = currentVideo.id;
+    if (startId && startId !== playerStartedId && typeof ytPlayer.loadVideoById === 'function') {
+      playerStartedId = startId;
+      try { ytPlayer.loadVideoById(startId); } catch (e) {}
+    } else {
+      try { ytPlayer.playVideo(); } catch (e) {}
+    }
+    if (focusPlayerOnReady) {
+      focusPlayerOnReady = false;
+      nowPlayer.focus({ preventScroll: true });
+    }
+  }
+
+  function onPlayerStateChange(event) {
+    const state = event.data;
+    if (state === 1) {
+      if (!playing) announce('Playing');
+      setPlayIcon(true);
+      if (captionsPref && !captionsApplied) setCaptions(true, false);
+    } else if (state === 2) {
+      setPlayIcon(false);
+      announce('Paused');
+    } else if (state === 0) {
+      setPlayIcon(false);
+      announce('Video ended');
+    }
+  }
+
+  function onAutoplayBlocked() {
+    setPlayIcon(false);
+    announce('Autoplay was blocked. Press Play to start the video.');
+  }
+
+  function onPlayerError() {
+    ytLoading = false;
+    announce('This video could not play on the page. Open it on YouTube.');
+  }
+
+  function getCaptionTracks() {
+    if (!ytReady || !ytPlayer) return [];
+    let tracks = null;
+    try { tracks = ytPlayer.getOption('captions', 'tracklist'); } catch (e) {}
+    if ((!tracks || !tracks.length) && typeof ytPlayer.getVideoData === 'function') {
+      try {
+        const data = ytPlayer.getVideoData();
+        if (data && Array.isArray(data.captionTracks)) tracks = data.captionTracks;
+      } catch (e) {}
+    }
+    return Array.isArray(tracks) ? tracks : [];
+  }
+
+  function pickCaptionTrack(tracks) {
+    for (let i = 0; i < tracks.length; i++) {
+      if (/^en(-|_|$)/i.test(String(tracks[i].languageCode || ''))) return tracks[i];
+    }
+    return tracks[0];
+  }
+
+  function tryTurnCaptionsOn() {
+    if (!ytReady || !ytPlayer) return false;
+    const tracks = getCaptionTracks();
+    if (!tracks.length) return false;
+    try {
+      ytPlayer.setOption('captions', 'track', pickCaptionTrack(tracks));
+      captionsApplied = true;
+      captionsPending = false;
+      clearTimeout(captionsTimer);
+      if (captionsAnnounce) {
+        captionsAnnounce = false;
+        announce('Captions on');
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setCaptions(on, announceResult) {
+    if (!ytReady || !ytPlayer) return;
+    captionsPref = !!on;
+    captionsAnnounce = !!announceResult;
+    clearTimeout(captionsTimer);
+    if (!on) {
+      captionsApplied = false;
+      captionsPending = false;
+      captionsAnnounce = false;
+      try { ytPlayer.setOption('captions', 'track', {}); } catch (e) {}
+      updateControls();
+      if (announceResult) announce('Captions off');
+      return;
+    }
+    captionsPending = true;
+    if (tryTurnCaptionsOn()) {
+      updateControls();
+      return;
+    }
+    try {
+      if (typeof ytPlayer.loadModule === 'function') ytPlayer.loadModule('captions');
+    } catch (e) {}
+    updateControls();
+    captionsTimer = setTimeout(() => {
+      if (!captionsPref || captionsApplied) return;
+      if (tryTurnCaptionsOn()) {
+        updateControls();
+        return;
+      }
+      captionsPref = false;
+      captionsPending = false;
+      updateControls();
+      if (captionsAnnounce) {
+        captionsAnnounce = false;
+        announce('Captions are not available for this video.');
+      }
+    }, 3000);
+  }
+
+  function onPlayerApiChange() {
+    if (captionsPref && !captionsApplied) {
+      if (tryTurnCaptionsOn()) updateControls();
+    }
+  }
+
+  function toggleCaptions() {
+    if (!ytReady) return;
+    setCaptions(!captionsPref, true);
+  }
+
+  function isPlayingState() {
+    if (!ytReady || !ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return false;
+    try { return ytPlayer.getPlayerState() === 1; } catch (e) { return false; }
+  }
+
+  function togglePlay() {
+    if (ytFailed) return;
+    if (!ytReady) {
+      if (ytLoading) return;
+      playVideo(currentVideo.id, currentVideo.title, currentVideo.author, 'featured');
+      return;
+    }
+    try {
+      if (isPlayingState()) {
+        ytPlayer.pauseVideo();
+      } else {
+        if (typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 0) {
+          ytPlayer.seekTo(0, true);
+        }
+        ytPlayer.playVideo();
+      }
+    } catch (e) {}
+  }
+
+  function toggleMute() {
+    if (!ytReady) return;
+    muted = !muted;
+    try { if (muted) ytPlayer.mute(); else ytPlayer.unMute(); } catch (e) {}
+    updateControls();
+    announce(muted ? 'Muted' : 'Unmuted');
+  }
+
+  function changeVolume(delta) {
+    if (!ytReady) return;
+    let current = volume;
+    try {
+      const value = ytPlayer.getVolume();
+      if (typeof value === 'number' && isFinite(value)) current = value;
+    } catch (e) {}
+    const next = Math.max(0, Math.min(100, Math.round(current + delta)));
+    volume = next;
+    try { ytPlayer.setVolume(next); } catch (e) {}
+    if (muted && delta > 0) {
+      muted = false;
+      try { ytPlayer.unMute(); } catch (e) {}
+    }
+    updateControls();
+    announce('Volume ' + next + '%');
+  }
+
+  function clockText(seconds) {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    const s = total % 60;
+    const m = Math.floor(total / 60) % 60;
+    const h = Math.floor(total / 3600);
+    const pad = (n) => String(n).padStart(2, '0');
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+  }
+
+  function seekTo(seconds) {
+    if (!ytReady) return;
+    const next = Math.max(0, seconds);
+    try { ytPlayer.seekTo(next, true); } catch (e) {}
+    announce('Seek to ' + clockText(next));
+  }
+
+  function seekBy(delta) {
+    if (!ytReady) return;
+    let current = 0;
+    let duration = 0;
+    try { current = Number(ytPlayer.getCurrentTime()) || 0; } catch (e) {}
+    try { duration = Number(ytPlayer.getDuration()) || 0; } catch (e) {}
+    let next = Math.max(0, current + delta);
+    if (duration > 0) next = Math.min(duration, next);
+    seekTo(next);
+  }
+
+  function seekPercent(digit) {
+    if (!ytReady) return;
+    let duration = 0;
+    try { duration = Number(ytPlayer.getDuration()) || 0; } catch (e) {}
+    if (!(duration > 0)) return;
+    seekTo(duration * (digit / 10));
+  }
+
+  function toggleFullscreen() {
+    if (!ytReady) return;
+    try {
+      const active = document.fullscreenElement || document.webkitFullscreenElement;
+      if (active) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
+        return;
+      }
+      const request = nowPlayer.requestFullscreen || nowPlayer.webkitRequestFullscreen;
+      if (!request) {
+        announce('Fullscreen is not available on this device.');
+        return;
+      }
+      const result = request.call(nowPlayer);
+      if (result && typeof result.catch === 'function') {
+        result.catch(() => announce('Fullscreen is not available on this device.'));
+      }
+    } catch (e) {
+      announce('Fullscreen is not available on this device.');
+    }
+  }
+
+  function onFullscreenChange() {
+    const on = isFullscreen();
+    updateControls();
+    if (on) {
+      wasFullscreen = true;
+      nowPlayer.focus({ preventScroll: true });
+      announce('Fullscreen on');
+    } else if (wasFullscreen) {
+      wasFullscreen = false;
+      announce('Fullscreen off');
+      if (ytReady) ctlFullscreen.focus({ preventScroll: true });
+    }
+  }
+
+  function onPlayerKeydown(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+    const target = event.target;
+    if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const key = event.key;
+    const isSpace = key === ' ' || key === 'Spacebar' || event.code === 'Space';
+    if (isSpace) {
+      if (target && target.closest && target.closest('button, a')) return;
+      togglePlay();
+      event.preventDefault();
+      return;
+    }
+    if (key === 'k' || key === 'K') togglePlay();
+    else if (key === 'ArrowLeft') seekBy(-5);
+    else if (key === 'ArrowRight') seekBy(5);
+    else if (key === 'ArrowUp') changeVolume(5);
+    else if (key === 'ArrowDown') changeVolume(-5);
+    else if (key === 'm' || key === 'M') toggleMute();
+    else if (key === 'f' || key === 'F') toggleFullscreen();
+    else if (key === 'c' || key === 'C') toggleCaptions();
+    else if (/^[0-9]$/.test(key)) seekPercent(Number(key));
+    else return;
+    event.preventDefault();
+  }
+
+  function setReadable(on, announceChange) {
+    hub.classList.toggle('ent-readable', on);
+    readToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    try { localStorage.setItem(READ_KEY, on ? '1' : '0'); } catch (e) {}
+    if (announceChange) announce('High contrast and larger text ' + (on ? 'on' : 'off'));
+  }
+
+  function playVideo(id, title, author, source) {
+    if (!VIDEO_ID.test(id || '')) return;
+    const info = {
+      id: id,
+      title: title || 'YouTube video',
+      author: author || 'YouTube'
+    };
+    currentVideo = info;
+    if (source !== 'featured') {
+      nowKicker.textContent = source === 'link' ? 'Now playing · From a link' : 'Now playing';
+      nowTitle.textContent = info.title;
+      nowMeta.textContent = info.author;
+      nowDesc.textContent = source === 'link'
+        ? 'This video is playing from the link you pasted.'
+        : 'This video is playing on this page. Open it on YouTube to like, comment, or share.';
+      nowLink.href = 'https://www.youtube.com/watch?v=' + id;
+    } else {
+      nowKicker.textContent = 'Now playing';
+    }
+    updatePlayerLabels();
+
+    const active = document.activeElement;
+    const fromBar = !!(active && active.closest && active.closest('.ent-player-bar'));
+    focusPlayerOnReady = !fromBar;
+
+    if (ytReady && ytPlayer) {
+      captionsApplied = false;
+      captionsPending = false;
+      clearTimeout(captionsTimer);
+      updateControls();
+      try { ytPlayer.loadVideoById(id); } catch (e) {}
+      if (focusPlayerOnReady) {
+        focusPlayerOnReady = false;
+        nowPlayer.focus({ preventScroll: true });
+      }
+    } else if (ytLoading) {
+      updateControls();
+    } else if (ytFailed) {
+      renderFallback(info);
+    } else {
+      startPlayer(info);
+    }
 
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     nowSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -1408,6 +2090,27 @@ permalink: /entertainment/
 
   loadMoreBtn.addEventListener('click', loadMore);
   clearBtn.addEventListener('click', clearSearch);
+
+  facade.addEventListener('click', () => {
+    playVideo(currentVideo.id, currentVideo.title, currentVideo.author, 'featured');
+  });
+  ctlBack.addEventListener('click', () => seekBy(-5));
+  ctlPlay.addEventListener('click', togglePlay);
+  ctlForward.addEventListener('click', () => seekBy(5));
+  ctlMute.addEventListener('click', toggleMute);
+  ctlCaptions.addEventListener('click', toggleCaptions);
+  ctlFullscreen.addEventListener('click', toggleFullscreen);
+  playerWrap.addEventListener('keydown', onPlayerKeydown);
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+  readToggle.addEventListener('click', () => {
+    setReadable(readToggle.getAttribute('aria-pressed') !== 'true', true);
+  });
+  let savedReadable = false;
+  try { savedReadable = localStorage.getItem(READ_KEY) === '1'; } catch (e) {}
+  setReadable(savedReadable, false);
+  updatePlayerLabels();
+  updateControls();
 
   buildCurated();
   renderFavorites();
