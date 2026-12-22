@@ -562,6 +562,7 @@ permalink: /entertainment/
     <button class="ent-chip" type="button" data-topic="Gaming" aria-pressed="false">Gaming</button>
     <button class="ent-chip" type="button" data-topic="Science" aria-pressed="false">Science</button>
     <button class="ent-chip" type="button" data-topic="Comedy" aria-pressed="false">Comedy</button>
+    <button class="ent-chip" type="button" data-topic="Prank videos" aria-pressed="false">Prank videos</button>
     <button class="ent-chip" type="button" data-topic="Movies" aria-pressed="false">Movies</button>
     <button class="ent-chip" type="button" data-topic="Sports" aria-pressed="false">Sports</button>
     <button class="ent-chip" type="button" data-topic="Cooking" aria-pressed="false">Cooking</button>
@@ -570,6 +571,17 @@ permalink: /entertainment/
 
   <div class="ent-chips ent-creator-chips" role="group" aria-label="Creator shortcuts">
     <span class="ent-chips-label">Creators</span>
+    <button class="ent-chip" type="button" data-topic="Kanel Joseph" data-creator="Kanel Joseph" data-channel="UCpn_ODet9knMmEj5DB0_KnQ" aria-pressed="false">Kanel Joseph</button>
+    <button class="ent-chip" type="button" data-topic="Mr Eugene" data-creator="Eugene DingleBerry" data-channel="UCY4xpHkk6y-cBmdjWzwPANg" aria-pressed="false">Mr Eugene</button>
+    <button class="ent-chip" type="button" data-topic="Kanel Jr" data-creator="Kanel Jr" data-channel="UC20jNzrpIYyT2ZUrtVaBkbA" aria-pressed="false">Kanel Jr</button>
+    <button class="ent-chip" type="button" data-topic="Kanel Burner" data-creator="Kanel Burner" data-channel="UCS9nS3wUIPqPIDKwTDuXLVg" aria-pressed="false">Kanel Burner</button>
+    <button class="ent-chip" type="button" data-topic="Kanel Joseph Vods" data-creator="Kanel Joseph Vods" data-channel="UCGfakVNyDRDqzFy5F7Hl88A" aria-pressed="false">Kanel Joseph Vods</button>
+    <button class="ent-chip" type="button" data-topic="Kanel Joseph Shorts" data-creator="Kanel Joseph Shorts" data-channel="UCYC5gGiIWF2qyFtAD7ZKe0w" aria-pressed="false">Kanel Joseph Shorts</button>
+    <button class="ent-chip" type="button" data-topic="Ernest Eats" data-creator="Ernest Eats" data-channel="UCYtsL6yATRwf7XuvyIfx8Lw" aria-pressed="false">Ernest Eats</button>
+    <button class="ent-chip" type="button" data-topic="Joe Bart" data-creator="Joe Bartolozzi" data-channel="UCGRryxFxjXbVAtBPE9EbyMg" aria-pressed="false">Joe Bart</button>
+    <button class="ent-chip" type="button" data-topic="JiDion" data-creator="JiDion" data-channel="UCvj3hNvwrEgTRkeut7_cBAQ" aria-pressed="false">JiDion</button>
+    <button class="ent-chip" type="button" data-topic="JiDionPremium" data-creator="JiDionPremium" data-channel="UC8pOnl4XYXcKfZ_aWBO0o_A" aria-pressed="false">JiDionPremium</button>
+    <button class="ent-chip" type="button" data-topic="Family Friendly" data-creator="Family Friendly" data-channel="UCrR-9qug_zHoiBBGTXGP2Hw" aria-pressed="false">Family Friendly</button>
     <button class="ent-chip" type="button" data-topic="Patty Mayo" data-creator="Patty Mayo" data-channel="UCEYLdM2bdhmw-TS3c0TjFNw" aria-pressed="false">Patty Mayo</button>
     <button class="ent-chip" type="button" data-topic="MrBeast" data-creator="MrBeast" data-channel="UCX6OQ3DkcsbYNE6H8uQQuVA" aria-pressed="false">MrBeast</button>
     <button class="ent-chip" type="button" data-topic="Airrack" data-creator="Airrack" data-channel="UCyps-v4WNjWDnYRKmZ4BUGw" aria-pressed="false">Airrack</button>
@@ -658,7 +670,7 @@ permalink: /entertainment/
     { kind: 'piped', base: 'https://api.piped.private.coffee' }
   ];
   const MAX_RESULTS = 24;
-  const CHANNEL_TARGET_VIDEOS = 1000;
+  const CHANNEL_TARGET_VIDEOS = 1500;
   const CHANNEL_MAX_PAGES = 50;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const AVATAR_COLORS = ['#c42432', '#1c62b9', '#147a52', '#b0601c', '#7a3fb0', '#0f7c8a', '#a12b6f', '#5c6b16'];

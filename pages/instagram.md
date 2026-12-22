@@ -208,36 +208,126 @@ permalink: /instagram/
     letter-spacing: -.01em;
     line-height: 1.2;
   }
-  .ig-hub .ig-open {
+  .ig-hub .ig-open,
+  .ig-hub .ig-reel-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
-    padding: 8px 14px;
+    height: 44px;
+    padding: 0 16px;
     border: 1px solid #2d2d38;
     border-radius: 999px;
     background: #18181f;
     color: var(--ih-ink);
+    font: inherit;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
   }
-  .ig-hub .ig-open:hover { background: #272732; }
-  .ig-hub .ig-open:focus-visible { outline: 2px solid #e1306c; outline-offset: 2px; }
+  .ig-hub .ig-open:hover,
+  .ig-hub .ig-reel-btn:hover { background: #272732; }
+  .ig-hub .ig-open:focus-visible,
+  .ig-hub .ig-reel-btn:focus-visible { outline: 2px solid #e1306c; outline-offset: 2px; }
+  .ig-hub .ig-reel-btn:disabled { opacity: .4; cursor: default; }
+  .ig-hub .ig-reel-btn:disabled:hover { background: #18181f; }
   .ig-hub .ig-feed-note {
-    margin: 8px 0 18px;
+    margin: 8px 0 16px;
     color: var(--ih-muted);
     font-size: 13px;
     line-height: 1.55;
   }
-  .ig-hub .ig-posts {
+  .ig-hub .ig-reels-wrap {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 12px;
   }
-  .ig-hub .ig-post { width: 100%; max-width: 540px; }
-  .ig-hub .ig-post .instagram-media { margin: 0 auto !important; }
+  .ig-hub .ig-reels {
+    position: relative;
+    width: min(100%, 360px);
+    aspect-ratio: 326 / 657;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #2d2d38;
+    border-radius: 18px;
+    background: #000000;
+    scrollbar-width: none;
+    outline: none;
+  }
+  .ig-hub .ig-reels::-webkit-scrollbar { display: none; }
+  .ig-hub .ig-reels:focus-visible { box-shadow: 0 0 0 2px #e1306c; }
+  .ig-hub .ig-reel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    background: #000000;
+  }
+  .ig-hub .ig-reel:not(.has-frame)::before {
+    content: "Loading video…";
+    position: absolute;
+    inset: 0 0 44px;
+    display: grid;
+    place-items: center;
+    color: #80808c;
+    font-size: 13px;
+  }
+  .ig-hub .ig-reel-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 326 / 613;
+    border: 0;
+    background: #000000;
+  }
+  .ig-hub .ig-reel-grip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border-top: 1px solid #26262f;
+    background: #12121a;
+    color: #c9c9d2;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+  .ig-hub .ig-reel-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 10px;
+    width: 100%;
+  }
+  .ig-hub .ig-reel-count {
+    min-width: 64px;
+    color: var(--ih-muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
   .ig-hub .ig-note {
     margin: 24px 0 0;
     color: var(--ih-soft);
@@ -290,7 +380,7 @@ permalink: /instagram/
     </form>
   </header>
 
-  <p class="ig-hint">Paste a post or reel link to show it at the top of the feed below. Type <b>@name</b> to open a profile in a new tab. Type words to search on Instagram in a new tab.</p>
+  <p class="ig-hint">Scroll the videos below, or swipe the dark bar under a video on a phone, to move between reels. Paste a reel or post link to add it to the top of the feed. Type <b>@name</b> to open a profile in a new tab. Type words to search on Instagram in a new tab.</p>
   <p class="ig-status" id="igStatus" role="status" aria-live="polite"></p>
 
   <div class="ig-chips" role="group" aria-label="Popular accounts">
@@ -307,48 +397,44 @@ permalink: /instagram/
 
   <section class="ig-feed" id="igFeed" aria-labelledby="igFeedTitle">
     <div class="ig-feed-head">
-      <h2 class="ig-heading" id="igFeedTitle">Posts to scroll</h2>
+      <h2 class="ig-heading" id="igFeedTitle">Reels to scroll</h2>
       <a class="ig-open" href="https://www.instagram.com/" target="_blank" rel="noopener">Open Instagram <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="ig-feed-note">Public posts and reels from Instagram. Scroll down to see more. Tap a post to open it on Instagram.</p>
-    <div class="ig-posts" id="igPosts">
-      <article class="ig-post" data-ig-code="DgyfcFkFoTu">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DgyfcFkFoTu/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="Dg5qpysAhFc">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/Dg5qpysAhFc/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="DggJ6HXJodo">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DggJ6HXJodo/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="DhMJBfEg8eD">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhMJBfEg8eD/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="DhIp6wutaUo">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhIp6wutaUo/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="DhLtxlcoioS">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DhLtxlcoioS/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="DgshSNRulGu">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DgshSNRulGu/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="DgaUGIuDT0h">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/DgaUGIuDT0h/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="Dg2MAnPiES8">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/Dg2MAnPiES8/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
-      <article class="ig-post" data-ig-code="Dg9JAcch-b6">
-        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/Dg9JAcch-b6/?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14"></blockquote>
-      </article>
+    <p class="ig-feed-note">Scroll with a mouse, or swipe the dark bar at the bottom of each video on a phone, to move to the next video. You can also use the Previous and Next buttons. Tap the play button on a video to watch it. Only the video on screen and the next one load, so a video stops when you scroll away.</p>
+    <div class="ig-reels-wrap">
+      <div class="ig-reels" id="igReels" tabindex="0" role="region" aria-label="Instagram reels and posts. Scroll up or down for the next video.">
+        <article class="ig-reel" data-ig-code="DgshSNRulGu" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg5qpysAhFc" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhEoN8qg0Lf" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg0iHhQK_Q9" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg9JAcch-b6" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DghAq11BnfN" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhGLsffNIzb" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhIp6wutaUo" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhJw0u7sYhU" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dfa5-jix5gw" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgdjEG8AsFj" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhMJBfEg8eD" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhN-nHuCEYv" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DgYOPwaA-Ew" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DggJ6HXJodo" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dg0xLD8pGNF" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DhLtxlcoioS" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="DeE0VYSFMHJ" data-ig-kind="reel"></article>
+        <article class="ig-reel" data-ig-code="Dd9nPU7Azb6" data-ig-kind="reel"></article>
+      </div>
+      <div class="ig-reel-controls">
+        <button class="ig-reel-btn" id="igReelPrev" type="button"><span aria-hidden="true">↑</span> Previous</button>
+        <span class="ig-reel-count" id="igReelCount" aria-live="polite">1 / 19</span>
+        <button class="ig-reel-btn" id="igReelNext" type="button">Next <span aria-hidden="true">↓</span></button>
+        <a class="ig-open" id="igReelOpen" href="https://www.instagram.com/reel/DgshSNRulGu/" target="_blank" rel="noopener">Open on Instagram <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </section>
 
-  <p class="ig-note">Posts load from instagram.com. Private posts, private accounts, and some posts that need a sign-in may not show. Instagram does not let this page search or play posts in its own look, so profile links and search open on Instagram in a new tab. The posts above are public examples and may change or be removed.</p>
+  <p class="ig-note">Videos load from instagram.com in a scrolling frame. Instagram does not let this page play reels in its own look or search for them, so the videos are the public Instagram player inside the frame, and profile links and search open on Instagram in a new tab. Private posts, private accounts, and some posts that need a sign-in may not show. The videos above are public examples and may change or be removed.</p>
 </div>
 
-<script async src="https://www.instagram.com/embed.js"></script>
 <script>
 (() => {
   'use strict';
@@ -357,8 +443,31 @@ permalink: /instagram/
   const form = $('igForm');
   const input = $('igInput');
   const statusEl = $('igStatus');
-  const posts = $('igPosts');
+  const reelsEl = $('igReels');
+  const prevBtn = $('igReelPrev');
+  const nextBtn = $('igReelNext');
+  const countEl = $('igReelCount');
+  const openEl = $('igReelOpen');
   const IG_CODE = /^[A-Za-z0-9_-]{5,20}$/;
+  const IG_BASE = 'https://www.instagram.com/';
+
+  let slides = Array.from(reelsEl.querySelectorAll('.ig-reel'));
+  let activeIndex = 0;
+  let scrollTimer = 0;
+  let ignoreScrollUntil = 0;
+
+  function kindOf(slide) {
+    return slide && slide.dataset.igKind === 'p' ? 'p' : 'reel';
+  }
+
+  function makeGrip() {
+    const grip = document.createElement('div');
+    grip.className = 'ig-reel-grip';
+    grip.setAttribute('aria-hidden', 'true');
+    grip.textContent = '↕ Swipe here to scroll';
+    return grip;
+  }
+  slides.forEach((slide) => slide.append(makeGrip()));
 
   function setStatus(text, href) {
     statusEl.replaceChildren();
@@ -396,30 +505,116 @@ permalink: /instagram/
     return { type: 'open', href: url.href };
   }
 
-  function processEmbeds() {
-    if (window.instgrm && window.instgrm.Embeds && typeof window.instgrm.Embeds.process === 'function') {
-      window.instgrm.Embeds.process();
+  function slideHeight() {
+    return reelsEl.clientHeight || 1;
+  }
+
+  function updateControls() {
+    countEl.textContent = (activeIndex + 1) + ' / ' + slides.length;
+    prevBtn.disabled = activeIndex <= 0;
+    nextBtn.disabled = activeIndex >= slides.length - 1;
+    const slide = slides[activeIndex];
+    if (slide) openEl.href = IG_BASE + kindOf(slide) + '/' + slide.dataset.igCode + '/';
+  }
+
+  function render(prevIndex) {
+    updateControls();
+    slides.forEach((slide, index) => {
+      const kind = kindOf(slide);
+      const near = index === activeIndex || index === activeIndex + 1;
+      const stale = index === prevIndex && index !== activeIndex;
+      let frame = slide.querySelector('iframe.ig-reel-frame');
+      if (frame && (!near || stale)) {
+        frame.remove();
+        frame = null;
+      }
+      if (!frame && near) {
+        frame = document.createElement('iframe');
+        frame.className = 'ig-reel-frame';
+        frame.src = IG_BASE + kind + '/' + slide.dataset.igCode + '/embed/';
+        frame.title = 'Instagram ' + (kind === 'reel' ? 'reel' : 'post') + ' ' + (index + 1) + ' of ' + slides.length;
+        frame.setAttribute('scrolling', 'no');
+        frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; clipboard-write');
+        frame.setAttribute('allowfullscreen', '');
+        slide.append(frame);
+      }
+      slide.classList.toggle('has-frame', !!frame);
+    });
+  }
+
+  function setActive(index, scroll) {
+    const prev = activeIndex;
+    activeIndex = Math.max(0, Math.min(slides.length - 1, index));
+    if (scroll) {
+      ignoreScrollUntil = Date.now() + 700;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      reelsEl.scrollTo({ top: activeIndex * slideHeight(), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    render(prev);
+  }
+
+  function readPosition() {
+    const index = Math.max(0, Math.min(slides.length - 1, Math.round(reelsEl.scrollTop / slideHeight())));
+    if (index !== activeIndex) {
+      const prev = activeIndex;
+      activeIndex = index;
+      render(prev);
     }
   }
 
-  function showPost(kind, code) {
-    const href = 'https://www.instagram.com/' + kind + '/' + code + '/';
-    let card = posts.querySelector('[data-ig-code="' + code + '"]');
-    if (!card) {
-      card = document.createElement('article');
-      card.className = 'ig-post';
-      card.dataset.igCode = code;
-      const blockquote = document.createElement('blockquote');
-      blockquote.className = 'instagram-media';
-      blockquote.setAttribute('data-instgrm-permalink', href + '?utm_source=ig_embed&utm_campaign=loading');
-      blockquote.setAttribute('data-instgrm-version', '14');
-      card.append(blockquote);
-      posts.prepend(card);
-      processEmbeds();
+  reelsEl.addEventListener('scroll', () => {
+    window.clearTimeout(scrollTimer);
+    const wait = Math.max(90, ignoreScrollUntil - Date.now() + 30);
+    scrollTimer = window.setTimeout(readPosition, wait);
+  }, { passive: true });
+
+  reelsEl.addEventListener('keydown', (event) => {
+    const key = event.key;
+    if (key === 'ArrowDown' || key === 'ArrowRight' || key === 'PageDown') {
+      event.preventDefault();
+      setActive(activeIndex + 1, true);
+    } else if (key === 'ArrowUp' || key === 'ArrowLeft' || key === 'PageUp') {
+      event.preventDefault();
+      setActive(activeIndex - 1, true);
+    } else if (key === 'Home') {
+      event.preventDefault();
+      setActive(0, true);
+    } else if (key === 'End') {
+      event.preventDefault();
+      setActive(slides.length - 1, true);
     }
-    setStatus('Showing this post at the top of the feed below.', href);
+  });
+
+  prevBtn.addEventListener('click', () => setActive(activeIndex - 1, true));
+  nextBtn.addEventListener('click', () => setActive(activeIndex + 1, true));
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => setActive(activeIndex, true), 150);
+  });
+
+  function showPost(kind, code) {
+    const href = IG_BASE + kind + '/' + code + '/';
+    let slide = slides.find((item) => item.dataset.igCode === code);
+    if (slide) {
+      setActive(slides.indexOf(slide), true);
+    } else {
+      slide = document.createElement('article');
+      slide.className = 'ig-reel';
+      slide.dataset.igCode = code;
+      slide.dataset.igKind = kind;
+      slide.append(makeGrip());
+      const prev = activeIndex + 1;
+      reelsEl.prepend(slide);
+      slides.unshift(slide);
+      reelsEl.scrollTop = 0;
+      activeIndex = 0;
+      render(prev);
+    }
+    setStatus('Showing this ' + (kind === 'reel' ? 'reel' : 'post') + ' in the reels feed below.', href);
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    reelsEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   }
 
   form.addEventListener('submit', (event) => {
@@ -435,7 +630,7 @@ permalink: /instagram/
       return;
     }
     if (link && link.type === 'profile') {
-      const href = 'https://www.instagram.com/' + encodeURIComponent(link.username) + '/';
+      const href = IG_BASE + encodeURIComponent(link.username) + '/';
       window.open(href, '_blank', 'noopener');
       setStatus('Opened this profile on Instagram in a new tab.', href);
       return;
@@ -447,7 +642,7 @@ permalink: /instagram/
     }
     const handle = value.replace(/^@/, '');
     if (value.charAt(0) === '@' && /^[A-Za-z0-9_.]{1,30}$/.test(handle)) {
-      const href = 'https://www.instagram.com/' + encodeURIComponent(handle) + '/';
+      const href = IG_BASE + encodeURIComponent(handle) + '/';
       window.open(href, '_blank', 'noopener');
       setStatus('Opened @' + handle + ' on Instagram in a new tab.', href);
       return;
@@ -456,5 +651,7 @@ permalink: /instagram/
     window.open(searchHref, '_blank', 'noopener');
     setStatus('Instagram does not let this page search. Instagram search opened in a new tab.', searchHref);
   });
+
+  render(-1);
 })();
 </script>
