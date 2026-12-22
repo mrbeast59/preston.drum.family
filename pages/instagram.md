@@ -312,6 +312,37 @@ permalink: /instagram/
     -webkit-user-select: none;
     touch-action: pan-y;
   }
+  .ig-hub .ig-reel-tap {
+    display: none;
+    position: absolute;
+    top: 53.5%;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+    background: rgba(11, 11, 16, .78);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .ig-hub .ig-reel-tap::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px 0 5px 9px;
+    border-color: transparent transparent transparent #ffffff;
+  }
+  .ig-hub .ig-reel.is-active:not(.is-tapped) .ig-reel-tap { display: inline-flex; }
   .ig-hub .ig-reel-controls {
     display: flex;
     flex-wrap: wrap;
@@ -380,7 +411,7 @@ permalink: /instagram/
     </form>
   </header>
 
-  <p class="ig-hint">Scroll the videos below, or swipe the dark bar under a video on a phone, to move between reels. Paste a reel or post link to add it to the top of the feed. Type <b>@name</b> to open a profile in a new tab. Type words to search on Instagram in a new tab.</p>
+  <p class="ig-hint">Scroll the videos below, or swipe the dark bar under a video on a phone, to move between reels. Tap a video to play it. Paste a reel or post link to add it to the top of the feed. Type <b>@name</b> to open a profile in a new tab. Type words to search on Instagram in a new tab.</p>
   <p class="ig-status" id="igStatus" role="status" aria-live="polite"></p>
 
   <div class="ig-chips" role="group" aria-label="Popular accounts">
@@ -400,7 +431,7 @@ permalink: /instagram/
       <h2 class="ig-heading" id="igFeedTitle">Reels to scroll</h2>
       <a class="ig-open" href="https://www.instagram.com/" target="_blank" rel="noopener">Open Instagram <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="ig-feed-note">Scroll with a mouse, or swipe the dark bar at the bottom of each video on a phone, to move to the next video. You can also use the Previous and Next buttons. Tap the play button on a video to watch it. Only the video on screen and the next one load, so a video stops when you scroll away.</p>
+    <p class="ig-feed-note">Scroll with a mouse, or swipe the dark bar at the bottom of each video on a phone, to move to the next video. You can also use the Previous and Next buttons. Instagram does not let this page start a video by itself, so tap a video to play it. Only the video on screen and the next one load, so a video stops when you scroll away.</p>
     <div class="ig-reels-wrap">
       <div class="ig-reels" id="igReels" tabindex="0" role="region" aria-label="Instagram reels and posts. Scroll up or down for the next video.">
         <article class="ig-reel" data-ig-code="DgshSNRulGu" data-ig-kind="reel"></article>
@@ -467,7 +498,20 @@ permalink: /instagram/
     grip.textContent = '↕ Swipe here to scroll';
     return grip;
   }
-  slides.forEach((slide) => slide.append(makeGrip()));
+
+  function makeTap() {
+    const tap = document.createElement('span');
+    tap.className = 'ig-reel-tap';
+    tap.setAttribute('aria-hidden', 'true');
+    tap.textContent = 'Tap to play';
+    return tap;
+  }
+
+  function dressSlide(slide) {
+    slide.append(makeGrip());
+    if (kindOf(slide) === 'reel') slide.append(makeTap());
+  }
+  slides.forEach(dressSlide);
 
   function setStatus(text, href) {
     statusEl.replaceChildren();
@@ -538,9 +582,20 @@ permalink: /instagram/
         frame.setAttribute('allowfullscreen', '');
         slide.append(frame);
       }
+      if (!frame) slide.classList.remove('is-tapped');
+      slide.classList.toggle('is-active', index === activeIndex);
       slide.classList.toggle('has-frame', !!frame);
     });
   }
+
+  window.addEventListener('blur', () => {
+    const slide = slides[activeIndex];
+    const frame = slide && slide.querySelector('iframe.ig-reel-frame');
+    if (!frame) return;
+    window.setTimeout(() => {
+      if (document.activeElement === frame) slide.classList.add('is-tapped');
+    }, 0);
+  });
 
   function setActive(index, scroll) {
     const prev = activeIndex;
@@ -604,7 +659,7 @@ permalink: /instagram/
       slide.className = 'ig-reel';
       slide.dataset.igCode = code;
       slide.dataset.igKind = kind;
-      slide.append(makeGrip());
+      dressSlide(slide);
       const prev = activeIndex + 1;
       reelsEl.prepend(slide);
       slides.unshift(slide);
