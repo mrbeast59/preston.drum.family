@@ -257,13 +257,28 @@ permalink: /entertainment/
     border-radius: 12px;
   }
   .ent-hub .ent-player:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 3px; }
-  .ent-hub .ent-player:fullscreen {
+  .ent-hub .ent-player-wrap.ent-fs {
+    display: flex;
+    flex-direction: column;
     width: 100vw;
     height: 100vh;
+    padding: 0 0 10px;
+    background: #000000;
+    box-sizing: border-box;
+  }
+  .ent-hub .ent-player-wrap.ent-fs .ent-player {
+    flex: 1 1 auto;
+    min-height: 0;
     aspect-ratio: auto;
     border-radius: 0;
-    background: #000000;
   }
+  .ent-hub .ent-player-wrap.ent-fs .ent-player:focus-visible { outline-offset: -3px; }
+  .ent-hub .ent-player-wrap.ent-fs .ent-player-bar {
+    flex: none;
+    justify-content: center;
+    margin: 10px 12px 0;
+  }
+  .ent-hub .ent-player-wrap.ent-fs .ent-keys { display: none; }
   .ent-hub .ent-player iframe {
     position: absolute;
     inset: 0;
@@ -1160,12 +1175,12 @@ permalink: /entertainment/
     if (facade) facade.setAttribute('aria-label', 'Play: ' + title);
     if (ytPlayer && ytReady && typeof ytPlayer.getIframe === 'function') {
       const frame = ytPlayer.getIframe();
-      if (frame) frame.title = title;
+      if (frame && frame.title !== title) frame.title = title;
     }
   }
 
   function isFullscreen() {
-    return (document.fullscreenElement || document.webkitFullscreenElement) === nowPlayer;
+    return (document.fullscreenElement || document.webkitFullscreenElement) === playerWrap;
   }
 
   function setPlayIcon(isPlaying) {
@@ -1286,6 +1301,7 @@ permalink: /entertainment/
     } else {
       try { ytPlayer.playVideo(); } catch (e) {}
     }
+    updatePlayerLabels();
     if (focusPlayerOnReady) {
       focusPlayerOnReady = false;
       nowPlayer.focus({ preventScroll: true });
@@ -1293,6 +1309,7 @@ permalink: /entertainment/
   }
 
   function onPlayerStateChange(event) {
+    updatePlayerLabels();
     const state = event.data;
     if (state === 1) {
       if (!playing) announce('Playing');
@@ -1314,6 +1331,7 @@ permalink: /entertainment/
 
   function onPlayerError() {
     ytLoading = false;
+    updatePlayerLabels();
     announce('This video could not play on the page. Open it on YouTube.');
   }
 
@@ -1500,12 +1518,12 @@ permalink: /entertainment/
         if (exit) exit.call(document);
         return;
       }
-      const request = nowPlayer.requestFullscreen || nowPlayer.webkitRequestFullscreen;
+      const request = playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen;
       if (!request) {
         announce('Fullscreen is not available on this device.');
         return;
       }
-      const result = request.call(nowPlayer);
+      const result = request.call(playerWrap);
       if (result && typeof result.catch === 'function') {
         result.catch(() => announce('Fullscreen is not available on this device.'));
       }
@@ -1516,6 +1534,7 @@ permalink: /entertainment/
 
   function onFullscreenChange() {
     const on = isFullscreen();
+    playerWrap.classList.toggle('ent-fs', on);
     updateControls();
     if (on) {
       wasFullscreen = true;
@@ -1591,6 +1610,7 @@ permalink: /entertainment/
       clearTimeout(captionsTimer);
       updateControls();
       try { ytPlayer.loadVideoById(id); } catch (e) {}
+      updatePlayerLabels();
       if (focusPlayerOnReady) {
         focusPlayerOnReady = false;
         nowPlayer.focus({ preventScroll: true });
