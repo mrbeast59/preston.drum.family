@@ -955,6 +955,8 @@ permalink: /entertainment/
   let captionsAnnounce = false;
   let captionsTimer = 0;
   let announceTimer = 0;
+  let frameTitleObserver = null;
+  let watchedFrame = null;
 
   const topicButtons = Array.from(document.querySelectorAll('.ent-hub .ent-chip'));
 
@@ -1169,14 +1171,30 @@ permalink: /entertainment/
     announceTimer = setTimeout(() => { playerStatus.textContent = text; }, 40);
   }
 
+  function watchFrameTitle() {
+    if (!ytPlayer || !ytReady || typeof ytPlayer.getIframe !== 'function') return;
+    const frame = ytPlayer.getIframe();
+    if (!frame) return;
+    if (watchedFrame !== frame) {
+      if (frameTitleObserver) frameTitleObserver.disconnect();
+      watchedFrame = frame;
+      if (typeof MutationObserver === 'function') {
+        frameTitleObserver = new MutationObserver(() => {
+          const want = currentVideo.title || 'YouTube video';
+          if (frame.title !== want) frame.title = want;
+        });
+        frameTitleObserver.observe(frame, { attributes: true, attributeFilter: ['title'] });
+      }
+    }
+    const title = currentVideo.title || 'YouTube video';
+    if (frame.title !== title) frame.title = title;
+  }
+
   function updatePlayerLabels() {
     const title = currentVideo.title || 'YouTube video';
     if (nowPlayer) nowPlayer.setAttribute('aria-label', 'YouTube video player: ' + title);
     if (facade) facade.setAttribute('aria-label', 'Play: ' + title);
-    if (ytPlayer && ytReady && typeof ytPlayer.getIframe === 'function') {
-      const frame = ytPlayer.getIframe();
-      if (frame && frame.title !== title) frame.title = title;
-    }
+    watchFrameTitle();
   }
 
   function isFullscreen() {
@@ -1245,6 +1263,11 @@ permalink: /entertainment/
     ytFailed = true;
     ytLoading = false;
     ytPlayer = null;
+    if (frameTitleObserver) {
+      frameTitleObserver.disconnect();
+      frameTitleObserver = null;
+      watchedFrame = null;
+    }
     const frame = document.createElement('iframe');
     frame.src = 'https://www.youtube-nocookie.com/embed/' + info.id + '?rel=0&autoplay=1&playsinline=1';
     frame.title = info.title || 'YouTube video player';
