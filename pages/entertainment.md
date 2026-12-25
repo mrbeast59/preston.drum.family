@@ -322,6 +322,25 @@ permalink: /entertainment/
   .ent-hub .ent-facade-play svg { display: block; width: 100%; height: 100%; }
   .ent-hub .ent-facade:hover .ent-facade-play,
   .ent-hub .ent-facade:focus-visible .ent-facade-play { filter: none; }
+  .ent-hub .ent-player-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px;
+    background: rgba(0, 0, 0, .88);
+    text-align: center;
+  }
+  .ent-hub .ent-player-link-text {
+    margin: 0;
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1.5;
+  }
   .ent-hub .ent-player-bar {
     display: flex;
     flex-wrap: wrap;
@@ -465,6 +484,10 @@ permalink: /entertainment/
     cursor: pointer;
   }
   .ent-hub .ent-result:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 4px; border-radius: 14px; }
+  .ent-hub a.ent-result:link,
+  .ent-hub a.ent-result:visited,
+  .ent-hub a.ent-result:hover,
+  .ent-hub a.ent-result:focus-visible { color: var(--eh-ink); text-decoration: none; }
   .ent-hub .ent-thumb {
     position: relative;
     display: block;
@@ -602,6 +625,36 @@ permalink: /entertainment/
   .ent-hub .ent-fav-remove:hover { color: var(--eh-ink); text-decoration: underline; }
   .ent-hub .ent-fav-btn:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
 
+  .ent-hub .ent-recent {
+    margin: 30px 0 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--eh-line);
+  }
+  .ent-hub .ent-recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .ent-hub .ent-recent-list:empty { display: none; }
+  .ent-hub .ent-recent-channel {
+    min-width: 0;
+    padding: 0 0 22px;
+    border-bottom: 1px solid var(--eh-line);
+  }
+  .ent-hub .ent-recent-channel:last-child { padding-bottom: 0; border-bottom: 0; }
+  .ent-hub .ent-recent-name {
+    margin: 0 0 12px;
+    color: var(--eh-ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.3;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+  .ent-hub .ent-more-wrap.ent-recent-more-wrap { margin: 12px 0 0; text-align: left; }
+
   .ent-hub .ent-suggest {
     grid-column: 1 / -1;
     min-width: 0;
@@ -708,8 +761,10 @@ permalink: /entertainment/
   .ent-hub.ent-readable .ent-fav-name { font-size: 16px; }
   .ent-hub.ent-readable .ent-fav-btn { padding: 7px 10px; font-size: 14px; }
   .ent-hub.ent-readable .ent-fav-empty { font-size: 15px; }
+  .ent-hub.ent-readable .ent-recent-name { font-size: 20px; }
   .ent-hub.ent-readable .ent-suggest-note { font-size: 15px; }
   .ent-hub.ent-readable .ent-suggest-prompt-text { font-size: 15px; }
+  .ent-hub.ent-readable .ent-player-link-text { font-size: 16px; }
   .ent-hub.ent-readable .ent-ctl { width: 46px; height: 46px; }
   .ent-hub.ent-readable .ent-ctl svg { width: 26px; height: 26px; }
   .ent-hub.ent-readable .ent-ctl-cc { font-size: 16px; }
@@ -915,7 +970,7 @@ permalink: /entertainment/
       <h2 class="ent-featured-title" id="entFeaturedTitle">Car Thief Gets Instant Karma</h2>
       <p class="ent-meta" id="entNowMeta">Mark Rober</p>
       <p class="ent-desc" id="entNowDesc">A package thief meets a glitter bomb built by a former NASA engineer. This is the last video in the series.</p>
-      <a class="ent-watch" id="entNowLink" href="https://www.youtube.com/watch?v=iWWWyG5ZwG8" target="_blank" rel="noopener">Open on YouTube <span aria-hidden="true">↗</span></a>
+      <a class="ent-watch" id="entNowLink" href="https://www.youtube.com/watch?v=iWWWyG5ZwG8" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a>
     </div>
     <section class="ent-suggest" id="entSuggest" aria-labelledby="entSuggestTitle" hidden>
       <div class="ent-suggest-head">
@@ -968,7 +1023,13 @@ permalink: /entertainment/
     <ul class="ent-fav-list" id="entFavList"></ul>
   </section>
 
-  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Tap a creator or a topic, or use Search to find any video. Tap Load more videos to get more results. Search results and popular videos come from public YouTube front ends. If one server is down, the page tries another.</p>
+  <section class="ent-feed ent-recent" id="entRecent" aria-labelledby="entRecentTitle" hidden>
+    <h2 class="ent-heading" id="entRecentTitle">Recent videos from creators</h2>
+    <p class="ent-feed-status" id="entRecentStatus" role="status" aria-live="polite">Loading recent videos from creators…</p>
+    <div class="ent-recent-list" id="entRecentList"></div>
+  </section>
+
+  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Tap a creator or a topic, or use Search to find any video. Tap Load more videos to get more results. Search results, popular videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
 </div>
 
 <script>
@@ -979,7 +1040,8 @@ permalink: /entertainment/
   const SOURCES = [
     { kind: 'invidious', base: 'https://invidious.f5.si' },
     { kind: 'piped', base: 'https://pipedapi.ducks.party' },
-    { kind: 'piped', base: 'https://api.piped.private.coffee' }
+    { kind: 'piped', base: 'https://api.piped.private.coffee' },
+    { kind: 'invidious', base: 'https://yt.chocolatemoo53.com' }
   ];
   const MAX_RESULTS = 24;
   const CHANNEL_TARGET_VIDEOS = 1500;
@@ -1029,11 +1091,36 @@ permalink: /entertainment/
   const suggestCancelBtn = $('entSuggestCancel');
   const suggestUndoBtn = $('entSuggestUndo');
   const suggestStatus = $('entSuggestStatus');
+  const recentSection = $('entRecent');
+  const recentTitle = $('entRecentTitle');
+  const recentStatus = $('entRecentStatus');
+  const recentList = $('entRecentList');
 
   const READ_KEY = 'entReadableText';
   const WATCH_KEY = 'entWatchedVideos';
   const WATCH_MAX = 40;
   const SUGGEST_MAX = 10;
+  const RECENT_KEY = 'entRecentVideosV1';
+  const RECENT_TTL = 30 * 60 * 1000;
+  const RECENT_SHOW = 3;
+  const RECENT_MAX = 15;
+  const RECENT_WORKERS = 5;
+  const RECENT_TIMEOUT = 5000;
+  const RECENT_GRACE = 9000;
+  const RECENT_MAX_FAILS = 8;
+  const RECENT_SEARCH_BUDGET = 15000;
+  const RECENT_FEEDS = [
+    { kind: 'piped', base: 'https://proxy.piped.private.coffee' },
+    { kind: 'rss2json', base: 'https://api.rss2json.com/v1/api.json' },
+    { kind: 'allorigins', base: 'https://api.allorigins.win/raw' },
+    { kind: 'invidious', base: 'https://yt.chocolatemoo53.com' },
+    { kind: 'invidious', base: 'https://invidious.f5.si' }
+  ];
+  const RECENT_ATOM = 'http://www.w3.org/2005/Atom';
+  const RECENT_YT = 'http://www.youtube.com/xml/schemas/2015';
+  const RECENT_MEDIA = 'http://search.yahoo.com/mrss/';
+  const YT_API_TIMEOUT = 6000;
+  const YT_PLAYER_WAIT = 8000;
   const FEATURED_ID = 'iWWWyG5ZwG8';
   let currentVideo = { id: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' };
   let ytPlayer = null;
@@ -1055,6 +1142,7 @@ permalink: /entertainment/
   let announceTimer = 0;
   let frameTitleObserver = null;
   let watchedFrame = null;
+  let ytReadyTimer = 0;
 
   const topicButtons = Array.from(document.querySelectorAll('.ent-hub .ent-chip'));
 
@@ -1070,6 +1158,13 @@ permalink: /entertainment/
   let suggestPrompt = null;
   let lastClearedWatched = [];
   let suggestAnnounceTimer = 0;
+  let recentCache = loadRecentCache();
+  let recentVisible = false;
+  let recentFeedIndex = 0;
+  let recentStopped = false;
+  let recentFallbackShown = false;
+  const recentControllers = new Set();
+  let recentGraceTimer = 0;
 
   const CURATED = [
     {
@@ -1475,7 +1570,7 @@ permalink: /entertainment/
     return AVATAR_COLORS[hash % AVATAR_COLORS.length];
   }
 
-  function setStatus(text, linkHref) {
+  function setStatus(text, linkHref, linkText) {
     statusEl.replaceChildren();
     statusEl.append(document.createTextNode(text));
     if (linkHref) {
@@ -1485,7 +1580,7 @@ permalink: /entertainment/
       link.href = linkHref;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = 'Open YouTube search ↗';
+      link.textContent = linkText || 'Open YouTube search ↗';
       statusEl.append(link);
     }
   }
@@ -1569,22 +1664,81 @@ permalink: /entertainment/
     if (ytApiPromise) return ytApiPromise;
     ytApiPromise = new Promise((resolve, reject) => {
       const previous = window.onYouTubeIframeAPIReady;
+      let attempt = 0;
+      let script = null;
+      let timer = 0;
+      let done = false;
+      const fail = (error) => {
+        if (done) return;
+        clearTimeout(timer);
+        if (script && script.parentNode) script.parentNode.removeChild(script);
+        script = null;
+        attempt++;
+        if (attempt < 2) {
+          start();
+        } else {
+          done = true;
+          ytApiPromise = null;
+          reject(error);
+        }
+      };
+      const start = () => {
+        script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.onerror = () => fail(new Error('Could not load the YouTube player'));
+        timer = setTimeout(() => fail(new Error('YouTube player timeout')), YT_API_TIMEOUT);
+        document.head.appendChild(script);
+      };
       window.onYouTubeIframeAPIReady = function () {
+        if (done) return;
+        clearTimeout(timer);
+        script = null;
         if (typeof previous === 'function') {
           try { previous(); } catch (e) {}
         }
-        resolve();
+        if (window.YT && window.YT.Player) {
+          done = true;
+          resolve();
+        } else {
+          fail(new Error('Bad YouTube player'));
+        }
       };
-      const script = document.createElement('script');
-      script.src = 'https://www.youtube.com/iframe_api';
-      script.async = true;
-      script.onerror = () => reject(new Error('Could not load the YouTube player'));
-      document.head.appendChild(script);
+      start();
     });
     return ytApiPromise;
   }
 
+  function clearYtReadyTimer() {
+    clearTimeout(ytReadyTimer);
+    ytReadyTimer = 0;
+  }
+
+  function showPlayerLink(info, text) {
+    if (!nowPlayer) return;
+    const old = nowPlayer.querySelector('.ent-player-link');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.className = 'ent-player-link';
+    const msg = document.createElement('p');
+    msg.className = 'ent-player-link-text';
+    msg.textContent = text;
+    const link = document.createElement('a');
+    link.className = 'ent-watch';
+    link.href = 'https://www.youtube.com/watch?v=' + info.id;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Watch on YouTube';
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = ' ↗';
+    link.append(arrow);
+    box.append(msg, link);
+    nowPlayer.append(box);
+  }
+
   function renderFallback(info) {
+    clearYtReadyTimer();
     ytReady = false;
     ytFailed = true;
     ytLoading = false;
@@ -1617,7 +1771,12 @@ permalink: /entertainment/
     holder.className = 'ent-yt-holder';
     nowPlayer.appendChild(holder);
     updateControls();
+    clearYtReadyTimer();
+    ytReadyTimer = setTimeout(() => {
+      if (!ytReady) renderFallback(currentVideo);
+    }, YT_PLAYER_WAIT);
     loadYtApi().then(() => {
+      if (!ytLoading || ytPlayer) return;
       const vars = { autoplay: 1, playsinline: 1, rel: 0 };
       const origin = getOrigin();
       if (origin) vars.origin = origin;
@@ -1634,11 +1793,14 @@ permalink: /entertainment/
         }
       });
     }).catch(() => {
+      if (!ytLoading) return;
       renderFallback(currentVideo);
     });
   }
 
   function onPlayerReady() {
+    clearYtReadyTimer();
+    if (!ytPlayer) return;
     ytLoading = false;
     ytReady = true;
     updateControls();
@@ -1661,6 +1823,8 @@ permalink: /entertainment/
     updatePlayerLabels();
     const state = event.data;
     if (state === 1) {
+      const errorBox = nowPlayer.querySelector('.ent-player-link');
+      if (errorBox) errorBox.remove();
       if (!playing) announce('Playing');
       setPlayIcon(true);
       if (captionsPref && !captionsApplied) setCaptions(true, false);
@@ -1681,7 +1845,8 @@ permalink: /entertainment/
   function onPlayerError() {
     ytLoading = false;
     updatePlayerLabels();
-    announce('This video could not play on the page. Open it on YouTube.');
+    showPlayerLink(currentVideo, 'This video could not play on the page.');
+    announce('This video could not play on the page. Watch it on YouTube.');
   }
 
   function getCaptionTracks() {
@@ -1954,6 +2119,8 @@ permalink: /entertainment/
     const active = document.activeElement;
     const fromBar = !!(active && active.closest && active.closest('.ent-player-bar'));
     focusPlayerOnReady = !fromBar;
+    const oldBox = nowPlayer.querySelector('.ent-player-link');
+    if (oldBox) oldBox.remove();
 
     if (ytReady && ytPlayer) {
       captionsApplied = false;
@@ -1980,7 +2147,7 @@ permalink: /entertainment/
 
   function fetchJson(base, path) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
+    const timer = setTimeout(() => controller.abort(), 6000);
     return fetch(base + path, { signal: controller.signal, headers: { Accept: 'application/json' } })
       .then((response) => {
         if (!response.ok) throw new Error('Server error');
@@ -2140,48 +2307,43 @@ permalink: /entertainment/
       let failed = 0;
       let backupsStarted = false;
       let timer = 0;
+      const maxFailures = SOURCES.length * 2;
       const finish = (value) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
         resolve(value);
       };
-      const fail = (error) => {
+      const fail = () => {
         failed++;
-        if (failed >= SOURCES.length && !settled) {
+        if (failed >= maxFailures && !settled) {
           settled = true;
           clearTimeout(timer);
-          reject(error);
+          reject(new Error('No server answered'));
         }
       };
-      const attempt = (source) => {
+      const attempt = (source, retry) => {
+        if (settled) return;
         let request;
         try {
           request = Promise.resolve(makeRequest(source));
         } catch (error) {
-          fail(error);
+          if (!retry) attempt(source, true);
+          else fail();
           return;
         }
-        request.then(finish, fail);
+        request.then(finish, () => {
+          if (settled) return;
+          if (!retry) attempt(source, true);
+          else fail();
+        });
       };
       const startBackups = () => {
         if (backupsStarted || settled) return;
         backupsStarted = true;
-        SOURCES.slice(1).forEach(attempt);
+        SOURCES.slice(1).forEach((source) => attempt(source, false));
       };
-      let primary;
-      try {
-        primary = Promise.resolve(makeRequest(SOURCES[0]));
-      } catch (error) {
-        fail(error);
-        startBackups();
-        return;
-      }
-      primary.then(finish, (error) => {
-        clearTimeout(timer);
-        fail(error);
-        startBackups();
-      });
+      attempt(SOURCES[0], false);
       timer = setTimeout(startBackups, 1500);
     });
   }
@@ -2258,6 +2420,57 @@ permalink: /entertainment/
     return li;
   }
 
+  function renderLinkCard(item) {
+    const id = VIDEO_ID.test(item.videoId || '') ? item.videoId : '';
+    const li = document.createElement('li');
+    li.className = 'ent-card-item';
+    if (!id) return li;
+    const author = item.author || 'YouTube';
+    const link = document.createElement('a');
+    link.className = 'ent-result ent-result-link';
+    link.href = 'https://www.youtube.com/watch?v=' + id;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('aria-label', 'Watch ' + (item.title || 'video') + ' by ' + author + ' on YouTube');
+
+    const thumb = document.createElement('span');
+    thumb.className = 'ent-thumb';
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    img.addEventListener('error', () => {
+      if (img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+    });
+    thumb.append(img);
+
+    const info = document.createElement('span');
+    info.className = 'ent-info';
+    const avatar = document.createElement('span');
+    avatar.className = 'ent-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.style.background = avatarColor(author);
+    avatar.textContent = author.trim().charAt(0).toUpperCase() || 'Y';
+    const text = document.createElement('span');
+    text.className = 'ent-text';
+    const title = document.createElement('span');
+    title.className = 'ent-title';
+    title.textContent = item.title || 'Untitled video';
+    const channel = document.createElement('span');
+    channel.className = 'ent-meta';
+    channel.textContent = author;
+    const watch = document.createElement('span');
+    watch.className = 'ent-meta';
+    watch.textContent = 'Watch on YouTube ↗';
+    text.append(title, channel, watch);
+    info.append(avatar, text);
+    link.append(thumb, info);
+    li.append(link);
+    return li;
+  }
+
   function buildCurated() {
     curatedGrid.replaceChildren();
     CURATED.forEach((item) => curatedGrid.append(renderCard(item, 'curated')));
@@ -2280,6 +2493,448 @@ permalink: /entertainment/
       .catch(() => {
         popularStatus.textContent = 'Popular videos could not load right now. Search above, or tap a topic.';
       });
+  }
+
+  function updateRecentVisibility() {
+    if (!recentSection) return;
+    recentSection.hidden = !recentVisible || (resultsSection && !resultsSection.hidden);
+  }
+
+  function loadRecentCache() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENT_KEY) || '{}');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+    } catch (e) {}
+    return {};
+  }
+
+  function saveRecentCache() {
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(recentCache));
+    } catch (e) {}
+  }
+
+  function recentChannels() {
+    const seen = new Set();
+    const list = [];
+    topicButtons.forEach((button) => {
+      const id = button.dataset.channel || '';
+      const name = (button.textContent || '').trim() || (button.dataset.creator || '').trim();
+      if (!/^UC[A-Za-z0-9_-]{22}$/.test(id) || !name || seen.has(id)) return;
+      seen.add(id);
+      list.push({ id: id, name: name, order: list.length });
+    });
+    return list;
+  }
+
+  function cleanRecentVideos(raw) {
+    const seen = new Set();
+    const list = [];
+    (Array.isArray(raw) ? raw : []).forEach((entry) => {
+      if (list.length >= RECENT_MAX || !entry || typeof entry !== 'object') return;
+      const id = typeof entry.videoId === 'string' ? entry.videoId : '';
+      if (!VIDEO_ID.test(id) || seen.has(id)) return;
+      seen.add(id);
+      const views = Number(entry.viewCount);
+      const length = Number(entry.lengthSeconds);
+      list.push({
+        videoId: id,
+        title: typeof entry.title === 'string' && entry.title.trim() ? entry.title : 'Untitled video',
+        author: typeof entry.author === 'string' && entry.author.trim() ? entry.author : 'YouTube',
+        lengthSeconds: Number.isFinite(length) && length > 0 ? length : undefined,
+        viewCount: Number.isFinite(views) && views > 0 ? views : 0,
+        publishedText: typeof entry.publishedText === 'string' ? entry.publishedText : ''
+      });
+    });
+    return list;
+  }
+
+  function cachedRecent(channelId, allowStale) {
+    const entry = recentCache[channelId];
+    if (!entry || !Array.isArray(entry.videos) || !entry.videos.length) return null;
+    if (!allowStale && Date.now() - (Number(entry.at) || 0) >= RECENT_TTL) return null;
+    const list = cleanRecentVideos(entry.videos);
+    return list.length ? list : null;
+  }
+
+  function recentAge(iso) {
+    const time = Date.parse(iso || '');
+    if (!Number.isFinite(time)) return '';
+    const diff = Math.max(0, Date.now() - time);
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return minutes === 1 ? '1 minute ago' : minutes + ' minutes ago';
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours === 1 ? '1 hour ago' : hours + ' hours ago';
+    const days = Math.floor(hours / 24);
+    if (days < 14) return days === 1 ? '1 day ago' : days + ' days ago';
+    if (days < 60) {
+      const weeks = Math.max(1, Math.round(days / 7));
+      return weeks === 1 ? '1 week ago' : weeks + ' weeks ago';
+    }
+    const months = Math.max(2, Math.round(days / 30.4375));
+    if (months < 12) return months + ' months ago';
+    const years = Math.max(1, Math.round(days / 365.25));
+    return years === 1 ? '1 year ago' : years + ' years ago';
+  }
+
+  function parseRecentFeed(text, fallbackName) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (!doc || doc.getElementsByTagName('parsererror').length) throw new Error('Bad feed');
+    const entries = Array.from(doc.getElementsByTagNameNS(RECENT_ATOM, 'entry'));
+    const videos = [];
+    const seen = new Set();
+    entries.forEach((entry) => {
+      if (videos.length >= RECENT_MAX) return;
+      const idEl = entry.getElementsByTagNameNS(RECENT_YT, 'videoId')[0];
+      const id = idEl ? idEl.textContent.trim() : '';
+      if (!VIDEO_ID.test(id) || seen.has(id)) return;
+      const titleEl = entry.getElementsByTagNameNS(RECENT_ATOM, 'title')[0];
+      const title = titleEl ? titleEl.textContent.trim() : '';
+      if (!title) return;
+      const authorEl = entry.getElementsByTagNameNS(RECENT_ATOM, 'name')[0];
+      const author = authorEl && authorEl.textContent.trim() ? authorEl.textContent.trim() : fallbackName;
+      const publishedEl = entry.getElementsByTagNameNS(RECENT_ATOM, 'published')[0];
+      const statsEl = entry.getElementsByTagNameNS(RECENT_MEDIA, 'statistics')[0];
+      const views = statsEl ? Number(statsEl.getAttribute('views')) : 0;
+      seen.add(id);
+      videos.push({
+        videoId: id,
+        title: title,
+        author: author || 'YouTube',
+        viewCount: Number.isFinite(views) && views > 0 ? views : 0,
+        publishedText: publishedEl ? recentAge(publishedEl.textContent) : ''
+      });
+    });
+    if (!videos.length) throw new Error('No videos');
+    return videos;
+  }
+
+  function videoIdFromItem(item) {
+    const guid = typeof item.guid === 'string' ? item.guid : '';
+    const fromGuid = /^yt:video:([A-Za-z0-9_-]{11})$/.exec(guid);
+    if (fromGuid) return fromGuid[1];
+    const link = typeof item.link === 'string' ? item.link : '';
+    const match = /(?:\/watch\?v=|\/shorts\/|\/embed\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(link);
+    return match ? match[1] : '';
+  }
+
+  function parseRecentJson(source, data, fallbackName) {
+    if (!data || typeof data !== 'object') throw new Error('Bad data');
+    const videos = [];
+    const seen = new Set();
+    if (source.kind === 'rss2json') {
+      if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('Bad data');
+      const feedAuthor = data.feed && typeof data.feed.author === 'string' ? data.feed.author.trim() : '';
+      data.items.forEach((item) => {
+        if (videos.length >= RECENT_MAX || !item || typeof item !== 'object') return;
+        const id = videoIdFromItem(item);
+        if (!VIDEO_ID.test(id) || seen.has(id)) return;
+        const title = typeof item.title === 'string' ? item.title.trim() : '';
+        if (!title) return;
+        const author = typeof item.author === 'string' && item.author.trim() ? item.author.trim() : (feedAuthor || fallbackName);
+        const rawDate = typeof item.pubDate === 'string' ? item.pubDate.trim() : '';
+        let when = NaN;
+        if (rawDate) {
+          when = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(rawDate) ? rawDate : rawDate.replace(' ', 'T') + 'Z');
+          if (!Number.isFinite(when)) when = Date.parse(rawDate);
+        }
+        seen.add(id);
+        videos.push({
+          videoId: id,
+          title: title,
+          author: author || 'YouTube',
+          viewCount: 0,
+          publishedText: Number.isFinite(when) ? recentAge(new Date(when).toISOString()) : ''
+        });
+      });
+    } else if (source.kind === 'invidious') {
+      if (!Array.isArray(data.videos)) throw new Error('Bad data');
+      data.videos.forEach((entry) => {
+        if (videos.length >= RECENT_MAX || !entry || typeof entry !== 'object') return;
+        const item = normalizeVideo(entry);
+        if (!item || item.isShort || seen.has(item.videoId)) return;
+        seen.add(item.videoId);
+        const views = Number(item.viewCount);
+        const stamp = Number(entry.published);
+        const published = item.publishedText || (Number.isFinite(stamp) && stamp > 0 ? recentAge(new Date(stamp * 1000).toISOString()) : '');
+        videos.push({
+          videoId: item.videoId,
+          title: item.title || 'Untitled video',
+          author: item.author === 'YouTube' && fallbackName ? fallbackName : item.author,
+          lengthSeconds: item.lengthSeconds,
+          viewCount: Number.isFinite(views) && views > 0 ? views : 0,
+          publishedText: published
+        });
+      });
+    } else {
+      throw new Error('Bad data');
+    }
+    if (!videos.length) throw new Error('No videos');
+    return videos;
+  }
+
+  function feedUrlFor(channelId) {
+    return 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId);
+  }
+
+  function recentSourceUrl(source, channelId) {
+    if (source.kind === 'piped') return source.base + '/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId) + '&host=www.youtube.com';
+    if (source.kind === 'allorigins') return source.base + '?url=' + encodeURIComponent(feedUrlFor(channelId));
+    if (source.kind === 'rss2json') return source.base + '?rss_url=' + encodeURIComponent(feedUrlFor(channelId));
+    return source.base + '/api/v1/channels/' + encodeURIComponent(channelId) + '/videos';
+  }
+
+  function fetchRecentFrom(source, channelId, fallbackName) {
+    const controller = new AbortController();
+    recentControllers.add(controller);
+    const timer = setTimeout(() => controller.abort(), RECENT_TIMEOUT);
+    const url = recentSourceUrl(source, channelId);
+    const xml = source.kind === 'piped' || source.kind === 'allorigins';
+    return fetch(url, { signal: controller.signal, headers: { Accept: xml ? 'application/xml, text/xml' : 'application/json' } })
+      .then((response) => {
+        if (!response.ok) throw new Error('Server error');
+        if (xml) return response.text().then((text) => parseRecentFeed(text, fallbackName));
+        return response.json().then((data) => parseRecentJson(source, data, fallbackName));
+      })
+      .then((videos) => cleanRecentVideos(videos))
+      .then((videos) => {
+        if (!videos.length) throw new Error('No videos');
+        return videos;
+      })
+      .finally(() => {
+        clearTimeout(timer);
+        recentControllers.delete(controller);
+      });
+  }
+
+  function fetchRecentChannel(channelId, fallbackName, shouldStop, budgetMs) {
+    const total = RECENT_FEEDS.length;
+    const start = recentFeedIndex % total;
+    const budget = Number(budgetMs) > 0 ? Number(budgetMs) : RECENT_TIMEOUT * total * 2 + 1000;
+    const endAt = Date.now() + budget;
+    let tries = 0;
+    const next = () => {
+      if (shouldStop && shouldStop()) return Promise.reject(new Error('Stopped'));
+      if (tries >= total * 2 || Date.now() >= endAt) return Promise.reject(new Error('No feed'));
+      const index = (start + tries) % total;
+      tries++;
+      return fetchRecentFrom(RECENT_FEEDS[index], channelId, fallbackName)
+        .then((videos) => {
+          recentFeedIndex = index;
+          return videos;
+        })
+        .catch(next);
+    };
+    return next();
+  }
+
+  function buildRecentChannel(channel, videos) {
+    const block = document.createElement('section');
+    block.className = 'ent-recent-channel';
+    block.dataset.channel = channel.id;
+    block.dataset.order = String(channel.order);
+    const heading = document.createElement('h3');
+    heading.className = 'ent-recent-name';
+    heading.id = 'entRecent-' + channel.id;
+    heading.textContent = channel.name;
+    block.setAttribute('aria-labelledby', heading.id);
+    const grid = document.createElement('ul');
+    grid.className = 'ent-grid';
+    const cards = [];
+    const cardAt = (index) => {
+      if (!cards[index]) cards[index] = renderCard(videos[index], 'recent');
+      return cards[index];
+    };
+    const shown = Math.min(RECENT_SHOW, videos.length);
+    for (let i = 0; i < shown; i++) grid.append(cardAt(i));
+    block.append(heading, grid);
+    if (videos.length > RECENT_SHOW) {
+      const wrap = document.createElement('div');
+      wrap.className = 'ent-more-wrap ent-recent-more-wrap';
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'ent-more';
+      let expanded = false;
+      let count = shown;
+      const label = () => {
+        more.textContent = (expanded ? 'Show fewer from ' : 'Show more from ') + channel.name;
+        more.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      };
+      label();
+      more.addEventListener('click', () => {
+        expanded = !expanded;
+        const want = expanded ? videos.length : Math.min(RECENT_SHOW, videos.length);
+        if (want > count) {
+          const frag = document.createDocumentFragment();
+          for (let i = count; i < want; i++) frag.append(cardAt(i));
+          grid.append(frag);
+        } else {
+          for (let i = count - 1; i >= want; i--) {
+            if (cards[i] && cards[i].parentNode === grid) grid.removeChild(cards[i]);
+          }
+        }
+        count = want;
+        label();
+      });
+      wrap.append(more);
+      block.append(wrap);
+    }
+    return block;
+  }
+
+  function placeRecentChannel(channel, videos) {
+    const block = buildRecentChannel(channel, videos);
+    const old = Array.from(recentList.children).find((child) => child.dataset.channel === channel.id);
+    if (old) {
+      old.replaceWith(block);
+      return;
+    }
+    let before = null;
+    Array.from(recentList.children).forEach((child) => {
+      if (!before && Number(child.dataset.order) > channel.order) before = child;
+    });
+    if (before) recentList.insertBefore(block, before);
+    else recentList.append(block);
+  }
+
+  function recentFallbackItems() {
+    const seen = new Set([FEATURED_ID]);
+    const list = [{ videoId: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' }];
+    CURATED.forEach((item) => {
+      if (!item || !VIDEO_ID.test(item.videoId || '') || seen.has(item.videoId)) return;
+      seen.add(item.videoId);
+      list.push(item);
+    });
+    return list;
+  }
+
+  function showRecentFallback() {
+    if (!recentSection || !recentList || recentFallbackShown) return;
+    recentFallbackShown = true;
+    const block = document.createElement('section');
+    block.className = 'ent-recent-channel ent-recent-fallback';
+    const heading = document.createElement('h3');
+    heading.className = 'ent-recent-name';
+    heading.id = 'entRecentFallbackTitle';
+    heading.textContent = 'Watch on YouTube';
+    block.setAttribute('aria-labelledby', heading.id);
+    const grid = document.createElement('ul');
+    grid.className = 'ent-grid';
+    recentFallbackItems().forEach((item) => grid.append(renderLinkCard(item)));
+    block.append(heading, grid);
+    recentList.replaceChildren(block);
+    if (recentTitle) recentTitle.textContent = 'Videos from this page';
+    if (recentStatus) recentStatus.textContent = 'The video feeds did not load. Tap a video to watch it on YouTube.';
+    recentVisible = true;
+    updateRecentVisibility();
+  }
+
+  function startRecent() {
+    if (!recentSection || !recentList) return;
+    const channels = recentChannels();
+    if (!channels.length) return;
+    const placed = new Set();
+    const queue = [];
+    let loaded = 0;
+    let fails = 0;
+    let active = 0;
+    let nextIndex = 0;
+    let finished = false;
+    recentStopped = false;
+    recentFallbackShown = false;
+    clearTimeout(recentGraceTimer);
+
+    const addChannel = (channel, videos) => {
+      if (placed.has(channel.id)) return;
+      placed.add(channel.id);
+      placeRecentChannel(channel, videos);
+      loaded++;
+      syncFavButtons();
+      renderSuggestions();
+      if (loaded === 1) clearTimeout(recentGraceTimer);
+    };
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(recentGraceTimer);
+      if (loaded > 0) {
+        recentVisible = true;
+        updateRecentVisibility();
+        recentStatus.textContent = 'Newest videos from ' + loaded + (loaded === 1 ? ' creator' : ' creators') + '. Tap one to play it.';
+      } else if (!recentFallbackShown) {
+        recentVisible = false;
+        updateRecentVisibility();
+      }
+    };
+
+    let halt = () => {};
+    const work = () => {
+      if (recentStopped || finished || nextIndex >= queue.length) return;
+      const channel = queue[nextIndex++];
+      active++;
+      fetchRecentChannel(channel.id, channel.name, () => recentStopped)
+        .then((videos) => {
+          if (recentStopped) return;
+          fails = 0;
+          recentCache[channel.id] = { at: Date.now(), videos: videos };
+          saveRecentCache();
+          addChannel(channel, videos);
+        })
+        .catch(() => {
+          if (recentStopped) return;
+          fails++;
+          const stale = cachedRecent(channel.id, true);
+          if (stale) addChannel(channel, stale);
+          if ((loaded === 0 && fails >= RECENT_WORKERS) || fails >= RECENT_MAX_FAILS) halt();
+        })
+        .then(() => {
+          active--;
+          if (recentStopped) {
+            if (active === 0) finish();
+            return;
+          }
+          if (nextIndex < queue.length) work();
+          else if (active === 0) finish();
+        });
+    };
+
+    halt = () => {
+      if (finished) return;
+      recentStopped = true;
+      clearTimeout(recentGraceTimer);
+      recentControllers.forEach((controller) => {
+        try { controller.abort(); } catch (e) {}
+      });
+      recentControllers.clear();
+      channels.forEach((channel) => {
+        if (placed.has(channel.id)) return;
+        const stale = cachedRecent(channel.id, true);
+        if (stale) addChannel(channel, stale);
+      });
+      if (loaded === 0) showRecentFallback();
+      finish();
+    };
+
+    recentStatus.textContent = 'Loading recent videos from creators…';
+    channels.forEach((channel) => {
+      const fresh = cachedRecent(channel.id, false);
+      if (fresh) addChannel(channel, fresh);
+      else queue.push(channel);
+    });
+    recentVisible = true;
+    updateRecentVisibility();
+    if (!queue.length) {
+      finish();
+      return;
+    }
+    if (loaded === 0) {
+      recentGraceTimer = setTimeout(() => {
+        if (loaded === 0 && !finished) halt();
+      }, RECENT_GRACE);
+    }
+    for (let i = 0; i < Math.min(RECENT_WORKERS, queue.length); i++) work();
   }
 
   function filterVideos(items, creator, seen) {
@@ -2339,6 +2994,7 @@ permalink: /entertainment/
     updateMoreButton();
     homeSection.hidden = true;
     resultsSection.hidden = false;
+    updateRecentVisibility();
     resultsTitle.textContent = channelId ? 'Videos from “' + query + '”' : 'Search results for “' + query + '”';
     resultsGrid.replaceChildren();
     setStatus(channelId ? 'Loading videos from “' + query + '”…' : 'Searching YouTube…');
@@ -2346,31 +3002,44 @@ permalink: /entertainment/
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     resultsSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 
-    fromAnyServer((source) => (channelId ? fetchChannelFrom(source, channelId) : fetchSearchFrom(source, query)))
+    if (channelId) {
+      const stop = () => token !== searchToken;
+      fetchRecentChannel(channelId, creator || query, stop, RECENT_SEARCH_BUDGET)
+        .then((videos) => {
+          if (stop()) return;
+          recentCache[channelId] = { at: Date.now(), videos: videos };
+          saveRecentCache();
+          renderResults({ items: videos, next: null }, query, null);
+        })
+        .catch(() => {
+          if (stop()) return;
+          const stale = cachedRecent(channelId, true);
+          if (stale) {
+            renderResults({ items: stale, next: null }, query, null);
+            setStatus(stale.length + (stale.length === 1 ? ' saved video' : ' saved videos') + ' found for “' + query + '”. The video feed did not load. Pick one to play it above.');
+            return;
+          }
+          searchState = null;
+          updateMoreButton();
+          setStatus('Could not load videos from “' + query + '” right now. Try again, or', 'https://www.youtube.com/channel/' + encodeURIComponent(channelId), 'Open channel on YouTube ↗');
+        })
+        .finally(() => {
+          if (stop()) return;
+          searchBtn.disabled = false;
+        });
+      return;
+    }
+
+    fromAnyServer((source) => fetchSearchFrom(source, query))
       .then((result) => {
         if (token !== searchToken) return;
-        if (!channelId) {
-          renderResults(result, query, creator);
-          return;
-        }
-        return autoLoadChannel(result, token, (count) => {
-          if (token !== searchToken) return;
-          setStatus('Loading videos from “' + query + '”… ' + count + ' loaded');
-        }).then((loaded) => {
-          if (token !== searchToken) return;
-          renderResults(loaded, query, creator);
-        });
+        renderResults(result, query, creator);
       })
       .catch(() => {
         if (token !== searchToken) return;
         searchState = null;
         updateMoreButton();
-        setStatus(
-          channelId
-            ? 'Could not load videos from “' + query + '” right now. Try again, or'
-            : 'Search could not load right now. Try again, or',
-          'https://www.youtube.com/results?search_query=' + encodeURIComponent(query)
-        );
+        setStatus('Search could not load right now. Try again, or', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query));
       })
       .finally(() => {
         if (token !== searchToken) return;
@@ -2430,6 +3099,7 @@ permalink: /entertainment/
     statusEl.replaceChildren();
     resultsTitle.textContent = 'Search results';
     homeSection.hidden = false;
+    updateRecentVisibility();
     markTopic(null);
     input.value = '';
     input.focus();
@@ -2503,5 +3173,6 @@ permalink: /entertainment/
   renderSuggestions();
   renderFavorites();
   loadPopular();
+  startRecent();
 })();
 </script>
