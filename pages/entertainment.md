@@ -602,6 +602,41 @@ permalink: /entertainment/
   .ent-hub .ent-fav-remove:hover { color: var(--eh-ink); text-decoration: underline; }
   .ent-hub .ent-fav-btn:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
 
+  .ent-hub .ent-suggest {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 2px 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--eh-line);
+  }
+  .ent-hub .ent-suggest .ent-heading { margin: 0 0 4px; }
+  .ent-hub .ent-suggest-note {
+    margin: 0 0 10px;
+    color: var(--eh-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .ent-hub .ent-suggest-list {
+    display: flex;
+    gap: 14px;
+    margin: 0 -6px;
+    padding: 6px 6px 12px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-padding: 0 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #3f3f3f transparent;
+  }
+  .ent-hub .ent-suggest-list::-webkit-scrollbar { height: 8px; }
+  .ent-hub .ent-suggest-list::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 4px; }
+  .ent-hub .ent-suggest-list:empty { display: none; }
+  .ent-hub .ent-suggest-item {
+    flex: 0 0 auto;
+    width: clamp(172px, 22vw, 224px);
+    scroll-snap-align: start;
+  }
+
   .ent-hub .ent-note {
     margin: 22px 0 0;
     color: var(--eh-soft);
@@ -643,6 +678,7 @@ permalink: /entertainment/
   .ent-hub.ent-readable .ent-fav-name { font-size: 16px; }
   .ent-hub.ent-readable .ent-fav-btn { padding: 7px 10px; font-size: 14px; }
   .ent-hub.ent-readable .ent-fav-empty { font-size: 15px; }
+  .ent-hub.ent-readable .ent-suggest-note { font-size: 15px; }
   .ent-hub.ent-readable .ent-ctl { width: 46px; height: 46px; }
   .ent-hub.ent-readable .ent-ctl svg { width: 26px; height: 26px; }
   .ent-hub.ent-readable .ent-ctl-cc { font-size: 16px; }
@@ -679,6 +715,7 @@ permalink: /entertainment/
     .ent-hub .ent-search { flex-basis: 100%; max-width: none; margin-left: 0; }
     .ent-hub .ent-grid { grid-template-columns: 1fr; gap: 20px; }
     .ent-hub .ent-fav-list { grid-template-columns: 1fr; }
+    .ent-hub .ent-suggest-list { margin: 0 -14px; padding: 6px 14px 12px; scroll-padding: 0 14px; }
     .ent-hub .ent-chips {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -849,6 +886,11 @@ permalink: /entertainment/
       <p class="ent-desc" id="entNowDesc">A package thief meets a glitter bomb built by a former NASA engineer. This is the last video in the series.</p>
       <a class="ent-watch" id="entNowLink" href="https://www.youtube.com/watch?v=iWWWyG5ZwG8" target="_blank" rel="noopener">Open on YouTube <span aria-hidden="true">↗</span></a>
     </div>
+    <section class="ent-suggest" id="entSuggest" aria-labelledby="entSuggestTitle" hidden>
+      <h2 class="ent-heading" id="entSuggestTitle">Suggested for you</h2>
+      <p class="ent-suggest-note" id="entSuggestNote">Videos you watched on this page come first. Tap one to play it again.</p>
+      <ul class="ent-suggest-list" id="entSuggestList"></ul>
+    </section>
   </section>
 
   <section class="ent-results" id="entResults" aria-labelledby="entResultsTitle" hidden>
@@ -934,8 +976,14 @@ permalink: /entertainment/
   const ctlFullscreen = $('entFullscreen');
   const playerStatus = $('entPlayerStatus');
   const readToggle = $('entReadToggle');
+  const suggestSection = $('entSuggest');
+  const suggestList = $('entSuggestList');
+  const suggestNote = $('entSuggestNote');
 
   const READ_KEY = 'entReadableText';
+  const WATCH_KEY = 'entWatchedVideos';
+  const WATCH_MAX = 40;
+  const SUGGEST_MAX = 10;
   const FEATURED_ID = 'iWWWyG5ZwG8';
   let currentVideo = { id: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' };
   let ytPlayer = null;
@@ -967,6 +1015,8 @@ permalink: /entertainment/
   const favList = $('entFavList');
   const favEmpty = $('entFavEmpty');
   let favorites = loadFavorites();
+  const listedVideos = new Map();
+  let watchedVideos = loadWatched();
 
   const CURATED = [
     {
@@ -1074,6 +1124,107 @@ permalink: /entertainment/
       li.append(label, see, remove);
       favList.append(li);
     });
+  }
+
+  function thumbUrl(id) {
+    return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+  }
+
+  function cleanThumb(value, id) {
+    if (typeof value === 'string' && /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/(?:hq|mq|maxres)default\.jpg$/.test(value)) return value;
+    return thumbUrl(id);
+  }
+
+  function loadWatched() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(WATCH_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        const seen = new Set();
+        const list = [];
+        saved.forEach((entry) => {
+          if (!entry || typeof entry !== 'object') return;
+          const id = typeof entry.id === 'string' ? entry.id : '';
+          if (!VIDEO_ID.test(id) || seen.has(id)) return;
+          seen.add(id);
+          list.push({
+            id: id,
+            title: typeof entry.title === 'string' && entry.title.trim() ? entry.title : 'YouTube video',
+            author: typeof entry.author === 'string' && entry.author.trim() ? entry.author : 'YouTube',
+            thumb: cleanThumb(entry.thumb, id),
+            at: Number(entry.at) || 0
+          });
+        });
+        return list.slice(0, WATCH_MAX);
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function saveWatched() {
+    try {
+      localStorage.setItem(WATCH_KEY, JSON.stringify(watchedVideos));
+    } catch (e) {}
+  }
+
+  function recordWatched(info) {
+    if (!info || !VIDEO_ID.test(info.id || '')) return;
+    const entry = {
+      id: info.id,
+      title: info.title || 'YouTube video',
+      author: info.author || 'YouTube',
+      thumb: thumbUrl(info.id),
+      at: Date.now()
+    };
+    watchedVideos = [entry].concat(watchedVideos.filter((item) => item.id !== info.id)).slice(0, WATCH_MAX);
+    saveWatched();
+    renderSuggestions();
+  }
+
+  function registerListed(item) {
+    if (!item || !VIDEO_ID.test(item.videoId || '') || listedVideos.has(item.videoId)) return;
+    listedVideos.set(item.videoId, {
+      videoId: item.videoId,
+      title: item.title || 'YouTube video',
+      author: item.author || 'YouTube',
+      thumb: item.thumb
+    });
+  }
+
+  function renderSuggestions() {
+    if (!suggestList) return;
+    const items = [];
+    const seen = new Set([currentVideo.id]);
+    let fromHistory = 0;
+    const add = (video) => {
+      if (items.length >= SUGGEST_MAX) return;
+      if (!video || !VIDEO_ID.test(video.videoId || '') || seen.has(video.videoId)) return;
+      seen.add(video.videoId);
+      items.push(video);
+      if (video.watched) fromHistory++;
+    };
+    watchedVideos.forEach((entry) => {
+      add({ videoId: entry.id, title: entry.title, author: entry.author, thumb: entry.thumb, watched: true });
+    });
+    listedVideos.forEach((video) => {
+      add(video);
+    });
+    suggestList.replaceChildren();
+    items.forEach((item) => {
+      const card = renderCard({
+        videoId: item.videoId,
+        title: item.title,
+        author: item.author,
+        thumb: item.thumb
+      }, 'suggest');
+      card.classList.add('ent-suggest-item');
+      suggestList.append(card);
+    });
+    syncFavButtons();
+    if (suggestNote) {
+      suggestNote.textContent = fromHistory
+        ? 'Videos you watched on this page come first. Tap one to play it again.'
+        : 'More videos from this page. Tap one to play it.';
+    }
   }
 
   function creatorMatches(creator, name) {
@@ -1610,6 +1761,8 @@ permalink: /entertainment/
       author: author || 'YouTube'
     };
     currentVideo = info;
+    if (suggestSection) suggestSection.hidden = false;
+    recordWatched(info);
     if (source !== 'featured') {
       nowKicker.textContent = source === 'link' ? 'Now playing · From a link' : 'Now playing';
       nowTitle.textContent = info.title;
@@ -1859,6 +2012,7 @@ permalink: /entertainment/
   }
 
   function renderCard(item, source) {
+    registerListed(item);
     const li = document.createElement('li');
     li.className = 'ent-card-item';
 
@@ -1871,7 +2025,7 @@ permalink: /entertainment/
     const img = document.createElement('img');
     img.loading = 'lazy';
     img.alt = '';
-    img.src = 'https://i.ytimg.com/vi/' + item.videoId + '/hqdefault.jpg';
+    img.src = item.thumb || 'https://i.ytimg.com/vi/' + item.videoId + '/hqdefault.jpg';
     img.addEventListener('error', () => {
       if (img.dataset.fallback) return;
       img.dataset.fallback = '1';
@@ -1943,6 +2097,7 @@ permalink: /entertainment/
         popularGrid.replaceChildren();
         videos.forEach((item) => popularGrid.append(renderCard(item, 'popular')));
         syncFavButtons();
+        renderSuggestions();
         popularGrid.hidden = false;
         popularStatus.hidden = true;
         popularStatus.textContent = '';
@@ -2155,7 +2310,9 @@ permalink: /entertainment/
   updatePlayerLabels();
   updateControls();
 
+  registerListed({ videoId: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' });
   buildCurated();
+  renderSuggestions();
   renderFavorites();
   loadPopular();
 })();
