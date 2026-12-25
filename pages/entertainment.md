@@ -655,6 +655,25 @@ permalink: /entertainment/
   }
   .ent-hub .ent-more-wrap.ent-recent-more-wrap { margin: 12px 0 0; text-align: left; }
 
+  .ent-hub .ent-just {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--eh-line);
+  }
+  .ent-hub .ent-just-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 0 0 12px;
+  }
+  .ent-hub .ent-just-head .ent-heading { margin: 0; overflow-wrap: anywhere; }
+  .ent-hub .ent-just-body .ent-feed-status { margin: 0 0 14px; }
+  .ent-hub .ent-just-toggle { display: none; align-items: center; }
+  .ent-hub .ent-more-wrap.ent-just-more-wrap { margin: 18px 0 0; }
+
   .ent-hub .ent-suggest {
     grid-column: 1 / -1;
     min-width: 0;
@@ -811,6 +830,8 @@ permalink: /entertainment/
     }
     .ent-hub .ent-creator-chips { margin-bottom: 18px; }
     .ent-hub .ent-chips::-webkit-scrollbar { display: none; }
+    .ent-hub .ent-just-toggle { display: inline-flex; }
+    .ent-hub .ent-just.is-collapsed .ent-just-body { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ent-hub .ent-chip,
@@ -972,6 +993,19 @@ permalink: /entertainment/
       <p class="ent-desc" id="entNowDesc">A package thief meets a glitter bomb built by a former NASA engineer. This is the last video in the series.</p>
       <a class="ent-watch" id="entNowLink" href="https://www.youtube.com/watch?v=iWWWyG5ZwG8" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a>
     </div>
+    <section class="ent-just" id="entJust" aria-labelledby="entJustTitle" hidden>
+      <div class="ent-just-head">
+        <h2 class="ent-heading" id="entJustTitle">Just uploaded</h2>
+        <button class="ent-clear ent-just-toggle" id="entJustToggle" type="button" aria-expanded="true" aria-controls="entJustBody" aria-label="Hide Just uploaded videos">Hide</button>
+      </div>
+      <div class="ent-just-body" id="entJustBody">
+        <p class="ent-feed-status" id="entJustStatus" role="status" aria-live="polite"></p>
+        <ul class="ent-grid" id="entJustList"></ul>
+        <div class="ent-more-wrap ent-just-more-wrap">
+          <button class="ent-more" id="entJustMore" type="button" hidden>Show more</button>
+        </div>
+      </div>
+    </section>
     <section class="ent-suggest" id="entSuggest" aria-labelledby="entSuggestTitle" hidden>
       <div class="ent-suggest-head">
         <h2 class="ent-heading" id="entSuggestTitle">Suggested for you</h2>
@@ -1095,6 +1129,12 @@ permalink: /entertainment/
   const recentTitle = $('entRecentTitle');
   const recentStatus = $('entRecentStatus');
   const recentList = $('entRecentList');
+  const justSection = $('entJust');
+  const justList = $('entJustList');
+  const justStatus = $('entJustStatus');
+  const justMore = $('entJustMore');
+  const justBody = $('entJustBody');
+  const justToggle = $('entJustToggle');
 
   const READ_KEY = 'entReadableText';
   const WATCH_KEY = 'entWatchedVideos';
@@ -1104,6 +1144,7 @@ permalink: /entertainment/
   const RECENT_TTL = 30 * 60 * 1000;
   const RECENT_SHOW = 3;
   const RECENT_MAX = 15;
+  const JUST_BATCH = 12;
   const RECENT_WORKERS = 5;
   const RECENT_TIMEOUT = 5000;
   const RECENT_GRACE = 9000;
@@ -1165,6 +1206,9 @@ permalink: /entertainment/
   let recentFallbackShown = false;
   const recentControllers = new Set();
   let recentGraceTimer = 0;
+  let justVisible = false;
+  let justShown = JUST_BATCH;
+  const justCards = new Map();
 
   const CURATED = [
     {
@@ -2495,9 +2539,103 @@ permalink: /entertainment/
       });
   }
 
+  function updateJustVisibility() {
+    if (!justSection) return;
+    justSection.hidden = !justVisible || (resultsSection && !resultsSection.hidden);
+  }
+
   function updateRecentVisibility() {
-    if (!recentSection) return;
-    recentSection.hidden = !recentVisible || (resultsSection && !resultsSection.hidden);
+    if (recentSection) recentSection.hidden = !recentVisible || (resultsSection && !resultsSection.hidden);
+    updateJustVisibility();
+  }
+
+  function justUploadedItems() {
+    const map = new Map();
+    recentChannels().forEach((channel) => {
+      const entry = recentCache[channel.id];
+      if (!entry || !Array.isArray(entry.videos)) return;
+      cleanRecentVideos(entry.videos).forEach((video, index) => {
+        const stamp = Number(video.publishedAt);
+        const when = Number.isFinite(stamp) && stamp > 0 ? stamp : 0;
+        const found = map.get(video.videoId);
+        if (found) {
+          if (when > found.when) {
+            found.when = when;
+            found.item = video;
+          }
+          return;
+        }
+        map.set(video.videoId, { when: when, order: channel.order * 100 + index, item: video });
+      });
+    });
+    const list = Array.from(map.values());
+    list.sort((a, b) => (b.when - a.when) || (a.order - b.order));
+    return list;
+  }
+
+  function justCard(item) {
+    const when = Number(item.publishedAt);
+    const fresh = Object.assign({}, item, {
+      publishedText: Number.isFinite(when) && when > 0 ? recentAge(new Date(when).toISOString()) : (item.publishedText || '')
+    });
+    return renderCard(fresh, 'just');
+  }
+
+  function renderJustUploaded() {
+    if (!justSection || !justList) return;
+    const all = justUploadedItems();
+    if (!all.length) return;
+    justVisible = true;
+    const want = Math.min(justShown, all.length);
+    const wanted = new Set();
+    for (let i = 0; i < want; i++) wanted.add(all[i].item.videoId);
+    justCards.forEach((node, id) => {
+      if (wanted.has(id)) return;
+      if (node.parentNode === justList) justList.removeChild(node);
+      justCards.delete(id);
+    });
+    let cursor = justList.firstChild;
+    for (let i = 0; i < want; i++) {
+      const id = all[i].item.videoId;
+      let node = justCards.get(id);
+      if (!node) {
+        node = justCard(all[i].item);
+        justCards.set(id, node);
+      }
+      if (node === cursor) {
+        cursor = cursor.nextSibling;
+      } else {
+        justList.insertBefore(node, cursor);
+      }
+    }
+    while (cursor) {
+      const next = cursor.nextSibling;
+      justList.removeChild(cursor);
+      cursor = next;
+    }
+    if (justMore) justMore.hidden = all.length <= want;
+    if (justStatus) justStatus.textContent = 'Newest videos from all creators, newest first. Tap one to play it.';
+    updateJustVisibility();
+    syncFavButtons();
+  }
+
+  function showMoreJust() {
+    const before = Math.min(justShown, justUploadedItems().length);
+    justShown += JUST_BATCH;
+    renderJustUploaded();
+    if (justMore && justMore.hidden && justList) {
+      const cards = justList.querySelectorAll('.ent-result');
+      const target = cards[Math.min(before, cards.length - 1)];
+      if (target) target.focus();
+    }
+  }
+
+  function toggleJust() {
+    if (!justSection || !justToggle) return;
+    const collapsed = justSection.classList.toggle('is-collapsed');
+    justToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    justToggle.textContent = collapsed ? 'Show' : 'Hide';
+    justToggle.setAttribute('aria-label', (collapsed ? 'Show' : 'Hide') + ' Just uploaded videos');
   }
 
   function loadRecentCache() {
@@ -2537,12 +2675,14 @@ permalink: /entertainment/
       seen.add(id);
       const views = Number(entry.viewCount);
       const length = Number(entry.lengthSeconds);
+      const when = Number(entry.publishedAt);
       list.push({
         videoId: id,
         title: typeof entry.title === 'string' && entry.title.trim() ? entry.title : 'Untitled video',
         author: typeof entry.author === 'string' && entry.author.trim() ? entry.author : 'YouTube',
         lengthSeconds: Number.isFinite(length) && length > 0 ? length : undefined,
         viewCount: Number.isFinite(views) && views > 0 ? views : 0,
+        publishedAt: Number.isFinite(when) && when > 0 ? when : undefined,
         publishedText: typeof entry.publishedText === 'string' ? entry.publishedText : ''
       });
     });
@@ -2554,7 +2694,9 @@ permalink: /entertainment/
     if (!entry || !Array.isArray(entry.videos) || !entry.videos.length) return null;
     if (!allowStale && Date.now() - (Number(entry.at) || 0) >= RECENT_TTL) return null;
     const list = cleanRecentVideos(entry.videos);
-    return list.length ? list : null;
+    if (!list.length) return null;
+    if (!allowStale && !list.some((video) => video.publishedAt > 0)) return null;
+    return list;
   }
 
   function recentAge(iso) {
@@ -2595,6 +2737,9 @@ permalink: /entertainment/
       const authorEl = entry.getElementsByTagNameNS(RECENT_ATOM, 'name')[0];
       const author = authorEl && authorEl.textContent.trim() ? authorEl.textContent.trim() : fallbackName;
       const publishedEl = entry.getElementsByTagNameNS(RECENT_ATOM, 'published')[0];
+      const publishedRaw = publishedEl ? publishedEl.textContent.trim() : '';
+      const publishedTime = Date.parse(publishedRaw);
+      const hasTime = Number.isFinite(publishedTime) && publishedTime > 0;
       const statsEl = entry.getElementsByTagNameNS(RECENT_MEDIA, 'statistics')[0];
       const views = statsEl ? Number(statsEl.getAttribute('views')) : 0;
       seen.add(id);
@@ -2603,7 +2748,8 @@ permalink: /entertainment/
         title: title,
         author: author || 'YouTube',
         viewCount: Number.isFinite(views) && views > 0 ? views : 0,
-        publishedText: publishedEl ? recentAge(publishedEl.textContent) : ''
+        publishedAt: hasTime ? publishedTime : undefined,
+        publishedText: hasTime ? recentAge(publishedRaw) : ''
       });
     });
     if (!videos.length) throw new Error('No videos');
@@ -2645,6 +2791,7 @@ permalink: /entertainment/
           title: title,
           author: author || 'YouTube',
           viewCount: 0,
+          publishedAt: Number.isFinite(when) ? when : undefined,
           publishedText: Number.isFinite(when) ? recentAge(new Date(when).toISOString()) : ''
         });
       });
@@ -2664,6 +2811,7 @@ permalink: /entertainment/
           author: item.author === 'YouTube' && fallbackName ? fallbackName : item.author,
           lengthSeconds: item.lengthSeconds,
           viewCount: Number.isFinite(views) && views > 0 ? views : 0,
+          publishedAt: Number.isFinite(stamp) && stamp > 0 ? stamp * 1000 : undefined,
           publishedText: published
         });
       });
@@ -2849,6 +2997,7 @@ permalink: /entertainment/
       if (placed.has(channel.id)) return;
       placed.add(channel.id);
       placeRecentChannel(channel, videos);
+      renderJustUploaded();
       loaded++;
       syncFavButtons();
       renderSuggestions();
@@ -3009,6 +3158,7 @@ permalink: /entertainment/
           if (stop()) return;
           recentCache[channelId] = { at: Date.now(), videos: videos };
           saveRecentCache();
+          renderJustUploaded();
           renderResults({ items: videos, next: null }, query, null);
         })
         .catch(() => {
@@ -3133,6 +3283,8 @@ permalink: /entertainment/
 
   loadMoreBtn.addEventListener('click', loadMore);
   clearBtn.addEventListener('click', clearSearch);
+  if (justMore) justMore.addEventListener('click', showMoreJust);
+  if (justToggle) justToggle.addEventListener('click', toggleJust);
 
   if (suggestClearBtn) suggestClearBtn.addEventListener('click', openClearPrompt);
   if (suggestConfirmBtn) suggestConfirmBtn.addEventListener('click', confirmClearHistory);
