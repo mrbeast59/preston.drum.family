@@ -609,13 +609,43 @@ permalink: /entertainment/
     padding: 18px 0 0;
     border-top: 1px solid var(--eh-line);
   }
-  .ent-hub .ent-suggest .ent-heading { margin: 0 0 4px; }
+  .ent-hub .ent-suggest-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 0 0 4px;
+  }
+  .ent-hub .ent-suggest-head .ent-heading { margin: 0; overflow-wrap: anywhere; }
   .ent-hub .ent-suggest-note {
     margin: 0 0 10px;
     color: var(--eh-muted);
     font-size: 13px;
     line-height: 1.5;
   }
+  .ent-hub .ent-suggest-prompt {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    background: var(--eh-card);
+    border: 1px solid #303030;
+    border-radius: 10px;
+  }
+  .ent-hub .ent-suggest-prompt-text {
+    flex: 1 1 220px;
+    min-width: 0;
+    color: var(--eh-ink);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .ent-hub .ent-suggest-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ent-hub .ent-suggest-danger { border-color: #6b2b2b; color: #ffb3b3; }
+  .ent-hub .ent-suggest-danger:hover { background: #3a1c1c; color: #ffffff; }
   .ent-hub .ent-suggest-list {
     display: flex;
     gap: 14px;
@@ -679,6 +709,7 @@ permalink: /entertainment/
   .ent-hub.ent-readable .ent-fav-btn { padding: 7px 10px; font-size: 14px; }
   .ent-hub.ent-readable .ent-fav-empty { font-size: 15px; }
   .ent-hub.ent-readable .ent-suggest-note { font-size: 15px; }
+  .ent-hub.ent-readable .ent-suggest-prompt-text { font-size: 15px; }
   .ent-hub.ent-readable .ent-ctl { width: 46px; height: 46px; }
   .ent-hub.ent-readable .ent-ctl svg { width: 26px; height: 26px; }
   .ent-hub.ent-readable .ent-ctl-cc { font-size: 16px; }
@@ -887,8 +918,20 @@ permalink: /entertainment/
       <a class="ent-watch" id="entNowLink" href="https://www.youtube.com/watch?v=iWWWyG5ZwG8" target="_blank" rel="noopener">Open on YouTube <span aria-hidden="true">↗</span></a>
     </div>
     <section class="ent-suggest" id="entSuggest" aria-labelledby="entSuggestTitle" hidden>
-      <h2 class="ent-heading" id="entSuggestTitle">Suggested for you</h2>
+      <div class="ent-suggest-head">
+        <h2 class="ent-heading" id="entSuggestTitle">Suggested for you</h2>
+        <button class="ent-clear" id="entSuggestClear" type="button" hidden>Clear history</button>
+      </div>
       <p class="ent-suggest-note" id="entSuggestNote">Videos you watched on this page come first. Tap one to play it again.</p>
+      <div class="ent-suggest-prompt" id="entSuggestPrompt" role="group" aria-labelledby="entSuggestPromptText" hidden>
+        <span class="ent-suggest-prompt-text" id="entSuggestPromptText"></span>
+        <span class="ent-suggest-prompt-actions">
+          <button class="ent-clear ent-suggest-danger" id="entSuggestConfirm" type="button" hidden>Clear history</button>
+          <button class="ent-clear" id="entSuggestCancel" type="button" hidden>Cancel</button>
+          <button class="ent-clear" id="entSuggestUndo" type="button" hidden>Undo</button>
+        </span>
+      </div>
+      <p class="ent-sr" id="entSuggestStatus" role="status" aria-live="polite" aria-atomic="true"></p>
       <ul class="ent-suggest-list" id="entSuggestList"></ul>
     </section>
   </section>
@@ -979,6 +1022,13 @@ permalink: /entertainment/
   const suggestSection = $('entSuggest');
   const suggestList = $('entSuggestList');
   const suggestNote = $('entSuggestNote');
+  const suggestClearBtn = $('entSuggestClear');
+  const suggestPromptEl = $('entSuggestPrompt');
+  const suggestPromptText = $('entSuggestPromptText');
+  const suggestConfirmBtn = $('entSuggestConfirm');
+  const suggestCancelBtn = $('entSuggestCancel');
+  const suggestUndoBtn = $('entSuggestUndo');
+  const suggestStatus = $('entSuggestStatus');
 
   const READ_KEY = 'entReadableText';
   const WATCH_KEY = 'entWatchedVideos';
@@ -1017,6 +1067,9 @@ permalink: /entertainment/
   let favorites = loadFavorites();
   const listedVideos = new Map();
   let watchedVideos = loadWatched();
+  let suggestPrompt = null;
+  let lastClearedWatched = [];
+  let suggestAnnounceTimer = 0;
 
   const CURATED = [
     {
@@ -1076,9 +1129,18 @@ permalink: /entertainment/
     const index = favorites.indexOf(name);
     if (index === -1) favorites.push(name);
     else favorites.splice(index, 1);
+    const active = document.activeElement;
+    const keepAuthor = active && active.classList && active.classList.contains('ent-fav') && suggestList && suggestList.contains(active)
+      ? active.dataset.author
+      : '';
     saveFavorites();
     syncFavButtons();
     renderFavorites();
+    renderSuggestions();
+    if (keepAuthor) {
+      const again = Array.from(suggestList.querySelectorAll('.ent-fav')).find((button) => button.dataset.author === keepAuthor);
+      if (again) again.focus({ preventScroll: true });
+    }
   }
 
   function syncFavButtons() {
@@ -1168,6 +1230,10 @@ permalink: /entertainment/
 
   function recordWatched(info) {
     if (!info || !VIDEO_ID.test(info.id || '')) return;
+    if (suggestPrompt) {
+      suggestPrompt = null;
+      lastClearedWatched = [];
+    }
     const entry = {
       id: info.id,
       title: info.title || 'YouTube video',
@@ -1190,24 +1256,53 @@ permalink: /entertainment/
     });
   }
 
+  function sameCreator(a, b) {
+    const first = String(a || '').trim();
+    const second = String(b || '').trim();
+    if (!first || !second) return false;
+    if (first.toLowerCase() === 'youtube' || second.toLowerCase() === 'youtube') return false;
+    return creatorMatches(first, second) || creatorMatches(second, first);
+  }
+
+  function isFavoriteCreator(name) {
+    return favorites.some((fav) => sameCreator(fav, name));
+  }
+
+  function suggestionRank(video) {
+    if (sameCreator(currentVideo.author, video.author)) return 0;
+    if (isFavoriteCreator(video.author)) return 1;
+    return video.watched ? 2 : 3;
+  }
+
   function renderSuggestions() {
     if (!suggestList) return;
-    const items = [];
     const seen = new Set([currentVideo.id]);
-    let fromHistory = 0;
-    const add = (video) => {
-      if (items.length >= SUGGEST_MAX) return;
+    const pool = [];
+    const add = (video, watched) => {
       if (!video || !VIDEO_ID.test(video.videoId || '') || seen.has(video.videoId)) return;
       seen.add(video.videoId);
-      items.push(video);
-      if (video.watched) fromHistory++;
+      pool.push({
+        videoId: video.videoId,
+        title: video.title,
+        author: video.author,
+        thumb: video.thumb,
+        watched: watched,
+        order: pool.length
+      });
     };
     watchedVideos.forEach((entry) => {
-      add({ videoId: entry.id, title: entry.title, author: entry.author, thumb: entry.thumb, watched: true });
+      add({ videoId: entry.id, title: entry.title, author: entry.author, thumb: entry.thumb }, true);
     });
     listedVideos.forEach((video) => {
-      add(video);
+      add(video, false);
     });
+    pool.forEach((video) => { video.rank = suggestionRank(video); });
+    pool.sort((a, b) => a.rank - b.rank || a.order - b.order);
+    const items = pool.slice(0, SUGGEST_MAX);
+    const sameCount = items.filter((item) => item.rank === 0).length;
+    const favCount = items.filter((item) => item.rank === 1).length;
+    const watchedFirst = items.length > 0 && items[0].watched;
+
     suggestList.replaceChildren();
     items.forEach((item) => {
       const card = renderCard({
@@ -1220,11 +1315,91 @@ permalink: /entertainment/
       suggestList.append(card);
     });
     syncFavButtons();
+
     if (suggestNote) {
-      suggestNote.textContent = fromHistory
-        ? 'Videos you watched on this page come first. Tap one to play it again.'
-        : 'More videos from this page. Tap one to play it.';
+      if (sameCount && favCount) {
+        suggestNote.textContent = 'Videos from the creator now playing and your favorite creators come first. Tap one to play it.';
+      } else if (sameCount) {
+        suggestNote.textContent = 'Videos from the creator now playing come first. Tap one to play it.';
+      } else if (favCount) {
+        suggestNote.textContent = 'Videos from your favorite creators come first. Tap one to play it.';
+      } else if (watchedFirst) {
+        suggestNote.textContent = 'Videos you watched on this page come first. Tap one to play it again.';
+      } else {
+        suggestNote.textContent = 'More videos from this page. Tap one to play it.';
+      }
     }
+    renderSuggestPrompt();
+  }
+
+  function renderSuggestPrompt() {
+    if (suggestClearBtn) {
+      suggestClearBtn.hidden = !!suggestPrompt || watchedVideos.length === 0;
+    }
+    if (suggestPromptEl) suggestPromptEl.hidden = !suggestPrompt;
+    if (suggestConfirmBtn) suggestConfirmBtn.hidden = suggestPrompt !== 'confirm';
+    if (suggestCancelBtn) suggestCancelBtn.hidden = suggestPrompt !== 'confirm';
+    if (suggestUndoBtn) suggestUndoBtn.hidden = suggestPrompt !== 'undo';
+    if (suggestPromptText) {
+      if (suggestPrompt === 'confirm') {
+        suggestPromptText.textContent = 'Clear your watch history? It is saved only on this device.';
+      } else if (suggestPrompt === 'undo') {
+        suggestPromptText.textContent = 'Watch history cleared.';
+      } else {
+        suggestPromptText.textContent = '';
+      }
+    }
+  }
+
+  function announceSuggest(text) {
+    if (!suggestStatus) return;
+    suggestStatus.textContent = '';
+    clearTimeout(suggestAnnounceTimer);
+    suggestAnnounceTimer = setTimeout(() => { suggestStatus.textContent = text; }, 40);
+  }
+
+  function openClearPrompt() {
+    if (!watchedVideos.length) return;
+    suggestPrompt = 'confirm';
+    renderSuggestions();
+    if (suggestConfirmBtn) suggestConfirmBtn.focus();
+    announceSuggest('Clear your watch history? It is saved only on this device.');
+  }
+
+  function cancelClearPrompt() {
+    if (suggestPrompt !== 'confirm') return;
+    suggestPrompt = null;
+    renderSuggestions();
+    if (suggestClearBtn) suggestClearBtn.focus();
+  }
+
+  function confirmClearHistory() {
+    if (suggestPrompt !== 'confirm' || !watchedVideos.length) return;
+    lastClearedWatched = watchedVideos.slice();
+    watchedVideos = [];
+    saveWatched();
+    suggestPrompt = 'undo';
+    renderSuggestions();
+    if (suggestUndoBtn) suggestUndoBtn.focus();
+    announceSuggest('Watch history cleared.');
+  }
+
+  function undoSuggestClear() {
+    if (suggestPrompt !== 'undo' || !lastClearedWatched.length) return;
+    const restored = [];
+    const restoredIds = new Set();
+    watchedVideos.concat(lastClearedWatched).forEach((entry) => {
+      if (!entry || restoredIds.has(entry.id)) return;
+      restoredIds.add(entry.id);
+      restored.push(entry);
+    });
+    watchedVideos = restored.slice(0, WATCH_MAX);
+    lastClearedWatched = [];
+    suggestPrompt = null;
+    saveWatched();
+    renderSuggestions();
+    if (suggestClearBtn) suggestClearBtn.focus();
+    announceSuggest('Watch history restored.');
   }
 
   function creatorMatches(creator, name) {
@@ -2012,7 +2187,7 @@ permalink: /entertainment/
   }
 
   function renderCard(item, source) {
-    registerListed(item);
+    if (source !== 'suggest') registerListed(item);
     const li = document.createElement('li');
     li.className = 'ent-card-item';
 
@@ -2288,6 +2463,19 @@ permalink: /entertainment/
 
   loadMoreBtn.addEventListener('click', loadMore);
   clearBtn.addEventListener('click', clearSearch);
+
+  if (suggestClearBtn) suggestClearBtn.addEventListener('click', openClearPrompt);
+  if (suggestConfirmBtn) suggestConfirmBtn.addEventListener('click', confirmClearHistory);
+  if (suggestCancelBtn) suggestCancelBtn.addEventListener('click', cancelClearPrompt);
+  if (suggestUndoBtn) suggestUndoBtn.addEventListener('click', undoSuggestClear);
+  if (suggestPromptEl) {
+    suggestPromptEl.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && suggestPrompt === 'confirm') {
+        event.preventDefault();
+        cancelClearPrompt();
+      }
+    });
+  }
 
   facade.addEventListener('click', () => {
     playVideo(currentVideo.id, currentVideo.title, currentVideo.author, 'featured');
