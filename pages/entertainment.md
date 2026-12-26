@@ -654,6 +654,10 @@ permalink: /entertainment/
     overflow-wrap: anywhere;
   }
   .ent-hub .ent-more-wrap.ent-recent-more-wrap { margin: 12px 0 0; text-align: left; }
+  .ent-hub .ent-recent-channel .ent-card-item {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 290px;
+  }
 
   .ent-hub .ent-just {
     grid-column: 1 / -1;
@@ -1144,7 +1148,6 @@ permalink: /entertainment/
   const RECENT_TTL = 30 * 60 * 1000;
   const RECENT_SHOW = 3;
   const RECENT_MAX = 15;
-  const RECENT_BATCH = 12;
   const JUST_BATCH = 12;
   const RECENT_WORKERS = 5;
   const RECENT_TIMEOUT = 5000;
@@ -1155,6 +1158,12 @@ permalink: /entertainment/
   const HISTORY_READER = 'https://r.jina.ai/';
   const HISTORY_TIMEOUT = 12000;
   const HISTORY_MAX_PAGES = 200;
+  const HISTORY_WORKERS = 3;
+  const HISTORY_JINA_MAX = 18;
+  const HISTORY_JINA_WINDOW = 61000;
+  const HISTORY_JINA_GAP = 3300;
+  const HISTORY_JINA_COOLDOWN = 45000;
+  const HISTORY_RETRY_MS = [3000, 6000, 12000, 20000, 30000];
   const RECENT_FEEDS = [
     { kind: 'piped', base: 'https://proxy.piped.private.coffee' },
     { kind: 'rss2json', base: 'https://api.rss2json.com/v1/api.json' },
@@ -1210,6 +1219,18 @@ permalink: /entertainment/
   let recentStopped = false;
   let recentFallbackShown = false;
   const recentControllers = new Set();
+  const historyG = {
+    jobs: [],
+    active: new Set(),
+    started: false,
+    finished: false,
+    jinaTimes: [],
+    jinaGate: Promise.resolve(),
+    jinaNextAt: 0,
+    jinaBlockedUntil: 0,
+    statusTimer: 0,
+    lastStatusAt: 0
+  };
   let recentGraceTimer = 0;
   let justVisible = false;
   let justShown = JUST_BATCH;
@@ -2894,43 +2915,90 @@ permalink: /entertainment/
     return '/api/v1/channels/' + encodeURIComponent(channelId) + '/videos' + (continuation ? '?continuation=' + encodeURIComponent(continuation) : '');
   }
 
+  function historySleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+  }
+
+  function historyJinaSlot() {
+    const run = historyG.jinaGate.then(() => {
+      const step = () => {
+        const now = Date.now();
+        if (historyG.jinaBlockedUntil > now) return historySleep(historyG.jinaBlockedUntil - now + 50).then(step);
+        historyG.jinaTimes = historyG.jinaTimes.filter((stamp) => now - stamp < HISTORY_JINA_WINDOW);
+        if (historyG.jinaTimes.length >= HISTORY_JINA_MAX) {
+          return historySleep(historyG.jinaTimes[0] + HISTORY_JINA_WINDOW - now + 50).then(step);
+        }
+        if (historyG.jinaNextAt > now) return historySleep(historyG.jinaNextAt - now).then(step);
+        historyG.jinaTimes.push(Date.now());
+        historyG.jinaNextAt = Date.now() + HISTORY_JINA_GAP;
+        return Promise.resolve();
+      };
+      return step();
+    });
+    historyG.jinaGate = run.catch(() => {});
+    return run;
+  }
+
+  function historyReadPage(url, fallbackName) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), HISTORY_TIMEOUT);
+    return fetch(url, { signal: controller.signal })
+      .then((response) => {
+        if (response.status === 429) {
+          const error = new Error('Too many requests');
+          error.rateLimited = true;
+          const retry = Number(response.headers.get('retry-after'));
+          if (Number.isFinite(retry) && retry > 0) error.retryAfter = retry * 1000;
+          throw error;
+        }
+        if (!response.ok) throw new Error('Server error');
+        return response.text();
+      })
+      .then((text) => {
+        const start = text.indexOf('{');
+        if (start < 0) throw new Error('Bad data');
+        const data = JSON.parse(text.slice(start));
+        if (!data || typeof data !== 'object' || !Array.isArray(data.videos)) throw new Error('Bad data');
+        return {
+          videos: invidiousVideoList(data.videos, fallbackName, 0),
+          continuation: data.continuation ? String(data.continuation) : null
+        };
+      })
+      .finally(() => clearTimeout(timer));
+  }
+
   function fetchHistoryPage(channelId, continuation, fallbackName) {
     const api = HISTORY_SOURCE + historyApiPath(channelId, continuation);
-    const attempts = [
-      HISTORY_READER + api,
+    const backups = [
       'https://yt.chocolatemoo53.com' + historyApiPath(channelId, continuation),
       'https://api.allorigins.win/raw?url=' + encodeURIComponent(api)
     ];
-    let index = 0;
     let rateLimited = false;
-    const next = () => {
-      if (index >= attempts.length) {
+    const tryBackups = () => {
+      let chain = Promise.reject(new Error('Backup'));
+      backups.forEach((url) => {
+        chain = chain.catch(() => historyReadPage(url, fallbackName).catch((error) => {
+          if (error && error.rateLimited) rateLimited = true;
+          throw error;
+        }));
+      });
+      return chain;
+    };
+    return historyJinaSlot()
+      .then(() => historyReadPage(HISTORY_READER + api, fallbackName))
+      .catch((error) => {
+        if (error && error.rateLimited) {
+          rateLimited = true;
+          const wait = error.retryAfter || HISTORY_JINA_COOLDOWN;
+          historyG.jinaBlockedUntil = Math.max(historyG.jinaBlockedUntil, Date.now() + wait);
+        }
+        return tryBackups();
+      })
+      .catch(() => {
         const error = new Error('No history source');
         error.rateLimited = rateLimited;
-        return Promise.reject(error);
-      }
-      const url = attempts[index++];
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), HISTORY_TIMEOUT);
-      return fetch(url, { signal: controller.signal })
-        .then((response) => {
-          if (response.status === 429) rateLimited = true;
-          if (!response.ok) throw new Error('Server error');
-          return response.text();
-        })
-        .then((text) => {
-          const start = text.indexOf('{');
-          if (start < 0) throw new Error('Bad data');
-          const data = JSON.parse(text.slice(start));
-          if (!data || typeof data !== 'object' || !Array.isArray(data.videos)) throw new Error('Bad data');
-          const videos = invidiousVideoList(data.videos, fallbackName, 0);
-          if (!videos.length) throw new Error('No videos');
-          return { videos: videos, continuation: data.continuation ? String(data.continuation) : null };
-        })
-        .catch(() => next())
-        .finally(() => clearTimeout(timer));
-    };
-    return next();
+        throw error;
+      });
   }
 
   function buildRecentChannel(channel, videos) {
@@ -2945,6 +3013,7 @@ permalink: /entertainment/
     block.setAttribute('aria-labelledby', heading.id);
     const grid = document.createElement('ul');
     grid.className = 'ent-grid';
+    grid.id = 'entRecentGrid-' + channel.id;
     const list = videos.slice();
     const seenIds = new Set(list.map((video) => video.videoId));
     const cards = [];
@@ -2954,138 +3023,246 @@ permalink: /entertainment/
     };
     const state = {
       shown: Math.min(RECENT_SHOW, list.length),
-      target: Math.min(RECENT_SHOW, list.length),
+      collapsed: false,
       continuation: null,
       pages: 0,
       done: false,
       loading: false,
-      failed: false,
-      rateLimited: false,
+      retryAt: 0,
+      tries: 0,
       emptyPages: 0
     };
     for (let i = 0; i < state.shown; i++) grid.append(cardAt(i));
     block.append(heading, grid);
-    if (list.length <= RECENT_SHOW) return block;
 
     const wrap = document.createElement('div');
     wrap.className = 'ent-more-wrap ent-recent-more-wrap';
     const more = document.createElement('button');
     more.type = 'button';
     more.className = 'ent-more';
+    more.hidden = true;
+    more.setAttribute('aria-controls', grid.id);
     const msg = document.createElement('p');
     msg.className = 'ent-more-msg';
-    msg.setAttribute('role', 'status');
     wrap.append(more, msg);
     block.append(wrap);
+    if (!historyG.started) msg.hidden = true;
 
-    const label = () => {
-      const expanded = state.shown > RECENT_SHOW;
-      const atEnd = state.shown >= list.length;
-      more.textContent = (atEnd && state.done && expanded ? 'Show fewer from ' : 'Show more from ') + channel.name;
-      more.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      if (state.loading) {
-        msg.textContent = 'Loading more videos from ' + channel.name + '…';
-      } else if (atEnd && state.failed && !state.done) {
-        msg.textContent = state.rateLimited ? 'Too many requests right now. Wait a minute, then tap again.' : 'Could not load more videos from ' + channel.name + ' right now. Tap again to try.';
-      } else {
-        msg.textContent = '';
-      }
-    };
-
-    const revealUpTo = (goal) => {
-      if (goal <= state.shown) return;
-      const end = Math.min(goal, list.length);
+    const revealAll = () => {
+      if (state.collapsed) return;
+      if (list.length <= state.shown) return;
       const frag = document.createDocumentFragment();
-      for (let i = state.shown; i < end; i++) frag.append(cardAt(i));
+      for (let i = state.shown; i < list.length; i++) frag.append(cardAt(i));
       grid.append(frag);
-      state.shown = end;
+      state.shown = list.length;
     };
 
-    const collapse = () => {
+    const refresh = () => {
+      if (!historyG.started) return;
+      msg.hidden = false;
+      const many = list.length > RECENT_SHOW;
+      more.hidden = !many;
+      if (many) {
+        more.textContent = (state.collapsed ? 'Show all from ' : 'Show fewer from ') + channel.name;
+        more.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
+      }
+      if (state.done) {
+        msg.textContent = 'All ' + list.length + (list.length === 1 ? ' video' : ' videos') + ' loaded.';
+      } else {
+        msg.textContent = 'Loading all videos… ' + list.length + ' loaded';
+      }
+      block.dataset.loaded = String(list.length);
+      block.dataset.done = state.done ? '1' : '0';
+    };
+
+    more.addEventListener('click', () => {
+      if (state.collapsed) {
+        state.collapsed = false;
+        revealAll();
+        refresh();
+        historyUpdateStatus(true);
+        return;
+      }
       for (let i = state.shown - 1; i >= RECENT_SHOW; i--) {
         if (cards[i] && cards[i].parentNode === grid) grid.removeChild(cards[i]);
       }
       state.shown = Math.min(RECENT_SHOW, list.length);
-      state.target = state.shown;
-    };
-
-    const mergeHistory = (fresh) => {
-      let added = 0;
-      fresh.forEach((video) => {
-        if (!video || seenIds.has(video.videoId)) return;
-        seenIds.add(video.videoId);
-        list.push(video);
-        added++;
-      });
-      return added;
-    };
-
-    const startLoad = () => {
-      if (state.loading || state.done) return;
-      if (state.pages >= HISTORY_MAX_PAGES) {
-        state.done = true;
-        label();
-        return;
-      }
-      state.loading = true;
-      state.failed = false;
-      state.rateLimited = false;
-      label();
-      fetchHistoryPage(channel.id, state.continuation, channel.name)
-        .then((page) => {
-          state.pages++;
-          const added = mergeHistory(page.videos);
-          state.continuation = page.continuation;
-          state.emptyPages = added ? 0 : state.emptyPages + 1;
-          if (!state.continuation || state.emptyPages >= 2) state.done = true;
-        })
-        .catch((error) => {
-          state.failed = true;
-          state.rateLimited = !!(error && error.rateLimited);
-        })
-        .then(() => {
-          state.loading = false;
-          pump();
-        });
-    };
-
-    const pump = () => {
-      const goal = Math.min(state.target, list.length);
-      if (goal > state.shown) revealUpTo(goal);
-      if (state.shown >= state.target) {
-        state.target = state.shown;
-        label();
-        if (!state.loading && state.shown > RECENT_SHOW && !state.done && !state.failed && list.length - state.shown <= RECENT_BATCH) startLoad();
-        return;
-      }
-      if (state.done || state.failed) {
-        state.target = state.shown;
-        label();
-        return;
-      }
-      if (state.loading) {
-        label();
-        return;
-      }
-      startLoad();
-    };
-
-    label();
-    more.addEventListener('click', () => {
-      const atEnd = state.shown >= list.length;
-      if (atEnd && state.done && state.shown > RECENT_SHOW) {
-        collapse();
-        label();
-        return;
-      }
-      if (atEnd && state.failed) {
-        state.failed = false;
-        state.rateLimited = false;
-      }
-      state.target = Math.max(state.shown + RECENT_BATCH, state.target);
-      pump();
+      state.collapsed = true;
+      refresh();
     });
+
+    const job = {
+      channel: channel,
+      list: list,
+      seenIds: seenIds,
+      state: state,
+      refresh: refresh,
+      revealAll: revealAll,
+      merge: (fresh) => {
+        let added = 0;
+        fresh.forEach((video) => {
+          if (!video || seenIds.has(video.videoId)) return;
+          seenIds.add(video.videoId);
+          list.push(video);
+          added++;
+        });
+        if (added) {
+          state.emptyPages = 0;
+          revealAll();
+        } else {
+          state.emptyPages++;
+        }
+        return added;
+      }
+    };
+    historyG.jobs.push(job);
     return block;
+  }
+
+  function historyStatusText() {
+    const jobs = historyG.jobs;
+    if (!jobs.length) return '';
+    let done = 0;
+    let videos = 0;
+    let waiting = false;
+    const now = Date.now();
+    jobs.forEach((job) => {
+      videos += job.list.length;
+      if (job.state.done) done++;
+      else if (job.state.retryAt && job.state.retryAt > now) waiting = true;
+    });
+    if (done >= jobs.length) {
+      return 'All videos from ' + jobs.length + (jobs.length === 1 ? ' creator' : ' creators') + ' loaded. ' + videos + ' videos in all. Tap one to play it.';
+    }
+    return 'Loading all videos… ' + done + ' of ' + jobs.length + ' creators done. ' + videos + ' loaded' + (waiting ? '. Waiting for a source, then trying again.' : '.');
+  }
+
+  function historyUpdateStatus(force) {
+    if (!recentStatus || !historyG.jobs.length) return;
+    const now = Date.now();
+    if (force) {
+      clearTimeout(historyG.statusTimer);
+      historyG.statusTimer = 0;
+      historyG.lastStatusAt = now;
+      recentStatus.textContent = historyStatusText();
+      return;
+    }
+    if (historyG.statusTimer) return;
+    const wait = Math.max(0, 3000 - (now - historyG.lastStatusAt));
+    if (!wait) {
+      historyG.lastStatusAt = now;
+      recentStatus.textContent = historyStatusText();
+      return;
+    }
+    historyG.statusTimer = setTimeout(() => {
+      historyG.statusTimer = 0;
+      historyG.lastStatusAt = Date.now();
+      recentStatus.textContent = historyStatusText();
+    }, wait);
+  }
+
+  function historyCheckFinished() {
+    if (historyG.finished || !historyG.started || !historyG.jobs.length) return;
+    if (!historyG.jobs.every((job) => job.state.done)) return;
+    historyG.finished = true;
+    historyUpdateStatus(true);
+  }
+
+  function historyFinishJob(job) {
+    if (job.state.done) return;
+    job.state.done = true;
+    job.state.retryAt = 0;
+    job.refresh();
+    historyUpdateStatus(false);
+    historyCheckFinished();
+  }
+
+  async function historyRunJob(job) {
+    const state = job.state;
+    if (state.done || historyG.finished) return;
+    job.revealAll();
+    job.refresh();
+    if (state.pages >= HISTORY_MAX_PAGES) {
+      historyFinishJob(job);
+      return;
+    }
+    state.loading = true;
+    state.retryAt = 0;
+    let page = null;
+    let error = null;
+    try {
+      page = await fetchHistoryPage(job.channel.id, state.continuation, job.channel.name);
+    } catch (e) {
+      error = e;
+    }
+    state.loading = false;
+    if (page) {
+      state.tries = 0;
+      state.pages++;
+      job.merge(page.videos);
+      state.continuation = page.continuation;
+      if (!state.continuation || state.emptyPages >= 2 || state.pages >= HISTORY_MAX_PAGES) {
+        historyFinishJob(job);
+        return;
+      }
+      job.refresh();
+      historyUpdateStatus(false);
+      return;
+    }
+    state.tries++;
+    const retry = HISTORY_RETRY_MS[Math.min(state.tries - 1, HISTORY_RETRY_MS.length - 1)];
+    state.retryAt = Date.now() + retry + Math.floor(Math.random() * 1500);
+    job.refresh();
+    historyUpdateStatus(false);
+  }
+
+  async function historyWorker() {
+    while (historyG.started && !historyG.finished) {
+      const now = Date.now();
+      const firstPass = historyG.jobs.some((job) => !job.state.done && job.state.pages === 0);
+      let pick = null;
+      let earliest = Infinity;
+      for (let i = 0; i < historyG.jobs.length; i++) {
+        const job = historyG.jobs[i];
+        if (job.state.done || historyG.active.has(job)) continue;
+        if (firstPass && job.state.pages > 0) continue;
+        const at = job.state.retryAt || 0;
+        if (at > now) {
+          if (at < earliest) earliest = at;
+          continue;
+        }
+        pick = job;
+        break;
+      }
+      if (pick) {
+        historyG.active.add(pick);
+        try {
+          await historyRunJob(pick);
+        } finally {
+          historyG.active.delete(pick);
+        }
+        continue;
+      }
+      if (!historyG.jobs.some((job) => !job.state.done)) {
+        historyCheckFinished();
+        break;
+      }
+      const wait = Number.isFinite(earliest) ? Math.max(50, earliest - Date.now()) : 200;
+      await historySleep(Math.min(wait, 5000));
+    }
+  }
+
+  function startHistory() {
+    if (historyG.started || !historyG.jobs.length) return;
+    historyG.started = true;
+    historyG.finished = false;
+    historyG.jobs.forEach((job) => {
+      job.revealAll();
+      job.refresh();
+    });
+    historyUpdateStatus(true);
+    const workers = Math.min(HISTORY_WORKERS, historyG.jobs.length);
+    for (let i = 0; i < workers; i++) historyWorker();
   }
 
   function placeRecentChannel(channel, videos) {
@@ -3173,6 +3350,7 @@ permalink: /entertainment/
         recentVisible = false;
         updateRecentVisibility();
       }
+      startHistory();
     };
 
     let halt = () => {};
