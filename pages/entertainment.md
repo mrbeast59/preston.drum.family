@@ -3219,7 +3219,7 @@ permalink: /entertainment/
   async function historyWorker() {
     while (historyG.started && !historyG.finished) {
       const now = Date.now();
-      const firstPass = historyG.jobs.some((job) => !job.state.done && job.state.pages === 0);
+      const firstPass = historyG.jobs.some((job) => !job.state.done && job.state.pages === 0 && !historyG.active.has(job) && (job.state.retryAt || 0) <= now);
       let pick = null;
       let earliest = Infinity;
       for (let i = 0; i < historyG.jobs.length; i++) {
@@ -3343,6 +3343,11 @@ permalink: /entertainment/
       finished = true;
       clearTimeout(recentGraceTimer);
       if (loaded > 0) {
+        channels.forEach((channel) => {
+          if (placed.has(channel.id)) return;
+          const stale = cachedRecent(channel.id, true);
+          addChannel(channel, stale || []);
+        });
         recentVisible = true;
         updateRecentVisibility();
         recentStatus.textContent = 'Newest videos from ' + loaded + (loaded === 1 ? ' creator' : ' creators') + '. Tap one to play it.';
