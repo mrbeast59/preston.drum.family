@@ -1144,12 +1144,17 @@ permalink: /entertainment/
   const RECENT_TTL = 30 * 60 * 1000;
   const RECENT_SHOW = 3;
   const RECENT_MAX = 15;
+  const RECENT_BATCH = 12;
   const JUST_BATCH = 12;
   const RECENT_WORKERS = 5;
   const RECENT_TIMEOUT = 5000;
   const RECENT_GRACE = 9000;
   const RECENT_MAX_FAILS = 8;
   const RECENT_SEARCH_BUDGET = 15000;
+  const HISTORY_SOURCE = 'https://invidious.materialio.us';
+  const HISTORY_READER = 'https://r.jina.ai/';
+  const HISTORY_TIMEOUT = 12000;
+  const HISTORY_MAX_PAGES = 200;
   const RECENT_FEEDS = [
     { kind: 'piped', base: 'https://proxy.piped.private.coffee' },
     { kind: 'rss2json', base: 'https://api.rss2json.com/v1/api.json' },
@@ -2765,6 +2770,31 @@ permalink: /entertainment/
     return match ? match[1] : '';
   }
 
+  function invidiousVideoList(entries, fallbackName, max) {
+    const videos = [];
+    const seen = new Set();
+    (Array.isArray(entries) ? entries : []).forEach((entry) => {
+      if (max > 0 && videos.length >= max) return;
+      if (!entry || typeof entry !== 'object') return;
+      const item = normalizeVideo(entry);
+      if (!item || item.isShort || seen.has(item.videoId)) return;
+      seen.add(item.videoId);
+      const views = Number(item.viewCount);
+      const stamp = Number(entry.published);
+      const published = item.publishedText || (Number.isFinite(stamp) && stamp > 0 ? recentAge(new Date(stamp * 1000).toISOString()) : '');
+      videos.push({
+        videoId: item.videoId,
+        title: item.title || 'Untitled video',
+        author: item.author === 'YouTube' && fallbackName ? fallbackName : item.author,
+        lengthSeconds: item.lengthSeconds,
+        viewCount: Number.isFinite(views) && views > 0 ? views : 0,
+        publishedAt: Number.isFinite(stamp) && stamp > 0 ? stamp * 1000 : undefined,
+        publishedText: published
+      });
+    });
+    return videos;
+  }
+
   function parseRecentJson(source, data, fallbackName) {
     if (!data || typeof data !== 'object') throw new Error('Bad data');
     const videos = [];
@@ -2797,24 +2827,7 @@ permalink: /entertainment/
       });
     } else if (source.kind === 'invidious') {
       if (!Array.isArray(data.videos)) throw new Error('Bad data');
-      data.videos.forEach((entry) => {
-        if (videos.length >= RECENT_MAX || !entry || typeof entry !== 'object') return;
-        const item = normalizeVideo(entry);
-        if (!item || item.isShort || seen.has(item.videoId)) return;
-        seen.add(item.videoId);
-        const views = Number(item.viewCount);
-        const stamp = Number(entry.published);
-        const published = item.publishedText || (Number.isFinite(stamp) && stamp > 0 ? recentAge(new Date(stamp * 1000).toISOString()) : '');
-        videos.push({
-          videoId: item.videoId,
-          title: item.title || 'Untitled video',
-          author: item.author === 'YouTube' && fallbackName ? fallbackName : item.author,
-          lengthSeconds: item.lengthSeconds,
-          viewCount: Number.isFinite(views) && views > 0 ? views : 0,
-          publishedAt: Number.isFinite(stamp) && stamp > 0 ? stamp * 1000 : undefined,
-          publishedText: published
-        });
-      });
+      invidiousVideoList(data.videos, fallbackName, RECENT_MAX).forEach((video) => videos.push(video));
     } else {
       throw new Error('Bad data');
     }
@@ -2877,6 +2890,49 @@ permalink: /entertainment/
     return next();
   }
 
+  function historyApiPath(channelId, continuation) {
+    return '/api/v1/channels/' + encodeURIComponent(channelId) + '/videos' + (continuation ? '?continuation=' + encodeURIComponent(continuation) : '');
+  }
+
+  function fetchHistoryPage(channelId, continuation, fallbackName) {
+    const api = HISTORY_SOURCE + historyApiPath(channelId, continuation);
+    const attempts = [
+      HISTORY_READER + api,
+      'https://yt.chocolatemoo53.com' + historyApiPath(channelId, continuation),
+      'https://api.allorigins.win/raw?url=' + encodeURIComponent(api)
+    ];
+    let index = 0;
+    let rateLimited = false;
+    const next = () => {
+      if (index >= attempts.length) {
+        const error = new Error('No history source');
+        error.rateLimited = rateLimited;
+        return Promise.reject(error);
+      }
+      const url = attempts[index++];
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), HISTORY_TIMEOUT);
+      return fetch(url, { signal: controller.signal })
+        .then((response) => {
+          if (response.status === 429) rateLimited = true;
+          if (!response.ok) throw new Error('Server error');
+          return response.text();
+        })
+        .then((text) => {
+          const start = text.indexOf('{');
+          if (start < 0) throw new Error('Bad data');
+          const data = JSON.parse(text.slice(start));
+          if (!data || typeof data !== 'object' || !Array.isArray(data.videos)) throw new Error('Bad data');
+          const videos = invidiousVideoList(data.videos, fallbackName, 0);
+          if (!videos.length) throw new Error('No videos');
+          return { videos: videos, continuation: data.continuation ? String(data.continuation) : null };
+        })
+        .catch(() => next())
+        .finally(() => clearTimeout(timer));
+    };
+    return next();
+  }
+
   function buildRecentChannel(channel, videos) {
     const block = document.createElement('section');
     block.className = 'ent-recent-channel';
@@ -2889,45 +2945,146 @@ permalink: /entertainment/
     block.setAttribute('aria-labelledby', heading.id);
     const grid = document.createElement('ul');
     grid.className = 'ent-grid';
+    const list = videos.slice();
+    const seenIds = new Set(list.map((video) => video.videoId));
     const cards = [];
     const cardAt = (index) => {
-      if (!cards[index]) cards[index] = renderCard(videos[index], 'recent');
+      if (!cards[index]) cards[index] = renderCard(list[index], 'recent');
       return cards[index];
     };
-    const shown = Math.min(RECENT_SHOW, videos.length);
-    for (let i = 0; i < shown; i++) grid.append(cardAt(i));
+    const state = {
+      shown: Math.min(RECENT_SHOW, list.length),
+      target: Math.min(RECENT_SHOW, list.length),
+      continuation: null,
+      pages: 0,
+      done: false,
+      loading: false,
+      failed: false,
+      rateLimited: false,
+      emptyPages: 0
+    };
+    for (let i = 0; i < state.shown; i++) grid.append(cardAt(i));
     block.append(heading, grid);
-    if (videos.length > RECENT_SHOW) {
-      const wrap = document.createElement('div');
-      wrap.className = 'ent-more-wrap ent-recent-more-wrap';
-      const more = document.createElement('button');
-      more.type = 'button';
-      more.className = 'ent-more';
-      let expanded = false;
-      let count = shown;
-      const label = () => {
-        more.textContent = (expanded ? 'Show fewer from ' : 'Show more from ') + channel.name;
-        more.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      };
-      label();
-      more.addEventListener('click', () => {
-        expanded = !expanded;
-        const want = expanded ? videos.length : Math.min(RECENT_SHOW, videos.length);
-        if (want > count) {
-          const frag = document.createDocumentFragment();
-          for (let i = count; i < want; i++) frag.append(cardAt(i));
-          grid.append(frag);
-        } else {
-          for (let i = count - 1; i >= want; i--) {
-            if (cards[i] && cards[i].parentNode === grid) grid.removeChild(cards[i]);
-          }
-        }
-        count = want;
-        label();
+    if (list.length <= RECENT_SHOW) return block;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ent-more-wrap ent-recent-more-wrap';
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'ent-more';
+    const msg = document.createElement('p');
+    msg.className = 'ent-more-msg';
+    msg.setAttribute('role', 'status');
+    wrap.append(more, msg);
+    block.append(wrap);
+
+    const label = () => {
+      const expanded = state.shown > RECENT_SHOW;
+      const atEnd = state.shown >= list.length;
+      more.textContent = (atEnd && state.done && expanded ? 'Show fewer from ' : 'Show more from ') + channel.name;
+      more.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      if (state.loading) {
+        msg.textContent = 'Loading more videos from ' + channel.name + '…';
+      } else if (atEnd && state.failed && !state.done) {
+        msg.textContent = state.rateLimited ? 'Too many requests right now. Wait a minute, then tap again.' : 'Could not load more videos from ' + channel.name + ' right now. Tap again to try.';
+      } else {
+        msg.textContent = '';
+      }
+    };
+
+    const revealUpTo = (goal) => {
+      if (goal <= state.shown) return;
+      const end = Math.min(goal, list.length);
+      const frag = document.createDocumentFragment();
+      for (let i = state.shown; i < end; i++) frag.append(cardAt(i));
+      grid.append(frag);
+      state.shown = end;
+    };
+
+    const collapse = () => {
+      for (let i = state.shown - 1; i >= RECENT_SHOW; i--) {
+        if (cards[i] && cards[i].parentNode === grid) grid.removeChild(cards[i]);
+      }
+      state.shown = Math.min(RECENT_SHOW, list.length);
+      state.target = state.shown;
+    };
+
+    const mergeHistory = (fresh) => {
+      let added = 0;
+      fresh.forEach((video) => {
+        if (!video || seenIds.has(video.videoId)) return;
+        seenIds.add(video.videoId);
+        list.push(video);
+        added++;
       });
-      wrap.append(more);
-      block.append(wrap);
-    }
+      return added;
+    };
+
+    const startLoad = () => {
+      if (state.loading || state.done) return;
+      if (state.pages >= HISTORY_MAX_PAGES) {
+        state.done = true;
+        label();
+        return;
+      }
+      state.loading = true;
+      state.failed = false;
+      state.rateLimited = false;
+      label();
+      fetchHistoryPage(channel.id, state.continuation, channel.name)
+        .then((page) => {
+          state.pages++;
+          const added = mergeHistory(page.videos);
+          state.continuation = page.continuation;
+          state.emptyPages = added ? 0 : state.emptyPages + 1;
+          if (!state.continuation || state.emptyPages >= 2) state.done = true;
+        })
+        .catch((error) => {
+          state.failed = true;
+          state.rateLimited = !!(error && error.rateLimited);
+        })
+        .then(() => {
+          state.loading = false;
+          pump();
+        });
+    };
+
+    const pump = () => {
+      const goal = Math.min(state.target, list.length);
+      if (goal > state.shown) revealUpTo(goal);
+      if (state.shown >= state.target) {
+        state.target = state.shown;
+        label();
+        if (!state.loading && state.shown > RECENT_SHOW && !state.done && !state.failed && list.length - state.shown <= RECENT_BATCH) startLoad();
+        return;
+      }
+      if (state.done || state.failed) {
+        state.target = state.shown;
+        label();
+        return;
+      }
+      if (state.loading) {
+        label();
+        return;
+      }
+      startLoad();
+    };
+
+    label();
+    more.addEventListener('click', () => {
+      const atEnd = state.shown >= list.length;
+      if (atEnd && state.done && state.shown > RECENT_SHOW) {
+        collapse();
+        label();
+        return;
+      }
+      if (atEnd && state.failed) {
+        state.failed = false;
+        state.rateLimited = false;
+      }
+      state.target = Math.max(state.shown + RECENT_BATCH, state.target);
+      pump();
+    });
     return block;
   }
 
