@@ -642,6 +642,7 @@ permalink: /entertainment/
     border-bottom: 1px solid var(--eh-line);
   }
   .ent-hub .ent-recent-channel:last-child { padding-bottom: 0; border-bottom: 0; }
+  .ent-hub #entRecentStatus { min-height: 3em; }
   .ent-hub .ent-recent-name {
     margin: 0 0 12px;
     color: var(--eh-ink);
@@ -654,9 +655,42 @@ permalink: /entertainment/
     overflow-wrap: anywhere;
   }
   .ent-hub .ent-more-wrap.ent-recent-more-wrap { margin: 12px 0 0; text-align: left; }
+  .ent-hub .ent-recent-channel .ent-grid {
+    display: grid;
+    height: 620px;
+    margin: -6px;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #3f3f3f transparent;
+  }
+  .ent-hub .ent-recent-channel .ent-grid.is-loading {
+    grid-template-rows: 1fr;
+    place-items: center;
+  }
+  .ent-hub .ent-recent-channel .ent-grid:empty { display: grid; }
+  .ent-hub .ent-recent-channel.is-folded .ent-grid { display: none; }
+  .ent-hub .ent-recent-wait {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--eh-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .ent-hub .ent-recent-fallback .ent-grid {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .ent-hub .ent-recent-channel .ent-title,
+  .ent-hub .ent-just .ent-title { min-height: 2.7em; }
   .ent-hub .ent-recent-channel .ent-card-item {
     content-visibility: auto;
-    contain-intrinsic-size: auto 290px;
+    contain-intrinsic-size: auto 276px;
   }
 
   .ent-hub .ent-just {
@@ -1146,7 +1180,6 @@ permalink: /entertainment/
   const SUGGEST_MAX = 10;
   const RECENT_KEY = 'entRecentVideosV1';
   const RECENT_TTL = 30 * 60 * 1000;
-  const RECENT_SHOW = 3;
   const RECENT_MAX = 15;
   const JUST_BATCH = 12;
   const RECENT_WORKERS = 5;
@@ -3001,28 +3034,28 @@ permalink: /entertainment/
       });
   }
 
-  function buildRecentChannel(channel, videos) {
+  function buildRecentChannel(channel) {
     const block = document.createElement('section');
     block.className = 'ent-recent-channel';
     block.dataset.channel = channel.id;
     block.dataset.order = String(channel.order);
+    block.dataset.loaded = '0';
+    block.dataset.done = '0';
     const heading = document.createElement('h3');
     heading.className = 'ent-recent-name';
     heading.id = 'entRecent-' + channel.id;
     heading.textContent = channel.name;
     block.setAttribute('aria-labelledby', heading.id);
     const grid = document.createElement('ul');
-    grid.className = 'ent-grid';
+    grid.className = 'ent-grid is-loading';
     grid.id = 'entRecentGrid-' + channel.id;
-    const list = videos.slice();
-    const seenIds = new Set(list.map((video) => video.videoId));
-    const cards = [];
-    const cardAt = (index) => {
-      if (!cards[index]) cards[index] = renderCard(list[index], 'recent');
-      return cards[index];
-    };
+    const wait = document.createElement('li');
+    wait.className = 'ent-recent-wait';
+    wait.textContent = 'Loading videos…';
+    grid.append(wait);
+    const list = [];
+    const seenIds = new Set();
     const state = {
-      shown: Math.min(RECENT_SHOW, list.length),
       collapsed: false,
       continuation: null,
       pages: 0,
@@ -3032,7 +3065,6 @@ permalink: /entertainment/
       tries: 0,
       emptyPages: 0
     };
-    for (let i = 0; i < state.shown; i++) grid.append(cardAt(i));
     block.append(heading, grid);
 
     const wrap = document.createElement('div');
@@ -3040,75 +3072,56 @@ permalink: /entertainment/
     const more = document.createElement('button');
     more.type = 'button';
     more.className = 'ent-more';
-    more.hidden = true;
     more.setAttribute('aria-controls', grid.id);
+    more.setAttribute('aria-expanded', 'true');
+    more.textContent = 'Show fewer from ' + channel.name;
     const msg = document.createElement('p');
     msg.className = 'ent-more-msg';
+    msg.textContent = 'Loading videos…';
     wrap.append(more, msg);
     block.append(wrap);
-    if (!historyG.started) msg.hidden = true;
-
-    const revealAll = () => {
-      if (state.collapsed) return;
-      if (list.length <= state.shown) return;
-      const frag = document.createDocumentFragment();
-      for (let i = state.shown; i < list.length; i++) frag.append(cardAt(i));
-      grid.append(frag);
-      state.shown = list.length;
-    };
 
     const refresh = () => {
-      if (!historyG.started) return;
-      msg.hidden = false;
-      const many = list.length > RECENT_SHOW;
-      more.hidden = !many;
-      if (many) {
-        more.textContent = (state.collapsed ? 'Show all from ' : 'Show fewer from ') + channel.name;
-        more.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
-      }
       if (state.done) {
-        msg.textContent = 'All ' + list.length + (list.length === 1 ? ' video' : ' videos') + ' loaded.';
+        msg.textContent = list.length ? 'All ' + list.length + (list.length === 1 ? ' video' : ' videos') + ' loaded.' : 'No videos found.';
       } else {
-        msg.textContent = 'Loading all videos… ' + list.length + ' loaded';
+        msg.textContent = (historyG.started ? 'Loading all videos… ' : 'Loading videos… ') + list.length + ' loaded';
       }
+      more.textContent = (state.collapsed ? 'Show all from ' : 'Show fewer from ') + channel.name;
+      more.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
+      if (!list.length) wait.textContent = state.done ? 'No videos found.' : 'Loading videos…';
       block.dataset.loaded = String(list.length);
       block.dataset.done = state.done ? '1' : '0';
     };
 
     more.addEventListener('click', () => {
-      if (state.collapsed) {
-        state.collapsed = false;
-        revealAll();
-        refresh();
-        historyUpdateStatus(true);
-        return;
-      }
-      for (let i = state.shown - 1; i >= RECENT_SHOW; i--) {
-        if (cards[i] && cards[i].parentNode === grid) grid.removeChild(cards[i]);
-      }
-      state.shown = Math.min(RECENT_SHOW, list.length);
-      state.collapsed = true;
+      state.collapsed = !state.collapsed;
+      block.classList.toggle('is-folded', state.collapsed);
       refresh();
     });
 
     const job = {
       channel: channel,
+      block: block,
       list: list,
       seenIds: seenIds,
       state: state,
       refresh: refresh,
-      revealAll: revealAll,
       merge: (fresh) => {
         let added = 0;
-        fresh.forEach((video) => {
+        const frag = document.createDocumentFragment();
+        (Array.isArray(fresh) ? fresh : []).forEach((video) => {
           if (!video || seenIds.has(video.videoId)) return;
           seenIds.add(video.videoId);
           list.push(video);
+          frag.append(renderCard(video, 'recent'));
           added++;
         });
         if (added) {
           state.emptyPages = 0;
-          revealAll();
+          if (wait.parentNode === grid) grid.removeChild(wait);
+          grid.classList.remove('is-loading');
+          grid.append(frag);
         } else {
           state.emptyPages++;
         }
@@ -3116,7 +3129,7 @@ permalink: /entertainment/
       }
     };
     historyG.jobs.push(job);
-    return block;
+    return job;
   }
 
   function historyStatusText() {
@@ -3134,7 +3147,7 @@ permalink: /entertainment/
     if (done >= jobs.length) {
       return 'All videos from ' + jobs.length + (jobs.length === 1 ? ' creator' : ' creators') + ' loaded. ' + videos + ' videos in all. Tap one to play it.';
     }
-    return 'Loading all videos… ' + done + ' of ' + jobs.length + ' creators done. ' + videos + ' loaded' + (waiting ? '. Waiting for a source, then trying again.' : '.');
+    return 'Loading all videos… ' + done + ' of ' + jobs.length + ' creators done. ' + videos + ' loaded' + (waiting ? '. Waiting to try again.' : '.');
   }
 
   function historyUpdateStatus(force) {
@@ -3180,7 +3193,6 @@ permalink: /entertainment/
   async function historyRunJob(job) {
     const state = job.state;
     if (state.done || historyG.finished) return;
-    job.revealAll();
     job.refresh();
     if (state.pages >= HISTORY_MAX_PAGES) {
       historyFinishJob(job);
@@ -3257,27 +3269,11 @@ permalink: /entertainment/
     historyG.started = true;
     historyG.finished = false;
     historyG.jobs.forEach((job) => {
-      job.revealAll();
       job.refresh();
     });
     historyUpdateStatus(true);
     const workers = Math.min(HISTORY_WORKERS, historyG.jobs.length);
     for (let i = 0; i < workers; i++) historyWorker();
-  }
-
-  function placeRecentChannel(channel, videos) {
-    const block = buildRecentChannel(channel, videos);
-    const old = Array.from(recentList.children).find((child) => child.dataset.channel === channel.id);
-    if (old) {
-      old.replaceWith(block);
-      return;
-    }
-    let before = null;
-    Array.from(recentList.children).forEach((child) => {
-      if (!before && Number(child.dataset.order) > channel.order) before = child;
-    });
-    if (before) recentList.insertBefore(block, before);
-    else recentList.append(block);
   }
 
   function recentFallbackItems() {
@@ -3318,6 +3314,7 @@ permalink: /entertainment/
     if (!channels.length) return;
     const placed = new Set();
     const queue = [];
+    const jobsByChannel = new Map();
     let loaded = 0;
     let fails = 0;
     let active = 0;
@@ -3326,11 +3323,25 @@ permalink: /entertainment/
     recentStopped = false;
     recentFallbackShown = false;
     clearTimeout(recentGraceTimer);
+    historyG.jobs.length = 0;
+    historyG.active.clear();
+    historyG.started = false;
+    historyG.finished = false;
+    recentList.replaceChildren();
+    channels.forEach((channel) => {
+      const job = buildRecentChannel(channel);
+      jobsByChannel.set(channel.id, job);
+      recentList.append(job.block);
+    });
 
     const addChannel = (channel, videos) => {
       if (placed.has(channel.id)) return;
       placed.add(channel.id);
-      placeRecentChannel(channel, videos);
+      const job = jobsByChannel.get(channel.id);
+      if (job) {
+        job.merge(videos);
+        job.refresh();
+      }
       renderJustUploaded();
       loaded++;
       syncFavButtons();
@@ -3343,19 +3354,14 @@ permalink: /entertainment/
       finished = true;
       clearTimeout(recentGraceTimer);
       if (loaded > 0) {
-        channels.forEach((channel) => {
-          if (placed.has(channel.id)) return;
-          const stale = cachedRecent(channel.id, true);
-          addChannel(channel, stale || []);
-        });
         recentVisible = true;
         updateRecentVisibility();
         recentStatus.textContent = 'Newest videos from ' + loaded + (loaded === 1 ? ' creator' : ' creators') + '. Tap one to play it.';
+        startHistory();
       } else if (!recentFallbackShown) {
         recentVisible = false;
         updateRecentVisibility();
       }
-      startHistory();
     };
 
     let halt = () => {};
