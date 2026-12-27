@@ -341,6 +341,38 @@ permalink: /entertainment/
     font-size: 14px;
     line-height: 1.5;
   }
+  .ent-hub .ent-player-start {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: rgba(0, 0, 0, .55);
+    color: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    text-align: center;
+  }
+  .ent-hub .ent-player-start:hover { background: rgba(0, 0, 0, .68); }
+  .ent-hub .ent-player-start:focus-visible { outline: 2px solid var(--eh-link); outline-offset: -4px; }
+  .ent-hub .ent-player-start-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #ff0000;
+  }
+  .ent-hub .ent-player-start-icon svg { display: block; width: 30px; height: 30px; margin-left: 3px; fill: #ffffff; }
+  .ent-hub .ent-player-start-text { font-size: 15px; font-weight: 700; line-height: 1.4; }
   .ent-hub .ent-player-bar {
     display: flex;
     flex-wrap: wrap;
@@ -822,6 +854,7 @@ permalink: /entertainment/
   .ent-hub.ent-readable .ent-suggest-note { font-size: 15px; }
   .ent-hub.ent-readable .ent-suggest-prompt-text { font-size: 15px; }
   .ent-hub.ent-readable .ent-player-link-text { font-size: 16px; }
+  .ent-hub.ent-readable .ent-player-start-text { font-size: 17px; }
   .ent-hub.ent-readable .ent-ctl { width: 46px; height: 46px; }
   .ent-hub.ent-readable .ent-ctl svg { width: 26px; height: 26px; }
   .ent-hub.ent-readable .ent-ctl-cc { font-size: 16px; }
@@ -1209,6 +1242,9 @@ permalink: /entertainment/
   const RECENT_MEDIA = 'http://search.yahoo.com/mrss/';
   const YT_API_TIMEOUT = 6000;
   const YT_PLAYER_WAIT = 8000;
+  const YT_START_CHECK = 2500;
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const FEATURED_ID = 'iWWWyG5ZwG8';
   let currentVideo = { id: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' };
   let ytPlayer = null;
@@ -1216,7 +1252,13 @@ permalink: /entertainment/
   let ytLoading = false;
   let ytFailed = false;
   let ytApiPromise = null;
+  let ytFrame = null;
+  let ytGen = 0;
+  let ytPrepared = false;
   let playerStartedId = null;
+  let playerWanted = false;
+  let ytStartOverlay = null;
+  let ytStartTimer = 0;
   let focusPlayerOnReady = false;
   let wasFullscreen = false;
   let playing = false;
@@ -1840,17 +1882,123 @@ permalink: /entertainment/
     nowPlayer.append(box);
   }
 
-  function renderFallback(info) {
-    clearYtReadyTimer();
-    ytReady = false;
-    ytFailed = true;
-    ytLoading = false;
+  function stopStartWatch() {
+    clearTimeout(ytStartTimer);
+    ytStartTimer = 0;
+    if (ytStartOverlay) ytStartOverlay.hidden = true;
+  }
+
+  function getPlayerStateValue() {
+    if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return -1;
+    try { return ytPlayer.getPlayerState(); } catch (e) { return -1; }
+  }
+
+  function showStartOverlay(message) {
+    if (ytFailed || !ytReady || !ytPlayer) return;
+    if (!ytStartOverlay) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ent-player-start';
+      btn.setAttribute('aria-label', 'Tap to play this video');
+      const icon = document.createElement('span');
+      icon.className = 'ent-player-start-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M8 5v14l11-7z');
+      svg.append(path);
+      icon.append(svg);
+      const label = document.createElement('span');
+      label.className = 'ent-player-start-text';
+      label.textContent = 'Tap to play';
+      btn.append(icon, label);
+      btn.addEventListener('click', onStartOverlayClick);
+      ytStartOverlay = btn;
+    }
+    if (facade && facade.parentNode) facade.remove();
+    if (!ytStartOverlay.isConnected) nowPlayer.append(ytStartOverlay);
+    if (ytStartOverlay.hidden) {
+      ytStartOverlay.hidden = false;
+      setPlayIcon(false);
+      if (message) announce(message);
+    }
+  }
+
+  function onStartOverlayClick() {
+    if (!ytReady || !ytPlayer) return;
+    stopStartWatch();
+    playerWanted = true;
+    captionsApplied = false;
+    captionsPending = false;
+    clearTimeout(captionsTimer);
+    updateControls();
+    let startAt = 0;
+    try { startAt = Number(ytPlayer.getCurrentTime()) || 0; } catch (e) {}
+    playerStartedId = currentVideo.id;
+    try {
+      if (typeof ytPlayer.loadVideoById === 'function') {
+        if (startAt > 0.5) ytPlayer.loadVideoById(currentVideo.id, Math.floor(startAt));
+        else ytPlayer.loadVideoById(currentVideo.id);
+      } else {
+        ytPlayer.playVideo();
+      }
+    } catch (e) {}
+    updatePlayerLabels();
+    scheduleStartCheck();
+  }
+
+  function scheduleStartCheck() {
+    clearTimeout(ytStartTimer);
+    ytStartTimer = setTimeout(() => {
+      ytStartTimer = 0;
+      if (ytFailed || !ytReady || !playerWanted) return;
+      if (nowPlayer.querySelector('.ent-player-link')) return;
+      const state = getPlayerStateValue();
+      if (state === 1 || state === 2 || state === 3) return;
+      showStartOverlay('The video did not start. Tap to play.');
+    }, YT_START_CHECK);
+  }
+
+  function createEmbedFrame(id, autoplay) {
+    const frame = document.createElement('iframe');
+    const params = ['rel=0', 'playsinline=1', 'enablejsapi=1', 'autoplay=' + (autoplay ? '1' : '0')];
+    const origin = getOrigin();
+    if (origin) params.push('origin=' + encodeURIComponent(origin));
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?' + params.join('&');
+    frame.title = currentVideo.title || 'YouTube video player';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    return frame;
+  }
+
+  function detachYtPlayer() {
+    const old = ytPlayer;
     ytPlayer = null;
+    ytFrame = null;
     if (frameTitleObserver) {
       frameTitleObserver.disconnect();
       frameTitleObserver = null;
       watchedFrame = null;
     }
+    if (old && typeof old.destroy === 'function') {
+      try { old.destroy(); } catch (e) {}
+    }
+  }
+
+  function renderFallback(info) {
+    clearYtReadyTimer();
+    stopStartWatch();
+    ytGen++;
+    detachYtPlayer();
+    ytReady = false;
+    ytFailed = true;
+    ytLoading = false;
+    ytPrepared = false;
+    playerWanted = false;
     const frame = document.createElement('iframe');
     frame.src = 'https://www.youtube-nocookie.com/embed/' + info.id + '?rel=0&autoplay=1&playsinline=1';
     frame.title = info.title || 'YouTube video player';
@@ -1858,62 +2006,165 @@ permalink: /entertainment/
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     nowPlayer.replaceChildren(frame);
+    ytFrame = frame;
     nowPlayer.tabIndex = 0;
     updateControls();
     announce('The extra player controls are not available right now. Use the buttons in the video.');
   }
 
-  function startPlayer(info) {
-    if (ytLoading || ytReady) return;
-    ytLoading = true;
-    ytFailed = false;
-    playerStartedId = info.id;
-    nowPlayer.replaceChildren();
-    nowPlayer.tabIndex = 0;
-    const holder = document.createElement('div');
-    holder.className = 'ent-yt-holder';
-    nowPlayer.appendChild(holder);
-    updateControls();
+  function failToPlainEmbed(gen) {
+    if (gen !== ytGen) return;
+    ytGen++;
     clearYtReadyTimer();
-    ytReadyTimer = setTimeout(() => {
-      if (!ytReady) renderFallback(currentVideo);
-    }, YT_PLAYER_WAIT);
-    loadYtApi().then(() => {
-      if (!ytLoading || ytPlayer) return;
-      const vars = { autoplay: 1, playsinline: 1, rel: 0 };
-      const origin = getOrigin();
-      if (origin) vars.origin = origin;
-      ytPlayer = new window.YT.Player(holder, {
-        host: 'https://www.youtube-nocookie.com',
-        videoId: playerStartedId,
-        playerVars: vars,
+    stopStartWatch();
+    ytPlayer = null;
+    ytReady = false;
+    ytLoading = false;
+    ytFailed = true;
+    ytPrepared = false;
+    playerWanted = false;
+    if (frameTitleObserver) {
+      frameTitleObserver.disconnect();
+      frameTitleObserver = null;
+      watchedFrame = null;
+    }
+    nowPlayer.tabIndex = 0;
+    updateControls();
+    announce('The extra player controls are not available right now. Use the buttons in the video.');
+  }
+
+  function abortPrepare(gen) {
+    if (gen !== ytGen) return;
+    ytGen++;
+    clearYtReadyTimer();
+    ytLoading = false;
+    ytReady = false;
+    ytPrepared = false;
+    playerStartedId = null;
+    const frame = ytFrame;
+    ytFrame = null;
+    ytPlayer = null;
+    if (frame && frame.parentNode) frame.remove();
+    if (playerWanted) {
+      renderFallback(currentVideo);
+      return;
+    }
+    updateControls();
+  }
+
+  function failAttach(gen) {
+    if (gen !== ytGen) return;
+    if (ytPrepared) {
+      abortPrepare(gen);
+      return;
+    }
+    failToPlainEmbed(gen);
+  }
+
+  function attachYtPlayer(gen) {
+    if (gen !== ytGen || !ytFrame || ytPlayer) return;
+    if (!(window.YT && window.YT.Player)) {
+      failAttach(gen);
+      return;
+    }
+    const frame = ytFrame;
+    try {
+      ytPlayer = new window.YT.Player(frame, {
         events: {
-          onReady: onPlayerReady,
-          onStateChange: onPlayerStateChange,
-          onApiChange: onPlayerApiChange,
-          onAutoplayBlocked: onAutoplayBlocked,
-          onError: onPlayerError
+          onReady: () => onPlayerReady(gen),
+          onStateChange: (event) => onPlayerStateChange(event, gen),
+          onApiChange: () => onPlayerApiChange(gen),
+          onAutoplayBlocked: () => onAutoplayBlocked(gen),
+          onError: () => onPlayerError(gen)
         }
       });
+    } catch (e) {
+      ytPlayer = null;
+      failAttach(gen);
+    }
+  }
+
+  function startPlayer(info) {
+    if (ytLoading || ytReady) return;
+    clearYtReadyTimer();
+    stopStartWatch();
+    ytGen++;
+    detachYtPlayer();
+    const gen = ytGen;
+    ytPrepared = false;
+    ytLoading = true;
+    ytFailed = false;
+    playerWanted = true;
+    playerStartedId = info.id;
+    const frame = createEmbedFrame(info.id, true);
+    ytFrame = frame;
+    nowPlayer.replaceChildren(frame);
+    nowPlayer.tabIndex = 0;
+    updateControls();
+    updatePlayerLabels();
+    ytReadyTimer = setTimeout(() => {
+      if (gen !== ytGen || ytReady) return;
+      failAttach(gen);
+    }, YT_PLAYER_WAIT);
+    if (window.YT && window.YT.Player) {
+      attachYtPlayer(gen);
+      return;
+    }
+    loadYtApi().then(() => {
+      if (gen !== ytGen || ytReady || ytPlayer) return;
+      attachYtPlayer(gen);
     }).catch(() => {
-      if (!ytLoading) return;
-      renderFallback(currentVideo);
+      if (gen !== ytGen) return;
+      failAttach(gen);
     });
   }
 
-  function onPlayerReady() {
+  function prepareIosPlayer() {
+    if (!IS_IOS || ytFrame || ytPlayer || ytLoading || ytReady || ytFailed) return;
     clearYtReadyTimer();
-    if (!ytPlayer) return;
+    stopStartWatch();
+    ytGen++;
+    detachYtPlayer();
+    const gen = ytGen;
+    ytPrepared = true;
+    ytLoading = true;
+    playerStartedId = currentVideo.id;
+    const frame = createEmbedFrame(currentVideo.id, false);
+    ytFrame = frame;
+    nowPlayer.insertBefore(frame, nowPlayer.firstChild);
+    updatePlayerLabels();
+    updateControls();
+    ytReadyTimer = setTimeout(() => {
+      if (gen !== ytGen || ytReady) return;
+      failAttach(gen);
+    }, YT_PLAYER_WAIT);
+    loadYtApi().then(() => {
+      if (gen !== ytGen || !ytFrame || ytPlayer) return;
+      attachYtPlayer(gen);
+    }).catch(() => {
+      if (gen !== ytGen) return;
+      failAttach(gen);
+    });
+  }
+
+  function onPlayerReady(gen) {
+    if (gen !== ytGen || !ytPlayer) return;
+    clearYtReadyTimer();
     ytLoading = false;
     ytReady = true;
+    ytPrepared = false;
     updateControls();
     updatePlayerLabels();
-    const startId = currentVideo.id;
-    if (startId && startId !== playerStartedId && typeof ytPlayer.loadVideoById === 'function') {
-      playerStartedId = startId;
-      try { ytPlayer.loadVideoById(startId); } catch (e) {}
-    } else {
-      try { ytPlayer.playVideo(); } catch (e) {}
+    if (playerWanted) {
+      if (facade && facade.parentNode) facade.remove();
+      const startId = currentVideo.id;
+      if (startId && startId !== playerStartedId && typeof ytPlayer.loadVideoById === 'function') {
+        playerStartedId = startId;
+        try { ytPlayer.loadVideoById(startId); } catch (e) {}
+      } else {
+        try { ytPlayer.playVideo(); } catch (e) {}
+      }
+      scheduleStartCheck();
     }
     updatePlayerLabels();
     if (focusPlayerOnReady) {
@@ -1922,31 +2173,44 @@ permalink: /entertainment/
     }
   }
 
-  function onPlayerStateChange(event) {
+  function onPlayerStateChange(event, gen) {
+    if (gen !== ytGen) return;
     updatePlayerLabels();
     const state = event.data;
     if (state === 1) {
+      stopStartWatch();
       const errorBox = nowPlayer.querySelector('.ent-player-link');
       if (errorBox) errorBox.remove();
       if (!playing) announce('Playing');
       setPlayIcon(true);
       if (captionsPref && !captionsApplied) setCaptions(true, false);
+    } else if (state === 3) {
+      stopStartWatch();
     } else if (state === 2) {
+      stopStartWatch();
       setPlayIcon(false);
       announce('Paused');
     } else if (state === 0) {
+      stopStartWatch();
       setPlayIcon(false);
       announce('Video ended');
+    } else if ((state === -1 || state === 5) && playerWanted) {
+      scheduleStartCheck();
     }
   }
 
-  function onAutoplayBlocked() {
-    setPlayIcon(false);
-    announce('Autoplay was blocked. Press Play to start the video.');
+  function onAutoplayBlocked(gen) {
+    if (gen !== ytGen) return;
+    clearTimeout(ytStartTimer);
+    ytStartTimer = 0;
+    showStartOverlay('Autoplay was blocked. Tap to play.');
   }
 
-  function onPlayerError() {
+  function onPlayerError(gen) {
+    if (gen !== ytGen) return;
     ytLoading = false;
+    playerWanted = false;
+    stopStartWatch();
     updatePlayerLabels();
     showPlayerLink(currentVideo, 'This video could not play on the page.');
     announce('This video could not play on the page. Watch it on YouTube.');
@@ -2030,7 +2294,8 @@ permalink: /entertainment/
     }, 3000);
   }
 
-  function onPlayerApiChange() {
+  function onPlayerApiChange(gen) {
+    if (gen !== ytGen) return;
     if (captionsPref && !captionsApplied) {
       if (tryTurnCaptionsOn()) updateControls();
     }
@@ -2043,7 +2308,10 @@ permalink: /entertainment/
 
   function isPlayingState() {
     if (!ytReady || !ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return false;
-    try { return ytPlayer.getPlayerState() === 1; } catch (e) { return false; }
+    try {
+      const state = ytPlayer.getPlayerState();
+      return state === 1 || state === 3;
+    } catch (e) { return false; }
   }
 
   function togglePlay() {
@@ -2053,16 +2321,19 @@ permalink: /entertainment/
       playVideo(currentVideo.id, currentVideo.title, currentVideo.author, 'featured');
       return;
     }
+    if (isPlayingState()) {
+      stopStartWatch();
+      try { ytPlayer.pauseVideo(); } catch (e) {}
+      return;
+    }
+    playerWanted = true;
+    stopStartWatch();
+    if (facade && facade.parentNode) facade.remove();
     try {
-      if (isPlayingState()) {
-        ytPlayer.pauseVideo();
-      } else {
-        if (typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 0) {
-          ytPlayer.seekTo(0, true);
-        }
-        ytPlayer.playVideo();
-      }
+      if (getPlayerStateValue() === 0) ytPlayer.seekTo(0, true);
+      ytPlayer.playVideo();
     } catch (e) {}
+    scheduleStartCheck();
   }
 
   function toggleMute() {
@@ -2224,14 +2495,19 @@ permalink: /entertainment/
     focusPlayerOnReady = !fromBar;
     const oldBox = nowPlayer.querySelector('.ent-player-link');
     if (oldBox) oldBox.remove();
+    playerWanted = true;
 
     if (ytReady && ytPlayer) {
+      stopStartWatch();
+      if (facade && facade.parentNode) facade.remove();
       captionsApplied = false;
       captionsPending = false;
       clearTimeout(captionsTimer);
       updateControls();
+      playerStartedId = id;
       try { ytPlayer.loadVideoById(id); } catch (e) {}
       updatePlayerLabels();
+      scheduleStartCheck();
       if (focusPlayerOnReady) {
         focusPlayerOnReady = false;
         nowPlayer.focus({ preventScroll: true });
@@ -3665,6 +3941,8 @@ permalink: /entertainment/
   setReadable(savedReadable, false);
   updatePlayerLabels();
   updateControls();
+  loadYtApi().catch(() => {});
+  prepareIosPlayer();
 
   registerListed({ videoId: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' });
   buildCurated();
