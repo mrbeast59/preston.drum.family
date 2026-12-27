@@ -1333,8 +1333,9 @@ permalink: /entertainment/
   const HISTORY_SOURCE = 'https://invidious.materialio.us';
   const HISTORY_READER = 'https://r.jina.ai/';
   const HISTORY_TIMEOUT = 12000;
-  const HISTORY_MAX_PAGES = 200;
   const HISTORY_WORKERS = 3;
+  const HISTORY_MAX_FAILS = 6;
+  const HISTORY_MAX_RATE_FAILS = 15;
   const HISTORY_JINA_MAX = 18;
   const HISTORY_JINA_WINDOW = 61000;
   const HISTORY_JINA_GAP = 3300;
@@ -3902,11 +3903,14 @@ permalink: /entertainment/
     const state = {
       collapsed: false,
       continuation: null,
+      seenCont: new Set(),
       pages: 0,
       done: false,
+      failed: false,
       loading: false,
       retryAt: 0,
-      tries: 0,
+      fails: 0,
+      rateFails: 0,
       emptyPages: 0
     };
     block.append(heading, grid);
@@ -3927,15 +3931,26 @@ permalink: /entertainment/
 
     const refresh = () => {
       if (state.done) {
-        msg.textContent = list.length ? 'All ' + list.length + (list.length === 1 ? ' video' : ' videos') + ' loaded.' : 'No videos found.';
+        if (state.failed) {
+          msg.textContent = list.length
+            ? 'Could not load all videos. ' + list.length + (list.length === 1 ? ' video' : ' videos') + ' loaded.'
+            : 'Could not load videos from this creator.';
+        } else {
+          msg.textContent = list.length ? 'All ' + list.length + (list.length === 1 ? ' video' : ' videos') + ' loaded.' : 'No videos found.';
+        }
       } else {
         msg.textContent = (historyG.started ? 'Loading all videos… ' : 'Loading videos… ') + list.length + ' loaded';
       }
       more.textContent = (state.collapsed ? 'Show all from ' : 'Show fewer from ') + channel.name;
       more.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
-      if (!list.length) wait.textContent = state.done ? 'No videos found.' : 'Loading videos…';
+      if (!list.length) {
+        wait.textContent = state.done
+          ? (state.failed ? 'Could not load videos.' : 'No videos found.')
+          : 'Loading videos…';
+      }
       block.dataset.loaded = String(list.length);
-      block.dataset.done = state.done ? '1' : '0';
+      block.dataset.done = state.done && !state.failed ? '1' : '0';
+      block.dataset.failed = state.failed ? '1' : '0';
     };
 
     more.addEventListener('click', () => {
@@ -3980,18 +3995,25 @@ permalink: /entertainment/
     const jobs = historyG.jobs;
     if (!jobs.length) return '';
     let done = 0;
+    let failed = 0;
     let videos = 0;
     let waiting = false;
     const now = Date.now();
     jobs.forEach((job) => {
       videos += job.list.length;
-      if (job.state.done) done++;
-      else if (job.state.retryAt && job.state.retryAt > now) waiting = true;
+      if (job.state.done) {
+        if (job.state.failed) failed++;
+        else done++;
+      } else if (job.state.retryAt && job.state.retryAt > now) waiting = true;
     });
-    if (done >= jobs.length) {
+    const finished = done + failed;
+    if (finished >= jobs.length) {
+      if (failed) {
+        return 'All ' + jobs.length + ' creators finished. ' + videos + ' videos in all. ' + failed + (failed === 1 ? ' creator' : ' creators') + ' could not load all videos. Tap one to play it.';
+      }
       return 'All videos from ' + jobs.length + (jobs.length === 1 ? ' creator' : ' creators') + ' loaded. ' + videos + ' videos in all. Tap one to play it.';
     }
-    return 'Loading all videos… ' + done + ' of ' + jobs.length + ' creators done. ' + videos + ' loaded' + (waiting ? '. Waiting to try again.' : '.');
+    return 'Loading all videos… ' + finished + ' of ' + jobs.length + ' creators done. ' + videos + ' loaded' + (waiting ? '. Waiting to try again.' : '.');
   }
 
   function historyUpdateStatus(force) {
@@ -4025,9 +4047,10 @@ permalink: /entertainment/
     historyUpdateStatus(true);
   }
 
-  function historyFinishJob(job) {
+  function historyFinishJob(job, failed) {
     if (job.state.done) return;
     job.state.done = true;
+    job.state.failed = !!failed;
     job.state.retryAt = 0;
     job.refresh();
     historyUpdateStatus(false);
@@ -4038,10 +4061,6 @@ permalink: /entertainment/
     const state = job.state;
     if (state.done || historyG.finished) return;
     job.refresh();
-    if (state.pages >= HISTORY_MAX_PAGES) {
-      historyFinishJob(job);
-      return;
-    }
     state.loading = true;
     state.retryAt = 0;
     let page = null;
@@ -4053,11 +4072,16 @@ permalink: /entertainment/
     }
     state.loading = false;
     if (page) {
-      state.tries = 0;
+      state.fails = 0;
+      state.rateFails = 0;
       state.pages++;
       job.merge(page.videos);
-      state.continuation = page.continuation;
-      if (!state.continuation || state.emptyPages >= 2 || state.pages >= HISTORY_MAX_PAGES) {
+      const prev = state.continuation;
+      let next = page.continuation ? String(page.continuation) : null;
+      if (next && (next === prev || state.seenCont.has(next))) next = null;
+      if (next) state.seenCont.add(next);
+      state.continuation = next;
+      if (!state.continuation || state.emptyPages >= 2) {
         historyFinishJob(job);
         return;
       }
@@ -4065,9 +4089,25 @@ permalink: /entertainment/
       historyUpdateStatus(false);
       return;
     }
-    state.tries++;
-    const retry = HISTORY_RETRY_MS[Math.min(state.tries - 1, HISTORY_RETRY_MS.length - 1)];
-    state.retryAt = Date.now() + retry + Math.floor(Math.random() * 1500);
+    const now = Date.now();
+    const rate = !!(error && error.rateLimited);
+    if (rate) state.rateFails++;
+    else state.fails++;
+    state.retryAt = 0;
+    const tries = state.fails + state.rateFails;
+    const base = HISTORY_RETRY_MS[Math.min(tries - 1, HISTORY_RETRY_MS.length - 1)];
+    let wait = base + Math.floor(Math.random() * 1500);
+    if (rate) {
+      if (historyG.jinaBlockedUntil > now) wait = Math.max(wait, historyG.jinaBlockedUntil - now + 1000 + Math.floor(Math.random() * 1500));
+      if (state.rateFails >= HISTORY_MAX_RATE_FAILS) {
+        historyFinishJob(job, true);
+        return;
+      }
+    } else if (state.fails >= HISTORY_MAX_FAILS) {
+      historyFinishJob(job, true);
+      return;
+    }
+    state.retryAt = now + wait;
     job.refresh();
     historyUpdateStatus(false);
   }
