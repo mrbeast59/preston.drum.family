@@ -6,8 +6,8 @@ permalink: /entertainment/
 ---
 
 <style>
-  .Page:has(.ent-hub) { width: 100%; max-width: 1280px; }
-  .Page:has(.ent-hub) .Page-content { width: 100%; max-width: 1280px; }
+  .Page.ent-hub-page { width: 100%; max-width: 1280px; }
+  .Page.ent-hub-page .Page-content { width: 100%; max-width: 1280px; }
   .ent-hub {
     --eh-bg: #0f0f0f;
     --eh-ink: #f1f1f1;
@@ -1279,6 +1279,24 @@ permalink: /entertainment/
   const nowDesc = $('entNowDesc');
   const nowLink = $('entNowLink');
   const hub = document.querySelector('.ent-hub');
+  if (hub && hub.closest) {
+    const pageWrap = hub.closest('.Page');
+    if (pageWrap) pageWrap.classList.add('ent-hub-page');
+  }
+  // The theme has :has() rules on .Page and .Page-content. With tens of thousands
+  // of video cards they make each status text change recalc the whole page.
+  // They do not apply to this page, so switch them off here.
+  Array.from(document.styleSheets).forEach((sheet) => {
+    let rules = null;
+    try { rules = sheet.cssRules; } catch (error) { return; }
+    if (!rules) return;
+    Array.from(rules).forEach((rule) => {
+      const sel = rule.selectorText || '';
+      if (sel.indexOf(':has(') < 0) return;
+      if (!/^\.(Page|Page-content|Article-content|Entry-content)(:has\(|\s|\.)/.test(sel)) return;
+      try { rule.selectorText = sel.replace(/:has\([^()]*\)/g, '.ent-has-off'); } catch (error) {}
+    });
+  });
   const playerWrap = $('entPlayerWrap');
   const facade = $('entFacade');
   const ctlBack = $('entBack');
