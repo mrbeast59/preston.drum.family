@@ -114,6 +114,30 @@ permalink: /entertainment/
   padding: 0 0 16px;
   border-bottom: 1px solid var(--eh-line);
 }
+.ent-hub .ent-new-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0 0 12px;
+  padding: 6px 13px;
+  border: 1px solid rgba(255, 68, 56, .48);
+  border-radius: 999px;
+  background: rgba(255, 68, 56, .13);
+  color: #ffd9d5;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ent-hub .ent-new-line::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--eh-red);
+}
 .ent-hub .ent-logo {
   display: inline-flex;
   align-items: center;
@@ -403,6 +427,52 @@ permalink: /entertainment/
 }
 .ent-hub .ent-resume-btn:hover { background: #ffffff; }
 .ent-hub .ent-resume-btn:active { transform: translateY(1px); }
+
+.ent-hub .ent-autoplay-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 2147483001;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 9px 10px 9px 16px;
+  border: 1px solid var(--eh-line-strong);
+  border-radius: 16px;
+  background: rgba(10, 14, 20, .97);
+  color: #ffffff;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+  transform: translateX(-50%);
+}
+.ent-hub .ent-autoplay-text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ent-hub .ent-autoplay-cancel {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background .15s var(--eh-ease), border-color .15s var(--eh-ease), transform .1s var(--eh-ease);
+}
+.ent-hub .ent-autoplay-cancel:hover { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .5); }
+.ent-hub .ent-autoplay-cancel:active { transform: translateY(1px); }
 
 .ent-hub .ent-player-bar {
   display: inline-flex;
@@ -785,6 +855,39 @@ html.ent-fs-open body {
   pointer-events: none;
 }
 .ent-hub .ent-progress-text.is-done { background: #15795a; }
+.ent-hub .ent-new-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--eh-red);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: .01em;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+.ent-hub .ent-result.is-playing .ent-thumb::after {
+  content: "Playing";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f2f6fa;
+  color: #0a0d12;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.55;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 .ent-hub .ent-info { display: flex; align-items: flex-start; gap: 10px; width: 100%; }
 .ent-hub .ent-avatar {
   flex: none;
@@ -1420,6 +1523,11 @@ html.ent-fs-open body {
 .ent-hub.ent-readable .ent-ctl svg { width: 24px; height: 24px; }
 .ent-hub.ent-readable .ent-ctl-main { width: 52px; height: 52px; }
 .ent-hub.ent-readable .ent-ctl-cc { font-size: 14px; }
+.ent-hub.ent-readable .ent-new-line { font-size: 15px; }
+.ent-hub.ent-readable .ent-new-badge,
+.ent-hub.ent-readable .ent-result.is-playing .ent-thumb::after { font-size: 12.5px; }
+.ent-hub.ent-readable .ent-autoplay-text { font-size: 15px; }
+.ent-hub.ent-readable .ent-autoplay-cancel { min-height: 40px; padding: 0 16px; font-size: 14px; }
 .ent-hub.ent-readable .ent-resume { font-size: 15px; }
 .ent-hub.ent-readable .ent-resume-btn { font-size: 14px; padding: 7px 13px; }
 .ent-hub.ent-readable .ent-player-link-text { font-size: 16px; }
@@ -1517,6 +1625,7 @@ html.ent-fs-open body {
   .ent-hub .ent-search-btn { height: 44px; width: 52px; }
 
   .ent-hub .ent-creator-chips { margin-bottom: 16px; }
+  .ent-hub .ent-new-line { margin-bottom: 10px; padding: 5px 11px; font-size: 12.5px; }
   .ent-hub .ent-featured { gap: 16px; }
   .ent-hub .ent-featured-title { font-size: 22px; line-height: 1.16; }
   .ent-hub .ent-desc { font-size: 13.5px; }
@@ -1603,6 +1712,8 @@ html.ent-fs-open body {
   }
   .ent-hub .ent-continue-item:hover .ent-continue-thumb img { transform: scale(1.045); }
 }
+.ent-hub .ent-result.is-playing .ent-thumb,
+.ent-hub .ent-result.is-playing:hover .ent-thumb { box-shadow: 0 0 0 2px var(--eh-red), var(--eh-shadow-md); }
 @media (hover: none) {
   .ent-hub .ent-keys { display: none; }
 }
@@ -1651,6 +1762,8 @@ html.ent-fs-open body {
       </button>
     </form>
   </header>
+
+  <p class="ent-new-line" id="entNewLine" role="status" aria-live="polite" hidden></p>
 
   <div class="ent-chips" role="group" aria-label="Quick topics">
     <button class="ent-chip" type="button" data-topic="Music" aria-pressed="false">Music</button>
@@ -1884,6 +1997,10 @@ html.ent-fs-open body {
         <span class="ent-resume-text">Resumed where you stopped</span>
         <button class="ent-resume-btn" id="entResumeRestart" type="button">Start from beginning</button>
       </div>
+      <div class="ent-autoplay-toast" id="entAutoplayToast" hidden>
+        <span class="ent-autoplay-text" id="entAutoplayText" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button class="ent-autoplay-cancel" id="entAutoplayCancel" type="button">Cancel</button>
+      </div>
       <div class="ent-player-bar" role="group" aria-label="Video player controls">
         <button class="ent-ctl" id="entBack" type="button" aria-label="Back 5 seconds" title="Back 5 seconds (Left arrow)" aria-keyshortcuts="ArrowLeft" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700">5</text></svg>
@@ -1903,6 +2020,7 @@ html.ent-fs-open body {
         <button class="ent-ctl" id="entFullscreen" type="button" aria-label="Fullscreen" title="Fullscreen (F)" aria-keyshortcuts="F" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
         </button>
+        <button class="ent-ctl ent-ctl-auto" id="entAutoplay" type="button" aria-label="Autoplay next video" aria-pressed="true" title="Autoplay next: on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
       </div>
       <p class="ent-keys" id="entKeysHint">Keyboard: Space or K play or pause · ← → seek 5 seconds · ↑ ↓ volume · M mute · C captions · F fullscreen · 0–9 jump</p>
       <p class="ent-sr" id="entPlayerStatus" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -2070,6 +2188,10 @@ html.ent-fs-open body {
   const ctlMute = $('entMute');
   const ctlCaptions = $('entCaptions');
   const ctlFullscreen = $('entFullscreen');
+  const ctlAutoplay = $('entAutoplay');
+  const autoplayToast = $('entAutoplayToast');
+  const autoplayText = $('entAutoplayText');
+  const autoplayCancel = $('entAutoplayCancel');
   const playerStatus = $('entPlayerStatus');
   const readToggle = $('entReadToggle');
   const suggestSection = $('entSuggest');
@@ -2095,6 +2217,7 @@ html.ent-fs-open body {
   const continueSection = $('entContinue');
   const continueList = $('entContinueList');
   const continueStatus = $('entContinueStatus');
+  const newLine = $('entNewLine');
 
   const READ_KEY = 'entReadableText';
   const WATCH_KEY = 'entWatchedVideos';
@@ -2106,6 +2229,9 @@ html.ent-fs-open body {
   const PROGRESS_END_PART = 0.05;
   const PROGRESS_TICK = 5000;
   const RESUME_NOTICE_MS = 12000;
+  const VISIT_KEY = 'entLastVisitV1';
+  const AUTOPLAY_KEY = 'entAutoplayNextV1';
+  const AUTOPLAY_DELAY = 5000;
   const SUGGEST_MAX = 10;
   const RECENT_KEY = 'entRecentVideosV1';
   const RECENT_TTL = 30 * 60 * 1000;
@@ -2221,6 +2347,16 @@ html.ent-fs-open body {
   const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const FEATURED_ID = 'iWWWyG5ZwG8';
+  // Read the old visit time first, then save this visit. Badges on this page
+  // stay based on the old time until the next visit.
+  let lastVisitAt = 0;
+  try {
+    const savedVisit = Number(localStorage.getItem(VISIT_KEY));
+    if (Number.isFinite(savedVisit) && savedVisit > 0) lastVisitAt = savedVisit;
+  } catch (e) {}
+  try { localStorage.setItem(VISIT_KEY, String(Date.now())); } catch (e) {}
+  const newVideoIds = new Set();
+  let newLineTimer = 0;
   let currentVideo = { id: FEATURED_ID, title: 'Car Thief Gets Instant Karma', author: 'Mark Rober' };
   let ytPlayer = null;
   let ytReady = false;
@@ -2257,6 +2393,18 @@ html.ent-fs-open body {
   let frameTitleObserver = null;
   let watchedFrame = null;
   let ytReadyTimer = 0;
+  let autoplayNext = true;
+  try {
+    const savedAutoplay = localStorage.getItem(AUTOPLAY_KEY);
+    if (savedAutoplay === '0' || savedAutoplay === 'false') autoplayNext = false;
+    else if (savedAutoplay === null) localStorage.setItem(AUTOPLAY_KEY, '1');
+  } catch (e) {}
+  let autoplayTimer = 0;
+  let autoplayPending = null;
+  let autoplayEndedId = '';
+  let autoplayCancelledId = '';
+  let autoplayNonce = 0;
+  let playOrigin = null;
 
   const topicButtons = Array.from(document.querySelectorAll('.ent-hub .ent-chip'));
 
@@ -2269,6 +2417,7 @@ html.ent-fs-open body {
   let favorites = loadFavorites();
   const listedVideos = new Map();
   const progressCards = new Map();
+  const cardButtons = new Map();
   let progress = loadProgress();
   let progressTimer = 0;
   let resumeNoticeTimer = 0;
@@ -3129,6 +3278,10 @@ html.ent-fs-open body {
     const fsLabel = isFullscreen() ? 'Exit fullscreen' : 'Fullscreen';
     ctlFullscreen.setAttribute('aria-label', fsLabel);
     ctlFullscreen.title = fsLabel + ' (F)';
+    if (ctlAutoplay) {
+      ctlAutoplay.setAttribute('aria-pressed', autoplayNext ? 'true' : 'false');
+      ctlAutoplay.title = 'Autoplay next: ' + (autoplayNext ? 'on' : 'off') + ' (click to ' + (autoplayNext ? 'turn off' : 'turn on') + ')';
+    }
     setPlayIcon(playing);
   }
 
@@ -3613,6 +3766,7 @@ html.ent-fs-open body {
     const state = event.data;
     if (state === 1) {
       stopStartWatch();
+      clearAutoplayPending();
       const errorBox = nowPlayer.querySelector('.ent-player-link');
       if (errorBox) errorBox.remove();
       const videoId = playerVideoId();
@@ -3639,6 +3793,7 @@ html.ent-fs-open body {
       setPlayIcon(false);
       hideResumeNotice();
       announce('Video ended');
+      handleVideoEnded();
     } else if ((state === -1 || state === 5) && playerWanted) {
       scheduleStartCheck();
     }
@@ -3774,6 +3929,7 @@ html.ent-fs-open body {
       try { ytPlayer.pauseVideo(); } catch (e) {}
       return;
     }
+    clearAutoplayPending();
     playerWanted = true;
     stopStartWatch();
     if (facade && facade.parentNode) facade.remove();
@@ -4056,9 +4212,12 @@ html.ent-fs-open body {
     if (announceChange) announce('High contrast and larger text ' + (on ? 'on' : 'off'));
   }
 
-  function playVideo(id, title, author, source) {
+  function playVideo(id, title, author, source, opts) {
     if (!VIDEO_ID.test(id || '')) return;
+    const options = opts || {};
     saveCurrentProgress();
+    clearAutoplayPending();
+    playOrigin = options.origin || null;
     const info = {
       id: id,
       title: title || 'YouTube video',
@@ -4086,7 +4245,7 @@ html.ent-fs-open body {
 
     const active = document.activeElement;
     const fromBar = !!(active && active.closest && active.closest('.ent-player-bar'));
-    focusPlayerOnReady = !fromBar;
+    focusPlayerOnReady = !fromBar && !options.keepFocus;
     const oldBox = nowPlayer.querySelector('.ent-player-link');
     if (oldBox) oldBox.remove();
     playerWanted = true;
@@ -4119,8 +4278,225 @@ html.ent-fs-open body {
       startPlayer(info, start);
     }
 
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    nowSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    refreshPlayingCards();
+    if (!options.noScroll) {
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      nowSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function isNewVideo(item) {
+    if (!lastVisitAt || !item) return false;
+    const when = Number(item.publishedAt);
+    return Number.isFinite(when) && when > lastVisitAt;
+  }
+
+  function markNewVideo(item) {
+    if (!isNewVideo(item) || !item.videoId || newVideoIds.has(item.videoId)) return;
+    newVideoIds.add(item.videoId);
+    if (newLineTimer) return;
+    newLineTimer = setTimeout(() => {
+      newLineTimer = 0;
+      renderNewLine();
+    }, 150);
+  }
+
+  function renderNewLine() {
+    if (!newLine) return;
+    const count = newVideoIds.size;
+    if (!count) {
+      newLine.hidden = true;
+      newLine.textContent = '';
+      return;
+    }
+    newLine.textContent = recentCountText(count) + (count === 1 ? ' new video' : ' new videos') + ' since your last visit';
+    newLine.hidden = false;
+  }
+
+  function trackCardButton(id, button) {
+    if (!VIDEO_ID.test(id || '')) return;
+    const current = cardButtons.get(id);
+    let list;
+    if (!current) list = [];
+    else if (Array.isArray(current)) list = current.filter((el) => el.isConnected);
+    else list = current.isConnected ? [current] : [];
+    if (list.indexOf(button) === -1) list.push(button);
+    cardButtons.set(id, list.length === 1 ? list[0] : list);
+  }
+
+  function setCardPlaying(button, on) {
+    if (!button) return;
+    button.classList.toggle('is-playing', !!on);
+    if (on) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  }
+
+  function refreshPlayingCards() {
+    const id = currentVideo && currentVideo.id;
+    cardButtons.forEach((entry, cardId) => {
+      const list = Array.isArray(entry) ? entry : [entry];
+      const alive = [];
+      list.forEach((button) => {
+        if (!button.isConnected) return;
+        alive.push(button);
+        setCardPlaying(button, cardId === id);
+      });
+      if (!alive.length) cardButtons.delete(cardId);
+      else cardButtons.set(cardId, alive.length === 1 ? alive[0] : alive);
+    });
+  }
+
+  function saveAutoplaySetting() {
+    try { localStorage.setItem(AUTOPLAY_KEY, autoplayNext ? '1' : '0'); } catch (e) {}
+  }
+
+  function clearAutoplayPending() {
+    autoplayNonce++;
+    clearTimeout(autoplayTimer);
+    autoplayTimer = 0;
+    autoplayPending = null;
+    if (autoplayToast) autoplayToast.hidden = true;
+    if (autoplayText) autoplayText.textContent = '';
+  }
+
+  function toggleAutoplay() {
+    autoplayNext = !autoplayNext;
+    if (!autoplayNext) clearAutoplayPending();
+    else autoplayCancelledId = '';
+    saveAutoplaySetting();
+    updateControls();
+    announce('Autoplay next ' + (autoplayNext ? 'on' : 'off'));
+  }
+
+  function cancelAutoplay() {
+    const endedId = autoplayEndedId || (currentVideo && currentVideo.id) || '';
+    clearAutoplayPending();
+    autoplayCancelledId = endedId;
+    announce('Autoplay canceled for this video');
+  }
+
+  function jobCreatorNames(job) {
+    const names = [];
+    if (job && job.channel && job.channel.name) names.push(job.channel.name);
+    if (job && job.channel && job.channel.id) {
+      const chip = topicButtons.find((button) => button.dataset.channel === job.channel.id);
+      if (chip && chip.dataset.creator) names.push(chip.dataset.creator);
+    }
+    return names;
+  }
+
+  function jobMatchesAuthor(job, author) {
+    return jobCreatorNames(job).some((name) => sameCreator(name, author));
+  }
+
+  function findNextVideo() {
+    const jobs = historyG.jobs;
+    const id = currentVideo && currentVideo.id;
+    if (!jobs.length || !id) return null;
+    let job = null;
+    let index = -1;
+    if (playOrigin && playOrigin.job && jobs.indexOf(playOrigin.job) !== -1) {
+      const originList = playOrigin.job.list;
+      const at = Number(playOrigin.index);
+      if (at >= 0 && at < originList.length && originList[at].videoId === id) {
+        job = playOrigin.job;
+        index = at;
+      }
+    }
+    if (!job) {
+      for (let j = 0; j < jobs.length; j++) {
+        const list = jobs[j].list;
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].videoId === id) {
+            job = jobs[j];
+            index = i;
+            break;
+          }
+        }
+        if (job) break;
+      }
+    }
+    if (!job) {
+      const author = (currentVideo && currentVideo.author) || '';
+      job = jobs.find((item) => jobMatchesAuthor(item, author)) || null;
+    }
+    if (!job) return null;
+    if (index >= 0) {
+      for (let i = index + 1; i < job.list.length; i++) {
+        if (job.list[i].videoId !== id) return { job: job, index: i, item: job.list[i] };
+      }
+    } else {
+      for (let i = 0; i < job.list.length; i++) {
+        if (job.list[i].videoId !== id) return { job: job, index: i, item: job.list[i] };
+      }
+    }
+    const after = jobs.indexOf(job);
+    for (let j = after + 1; j < jobs.length; j++) {
+      const nextJob = jobs[j];
+      if (!nextJob || !nextJob.list || !nextJob.list.length) continue;
+      for (let i = 0; i < nextJob.list.length; i++) {
+        if (nextJob.list[i].videoId !== id) return { job: nextJob, index: i, item: nextJob.list[i] };
+      }
+    }
+    return null;
+  }
+
+  function handleVideoEnded() {
+    if (!autoplayNext) return;
+    const endedId = playerVideoId() || (currentVideo && currentVideo.id) || '';
+    if (!endedId) return;
+    if (currentVideo && currentVideo.id && endedId !== currentVideo.id) return;
+    if (autoplayCancelledId === endedId) return;
+    if (autoplayPending) return;
+    const next = findNextVideo();
+    if (!next || !next.item) {
+      announce('No next video to play');
+      return;
+    }
+    autoplayEndedId = endedId;
+    autoplayPending = next;
+    const nonce = ++autoplayNonce;
+    if (autoplayText) autoplayText.textContent = 'Playing next: ' + (next.item.title || 'Untitled video');
+    if (autoplayToast) autoplayToast.hidden = false;
+    clearTimeout(autoplayTimer);
+    autoplayTimer = setTimeout(() => {
+      autoplayTimer = 0;
+      if (nonce !== autoplayNonce) return;
+      if (!autoplayNext || !autoplayPending) return;
+      if (autoplayCancelledId === endedId) {
+        clearAutoplayPending();
+        return;
+      }
+      if (currentVideo && currentVideo.id !== endedId) return;
+      if (getPlayerStateValue() === 1) return;
+      const pending = autoplayPending;
+      autoplayPlay(pending);
+    }, AUTOPLAY_DELAY);
+  }
+
+  function autoplayPlay(next) {
+    if (!next || !next.item) return;
+    const job = next.job || null;
+    const item = next.item;
+    const id = item.videoId;
+    autoplayPending = null;
+    autoplayTimer = 0;
+    if (autoplayToast) autoplayToast.hidden = true;
+    if (autoplayText) autoplayText.textContent = '';
+    if (job) {
+      if (historyG.openJob !== job || (job.state && job.state.collapsed)) openCreatorPanel(job);
+      if (typeof job.ensureIndex === 'function') job.ensureIndex(next.index);
+    }
+    playVideo(id, item.title, item.author, 'autoplay', {
+      origin: job ? { job: job, index: next.index } : null,
+      noScroll: true,
+      keepFocus: true
+    });
+    const card = job && job.block ? job.block.querySelector('.ent-result[data-video-id="' + id + '"]') : null;
+    if (card && typeof card.scrollIntoView === 'function') {
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    }
   }
 
   function fetchJson(base, path) {
@@ -4141,12 +4517,19 @@ html.ent-fs-open body {
     let lengthSeconds;
     let viewCount;
     let publishedText = '';
+    let publishedAt;
+    const publishedStamp = (value) => {
+      const stamp = Number(value);
+      if (!Number.isFinite(stamp) || stamp <= 0) return undefined;
+      return stamp > 1e11 ? stamp : stamp * 1000;
+    };
     if (typeof item.videoId === 'string') {
       videoId = item.videoId;
       author = item.author || '';
       lengthSeconds = item.lengthSeconds;
       viewCount = item.viewCount;
       publishedText = item.publishedText || '';
+      publishedAt = publishedStamp(item.published !== undefined ? item.published : item.publishedAt);
     } else if (item.type === 'stream' && typeof item.url === 'string') {
       const match = /[?&]v=([A-Za-z0-9_-]{11})/.exec(item.url);
       videoId = match ? match[1] : '';
@@ -4154,6 +4537,7 @@ html.ent-fs-open body {
       lengthSeconds = item.duration;
       viewCount = item.views;
       publishedText = item.uploadedDate || '';
+      publishedAt = publishedStamp(item.uploaded !== undefined ? item.uploaded : item.published);
     }
     if (!VIDEO_ID.test(videoId)) return null;
     return {
@@ -4163,6 +4547,7 @@ html.ent-fs-open body {
       lengthSeconds: lengthSeconds,
       viewCount: viewCount,
       publishedText: typeof publishedText === 'string' ? publishedText : '',
+      publishedAt: publishedAt,
       isShort: item.isShort === true
     };
   }
@@ -4326,7 +4711,7 @@ html.ent-fs-open body {
     });
   }
 
-  function renderCard(item, source) {
+  function renderCard(item, source, origin) {
     if (source !== 'suggest') registerListed(item);
     const li = document.createElement('li');
     li.className = 'ent-card-item';
@@ -4334,6 +4719,7 @@ html.ent-fs-open body {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'ent-result';
+    button.dataset.videoId = item.videoId;
 
     const thumb = document.createElement('span');
     thumb.className = 'ent-thumb';
@@ -4347,6 +4733,13 @@ html.ent-fs-open body {
       img.src = 'https://i.ytimg.com/vi/' + item.videoId + '/mqdefault.jpg';
     });
     thumb.append(img);
+    if (isNewVideo(item)) {
+      markNewVideo(item);
+      const newBadge = document.createElement('span');
+      newBadge.className = 'ent-new-badge';
+      newBadge.textContent = 'New';
+      thumb.append(newBadge);
+    }
     const duration = formatDuration(item.lengthSeconds);
     if (duration) {
       const badge = document.createElement('span');
@@ -4383,8 +4776,10 @@ html.ent-fs-open body {
 
     button.append(thumb, info);
     button.setAttribute('aria-label', 'Play ' + (item.title || 'video') + ' by ' + author);
-    button.addEventListener('click', () => playVideo(item.videoId, item.title, author, source));
+    button.addEventListener('click', () => playVideo(item.videoId, item.title, author, source, origin ? { origin: origin } : undefined));
     trackProgressCard(item.videoId, button);
+    trackCardButton(item.videoId, button);
+    if (currentVideo && currentVideo.id === item.videoId) setCardPlaying(button, true);
     if (progress[item.videoId]) applyCardProgress(button, progress[item.videoId]);
     li.append(button);
 
@@ -5064,7 +5459,7 @@ html.ent-fs-open body {
       if (rendered >= list.length || rendered >= renderLimit) return 0;
       const end = Math.min(list.length, renderLimit);
       const frag = document.createDocumentFragment();
-      for (let i = rendered; i < end; i++) frag.append(renderCard(list[i], 'recent'));
+      for (let i = rendered; i < end; i++) frag.append(renderCard(list[i], 'recent', { job: job, index: i }));
       const added = end - rendered;
       rendered = end;
       if (wait.parentNode === grid) grid.removeChild(wait);
@@ -5138,6 +5533,13 @@ html.ent-fs-open body {
       state: state,
       refresh: refresh,
       render: appendRendered,
+      ensureIndex: (index) => {
+        const need = Math.max(0, Number(index) || 0) + 1;
+        if (need <= renderLimit) return;
+        renderLimit = Math.ceil(need / RECENT_RENDER_BATCH) * RECENT_RENDER_BATCH;
+        appendRendered();
+        refresh();
+      },
       // Only history pages count toward the end check. A recent feed that
       // arrives after a history page adds nothing new, and that must not
       // look like an empty history page.
@@ -5148,6 +5550,7 @@ html.ent-fs-open body {
           seenIds.add(video.videoId);
           list.push(video);
           added++;
+          markNewVideo(video);
         });
         if (added) {
           state.emptyPages = 0;
@@ -5941,6 +6344,16 @@ html.ent-fs-open body {
   ctlMute.addEventListener('click', toggleMute);
   ctlCaptions.addEventListener('click', toggleCaptions);
   ctlFullscreen.addEventListener('click', toggleFullscreen);
+  if (ctlAutoplay) ctlAutoplay.addEventListener('click', toggleAutoplay);
+  if (autoplayCancel) autoplayCancel.addEventListener('click', cancelAutoplay);
+  if (autoplayToast) {
+    autoplayToast.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        cancelAutoplay();
+      }
+    });
+  }
   playerWrap.addEventListener('keydown', onPlayerKeydown);
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
