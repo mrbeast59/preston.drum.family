@@ -5618,12 +5618,20 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       });
     }
 
-    // 3. Other loaded videos.
-    historyG.jobs.forEach((job) => {
-      if (result.length >= UP_NEXT_MAX || !job || job === place.job) return;
-      const list = job.list;
-      for (let i = 0; i < list.length; i++) add(list[i], job.channel && job.channel.name, job, i);
-    });
+    // 3. Other loaded videos, one from each loaded creator per pass so the
+    // list mixes channels like YouTube suggestions instead of filling up
+    // with the first loaded channel.
+    const otherJobs = historyG.jobs.filter((job) => job && job !== place.job && Array.isArray(job.list) && job.list.length);
+    for (let round = 0; result.length < UP_NEXT_MAX; round++) {
+      let any = false;
+      for (let j = 0; j < otherJobs.length && result.length < UP_NEXT_MAX; j++) {
+        const job = otherJobs[j];
+        if (round >= job.list.length) continue;
+        any = true;
+        add(job.list[round], job.channel && job.channel.name, job, round);
+      }
+      if (!any) break;
+    }
     if (place.job && place.index > 0 && result.length < UP_NEXT_MAX) {
       for (let i = 0; i < place.index; i++) add(place.job.list[i], place.job.channel && place.job.channel.name, place.job, i);
     }
