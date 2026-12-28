@@ -5,6 +5,8 @@ title: Entertainment
 permalink: /entertainment/
 ---
 
+<div class="ent-lock-msg">Nothing here yet.</div>
+
 <style>
   .Page.ent-hub-page { width: 100%; max-width: 1280px; }
   .Page.ent-hub-page .Page-content { width: 100%; max-width: 1280px; }
@@ -1961,7 +1963,7 @@ permalink: /entertainment/
     <div class="ent-player-wrap" id="entPlayerWrap">
       <div class="ent-player" id="entNowPlayer" role="region" aria-label="YouTube video player: Car Thief Gets Instant Karma" aria-describedby="entKeysHint" tabindex="-1">
         <button class="ent-facade" id="entFacade" type="button" aria-label="Play: Car Thief Gets Instant Karma (the FINAL Glitterbomb 6.0)">
-          <img class="ent-facade-poster" src="https://i.ytimg.com/vi/iWWWyG5ZwG8/hqdefault.jpg" alt="" width="480" height="360" decoding="async">
+          <img class="ent-facade-poster" data-src="https://i.ytimg.com/vi/iWWWyG5ZwG8/hqdefault.jpg" alt="" width="480" height="360" decoding="async">
           <span class="ent-facade-play" aria-hidden="true">
             <svg viewBox="0 0 68 48" aria-hidden="true" focusable="false"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
           </span>
@@ -2087,6 +2089,12 @@ permalink: /entertainment/
 <script>
 (() => {
   'use strict';
+  if (!document.documentElement.classList.contains('ent-unlocked')) return;
+  const facadePoster = document.querySelector('.ent-facade-poster');
+  if (facadePoster && facadePoster.dataset.src) {
+    facadePoster.src = facadePoster.dataset.src;
+    facadePoster.removeAttribute('data-src');
+  }
 
   const $ = (id) => document.getElementById(id);
   const SOURCES = [
