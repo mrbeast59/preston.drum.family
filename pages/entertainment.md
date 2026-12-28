@@ -2409,12 +2409,12 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   .ent-hub .ent-fav-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
-  .ent-hub .ent-bar { height: 48px; gap: 4px; padding: 0 8px; }
+  .ent-hub .ent-bar { height: 56px; gap: 4px; padding: 0 8px; }
   .ent-hub .ent-menu-btn { width: 40px; height: 40px; }
   .ent-hub .ent-logo { height: 40px; padding: 0 4px; gap: 3px; }
   .ent-hub .ent-logo-mark { width: 26px; height: 18px; padding: 0 5px; border-radius: 5px; }
   .ent-hub .ent-logo-text { font-size: 19px; }
-  .ent-hub .ent-bar-center { display: none; position: absolute; left: 0; right: 0; top: 48px; z-index: 90; width: 100%; padding: 8px 12px; gap: 8px; background: #0f0f0f; border-bottom: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 8px 16px rgba(0, 0, 0, .4); }
+  .ent-hub .ent-bar-center { display: none; position: absolute; left: 0; right: 0; top: 56px; z-index: 90; width: 100%; padding: 8px 12px; gap: 8px; background: #0f0f0f; border-bottom: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 8px 16px rgba(0, 0, 0, .4); }
   .ent-hub.ent-search-expanded .ent-bar-center { display: flex; }
   .ent-hub .ent-search { flex: 1 1 auto; max-width: none; }
   .ent-hub .ent-search-input { height: 40px; padding: 0 14px; font-size: 16px; }
@@ -2424,12 +2424,12 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   .ent-hub .ent-search-open { display: grid; width: 40px; height: 40px; }
   .ent-hub .ent-page-switch, .ent-hub .ent-bar .ent-read-toggle { display: none; }
   .ent-hub .ent-profile, .ent-hub a.ent-profile:link, .ent-hub a.ent-profile:visited { width: 28px; height: 28px; font-size: 13px; }
-  .ent-hub .ent-side { top: 48px; width: 280px; max-width: 86vw; padding: 8px 12px 24px; }
-  .ent-hub .ent-side-scrim { top: 48px; }
+  .ent-hub .ent-side { top: 56px; width: 280px; max-width: 86vw; padding: 8px 12px 24px; }
+  .ent-hub .ent-side-scrim { top: 56px; }
   .ent-hub .ent-side-mobile-rule { display: block; }
   .ent-hub .ent-side-mobile-only { display: block; }
   .ent-hub .ent-side-tools { display: flex; }
-  .ent-hub .ent-main { min-height: calc(100vh - 48px); }
+  .ent-hub .ent-main { min-height: calc(100vh - 56px); }
   .ent-hub .ent-main > .ent-chips { gap: 8px; padding: 8px 16px; }
   .ent-hub .ent-main > .ent-topic-chips { padding-bottom: 8px; }
   .ent-hub .ent-main > .ent-creator-chips { padding-top: 0; padding-bottom: 4px; }
@@ -2474,14 +2474,14 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   .ent-hub .ent-watch { gap: 0; padding: 0; }
   .ent-hub .ent-watch .ent-player { border-radius: 0; }
   .ent-hub .ent-watch-meta { padding: 12px 16px 0; }
-  .ent-hub .ent-watch-title { margin-bottom: 2px; font-size: 16px; font-weight: 600; line-height: 22px; }
-  .ent-hub .ent-watch-views { margin-bottom: 10px; font-size: 12px; line-height: 18px; }
+  .ent-hub .ent-watch-title { margin-bottom: 4px; font-size: 20px; font-weight: 600; line-height: 28px; }
+  .ent-hub .ent-watch-views { margin-bottom: 10px; font-size: 13px; line-height: 18px; }
   .ent-hub .ent-watch-owner { gap: 8px 10px; margin-bottom: 12px; }
   .ent-hub .ent-channel-avatar { width: 36px; height: 36px; font-size: 15px; }
   .ent-hub .ent-channel-name { font-size: 14px; line-height: 20px; }
   .ent-hub .ent-sub-btn { height: 34px; padding: 0 14px; font-size: 13px; }
   .ent-hub .ent-watch-actions { flex: 1 1 100%; gap: 8px; margin-left: 0; }
-  .ent-hub .ent-watch-actions .ent-action-pill, .ent-hub .ent-watch-actions a.ent-action-pill:link, .ent-hub .ent-watch-actions a.ent-action-pill:visited { flex: 1 1 auto; justify-content: center; height: 36px; padding: 0 12px; font-size: 13px; }
+  .ent-hub .ent-watch-actions .ent-action-pill, .ent-hub .ent-watch-actions a.ent-action-pill:link, .ent-hub .ent-watch-actions a.ent-action-pill:visited { flex: 0 0 auto; justify-content: center; height: 36px; padding: 0 14px; font-size: 13px; }
   .ent-hub .ent-desc-box { margin-top: 12px; padding: 12px; border-radius: 12px; }
   .ent-hub .ent-desc-box .ent-desc, .ent-hub .ent-desc-box .ent-kicker, .ent-hub .ent-desc-line, .ent-hub .ent-desc-meta { font-size: 13px; line-height: 19px; }
   .ent-hub .ent-watch-chips { margin-top: 12px; padding-bottom: 2px; }
