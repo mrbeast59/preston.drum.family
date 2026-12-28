@@ -1683,15 +1683,20 @@ permalink: /entertainment/
     border: 1px solid var(--eh-line);
     border-radius: var(--eh-radius-lg);
   }
+  .ent-hub .ent-recent-channel,
+  .ent-hub .ent-recent-channel:last-child { scroll-margin-top: var(--eh-space-3); }
   .ent-hub .ent-recent-channel:last-child { margin-bottom: 0; }
   .ent-hub .ent-recent-name {
-    margin: 0 0 var(--eh-space-3);
+    margin: -12px 0 0;
+    padding: 12px 0;
     color: var(--eh-ink-strong);
     font-size: var(--eh-fs-lg);
     font-weight: 700;
     letter-spacing: -.01em;
     line-height: 1.3;
+    cursor: pointer;
   }
+  .ent-hub .ent-recent-name:focus-visible { outline: 2px solid var(--eh-link); outline-offset: 2px; }
   .ent-hub .ent-recent-channel .ent-grid { scrollbar-color: rgba(255, 255, 255, .22) transparent; }
   .ent-hub .ent-recent-wait {
     display: inline-flex;
@@ -2083,7 +2088,7 @@ permalink: /entertainment/
     <div class="ent-recent-list" id="entRecentList"></div>
   </section>
 
-  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Tap a creator or a topic, or use Search to find any video. Tap Load more videos to get more results. Search results, popular videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
+  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Tap a creator to load all of their videos, tap a topic, or use Search to find any video. Tap Load more videos to get more results. Search results, popular videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
 </div>
 
 <script>
@@ -2205,6 +2210,75 @@ permalink: /entertainment/
   const RECENT_GRACE = 9000;
   const RECENT_MAX_FAILS = 8;
   const RECENT_SEARCH_BUDGET = 15000;
+  const RECENT_TOTALS_KEY = 'entRecentTotalsV1';
+  const RECENT_KNOWN_TOTALS = {
+    'UC-lHJZR3Gqxm24_Vd_AJ5Yw': 4574,
+    'UC0DZmkupLYwc0yDsfocLh0A': 6673,
+    'UC20jNzrpIYyT2ZUrtVaBkbA': 46,
+    'UC4-79UOlP48-QNGgCko5p2g': 45,
+    'UC56D-IHcUvLVFTX_8NpQMXg': 557,
+    'UC5gxP-2QqIh_09djvlm9Xcg': 61,
+    'UC5p_l5ZeB_wGjO_yDXwiqvw': 480,
+    'UC8pOnl4XYXcKfZ_aWBO0o_A': 434,
+    'UCAW-NpUFkMyCNrvRSSGIvDQ': 1935,
+    'UCBJycsmduvYEL83R_U4JriQ': 1722,
+    'UCC-RHF_77zQdKcA75hr5oTQ': 1839,
+    'UCDogdKl7t7NHzQ95aEwkdMw': 477,
+    'UCEYLdM2bdhmw-TS3c0TjFNw': 584,
+    'UCG8rbF3g2AMX70yOd8vqIZg': 784,
+    'UCGRryxFxjXbVAtBPE9EbyMg': 1322,
+    'UCGfakVNyDRDqzFy5F7Hl88A': 699,
+    'UCGmnsW623G1r-Chmo5RB4Yw': 1416,
+    'UCHnyfMqiRRG1u-2MsSQLbXA': 456,
+    'UCIPPMRA040LQr5QPyJEbmXA': 187,
+    'UCJZam2u1G0syq3kyqrCXrNw': 1077,
+    'UCJplp5SjeGSdVdwsfb9Q7lQ': 991,
+    'UCMiJRAwDNSNzuYeN2uWa0pA': 1687,
+    'UCPuEAY09CtdTzFNWuqVZgDw': 462,
+    'UCQIUhhcmXsu6cN6n3y9-Pww': 1225,
+    'UCRijo3ddMTht_IHyNSNXpNQ': 387,
+    'UCS5Oz6CHmeoF7vSad0qqXfw': 3648,
+    'UCS9nS3wUIPqPIDKwTDuXLVg': 212,
+    'UCTkXRDQl0luXxVQrRQvWS6w': 158,
+    'UCUaT_39o1x6qWjz7K2pWcgw': 229,
+    'UCWsDFcIhY2DBi3GB5uykGXA': 470,
+    'UCX6OQ3DkcsbYNE6H8uQQuVA': 809,
+    'UCXuqSBlHAE6Xw-yeJA0Tunw': 7269,
+    'UCY1kMZp36IQSyNx_9h4mpCg': 135,
+    'UCY4xpHkk6y-cBmdjWzwPANg': 357,
+    'UCYC5gGiIWF2qyFtAD7ZKe0w': 7,
+    'UCYtsL6yATRwf7XuvyIfx8Lw': 9,
+    'UCYzPXprvl5Y-Sf0g4vX-m6g': 5279,
+    'UC_hK9fOxyy_TM8FJGXIyG8Q': 1483,
+    'UCbCmjCuTUZos6Inko4u57UQ': 1390,
+    'UCbKWv2x9t6u8yZoB3KcPtnw': 161,
+    'UCbp9MyKCTEww4CxEzc_Tp0Q': 317,
+    'UCcgVECVN4OKV6DH1jLkqmcA': 1002,
+    'UCdC0An4ZPNr_YiFiYoVbwaw': 938,
+    'UCfw8x3VR-ElcaWW2Tg_jgSA': 1182,
+    'UCh7EqOZt7EvO2osuKbIlpGg': 3779,
+    'UChGJGhZ9SOOHvBB0Y4DOO_w': 3102,
+    'UCk8GzjMOrta8yxDcKfylJYw': 1505,
+    'UCke6I9N4KfC968-yRcd5YRg': 3794,
+    'UCl_P0sCqxOdQpMwuajdXkRg': 852,
+    'UCmh5gdwCx6lN7gEC20leNVA': 571,
+    'UCnmGIkw-KdI0W5siakKPKog': 250,
+    'UCo8bcnLyZH8tBIH9V1mLgqQ': 122,
+    'UCoEmptob-eEGKk18c2VplJg': 289,
+    'UCpB959t8iPrxQWj7G6n0ctQ': 3979,
+    'UCpn_ODet9knMmEj5DB0_KnQ': 139,
+    'UCq8DICunczvLuJJq414110A': 425,
+    'UCrR-9qug_zHoiBBGTXGP2Hw': 121,
+    'UCsXVk37bltHxD1rDPwtNM8Q': 258,
+    'UCsooa4yRKGN_zEE8iknghZA': 2380,
+    'UCvj3hNvwrEgTRkeut7_cBAQ': 108,
+    'UCvlE5gTbOvjiolFlEm-c_Ow': 923,
+    'UCwIWAbIeu0xI0ReKWOcw3eg': 874,
+    'UCwVg9btOceLQuNCdoQk9CXg': 319,
+    'UCxsk7hqE_CwZWGEJEkGanbA': 2877,
+    'UCyps-v4WNjWDnYRKmZ4BUGw': 197,
+    'UCzYfz8uibvnB7Yc1LjePi4g': 5434
+  };
   const HISTORY_SOURCE = 'https://invidious.materialio.us';
   const HISTORY_READER = 'https://r.jina.ai/';
   const HISTORY_TIMEOUT = 12000;
@@ -2296,6 +2370,7 @@ permalink: /entertainment/
   let lastClearedWatched = [];
   let suggestAnnounceTimer = 0;
   let recentCache = loadRecentCache();
+  let recentTotals = loadRecentTotals();
   let recentVisible = false;
   let recentFeedIndex = 0;
   let recentStopped = false;
@@ -4604,6 +4679,30 @@ permalink: /entertainment/
     } catch (e) {}
   }
 
+  function loadRecentTotals() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENT_TOTALS_KEY) || '{}');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+    } catch (e) {}
+    return {};
+  }
+
+  function saveRecentTotals() {
+    try {
+      localStorage.setItem(RECENT_TOTALS_KEY, JSON.stringify(recentTotals));
+    } catch (e) {}
+  }
+
+  function recentTotalFor(channelId, loaded) {
+    const saved = Number(recentTotals[channelId]);
+    const known = saved > 0 ? saved : (RECENT_KNOWN_TOTALS[channelId] || 0);
+    return Math.max(loaded || 0, known || 0);
+  }
+
+  function recentCountText(value) {
+    return Number(value).toLocaleString('en-US');
+  }
+
   function recentChannels() {
     const seen = new Set();
     const list = [];
@@ -4994,6 +5093,10 @@ permalink: /entertainment/
     heading.className = 'ent-recent-name';
     heading.id = 'entRecent-' + channel.id;
     heading.textContent = channel.name;
+    heading.tabIndex = 0;
+    heading.setAttribute('role', 'button');
+    heading.setAttribute('aria-label', 'Load all videos from ' + channel.name);
+    heading.title = 'Tap to load every video from ' + channel.name;
     block.setAttribute('aria-labelledby', heading.id);
     const grid = document.createElement('ul');
     grid.className = 'ent-grid is-loading';
@@ -5043,7 +5146,13 @@ permalink: /entertainment/
           msg.textContent = list.length ? 'All ' + list.length + (list.length === 1 ? ' video' : ' videos') + ' loaded.' : 'No videos found.';
         }
       } else {
-        msg.textContent = (historyG.started ? 'Loading all videos… ' : 'Loading videos… ') + list.length + ' loaded';
+        const loaded = list.length;
+        const total = recentTotalFor(channel.id, loaded);
+        if (historyG.started) {
+          msg.textContent = 'Loading all videos… ' + recentCountText(loaded) + (total > 0 ? ' of ' + recentCountText(total) : ' loaded');
+        } else {
+          msg.textContent = 'Loading videos… ' + loaded + ' loaded';
+        }
       }
       more.textContent = (state.collapsed ? 'Show all from ' : 'Show fewer from ') + channel.name;
       more.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
@@ -5093,11 +5202,45 @@ permalink: /entertainment/
         return added;
       }
     };
+    heading.addEventListener('click', (event) => {
+      event.stopPropagation();
+      historyStartCreator(job, false);
+    });
+    heading.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
+      event.preventDefault();
+      event.stopPropagation();
+      historyStartCreator(job, false);
+    });
     historyG.jobs.push(job);
     block.addEventListener('pointerdown', () => historyFocusJob(job, true));
     block.addEventListener('click', () => historyFocusJob(job, true));
     block.addEventListener('focusin', () => historyFocusJob(job, true));
     return job;
+  }
+
+  function historyStartCreator(job, fromChip) {
+    if (!job) return;
+    if (job.state.collapsed) {
+      job.state.collapsed = false;
+      job.block.classList.remove('is-folded');
+      job.refresh();
+    }
+    if (job.state.done) {
+      if (historyG.focus && historyG.focus !== job && !historyG.finished) {
+        historyG.focus = null;
+        historyWake();
+      }
+    } else {
+      historyFocusJob(job, true);
+    }
+    if (fromChip) {
+      recentVisible = true;
+      updateRecentVisibility();
+      if (typeof job.block.scrollIntoView === 'function') {
+        job.block.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    }
   }
 
   function historyFocusJob(job, explicit) {
@@ -5224,6 +5367,10 @@ permalink: /entertainment/
     job.state.done = true;
     job.state.failed = !!failed;
     job.state.retryAt = 0;
+    if (!failed && job.channel && job.channel.id) {
+      recentTotals[job.channel.id] = job.list.length;
+      saveRecentTotals();
+    }
     if (historyG.focus === job) {
       historyG.focus = null;
       historyWake();
@@ -5415,7 +5562,7 @@ permalink: /entertainment/
       jobsByChannel.set(channel.id, job);
       recentList.append(job.block);
     });
-        historyWatchViewport();
+    historyWatchViewport();
     historyPickVisibleJob(true);
     const addChannel = (channel, videos) => {
       if (placed.has(channel.id)) return;
@@ -5666,7 +5813,7 @@ permalink: /entertainment/
       });
   }
 
-  function clearSearch() {
+  function showHomeView() {
     searchToken++;
     searchBtn.disabled = false;
     searchState = null;
@@ -5681,6 +5828,10 @@ permalink: /entertainment/
     updateRecentVisibility();
     markTopic(null);
     input.value = '';
+  }
+
+  function clearSearch() {
+    showHomeView();
     input.focus();
   }
 
@@ -5704,6 +5855,14 @@ permalink: /entertainment/
     button.addEventListener('click', () => {
       const topic = button.dataset.topic;
       if (!topic) return;
+      if (button.dataset.channel) {
+        const job = historyG.jobs.find((item) => item.channel.id === button.dataset.channel);
+        if (job && job.block && job.block.isConnected) {
+          if (resultsSection && !resultsSection.hidden) showHomeView();
+          historyStartCreator(job, true);
+          return;
+        }
+      }
       input.value = topic;
       markTopic(topic);
       runSearch(topic, button.dataset.creator || null, button.dataset.channel || null);
