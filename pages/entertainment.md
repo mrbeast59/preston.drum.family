@@ -3009,8 +3009,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const SOURCES = [
     { kind: 'invidious', base: 'https://invidious.f5.si' },
     { kind: 'piped', base: 'https://pipedapi.ducks.party' },
-    { kind: 'piped', base: 'https://api.piped.private.coffee' },
-    { kind: 'invidious', base: 'https://yt.chocolatemoo53.com' }
+    { kind: 'piped', base: 'https://api.piped.private.coffee' }
   ];
   const MAX_RESULTS = 24;
   const CHANNEL_TARGET_VIDEOS = 1500;
