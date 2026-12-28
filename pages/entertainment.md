@@ -2306,6 +2306,8 @@ permalink: /entertainment/
     active: new Set(),
     focus: null,
     focusHoldUntil: 0,
+    scrollIntentUntil: 0,
+    intentBound: false,
     waiters: new Set(),
     scrollHandler: null,
     viewRaf: 0,
@@ -5100,14 +5102,15 @@ permalink: /entertainment/
 
   function historyFocusJob(job, explicit) {
     if (!job || job.state.done || historyG.finished) return;
-    if (explicit) historyG.focusHoldUntil = Date.now() + 1200;
+    if (explicit) historyG.focusHoldUntil = Date.now() + 900;
     if (historyG.focus === job) return;
     historyG.focus = job;
     historyWake();
   }
 
-  function historyPickVisibleJob() {
+  function historyPickVisibleJob(force) {
     if (!historyG.jobs.length || Date.now() < historyG.focusHoldUntil) return;
+    if (!force && Date.now() > historyG.scrollIntentUntil) return;
     const line = window.innerHeight * 0.4;
     let best = null;
     let bestDist = Infinity;
@@ -5133,6 +5136,7 @@ permalink: /entertainment/
       window.removeEventListener('resize', historyG.scrollHandler);
     }
     const onView = () => {
+      if (Date.now() < historyG.scrollIntentUntil) historyG.scrollIntentUntil = Date.now() + 250;
       if (historyG.viewRaf) return;
       historyG.viewRaf = requestAnimationFrame(() => {
         historyG.viewRaf = 0;
@@ -5142,6 +5146,21 @@ permalink: /entertainment/
     historyG.scrollHandler = onView;
     window.addEventListener('scroll', onView, { passive: true });
     window.addEventListener('resize', onView, { passive: true });
+    if (!historyG.intentBound) {
+      historyG.intentBound = true;
+      window.addEventListener('wheel', () => {
+        historyG.scrollIntentUntil = Math.max(historyG.scrollIntentUntil, Date.now() + 900);
+      }, { passive: true });
+      window.addEventListener('touchmove', () => {
+        historyG.scrollIntentUntil = Math.max(historyG.scrollIntentUntil, Date.now() + 1400);
+      }, { passive: true });
+      window.addEventListener('keydown', (event) => {
+        const key = event.key;
+        if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'PageUp' || key === 'PageDown' || key === 'Home' || key === 'End' || key === ' ' || key === 'Spacebar') {
+          historyG.scrollIntentUntil = Math.max(historyG.scrollIntentUntil, Date.now() + 900);
+        }
+      }, { passive: true });
+    }
   }
 
   function historyStatusText() {
@@ -5330,7 +5349,7 @@ permalink: /entertainment/
     historyUpdateStatus(true);
     const workers = Math.min(HISTORY_WORKERS, historyG.jobs.length);
     for (let i = 0; i < workers; i++) historyWorker();
-    historyPickVisibleJob();
+    historyPickVisibleJob(true);
   }
 
   function recentFallbackItems() {
@@ -5396,9 +5415,8 @@ permalink: /entertainment/
       jobsByChannel.set(channel.id, job);
       recentList.append(job.block);
     });
-    historyWatchViewport();
-    historyPickVisibleJob();
-
+        historyWatchViewport();
+    historyPickVisibleJob(true);
     const addChannel = (channel, videos) => {
       if (placed.has(channel.id)) return;
       placed.add(channel.id);
