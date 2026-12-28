@@ -2890,6 +2890,20 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       <p class="ent-sr" id="entContinueStatus" role="status" aria-live="polite" aria-atomic="true"></p>
     </section>
 
+  <div class="ent-home" id="entHome">
+    <section class="ent-feed" aria-labelledby="entPopularTitle">
+      <h2 class="ent-heading" id="entPopularTitle">Popular on YouTube</h2>
+      <p class="ent-feed-status" id="entPopularStatus" role="status" aria-live="polite">Loading popular videos…</p>
+      <ul class="ent-grid" id="entPopularGrid"></ul>
+    </section>
+
+    <section class="ent-feed" aria-labelledby="entCuratedTitle">
+      <h2 class="ent-heading" id="entCuratedTitle">More to watch</h2>
+      <ul class="ent-grid" id="entCuratedGrid"></ul>
+    </section>
+  </div>
+
+
     <section class="ent-just" id="entJust" aria-labelledby="entJustTitle" hidden>
       <div class="ent-just-head">
         <h2 class="ent-heading" id="entJustTitle">Just uploaded</h2>
@@ -2933,19 +2947,6 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       <p class="ent-more-msg" id="entMoreMsg" role="status"></p>
     </div>
   </section>
-
-  <div class="ent-home" id="entHome">
-    <section class="ent-feed" aria-labelledby="entPopularTitle">
-      <h2 class="ent-heading" id="entPopularTitle">Popular on YouTube</h2>
-      <p class="ent-feed-status" id="entPopularStatus" role="status" aria-live="polite">Loading popular videos…</p>
-      <ul class="ent-grid" id="entPopularGrid"></ul>
-    </section>
-
-    <section class="ent-feed" aria-labelledby="entCuratedTitle">
-      <h2 class="ent-heading" id="entCuratedTitle">More to watch</h2>
-      <ul class="ent-grid" id="entCuratedGrid"></ul>
-    </section>
-  </div>
 
   <section class="ent-favorites" id="entFavorites" aria-labelledby="entFavoritesTitle">
     <h2 class="ent-heading" id="entFavoritesTitle">Favorite creators</h2>
