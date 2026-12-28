@@ -5148,7 +5148,7 @@ permalink: /entertainment/
       } else {
         const loaded = list.length;
         const total = recentTotalFor(channel.id, loaded);
-        if (historyG.started) {
+        if (historyG.started || (historyG.focus && historyG.focus.channel && historyG.focus.channel.id === channel.id)) {
           msg.textContent = 'Loading all videos… ' + recentCountText(loaded) + (total > 0 ? ' of ' + recentCountText(total) : ' loaded');
         } else {
           msg.textContent = 'Loading videos… ' + loaded + ' loaded';
@@ -5248,6 +5248,7 @@ permalink: /entertainment/
     if (explicit) historyG.focusHoldUntil = Date.now() + 900;
     if (historyG.focus === job) return;
     historyG.focus = job;
+    job.refresh();
     historyWake();
   }
 
