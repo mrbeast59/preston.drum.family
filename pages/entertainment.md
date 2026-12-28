@@ -2204,6 +2204,7 @@ permalink: /entertainment/
   const RECENT_KEY = 'entRecentVideosV1';
   const RECENT_TTL = 30 * 60 * 1000;
   const RECENT_MAX = 15;
+  const RECENT_RENDER_BATCH = 24;
   const JUST_BATCH = 12;
   const RECENT_WORKERS = 5;
   const RECENT_TIMEOUT = 5000;
@@ -5124,6 +5125,11 @@ permalink: /entertainment/
 
     const wrap = document.createElement('div');
     wrap.className = 'ent-more-wrap ent-recent-more-wrap';
+    const showMore = document.createElement('button');
+    showMore.type = 'button';
+    showMore.className = 'ent-more';
+    showMore.hidden = true;
+    showMore.setAttribute('aria-controls', grid.id);
     const more = document.createElement('button');
     more.type = 'button';
     more.className = 'ent-more';
@@ -5133,8 +5139,29 @@ permalink: /entertainment/
     const msg = document.createElement('p');
     msg.className = 'ent-more-msg';
     msg.textContent = 'Loading videos…';
-    wrap.append(more, msg);
+    wrap.append(showMore, more, msg);
     block.append(wrap);
+
+    // Only a small batch of cards goes into the page at first. Loading every
+    // history page of all 66 creators at once builds tens of thousands of
+    // cards, which runs phones out of memory and makes the browser reload the
+    // tab while a video plays. The data still loads and counts as before; the
+    // rest of the cards render on demand.
+    let renderLimit = RECENT_RENDER_BATCH;
+    let rendered = 0;
+
+    const appendRendered = () => {
+      if (rendered >= list.length || rendered >= renderLimit) return 0;
+      const end = Math.min(list.length, renderLimit);
+      const frag = document.createDocumentFragment();
+      for (let i = rendered; i < end; i++) frag.append(renderCard(list[i], 'recent'));
+      const added = end - rendered;
+      rendered = end;
+      if (wait.parentNode === grid) grid.removeChild(wait);
+      grid.classList.remove('is-loading');
+      grid.append(frag);
+      return added;
+    };
 
     const refresh = () => {
       if (state.done) {
@@ -5156,6 +5183,13 @@ permalink: /entertainment/
       }
       more.textContent = (state.collapsed ? 'Show all from ' : 'Show fewer from ') + channel.name;
       more.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
+      const remaining = Math.max(0, list.length - rendered);
+      showMore.hidden = state.collapsed || remaining === 0;
+      if (remaining > 0) {
+        const nextBatch = Math.min(RECENT_RENDER_BATCH, remaining);
+        showMore.textContent = 'Show ' + nextBatch + ' more from ' + channel.name;
+        showMore.setAttribute('aria-label', 'Show ' + nextBatch + ' more videos from ' + channel.name + ', ' + recentCountText(rendered) + ' of ' + recentCountText(list.length) + ' shown');
+      }
       if (!list.length) {
         wait.textContent = state.done
           ? (state.failed ? 'Could not load videos.' : 'No videos found.')
@@ -5166,6 +5200,13 @@ permalink: /entertainment/
       block.dataset.failed = state.failed ? '1' : '0';
       block.dataset.pages = String(state.pages);
     };
+
+    showMore.addEventListener('click', () => {
+      renderLimit += RECENT_RENDER_BATCH;
+      appendRendered();
+      refresh();
+      if (showMore.hidden) more.focus({ preventScroll: true });
+    });
 
     more.addEventListener('click', () => {
       state.collapsed = !state.collapsed;
@@ -5183,19 +5224,15 @@ permalink: /entertainment/
       refresh: refresh,
       merge: (fresh) => {
         let added = 0;
-        const frag = document.createDocumentFragment();
         (Array.isArray(fresh) ? fresh : []).forEach((video) => {
           if (!video || seenIds.has(video.videoId)) return;
           seenIds.add(video.videoId);
           list.push(video);
-          frag.append(renderCard(video, 'recent'));
           added++;
         });
         if (added) {
           state.emptyPages = 0;
-          if (wait.parentNode === grid) grid.removeChild(wait);
-          grid.classList.remove('is-loading');
-          grid.append(frag);
+          appendRendered();
         } else {
           state.emptyPages++;
         }
