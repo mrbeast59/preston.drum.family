@@ -2031,7 +2031,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 /* Main content and view states */
 .ent-hub .ent-main { display: block; min-width: 0; min-height: calc(100vh - 56px); margin-left: 0; padding: 0; }
 @media (min-width: 1200px) {
-  .ent-hub.ent-view-home.ent-side-open .ent-main { margin-left: 240px; }
+  .ent-hub.ent-view-home.ent-side-open .ent-main,
+  .ent-hub.ent-view-search.ent-side-open .ent-main { margin-left: 240px; }
 }
 .ent-hub.ent-view-watch .ent-main > .ent-new-line,
 .ent-hub.ent-view-watch .ent-main > .ent-chips,
@@ -2498,6 +2499,36 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ent-hub .ent-side { transition: none; }
+}
+/* Search results: YouTube-style rows with a big thumbnail on the left */
+.ent-hub.ent-view-search .ent-results .ent-results-head { margin: 0 0 8px; }
+.ent-hub.ent-view-search .ent-results .ent-results-status { margin: 0 0 20px; }
+.ent-hub.ent-view-search .ent-results .ent-grid { display: flex; flex-direction: column; align-items: stretch; gap: 24px; grid-template-columns: none; }
+.ent-hub.ent-view-search .ent-results .ent-card-item { width: 100%; }
+.ent-hub.ent-view-search .ent-results .ent-result { flex-direction: row; align-items: flex-start; gap: 20px; width: 100%; }
+.ent-hub.ent-view-search .ent-results .ent-thumb { flex: 0 0 min(500px, 44%); width: min(500px, 44%); aspect-ratio: 16 / 9; border-radius: 12px; }
+.ent-hub.ent-view-search .ent-results .ent-info { flex: 1 1 auto; align-items: flex-start; gap: 8px; min-width: 0; margin-top: 0; padding-right: 44px; }
+.ent-hub.ent-view-search .ent-results .ent-avatar { width: 24px; height: 24px; margin-top: 2px; font-size: 11px; }
+.ent-hub.ent-view-search .ent-results .ent-title { font-size: 20px; font-weight: 500; line-height: 28px; }
+.ent-hub.ent-view-search .ent-results .ent-result .ent-meta { font-size: 14px; line-height: 20px; }
+.ent-hub.ent-view-search .ent-results .ent-duration { right: 8px; bottom: 8px; height: 20px; padding: 0 4px; font-size: 12px; }
+.ent-hub.ent-view-search .ent-results .ent-fav { top: 8px; right: 8px; width: 32px; height: 32px; font-size: 16px; }
+@media (max-width: 900px) {
+  .ent-hub.ent-view-search .ent-results .ent-result { gap: 16px; }
+  .ent-hub.ent-view-search .ent-results .ent-title { font-size: 18px; line-height: 24px; }
+}
+@media (max-width: 700px) {
+  .ent-hub.ent-view-search .ent-results { padding: 4px 16px 0; }
+  .ent-hub.ent-view-search .ent-results .ent-grid { gap: 20px; }
+  .ent-hub.ent-view-search .ent-results .ent-result { gap: 12px; }
+  .ent-hub.ent-view-search .ent-results .ent-info { padding-right: 36px; }
+  .ent-hub.ent-view-search .ent-results .ent-thumb { flex-basis: 46%; width: 46%; border-radius: 8px; }
+  .ent-hub.ent-view-search .ent-results .ent-title { font-size: 16px; line-height: 22px; }
+  .ent-hub.ent-view-search .ent-results .ent-avatar { display: none; }
+  .ent-hub.ent-view-search .ent-results .ent-result .ent-meta { font-size: 12px; line-height: 16px; }
+  .ent-hub.ent-view-search .ent-results .ent-duration { right: 6px; bottom: 6px; height: 18px; padding: 0 4px; font-size: 11px; }
+  .ent-hub.ent-view-search .ent-results .ent-progress-text { display: none; }
+  .ent-hub.ent-view-search .ent-results .ent-fav { top: 6px; right: 6px; width: 28px; height: 28px; font-size: 14px; }
 }
 /* YT-CSS-END */
 </style>
@@ -5226,7 +5257,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function syncSideScrim() {
     if (!sideScrim) return;
     const open = hub.classList.contains('ent-side-open');
-    sideScrim.hidden = !open || (isDesktopWide() && hub.classList.contains('ent-view-home'));
+    sideScrim.hidden = !open || (isDesktopWide() && !hub.classList.contains('ent-view-watch'));
   }
 
   function setSidebar(open, silent) {
@@ -7557,7 +7588,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     homeSection.hidden = true;
     resultsSection.hidden = false;
     updateHubView();
-    setSidebar(false, true);
+    setSidebar(isDesktopWide(), true);
     updateRecentVisibility();
     resultsTitle.textContent = channelId ? 'Videos from “' + query + '”' : 'Search results for “' + query + '”';
     resultsGrid.replaceChildren();
@@ -7874,7 +7905,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const wide = isDesktopWide();
     if (wide !== lastWide) {
       lastWide = wide;
-      if (hub.classList.contains('ent-view-home')) setSidebar(wide, true);
+      if (hub.classList.contains('ent-view-home') || hub.classList.contains('ent-view-search')) setSidebar(wide, true);
       else setSidebar(false, true);
     } else {
       syncSideScrim();
