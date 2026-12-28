@@ -2381,6 +2381,7 @@ permalink: /entertainment/
     jobs: [],
     active: new Set(),
     focus: null,
+    openJob: null,
     focusHoldUntil: 0,
     scrollIntentUntil: 0,
     intentBound: false,
@@ -5084,7 +5085,7 @@ permalink: /entertainment/
 
   function buildRecentChannel(channel) {
     const block = document.createElement('section');
-    block.className = 'ent-recent-channel';
+    block.className = 'ent-recent-channel is-folded';
     block.dataset.channel = channel.id;
     block.dataset.order = String(channel.order);
     block.dataset.loaded = '0';
@@ -5109,7 +5110,7 @@ permalink: /entertainment/
     const list = [];
     const seenIds = new Set();
     const state = {
-      collapsed: false,
+      collapsed: true,
       continuation: null,
       seenCont: new Set(),
       pages: 0,
@@ -5134,8 +5135,8 @@ permalink: /entertainment/
     more.type = 'button';
     more.className = 'ent-more';
     more.setAttribute('aria-controls', grid.id);
-    more.setAttribute('aria-expanded', 'true');
-    more.textContent = 'Show fewer from ' + channel.name;
+    more.setAttribute('aria-expanded', 'false');
+    more.textContent = 'Show all from ' + channel.name;
     const msg = document.createElement('p');
     msg.className = 'ent-more-msg';
     msg.textContent = 'Loading videos…';
@@ -5208,10 +5209,10 @@ permalink: /entertainment/
       if (showMore.hidden) more.focus({ preventScroll: true });
     });
 
-    more.addEventListener('click', () => {
-      state.collapsed = !state.collapsed;
-      block.classList.toggle('is-folded', state.collapsed);
-      refresh();
+    more.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (state.collapsed) openCreatorPanel(job, true);
+      else foldJob(job);
       historyFocusJob(job, true);
     });
 
@@ -5251,18 +5252,58 @@ permalink: /entertainment/
     });
     historyG.jobs.push(job);
     block.addEventListener('pointerdown', () => historyFocusJob(job, true));
-    block.addEventListener('click', () => historyFocusJob(job, true));
+    block.addEventListener('click', () => {
+      if (state.collapsed) openCreatorPanel(job, true);
+      historyFocusJob(job, true);
+    });
     block.addEventListener('focusin', () => historyFocusJob(job, true));
     return job;
   }
 
+  // Only one creator panel stays open. Opening another closes the one before
+  // it, and an in-list open keeps the tapped box at the same screen spot.
+  function foldJob(job) {
+    if (!job || job.state.collapsed) return;
+    job.state.collapsed = true;
+    job.block.classList.add('is-folded');
+    job.refresh();
+    if (historyG.openJob === job) {
+      historyG.openJob = null;
+      markTopic(null);
+    }
+  }
+
+  function unfoldJob(job) {
+    if (!job || !job.state.collapsed) return;
+    job.state.collapsed = false;
+    job.block.classList.remove('is-folded');
+    job.refresh();
+  }
+
+  function openCreatorPanel(job, keepInPlace) {
+    if (!job) return;
+    const previous = historyG.openJob;
+    if (previous === job) {
+      unfoldJob(job);
+      if (job.channel && job.channel.name) markTopic(job.channel.name);
+      return;
+    }
+    const before = keepInPlace ? job.block.getBoundingClientRect().top : 0;
+    if (previous) foldJob(previous);
+    unfoldJob(job);
+    historyG.openJob = job;
+    if (job.channel && job.channel.name) markTopic(job.channel.name);
+    if (keepInPlace) {
+      const shift = job.block.getBoundingClientRect().top - before;
+      if (Math.abs(shift) > 0.5) {
+        try { window.scrollBy(0, shift); } catch (e) {}
+      }
+    }
+  }
+
   function historyStartCreator(job, fromChip) {
     if (!job) return;
-    if (job.state.collapsed) {
-      job.state.collapsed = false;
-      job.block.classList.remove('is-folded');
-      job.refresh();
-    }
+    openCreatorPanel(job, !fromChip);
     if (job.state.done) {
       if (historyG.focus && historyG.focus !== job && !historyG.finished) {
         historyG.focus = null;
@@ -5587,6 +5628,7 @@ permalink: /entertainment/
     historyG.jobs.length = 0;
     historyG.active.clear();
     historyG.focus = null;
+    historyG.openJob = null;
     historyG.focusHoldUntil = 0;
     if (historyG.viewRaf) {
       cancelAnimationFrame(historyG.viewRaf);
@@ -5865,6 +5907,7 @@ permalink: /entertainment/
     homeSection.hidden = false;
     updateRecentVisibility();
     markTopic(null);
+    if (historyG.openJob && !historyG.openJob.state.collapsed && historyG.openJob.channel) markTopic(historyG.openJob.channel.name);
     input.value = '';
   }
 
