@@ -2208,12 +2208,20 @@ permalink: /entertainment/
   const HISTORY_SOURCE = 'https://invidious.materialio.us';
   const HISTORY_READER = 'https://r.jina.ai/';
   const HISTORY_TIMEOUT = 12000;
-  const HISTORY_WORKERS = 3;
+  const HISTORY_WORKERS = 8;
   const HISTORY_MAX_FAILS = 6;
   const HISTORY_MAX_RATE_FAILS = 15;
-  const HISTORY_JINA_MAX = 18;
+  const HISTORY_PROXY_FAILS = 2;
+  const HISTORY_PROXY_COOLDOWN = 30000;
+  const HISTORY_PROXIES = [
+    (api) => 'https://cors.tools/' + api,
+    (api) => 'https://proxy.cors.dev/' + api,
+    (api) => 'https://freeproxy.dev/' + api,
+    (api) => 'https://corsproxy.uk/api/fetch?url=' + encodeURIComponent(api)
+  ];
+  const HISTORY_JINA_MAX = 60;
   const HISTORY_JINA_WINDOW = 61000;
-  const HISTORY_JINA_GAP = 3300;
+  const HISTORY_JINA_GAP = 0;
   const HISTORY_JINA_COOLDOWN = 45000;
   const HISTORY_RETRY_MS = [3000, 6000, 12000, 20000, 30000];
   const RECENT_FEEDS = [
@@ -2296,12 +2304,18 @@ permalink: /entertainment/
   const historyG = {
     jobs: [],
     active: new Set(),
+    focus: null,
+    focusHoldUntil: 0,
+    waiters: new Set(),
+    scrollHandler: null,
+    viewRaf: 0,
     started: false,
     finished: false,
     jinaTimes: [],
     jinaGate: Promise.resolve(),
     jinaNextAt: 0,
     jinaBlockedUntil: 0,
+    proxies: HISTORY_PROXIES.map(() => ({ fails: 0, blockedUntil: 0 })),
     statusTimer: 0,
     lastStatusAt: 0
   };
@@ -4829,6 +4843,23 @@ permalink: /entertainment/
     return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
   }
 
+  function historyWake() {
+    Array.from(historyG.waiters).forEach((wake) => wake());
+  }
+
+  function historyWait(ms) {
+    return new Promise((resolve) => {
+      let timer = 0;
+      const done = () => {
+        clearTimeout(timer);
+        historyG.waiters.delete(done);
+        resolve();
+      };
+      timer = setTimeout(done, Math.max(0, ms));
+      historyG.waiters.add(done);
+    });
+  }
+
   function historyJinaSlot() {
     const run = historyG.jinaGate.then(() => {
       const step = () => {
@@ -4838,9 +4869,9 @@ permalink: /entertainment/
         if (historyG.jinaTimes.length >= HISTORY_JINA_MAX) {
           return historySleep(historyG.jinaTimes[0] + HISTORY_JINA_WINDOW - now + 50).then(step);
         }
-        if (historyG.jinaNextAt > now) return historySleep(historyG.jinaNextAt - now).then(step);
+        if (HISTORY_JINA_GAP > 0 && historyG.jinaNextAt > now) return historySleep(historyG.jinaNextAt - now).then(step);
         historyG.jinaTimes.push(Date.now());
-        historyG.jinaNextAt = Date.now() + HISTORY_JINA_GAP;
+        if (HISTORY_JINA_GAP > 0) historyG.jinaNextAt = Date.now() + HISTORY_JINA_GAP;
         return Promise.resolve();
       };
       return step();
@@ -4877,6 +4908,45 @@ permalink: /entertainment/
       .finally(() => clearTimeout(timer));
   }
 
+  function historyProxyPage(index, api, fallbackName) {
+    const proxy = historyG.proxies[index];
+    if (!proxy) return Promise.reject(new Error('No proxy'));
+    if (proxy.blockedUntil > Date.now()) {
+      const error = new Error('Source cooling down');
+      error.skipped = true;
+      return Promise.reject(error);
+    }
+    return historyReadPage(HISTORY_PROXIES[index](api), fallbackName).then((page) => {
+      proxy.fails = 0;
+      proxy.blockedUntil = 0;
+      return page;
+    }, (error) => {
+      if (error && error.rateLimited) {
+        const wait = error.retryAfter || HISTORY_PROXY_COOLDOWN;
+        proxy.blockedUntil = Date.now() + wait;
+        proxy.fails = 0;
+      } else {
+        proxy.fails++;
+        if (proxy.fails >= HISTORY_PROXY_FAILS) {
+          proxy.blockedUntil = Date.now() + HISTORY_PROXY_COOLDOWN;
+          proxy.fails = 0;
+        }
+      }
+      throw error;
+    });
+  }
+
+  function historyProxyChain(api, fallbackName, markRate) {
+    let chain = Promise.reject(new Error('Proxy'));
+    HISTORY_PROXIES.forEach((_, index) => {
+      chain = chain.catch(() => historyProxyPage(index, api, fallbackName).catch((error) => {
+        if (error && error.rateLimited) markRate();
+        throw error;
+      }));
+    });
+    return chain;
+  }
+
   function fetchHistoryPage(channelId, continuation, fallbackName) {
     const api = HISTORY_SOURCE + historyApiPath(channelId, continuation);
     const backups = [
@@ -4884,26 +4954,25 @@ permalink: /entertainment/
       'https://api.allorigins.win/raw?url=' + encodeURIComponent(api)
     ];
     let rateLimited = false;
-    const tryBackups = () => {
-      let chain = Promise.reject(new Error('Backup'));
-      backups.forEach((url) => {
-        chain = chain.catch(() => historyReadPage(url, fallbackName).catch((error) => {
-          if (error && error.rateLimited) rateLimited = true;
-          throw error;
-        }));
-      });
-      return chain;
-    };
-    return historyJinaSlot()
-      .then(() => historyReadPage(HISTORY_READER + api, fallbackName))
-      .catch((error) => {
-        if (error && error.rateLimited) {
-          rateLimited = true;
-          const wait = error.retryAfter || HISTORY_JINA_COOLDOWN;
-          historyG.jinaBlockedUntil = Math.max(historyG.jinaBlockedUntil, Date.now() + wait);
-        }
-        return tryBackups();
-      })
+    const markRate = () => { rateLimited = true; };
+    return historyProxyChain(api, fallbackName, markRate)
+      .catch(() => historyJinaSlot()
+        .then(() => historyReadPage(HISTORY_READER + api, fallbackName))
+        .catch((error) => {
+          if (error && error.rateLimited) {
+            rateLimited = true;
+            const wait = error.retryAfter || HISTORY_JINA_COOLDOWN;
+            historyG.jinaBlockedUntil = Math.max(historyG.jinaBlockedUntil, Date.now() + wait);
+          }
+          let chain = Promise.reject(new Error('Backup'));
+          backups.forEach((url) => {
+            chain = chain.catch(() => historyReadPage(url, fallbackName).catch((backupError) => {
+              if (backupError && backupError.rateLimited) rateLimited = true;
+              throw backupError;
+            }));
+          });
+          return chain;
+        }))
       .catch(() => {
         const error = new Error('No history source');
         error.rateLimited = rateLimited;
@@ -4918,6 +4987,7 @@ permalink: /entertainment/
     block.dataset.order = String(channel.order);
     block.dataset.loaded = '0';
     block.dataset.done = '0';
+    block.dataset.pages = '0';
     const heading = document.createElement('h3');
     heading.className = 'ent-recent-name';
     heading.id = 'entRecent-' + channel.id;
@@ -4983,12 +5053,14 @@ permalink: /entertainment/
       block.dataset.loaded = String(list.length);
       block.dataset.done = state.done && !state.failed ? '1' : '0';
       block.dataset.failed = state.failed ? '1' : '0';
+      block.dataset.pages = String(state.pages);
     };
 
     more.addEventListener('click', () => {
       state.collapsed = !state.collapsed;
       block.classList.toggle('is-folded', state.collapsed);
       refresh();
+      historyFocusJob(job, true);
     });
 
     const job = {
@@ -5020,7 +5092,56 @@ permalink: /entertainment/
       }
     };
     historyG.jobs.push(job);
+    block.addEventListener('pointerdown', () => historyFocusJob(job, true));
+    block.addEventListener('click', () => historyFocusJob(job, true));
+    block.addEventListener('focusin', () => historyFocusJob(job, true));
     return job;
+  }
+
+  function historyFocusJob(job, explicit) {
+    if (!job || job.state.done || historyG.finished) return;
+    if (explicit) historyG.focusHoldUntil = Date.now() + 1200;
+    if (historyG.focus === job) return;
+    historyG.focus = job;
+    historyWake();
+  }
+
+  function historyPickVisibleJob() {
+    if (!historyG.jobs.length || Date.now() < historyG.focusHoldUntil) return;
+    const line = window.innerHeight * 0.4;
+    let best = null;
+    let bestDist = Infinity;
+    let bestHeight = -1;
+    historyG.jobs.forEach((job) => {
+      const rect = job.block.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      const dist = line < rect.top ? rect.top - line : (line > rect.bottom ? line - rect.bottom : 0);
+      const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+      if (dist < bestDist - 0.5 || (Math.abs(dist - bestDist) <= 0.5 && visible > bestHeight)) {
+        best = job;
+        bestDist = dist;
+        bestHeight = visible;
+      }
+    });
+    if (best) historyFocusJob(best, false);
+  }
+
+  function historyWatchViewport() {
+    if (historyG.scrollHandler) {
+      window.removeEventListener('scroll', historyG.scrollHandler);
+      window.removeEventListener('resize', historyG.scrollHandler);
+    }
+    const onView = () => {
+      if (historyG.viewRaf) return;
+      historyG.viewRaf = requestAnimationFrame(() => {
+        historyG.viewRaf = 0;
+        historyPickVisibleJob();
+      });
+    };
+    historyG.scrollHandler = onView;
+    window.addEventListener('scroll', onView, { passive: true });
+    window.addEventListener('resize', onView, { passive: true });
   }
 
   function historyStatusText() {
@@ -5084,6 +5205,10 @@ permalink: /entertainment/
     job.state.done = true;
     job.state.failed = !!failed;
     job.state.retryAt = 0;
+    if (historyG.focus === job) {
+      historyG.focus = null;
+      historyWake();
+    }
     job.refresh();
     historyUpdateStatus(false);
     historyCheckFinished();
@@ -5144,25 +5269,33 @@ permalink: /entertainment/
     historyUpdateStatus(false);
   }
 
+  function historyPickJob() {
+    const now = Date.now();
+    const jobs = historyG.jobs;
+    const focus = historyG.focus && !historyG.focus.state.done ? historyG.focus : null;
+    if (focus && !historyG.active.has(focus) && (focus.state.retryAt || 0) <= now) return focus;
+    let first = null;
+    let deeper = null;
+    for (let i = 0; i < jobs.length; i++) {
+      const job = jobs[i];
+      if (job.state.done || historyG.active.has(job) || job === focus) continue;
+      if ((job.state.retryAt || 0) > now) continue;
+      if (job.state.pages === 0) {
+        if (!first) first = job;
+      } else if (!focus) {
+        if (!deeper || (job.state.lastAt || 0) < (deeper.state.lastAt || 0)) deeper = job;
+      }
+    }
+    if (first) return first;
+    if (focus) return null;
+    return deeper;
+  }
+
   async function historyWorker() {
     while (historyG.started && !historyG.finished) {
-      const now = Date.now();
-      const firstPass = historyG.jobs.some((job) => !job.state.done && job.state.pages === 0 && !historyG.active.has(job) && (job.state.retryAt || 0) <= now);
-      let pick = null;
-      let earliest = Infinity;
-      for (let i = 0; i < historyG.jobs.length; i++) {
-        const job = historyG.jobs[i];
-        if (job.state.done || historyG.active.has(job)) continue;
-        if (firstPass && job.state.pages > 0) continue;
-        const at = job.state.retryAt || 0;
-        if (at > now) {
-          if (at < earliest) earliest = at;
-          continue;
-        }
-        pick = job;
-        break;
-      }
+      const pick = historyPickJob();
       if (pick) {
+        pick.state.lastAt = Date.now();
         historyG.active.add(pick);
         try {
           await historyRunJob(pick);
@@ -5175,8 +5308,15 @@ permalink: /entertainment/
         historyCheckFinished();
         break;
       }
-      const wait = Number.isFinite(earliest) ? Math.max(50, earliest - Date.now()) : 200;
-      await historySleep(Math.min(wait, 5000));
+      const now = Date.now();
+      let earliest = Infinity;
+      historyG.jobs.forEach((job) => {
+        if (job.state.done || historyG.active.has(job)) return;
+        const at = job.state.retryAt || 0;
+        if (at > now && at < earliest) earliest = at;
+      });
+      const wait = Number.isFinite(earliest) ? Math.max(50, earliest - now) : 200;
+      await historyWait(Math.min(wait, 5000));
     }
   }
 
@@ -5190,6 +5330,7 @@ permalink: /entertainment/
     historyUpdateStatus(true);
     const workers = Math.min(HISTORY_WORKERS, historyG.jobs.length);
     for (let i = 0; i < workers; i++) historyWorker();
+    historyPickVisibleJob();
   }
 
   function recentFallbackItems() {
@@ -5241,6 +5382,12 @@ permalink: /entertainment/
     clearTimeout(recentGraceTimer);
     historyG.jobs.length = 0;
     historyG.active.clear();
+    historyG.focus = null;
+    historyG.focusHoldUntil = 0;
+    if (historyG.viewRaf) {
+      cancelAnimationFrame(historyG.viewRaf);
+      historyG.viewRaf = 0;
+    }
     historyG.started = false;
     historyG.finished = false;
     recentList.replaceChildren();
@@ -5249,6 +5396,8 @@ permalink: /entertainment/
       jobsByChannel.set(channel.id, job);
       recentList.append(job.block);
     });
+    historyWatchViewport();
+    historyPickVisibleJob();
 
     const addChannel = (channel, videos) => {
       if (placed.has(channel.id)) return;
