@@ -1858,7 +1858,7 @@ html.ent-fs-open body {
     <div class="ent-recent-list" id="entRecentList"></div>
   </section>
 
-  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Tap a creator to load all of their videos, tap a topic, or use Search to find any video. Tap Load more videos to get more results. Search results, popular videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
+  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Creator videos load in the background, so tapping a creator shows their videos right away and tapping another swaps in the new creator's videos. Tap a topic or use Search to find any video. Tap Load more videos to get more results. Search results, popular videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
 </div>
 
 <script>
@@ -2146,12 +2146,14 @@ html.ent-fs-open body {
   let recentFeedIndex = 0;
   let recentStopped = false;
   let recentFallbackShown = false;
+  let recentFallbackBlock = null;
   const recentControllers = new Set();
   const historyG = {
     jobs: [],
     active: new Set(),
     focus: null,
     openJob: null,
+    prioritizeRecent: null,
     focusHoldUntil: 0,
     scrollIntentUntil: 0,
     intentBound: false,
@@ -4982,9 +4984,13 @@ html.ent-fs-open body {
 
     more.addEventListener('click', (event) => {
       event.stopPropagation();
-      if (state.collapsed) openCreatorPanel(job, true);
-      else foldJob(job);
-      historyFocusJob(job, true);
+      if (state.collapsed) {
+        openCreatorPanel(job);
+        historyFocusJob(job, true);
+      } else {
+        foldJob(job);
+        more.focus({ preventScroll: true });
+      }
     });
 
     const job = {
@@ -4994,7 +5000,10 @@ html.ent-fs-open body {
       seenIds: seenIds,
       state: state,
       refresh: refresh,
-      merge: (fresh) => {
+      // Only history pages count toward the end check. A recent feed that
+      // arrives after a history page adds nothing new, and that must not
+      // look like an empty history page.
+      merge: (fresh, countEmpty) => {
         let added = 0;
         (Array.isArray(fresh) ? fresh : []).forEach((video) => {
           if (!video || seenIds.has(video.videoId)) return;
@@ -5005,7 +5014,8 @@ html.ent-fs-open body {
         if (added) {
           state.emptyPages = 0;
           appendRendered();
-        } else {
+          hideRecentFallback();
+        } else if (countEmpty !== false) {
           state.emptyPages++;
         }
         return added;
@@ -5013,35 +5023,48 @@ html.ent-fs-open body {
     };
     heading.addEventListener('click', (event) => {
       event.stopPropagation();
-      historyStartCreator(job, false);
+      historyStartCreator(job);
     });
     heading.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Spacebar') return;
       event.preventDefault();
       event.stopPropagation();
-      historyStartCreator(job, false);
+      historyStartCreator(job);
     });
     historyG.jobs.push(job);
     block.addEventListener('pointerdown', () => historyFocusJob(job, true));
     block.addEventListener('click', () => {
-      if (state.collapsed) openCreatorPanel(job, true);
+      if (state.collapsed) openCreatorPanel(job);
       historyFocusJob(job, true);
     });
     block.addEventListener('focusin', () => historyFocusJob(job, true));
     return job;
   }
 
-  // Only one creator panel stays open. Opening another closes the one before
-  // it, and an in-list open keeps the tapped box at the same screen spot.
+  // One creator panel shows at a time, at the top of the recent list. Opening
+  // another creator closes the old panel, puts its row back in chip order,
+  // and shows the new creator's panel in the same spot.
+  function restoreRecentOrder(job) {
+    if (!recentList || !job || !job.block) return;
+    const block = job.block;
+    if (block.parentNode === recentList) recentList.removeChild(block);
+    const order = Number(job.channel && job.channel.order);
+    let ref = null;
+    for (let i = 0; i < recentList.children.length; i++) {
+      const other = recentList.children[i];
+      if (Number(other.dataset.order) > order) { ref = other; break; }
+    }
+    recentList.insertBefore(block, ref);
+  }
+
   function foldJob(job) {
     if (!job || job.state.collapsed) return;
     job.state.collapsed = true;
     job.block.classList.add('is-folded');
+    if (historyG.openJob === job) historyG.openJob = null;
+    restoreRecentOrder(job);
     job.refresh();
-    if (historyG.openJob === job) {
-      historyG.openJob = null;
-      markTopic(null);
-    }
+    if (!historyG.openJob) markTopic(null);
   }
 
   function unfoldJob(job) {
@@ -5051,30 +5074,31 @@ html.ent-fs-open body {
     job.refresh();
   }
 
-  function openCreatorPanel(job, keepInPlace) {
-    if (!job) return;
+  function openCreatorPanel(job) {
+    if (!job || !job.block) return;
     const previous = historyG.openJob;
-    if (previous === job) {
-      unfoldJob(job);
-      if (job.channel && job.channel.name) markTopic(job.channel.name);
-      return;
-    }
-    const before = keepInPlace ? job.block.getBoundingClientRect().top : 0;
-    if (previous) foldJob(previous);
-    unfoldJob(job);
-    historyG.openJob = job;
-    if (job.channel && job.channel.name) markTopic(job.channel.name);
-    if (keepInPlace) {
-      const shift = job.block.getBoundingClientRect().top - before;
-      if (Math.abs(shift) > 0.5) {
-        try { window.scrollBy(0, shift); } catch (e) {}
+    if (previous !== job) {
+      if (previous) foldJob(previous);
+      if (recentList && job.block.parentNode === recentList) {
+        recentList.insertBefore(job.block, recentList.firstChild);
       }
+      unfoldJob(job);
+      historyG.openJob = job;
+    } else {
+      unfoldJob(job);
+    }
+    if (job.channel && job.channel.name) markTopic(job.channel.name);
+    if (historyG.prioritizeRecent && job.channel) historyG.prioritizeRecent(job.channel.id);
+    if (typeof job.block.scrollIntoView === 'function') {
+      job.block.scrollIntoView({ behavior: 'auto', block: 'start' });
     }
   }
 
-  function historyStartCreator(job, fromChip) {
+  function historyStartCreator(job) {
     if (!job) return;
-    openCreatorPanel(job, !fromChip);
+    recentVisible = true;
+    updateRecentVisibility();
+    openCreatorPanel(job);
     if (job.state.done) {
       if (historyG.focus && historyG.focus !== job && !historyG.finished) {
         historyG.focus = null;
@@ -5082,13 +5106,6 @@ html.ent-fs-open body {
       }
     } else {
       historyFocusJob(job, true);
-    }
-    if (fromChip) {
-      recentVisible = true;
-      updateRecentVisibility();
-      if (typeof job.block.scrollIntoView === 'function') {
-        job.block.scrollIntoView({ behavior: 'auto', block: 'start' });
-      }
     }
   }
 
@@ -5298,12 +5315,11 @@ html.ent-fs-open body {
       if ((job.state.retryAt || 0) > now) continue;
       if (job.state.pages === 0) {
         if (!first) first = job;
-      } else if (!focus) {
-        if (!deeper || (job.state.lastAt || 0) < (deeper.state.lastAt || 0)) deeper = job;
+      } else if (!deeper || (job.state.lastAt || 0) < (deeper.state.lastAt || 0)) {
+        deeper = job;
       }
     }
     if (first) return first;
-    if (focus) return null;
     return deeper;
   }
 
@@ -5374,11 +5390,23 @@ html.ent-fs-open body {
     grid.className = 'ent-grid';
     recentFallbackItems().forEach((item) => grid.append(renderLinkCard(item)));
     block.append(heading, grid);
-    recentList.replaceChildren(block);
+    recentFallbackBlock = block;
+    recentList.hidden = true;
+    if (recentList.parentNode) recentList.parentNode.insertBefore(block, recentList);
     if (recentTitle) recentTitle.textContent = 'Videos from this page';
     if (recentStatus) recentStatus.textContent = 'The video feeds did not load. Tap a video to watch it on YouTube.';
     recentVisible = true;
     updateRecentVisibility();
+  }
+
+  function hideRecentFallback() {
+    if (!recentFallbackShown) return;
+    recentFallbackShown = false;
+    if (recentFallbackBlock && recentFallbackBlock.parentNode) recentFallbackBlock.parentNode.removeChild(recentFallbackBlock);
+    recentFallbackBlock = null;
+    if (recentList) recentList.hidden = false;
+    if (recentTitle) recentTitle.textContent = 'Recent videos from creators';
+    if (recentStatus && historyG.started) recentStatus.textContent = historyStatusText();
   }
 
   function startRecent() {
@@ -5395,11 +5423,15 @@ html.ent-fs-open body {
     let finished = false;
     recentStopped = false;
     recentFallbackShown = false;
+    if (recentFallbackBlock && recentFallbackBlock.parentNode) recentFallbackBlock.parentNode.removeChild(recentFallbackBlock);
+    recentFallbackBlock = null;
+    recentList.hidden = false;
     clearTimeout(recentGraceTimer);
     historyG.jobs.length = 0;
     historyG.active.clear();
     historyG.focus = null;
     historyG.openJob = null;
+    historyG.prioritizeRecent = null;
     historyG.focusHoldUntil = 0;
     if (historyG.viewRaf) {
       cancelAnimationFrame(historyG.viewRaf);
@@ -5415,12 +5447,13 @@ html.ent-fs-open body {
     });
     historyWatchViewport();
     historyPickVisibleJob(true);
+    const hasHistoryVideos = () => historyG.jobs.some((job) => job.list.length > 0);
     const addChannel = (channel, videos) => {
       if (placed.has(channel.id)) return;
       placed.add(channel.id);
       const job = jobsByChannel.get(channel.id);
       if (job) {
-        job.merge(videos);
+        job.merge(videos, false);
         job.refresh();
       }
       renderJustUploaded();
@@ -5434,10 +5467,10 @@ html.ent-fs-open body {
       if (finished) return;
       finished = true;
       clearTimeout(recentGraceTimer);
-      if (loaded > 0) {
+      historyG.prioritizeRecent = null;
+      if (loaded > 0 || hasHistoryVideos()) {
         recentVisible = true;
         updateRecentVisibility();
-        recentStatus.textContent = 'Newest videos from ' + loaded + (loaded === 1 ? ' creator' : ' creators') + '. Tap one to play it.';
         startHistory();
       } else if (!recentFallbackShown) {
         recentVisible = false;
@@ -5446,9 +5479,7 @@ html.ent-fs-open body {
     };
 
     let halt = () => {};
-    const work = () => {
-      if (recentStopped || finished || nextIndex >= queue.length) return;
-      const channel = queue[nextIndex++];
+    const runFetch = (channel) => {
       active++;
       fetchRecentChannel(channel.id, channel.name, () => recentStopped)
         .then((videos) => {
@@ -5475,11 +5506,26 @@ html.ent-fs-open body {
           else if (active === 0) finish();
         });
     };
+    const work = () => {
+      if (recentStopped || finished || nextIndex >= queue.length) return;
+      runFetch(queue[nextIndex++]);
+    };
+    // A tapped creator jumps ahead of the feed queue, so their newest videos
+    // show at once even when their feed has not loaded yet.
+    historyG.prioritizeRecent = (channelId) => {
+      if (recentStopped || finished || placed.has(channelId)) return;
+      const index = queue.findIndex((channel, i) => i >= nextIndex && channel.id === channelId);
+      if (index < 0) return;
+      const channel = queue[index];
+      queue.splice(index, 1);
+      runFetch(channel);
+    };
 
     halt = () => {
       if (finished) return;
       recentStopped = true;
       clearTimeout(recentGraceTimer);
+      historyG.prioritizeRecent = null;
       recentControllers.forEach((controller) => {
         try { controller.abort(); } catch (e) {}
       });
@@ -5489,11 +5535,10 @@ html.ent-fs-open body {
         const stale = cachedRecent(channel.id, true);
         if (stale) addChannel(channel, stale);
       });
-      if (loaded === 0) showRecentFallback();
+      if (loaded === 0 && !hasHistoryVideos()) showRecentFallback();
       finish();
     };
 
-    recentStatus.textContent = 'Loading recent videos from creators…';
     channels.forEach((channel) => {
       const fresh = cachedRecent(channel.id, false);
       if (fresh) addChannel(channel, fresh);
@@ -5511,6 +5556,9 @@ html.ent-fs-open body {
       }, RECENT_GRACE);
     }
     for (let i = 0; i < Math.min(RECENT_WORKERS, queue.length); i++) work();
+    // Preload every creator's full video list in the background right away.
+    // A tapped creator gets the fast lane and the rest keep loading.
+    startHistory();
   }
 
   function filterVideos(items, creator, seen) {
@@ -5711,7 +5759,7 @@ html.ent-fs-open body {
         const job = historyG.jobs.find((item) => item.channel.id === button.dataset.channel);
         if (job && job.block && job.block.isConnected) {
           if (resultsSection && !resultsSection.hidden) showHomeView();
-          historyStartCreator(job, true);
+          historyStartCreator(job);
           return;
         }
       }
