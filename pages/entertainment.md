@@ -2934,8 +2934,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 
   <div class="ent-home" id="entHome">
     <section class="ent-feed" aria-labelledby="entPopularTitle">
-      <h2 class="ent-heading" id="entPopularTitle">Popular on YouTube</h2>
-      <p class="ent-feed-status" id="entPopularStatus" role="status" aria-live="polite">Loading popular videos…</p>
+      <h2 class="ent-heading" id="entPopularTitle">Suggested videos</h2>
+      <p class="ent-feed-status" id="entPopularStatus" role="status" aria-live="polite">Loading suggested videos…</p>
       <ul class="ent-grid" id="entPopularGrid"></ul>
     </section>
 
@@ -3002,7 +3002,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     <div class="ent-recent-list" id="entRecentList"></div>
   </section>
 
-  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Creator videos load in the background, so tapping a creator shows their videos right away and tapping another swaps in the new creator's videos. Tap a topic or use Search to find any video. Tap Load more videos to get more results. Search results, popular videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
+  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Creator videos load in the background, so tapping a creator shows their videos right away and tapping another swaps in the new creator's videos. Tap a topic or use Search to find any video. Tap Load more videos to get more results. Search results, suggested videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
   </main>
 </div>
 
@@ -3026,12 +3026,16 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     { kind: 'piped', base: 'https://api.piped.private.coffee' },
     { kind: 'invidious', base: 'https://invidious.f5.si' }
   ];
-  const POPULAR_SOURCES = [
-    SOURCES[2],
-    SOURCES[0],
-    SOURCES[1]
-  ];
-  const MAX_RESULTS = 24;
+  // Suggested videos on home load from Piped's channel endpoint, which
+  // returns each creator's videos with durations and view counts. Search
+  // covers watched creators that are not in the page's creator list.
+  const SUGGEST_CHANNEL_SOURCES = [SOURCES[0]];
+  const SUGGEST_SEARCH_SOURCES = [SOURCES[0], SOURCES[1]];
+  const SUGGEST_COUNT = 24;
+  const SUGGEST_CREATORS = 8;
+  const SUGGEST_TOPUP = 4;
+  const PICKED_KEY = 'entPickedCreatorsV1';
+  const PICKED_MAX = 12;
   const CHANNEL_TARGET_VIDEOS = 1500;
   const CHANNEL_MAX_PAGES = 50;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -3048,8 +3052,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const statusEl = $('entSearchStatus');
   const clearBtn = $('entClear');
   const homeSection = $('entHome');
-  const popularGrid = $('entPopularGrid');
-  const popularStatus = $('entPopularStatus');
+  const suggestedGrid = $('entPopularGrid');
+  const suggestedStatus = $('entPopularStatus');
   const curatedGrid = $('entCuratedGrid');
   const nowSection = $('entNowPlaying');
   const nowPlayer = $('entNowPlayer');
@@ -3333,8 +3337,12 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   try { hideShorts = localStorage.getItem(HIDE_SHORTS_KEY) === '1'; } catch (e) {}
   let upNextItems = [];
   let upNextTimer = 0;
-  let popularVideos = [];
-  let popularLoaded = false;
+  let suggestedLists = [];
+  let suggestedLoaded = false;
+  let suggestedLoading = false;
+  let suggestedToken = 0;
+  let suggestedPlan = '';
+  let suggestedTimer = 0;
 
   const topicButtons = Array.from(document.querySelectorAll('.ent-hub .ent-chip'));
 
@@ -3345,6 +3353,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const favList = $('entFavList');
   const favEmpty = $('entFavEmpty');
   let favorites = loadFavorites();
+  let pickedCreators = loadPickedCreators();
   const listedVideos = new Map();
   const progressCards = new Map();
   const cardButtons = new Map();
@@ -3457,6 +3466,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     syncFavButtons();
     renderFavorites();
     renderSuggestions();
+    scheduleSuggestedUpdate();
     if (keepAuthor) {
       const again = Array.from(suggestList.querySelectorAll('.ent-fav')).find((button) => button.dataset.author === keepAuthor);
       if (again) again.focus({ preventScroll: true });
@@ -3626,6 +3636,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     watchedVideos = [entry].concat(watchedVideos.filter((item) => item.id !== info.id)).slice(0, WATCH_MAX);
     saveWatched();
     renderSuggestions();
+    scheduleSuggestedUpdate();
   }
 
   function registerListed(item) {
@@ -4109,6 +4120,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     saveWatched();
     suggestPrompt = 'undo';
     renderSuggestions();
+    scheduleSuggestedUpdate();
     if (suggestUndoBtn) suggestUndoBtn.focus();
     announceSuggest('Watch history cleared.');
   }
@@ -4127,6 +4139,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     suggestPrompt = null;
     saveWatched();
     renderSuggestions();
+    scheduleSuggestedUpdate();
     if (suggestClearBtn) suggestClearBtn.focus();
     announceSuggest('Watch history restored.');
   }
@@ -5338,7 +5351,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     try { localStorage.setItem(HIDE_SHORTS_KEY, hideShorts ? '1' : '0'); } catch (e) {}
     syncHideShortsControls();
     buildCurated();
-    paintPopular();
+    paintSuggested();
     renderJustUploaded();
     renderContinueWatching();
     renderSuggestions();
@@ -6016,26 +6029,6 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     return step().then(() => ({ items: items, next: token === searchToken ? next : null }));
   }
 
-  function fetchPopularFrom(source) {
-    const request = source.kind === 'piped'
-      ? fetchJson(source.base, '/trending?region=US').then((data) => {
-        const list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
-        if (!list) throw new Error('Bad data');
-        return list;
-      })
-      : fetchJson(source.base, '/api/v1/popular').then((data) => {
-        if (!Array.isArray(data)) throw new Error('Bad data');
-        return data;
-      });
-    return request.then((items) => {
-      const videos = items.map(normalizeVideo).filter(Boolean);
-      const withDuration = videos.filter((item) => Number(item.lengthSeconds) > 0);
-      const list = (withDuration.length >= 5 ? withDuration : videos).slice(0, MAX_RESULTS);
-      if (!list.length) throw new Error('No popular videos');
-      return list;
-    });
-  }
-
   function fromAnyServer(makeRequest, sources) {
     const pool = sources && sources.length ? sources : SOURCES;
     return new Promise((resolve, reject) => {
@@ -6226,37 +6219,264 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     scheduleUpNext();
   }
 
-  function paintPopular() {
-    if (!popularLoaded) return;
-    const visible = popularVideos.filter(canShowVideo);
-    popularGrid.replaceChildren();
-    visible.forEach((item) => popularGrid.append(renderCard(item, 'popular')));
+  // Suggested videos on home are personal: they come from creators Preston
+  // starred or opened in the creator boxes, and from creators of videos he
+  // recently watched. With no history yet, they mix creators spread across
+  // his creator list. Lists are mixed one video per creator at a time, so
+  // the row shows several channels instead of one.
+  function loadPickedCreators() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PICKED_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        return saved.filter((name) => typeof name === 'string' && name.trim()).slice(0, PICKED_MAX);
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function rememberPickedCreator(name) {
+    const text = String(name || '').trim();
+    if (!text || text.toLowerCase() === 'youtube') return;
+    const picked = pickedCreators.filter((item) => !sameCreator(item, text));
+    const next = [text].concat(picked).slice(0, PICKED_MAX);
+    if (next.length === pickedCreators.length && next.every((item, i) => item === pickedCreators[i])) return;
+    pickedCreators = next;
+    try { localStorage.setItem(PICKED_KEY, JSON.stringify(pickedCreators)); } catch (e) {}
+    if (suggestedLoaded) scheduleSuggestedUpdate();
+  }
+
+  function suggestionChipFor(name) {
+    const text = String(name || '').trim();
+    if (!text || text.toLowerCase() === 'youtube') return null;
+    const chip = findCreatorChip(text);
+    if (chip && chip.dataset.channel) {
+      return { name: (chip.dataset.creator || chip.textContent || text).trim(), channelId: chip.dataset.channel, key: chip.dataset.channel };
+    }
+    return { name: text, channelId: '', key: 'name:' + text.toLowerCase() };
+  }
+
+  function personalSuggestionCreators() {
+    const recent = [];
+    const addRecent = (name) => {
+      const text = String(name || '').trim();
+      if (!text || text.toLowerCase() === 'youtube' || recent.some((item) => sameCreator(item, text))) return;
+      recent.push(text);
+    };
+    Object.keys(progress)
+      .map((id) => progress[id])
+      .filter((entry) => entry && entry.author)
+      .sort((a, b) => (b.at || 0) - (a.at || 0))
+      .forEach((entry) => addRecent(entry.author));
+    watchedVideos.forEach((entry) => addRecent(entry.author));
+    const list = [];
+    const seen = new Set();
+    const add = (name) => {
+      if (list.length >= SUGGEST_CREATORS) return;
+      const creator = suggestionChipFor(name);
+      if (!creator || seen.has(creator.key)) return;
+      seen.add(creator.key);
+      list.push(creator);
+    };
+    const fav = favorites.slice().reverse();
+    const picks = pickedCreators.slice();
+    let favAt = 0;
+    let recentAt = 0;
+    let pickAt = 0;
+    // Alternate starred creators, recently watched creators and opened boxes.
+    while (list.length < SUGGEST_CREATORS && (favAt < fav.length || recentAt < recent.length || pickAt < picks.length)) {
+      if (favAt < fav.length) add(fav[favAt++]);
+      if (list.length < SUGGEST_CREATORS && recentAt < recent.length) add(recent[recentAt++]);
+      if (list.length < SUGGEST_CREATORS && pickAt < picks.length) add(picks[pickAt++]);
+    }
+    return list;
+  }
+
+  function fallbackSuggestionCreators(exclude, count) {
+    const used = new Set();
+    (exclude || []).forEach((creator) => {
+      if (!creator) return;
+      if (creator.channelId || creator.key) used.add(creator.channelId || creator.key);
+    });
+    const pool = topicButtons.filter((button) => {
+      const name = button.dataset.creator || '';
+      return button.dataset.channel && name && !/shorts/i.test(name) && !used.has(button.dataset.channel);
+    });
+    const want = Math.min(count || SUGGEST_CREATORS, pool.length);
+    const list = [];
+    if (!want) return list;
+    for (let i = 0; i < want; i++) {
+      const chip = pool[Math.floor(((i + 0.5) * pool.length) / want)];
+      if (!chip || used.has(chip.dataset.channel)) continue;
+      used.add(chip.dataset.channel);
+      list.push({ name: (chip.dataset.creator || chip.textContent || '').trim(), channelId: chip.dataset.channel, key: chip.dataset.channel });
+    }
+    return list;
+  }
+
+  function suggestionPlan() {
+    const personal = personalSuggestionCreators();
+    const creators = personal.length ? personal : fallbackSuggestionCreators([], SUGGEST_CREATORS);
+    return {
+      creators: creators,
+      key: (personal.length ? 'personal:' : 'fallback:') + creators.map((creator) => creator.key).join('|')
+    };
+  }
+
+  function fetchSuggestedSearch(creator) {
+    return fromAnyServer((source) => fetchSearchFrom(source, creator.name).then((result) => {
+      const items = filterVideos(result.items, creator.name);
+      if (!items.length) throw new Error('No videos');
+      return items;
+    }), SUGGEST_SEARCH_SOURCES);
+  }
+
+  function suggestedItemsFrom(items, creator) {
+    const seen = new Set();
+    const list = [];
+    (Array.isArray(items) ? items : []).forEach((raw) => {
+      if (!raw || !VIDEO_ID.test(raw.videoId || '') || seen.has(raw.videoId)) return;
+      const length = Number(raw.lengthSeconds);
+      if (!(length > 0)) return;
+      seen.add(raw.videoId);
+      list.push({
+        videoId: raw.videoId,
+        title: raw.title || 'Untitled video',
+        author: raw.author && raw.author !== 'YouTube' ? raw.author : creator.name,
+        lengthSeconds: length,
+        viewCount: raw.viewCount,
+        publishedText: raw.publishedText || '',
+        publishedAt: raw.publishedAt,
+        isShort: raw.isShort === true ? true : undefined
+      });
+    });
+    return list;
+  }
+
+  function cachedSuggestedFor(creator) {
+    if (!creator.channelId) return [];
+    const job = historyG.jobs.find((item) => item.channel && item.channel.id === creator.channelId);
+    if (job && job.list && job.list.length) return job.list;
+    return cachedRecent(creator.channelId, true) || [];
+  }
+
+  function fetchSuggestedCreator(creator) {
+    const finish = (items) => {
+      const clean = suggestedItemsFrom(items, creator);
+      if (clean.length) return clean;
+      const cached = suggestedItemsFrom(cachedSuggestedFor(creator), creator);
+      if (cached.length) return cached;
+      throw new Error('No videos');
+    };
+    if (creator.channelId) {
+      return fetchChannelFrom(SUGGEST_CHANNEL_SOURCES[0], creator.channelId)
+        .then((result) => result.items)
+        .catch(() => fetchSuggestedSearch(creator))
+        .then(finish);
+    }
+    return fetchSuggestedSearch(creator).then(finish);
+  }
+
+  function mixSuggested(lists) {
+    const watchedIds = new Set(Object.keys(progress));
+    watchedVideos.forEach((entry) => { if (entry && entry.id) watchedIds.add(entry.id); });
+    const clean = lists.map((group) => {
+      const own = new Set();
+      return group.items.filter((item) => {
+        if (!item || !VIDEO_ID.test(item.videoId || '') || !canShowVideo(item)) return false;
+        if (watchedIds.has(item.videoId) || own.has(item.videoId)) return false;
+        own.add(item.videoId);
+        return true;
+      });
+    });
+    const pos = clean.map(() => 0);
+    const out = [];
+    const seen = new Set();
+    let added = true;
+    while (out.length < SUGGEST_COUNT && added) {
+      added = false;
+      for (let i = 0; i < clean.length && out.length < SUGGEST_COUNT; i++) {
+        while (pos[i] < clean[i].length) {
+          const item = clean[i][pos[i]++];
+          if (seen.has(item.videoId)) continue;
+          seen.add(item.videoId);
+          out.push(item);
+          added = true;
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  function paintSuggested() {
+    if (!suggestedLoaded || !suggestedGrid || !suggestedStatus) return;
+    const visible = mixSuggested(suggestedLists);
+    suggestedGrid.replaceChildren();
+    visible.forEach((item) => suggestedGrid.append(renderCard(item, 'suggested')));
     syncFavButtons();
     renderSuggestions();
     scheduleUpNext();
-    popularGrid.hidden = visible.length === 0;
-    popularStatus.hidden = visible.length > 0;
-    popularStatus.textContent = visible.length
-      ? ''
-      : (popularVideos.length
-        ? 'Popular videos are all shorts right now. Turn off Hide shorts to see them.'
-        : 'No popular videos right now. Search above, or tap a topic.');
+    suggestedGrid.hidden = visible.length === 0;
+    suggestedStatus.hidden = visible.length > 0;
+    if (visible.length) {
+      suggestedStatus.textContent = '';
+      return;
+    }
+    const total = suggestedLists.reduce((sum, group) => sum + group.items.length, 0);
+    const allowed = suggestedLists.reduce((sum, group) => sum + group.items.filter((item) => canShowVideo(item)).length, 0);
+    suggestedStatus.textContent = total && allowed === 0
+      ? 'Suggested videos are all shorts right now. Turn off Hide shorts to see them.'
+      : (total ? 'You have watched the suggested videos already. Tap a topic or search to find more.' : 'No suggested videos right now. Search above, or tap a topic.');
   }
 
-  function loadPopular() {
-    popularStatus.hidden = false;
-    popularStatus.textContent = 'Loading popular videos…';
-    fromAnyServer(fetchPopularFrom, POPULAR_SOURCES)
-      .then((videos) => {
-        popularVideos = videos;
-        popularLoaded = true;
-        paintPopular();
-      })
-      .catch(() => {
-        popularLoaded = false;
-        popularStatus.hidden = false;
-        popularStatus.textContent = 'Popular videos could not load right now. Search above, or tap a topic.';
+  function finishSuggested(lists) {
+    suggestedLists = lists;
+    suggestedLoaded = true;
+    suggestedLoading = false;
+    paintSuggested();
+  }
+
+  function loadSuggested() {
+    const plan = suggestionPlan();
+    const token = ++suggestedToken;
+    suggestedPlan = plan.key;
+    suggestedLoaded = false;
+    suggestedLoading = true;
+    if (suggestedStatus) {
+      suggestedStatus.hidden = false;
+      suggestedStatus.textContent = 'Loading suggested videos…';
+    }
+    const ask = (creator) => fetchSuggestedCreator(creator)
+      .then((items) => ({ creator: creator, items: items }))
+      .catch(() => null);
+    Promise.all(plan.creators.map(ask)).then((results) => {
+      if (token !== suggestedToken) return;
+      let lists = results.filter((group) => group && group.items.length);
+      if (!plan.creators.length || mixSuggested(lists).length >= SUGGEST_COUNT) {
+        finishSuggested(lists);
+        return;
+      }
+      const exclude = plan.creators.concat(lists.map((group) => group.creator));
+      const extra = fallbackSuggestionCreators(exclude, SUGGEST_TOPUP);
+      if (!extra.length) {
+        finishSuggested(lists);
+        return;
+      }
+      Promise.all(extra.map(ask)).then((more) => {
+        if (token !== suggestedToken) return;
+        finishSuggested(lists.concat(more.filter((group) => group && group.items.length)));
       });
+    });
+  }
+
+  function scheduleSuggestedUpdate() {
+    if (suggestedTimer) clearTimeout(suggestedTimer);
+    suggestedTimer = setTimeout(() => {
+      suggestedTimer = 0;
+      const plan = suggestionPlan();
+      if (plan.key !== suggestedPlan || (!suggestedLoaded && !suggestedLoading)) loadSuggested();
+      else if (suggestedLoaded) paintSuggested();
+    }, 650);
   }
 
   function updateJustVisibility() {
@@ -7100,6 +7320,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       unfoldJob(job);
     }
     if (job.channel && job.channel.name) markTopic(job.channel.name);
+    rememberPickedCreator(job.channel && job.channel.name);
     if (historyG.prioritizeRecent && job.channel) historyG.prioritizeRecent(job.channel.id);
     if (typeof job.block.scrollIntoView === 'function') {
       job.block.scrollIntoView({ behavior: 'auto', block: 'start' });
@@ -7753,6 +7974,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     markTopic(null);
     if (historyG.openJob && !historyG.openJob.state.collapsed && historyG.openJob.channel) markTopic(historyG.openJob.channel.name);
     input.value = '';
+    if (suggestionPlan().key !== suggestedPlan) loadSuggested();
   }
 
   function clearSearch() {
@@ -7973,7 +8195,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   renderSuggestions();
   renderFavorites();
   renderContinueWatching();
-  loadPopular();
+  loadSuggested();
   startRecent();
 })();
 </script>
