@@ -2007,6 +2007,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   cursor: pointer;
 }
 .ent-hub .ent-side-link:hover { background: rgba(255, 255, 255, .1); }
+.ent-hub a.ent-side-link:link,
+.ent-hub a.ent-side-link:visited { color: #f1f1f1; text-decoration: none; }
+.ent-hub a.ent-side-link:hover { color: #fff; }
 .ent-hub .ent-side-link.is-active { background: rgba(255, 255, 255, .1); font-weight: 500; }
 .ent-hub .ent-side-link svg { flex: none; width: 24px; height: 24px; fill: currentColor; }
 .ent-hub .ent-side-link span { overflow: hidden; text-overflow: ellipsis; }
@@ -2590,6 +2593,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   <aside class="ent-side" id="entSide" aria-label="Sidebar">
     <nav class="ent-side-nav" aria-label="Main">
       <button class="ent-side-link is-active" id="entSideHome" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v10h6v-6h4v6h6V10L12 3z"/></svg><span>Home</span></button>
+      <a class="ent-side-link" id="entSideShorts" href="/shorts/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M17.77 10.32l-1.2-.63 1.44-2.5a2.54 2.54 0 0 0-1.08-3.54l-2.8-1.4A2.55 2.55 0 0 0 10.4 3.2L8.9 5.8l-1.6-.8A2.55 2.55 0 0 0 3.76 6.08a2.54 2.54 0 0 0 1.08 3.54l1.2.63-1.4 2.46a2.55 2.55 0 0 0 1.08 3.55l2.8 1.4a2.55 2.55 0 0 0 3.7-1.08l1.45-2.56 1.65.83a2.55 2.55 0 0 0 3.54-1.08 2.54 2.54 0 0 0-1.09-3.54zM10 14.65V9.35l4.6 2.65L10 14.65z"/></svg><span>Shorts</span></a>
       <button class="ent-side-link" type="button" data-scroll="entContinue"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3a9 9 0 1 0 8.95 10h-2.02A7 7 0 1 1 13 5c1.93 0 3.68.78 4.95 2.05L14 11h7V4l-2.59 2.59A8.96 8.96 0 0 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg><span>Continue watching</span></button>
       <button class="ent-side-link" type="button" data-scroll="entFavorites"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><span>Favorites</span></button>
       <button class="ent-side-link" type="button" data-scroll="entSuggest"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3a9 9 0 1 0 8.95 10h-2.02A7 7 0 1 1 13 5c1.93 0 3.68.78 4.95 2.05L14 11h7V4l-2.59 2.59A8.96 8.96 0 0 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg><span>History</span></button>
@@ -2597,8 +2601,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     </nav>
     <div class="ent-side-rule"></div>
     <div class="ent-side-row">
-      <span class="ent-side-link ent-side-static"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.8 7.2a4 4 0 0 0-4.1-.7L10 4.8a4.2 4.2 0 0 0-5.3 3L3 14.2a4.2 4.2 0 0 0 3 5.2l7.8 2.1a4.2 4.2 0 0 0 5.2-3l1.7-6.3a4.2 4.2 0 0 0-2.9-5zm-6.2 9.3v-4.8l4.1 2.4-4.1 2.4z"/></svg><span>Shorts</span></span>
-      <button class="ent-switch" id="entHideShortsSide" type="button" role="switch" aria-checked="false" aria-label="Hide shorts" title="Hide shorts"><span class="ent-switch-knob"></span></button>
+      <span class="ent-side-link ent-side-static"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.8 7.2a4 4 0 0 0-4.1-.7L10 4.8a4.2 4.2 0 0 0-5.3 3L3 14.2a4.2 4.2 0 0 0 3 5.2l7.8 2.1a4.2 4.2 0 0 0 5.2-3l1.7-6.3a4.2 4.2 0 0 0-2.9-5zm-6.2 9.3v-4.8l4.1 2.4-4.1 2.4z"/></svg><span>Hide shorts</span></span>
+      <button class="ent-switch" id="entHideShortsSide" type="button" role="switch" aria-checked="false" aria-label="Hide shorts on the Shorts page" title="Hide shorts on the Shorts page"><span class="ent-switch-knob"></span></button>
     </div>
     <div class="ent-side-rule"></div>
     <div class="ent-side-title">Subscriptions</div>
@@ -2618,7 +2622,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   <p class="ent-new-line" id="entNewLine" role="status" aria-live="polite" hidden></p>
 
   <div class="ent-chips ent-topic-chips" role="group" aria-label="Quick topics">
-    <button class="ent-chip ent-chip-toggle" id="entHideShortsChip" type="button" aria-pressed="false" aria-label="Hide videos under about 65 seconds" title="Hide videos under about 65 seconds"><span class="ent-chip-label">Hide shorts</span><span class="ent-chip-knob" aria-hidden="true"></span></button>
+    <button class="ent-chip ent-chip-toggle" id="entHideShortsChip" type="button" aria-pressed="false" aria-label="Hide shorts on the Shorts page" title="Hide shorts on the Shorts page"><span class="ent-chip-label">Hide shorts</span><span class="ent-chip-knob" aria-hidden="true"></span></button>
     <button class="ent-chip" type="button" data-topic="All" aria-pressed="true">All</button>
     <button class="ent-chip" type="button" data-topic="Music" aria-pressed="false">Music</button>
     <button class="ent-chip" type="button" data-topic="Gaming" aria-pressed="false">Gaming</button>
@@ -3882,7 +3886,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function continueIds() {
     return Object.keys(progress).filter((id) => {
       const entry = progress[id];
-      return entry && !entry.done && entry.pos > 0 && entry.dur > 0 && !nearEnd(entry.pos, entry.dur) && !(hideShorts && isShortVideo(entry));
+      return entry && !entry.done && entry.pos > 0 && entry.dur > 0 && !nearEnd(entry.pos, entry.dur) && !isShortVideo(entry);
     }).sort((a, b) => ((progress[b].at || 0) - (progress[a].at || 0)));
   }
 
@@ -4015,7 +4019,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         publishedText: video.publishedText || known.publishedText,
         isShort: video.isShort === true || known.isShort === true ? true : undefined
       };
-      if (hideShorts && isShortVideo(item)) return;
+      if (isShortVideo(item)) return;
       seen.add(video.videoId);
       pool.push({
         videoId: item.videoId,
@@ -4213,8 +4217,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     return Number.isFinite(seconds) && seconds > 0 && seconds <= SHORTS_LIMIT;
   }
 
+  // Shorts have their own page now, so they never show in the home rows,
+  // suggested videos, search results or Up next. The Hide shorts switch only
+  // controls the Shorts page.
   function canShowVideo(video) {
-    return !hideShorts || !isShortVideo(video);
+    return !isShortVideo(video);
   }
 
   function formatViews(count) {
@@ -5342,7 +5349,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     if (hideShortsSide) {
       hideShortsSide.setAttribute('aria-checked', hideShorts ? 'true' : 'false');
       hideShortsSide.classList.toggle('is-on', hideShorts);
-      hideShortsSide.title = hideShorts ? 'Show shorts' : 'Hide shorts';
+      hideShortsSide.title = hideShorts ? 'Show shorts on the Shorts page' : 'Hide shorts on the Shorts page';
+      hideShortsSide.setAttribute('aria-label', hideShortsSide.title);
     }
   }
 
@@ -5350,16 +5358,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     hideShorts = !!on;
     try { localStorage.setItem(HIDE_SHORTS_KEY, hideShorts ? '1' : '0'); } catch (e) {}
     syncHideShortsControls();
-    buildCurated();
-    paintSuggested();
-    renderJustUploaded();
-    renderContinueWatching();
-    renderSuggestions();
-    historyG.jobs.forEach((job) => { if (typeof job.applyFilter === 'function') job.applyFilter(); });
-    if (searchState && resultsSection && !resultsSection.hidden) paintSearchResults();
-    renderUpNext();
-    syncFavButtons();
-    if (announceChange) announce(hideShorts ? 'Shorts hidden' : 'Shorts shown');
+    if (announceChange) announce(hideShorts ? 'Shorts hidden on the Shorts page' : 'Shorts shown on the Shorts page');
   }
 
   function playVideo(id, title, author, source, opts) {
@@ -5611,7 +5610,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   // Up next order: the current creator's videos after this one first, then
   // videos from channels the user favorited or watched, then any other loaded
   // videos. The current video and duplicates never appear, and shorts are
-  // skipped while Hide shorts is on.
+  // always skipped because they have their own page.
   function buildUpNext() {
     const current = currentVideo || {};
     const id = current.id || '';
@@ -5623,7 +5622,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       if (result.length >= UP_NEXT_MAX) return;
       const item = upNextItem(raw, fallbackAuthor, job, index);
       if (!item || seen.has(item.videoId)) return;
-      if (hideShorts && isShortVideo(item)) return;
+      if (isShortVideo(item)) return;
       seen.add(item.videoId);
       result.push(item);
     };
@@ -5800,9 +5799,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     });
     if (upNextEmpty) {
       upNextEmpty.hidden = upNextItems.length > 0;
-      upNextEmpty.textContent = hideShorts
-        ? 'No more videos to suggest yet. Shorts are hidden.'
-        : 'No more videos to suggest yet. Tap a creator or a topic to load more videos.';
+      upNextEmpty.textContent = 'No more videos to suggest yet. Tap a creator or a topic to load more videos.';
     }
   }
 
@@ -6425,7 +6422,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const total = suggestedLists.reduce((sum, group) => sum + group.items.length, 0);
     const allowed = suggestedLists.reduce((sum, group) => sum + group.items.filter((item) => canShowVideo(item)).length, 0);
     suggestedStatus.textContent = total && allowed === 0
-      ? 'Suggested videos are all shorts right now. Turn off Hide shorts to see them.'
+      ? 'Suggested videos are all shorts right now. Open Shorts to see them.'
       : (total ? 'You have watched the suggested videos already. Tap a topic or search to find more.' : 'No suggested videos right now. Search above, or tap a topic.');
   }
 
@@ -7097,14 +7094,14 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         const index = scanIndex;
         const item = list[index];
         scanIndex++;
-        if (hideShorts && isShortVideo(item)) continue;
+        if (isShortVideo(item)) continue;
         if (wait.parentNode === grid) grid.removeChild(wait);
         grid.classList.remove('is-loading');
         grid.append(renderCard(item, 'recent', { job: job, index: index }));
         renderedCount++;
         added++;
       }
-      if (renderedCount === 0 && list.length > 0 && hideShorts && state.visible === 0) {
+      if (renderedCount === 0 && list.length > 0 && state.visible === 0) {
         ensureWait('Only shorts from this creator.', false);
       }
       return added;
@@ -7123,7 +7120,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const refresh = () => {
       const visibleTotal = state.visible;
       msg.hidden = false;
-      if (list.length && visibleTotal === 0 && hideShorts) {
+      if (list.length && visibleTotal === 0) {
         msg.textContent = 'Only shorts from this creator.';
         if (!state.collapsed) msg.hidden = true;
       } else if (state.done) {
@@ -7158,7 +7155,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
           ? (state.failed ? 'Could not load videos.' : 'No videos found.')
           : 'Loading videos…';
         grid.classList.toggle('is-loading', !state.done);
-      } else if (visibleTotal === 0 && hideShorts) {
+      } else if (visibleTotal === 0) {
         ensureWait('Only shorts from this creator.', false);
       }
       block.dataset.loaded = String(list.length);
@@ -8187,6 +8184,32 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
   });
 
+  function openFromLink() {
+    let params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    const videoId = (params.get('v') || '').trim();
+    if (VIDEO_ID.test(videoId)) {
+      const title = (params.get('title') || '').trim() || 'YouTube video';
+      const author = (params.get('author') || '').trim() || 'YouTube';
+      playVideo(videoId, title, author, 'link');
+      return;
+    }
+    const channelId = (params.get('channel') || '').trim();
+    if (channelId) {
+      const job = historyG.jobs.find((item) => item.channel && item.channel.id === channelId);
+      if (job && job.block && job.block.isConnected) {
+        historyStartCreator(job);
+        if (typeof job.block.scrollIntoView === 'function') job.block.scrollIntoView({ behavior: 'auto', block: 'start' });
+        return;
+      }
+    }
+    const q = (params.get('q') || '').trim();
+    if (q) {
+      input.value = q;
+      runSearch(q);
+    }
+  }
+
   syncHideShortsControls();
   updateHubView();
   setSidebar(isDesktopWide(), true);
@@ -8197,5 +8220,6 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   renderContinueWatching();
   loadSuggested();
   startRecent();
+  openFromLink();
 })();
 </script>
