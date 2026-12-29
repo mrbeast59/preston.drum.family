@@ -6977,17 +6977,35 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       // look like an empty history page.
       merge: (fresh, countEmpty) => {
         let added = 0;
+        let enriched = false;
         (Array.isArray(fresh) ? fresh : []).forEach((video) => {
-          if (!video || seenIds.has(video.videoId)) return;
+          if (!video) return;
+          if (seenIds.has(video.videoId)) {
+            // The RSS feed has views and dates but no duration. History
+            // pages carry the duration, so fill it in on the RSS entry.
+            const existing = list.find((item) => item.videoId === video.videoId);
+            if (existing) {
+              if (!(Number(existing.lengthSeconds) > 0) && Number(video.lengthSeconds) > 0) {
+                existing.lengthSeconds = video.lengthSeconds;
+                enriched = true;
+              }
+              if (!(Number(existing.viewCount) > 0) && Number(video.viewCount) > 0) existing.viewCount = video.viewCount;
+              if (!existing.publishedText && video.publishedText) existing.publishedText = video.publishedText;
+            }
+            return;
+          }
           seenIds.add(video.videoId);
           list.push(video);
           if (canShowVideo(video)) state.visible++;
           added++;
           markNewVideo(video);
         });
-        if (added) {
+        if (added || enriched) {
           state.emptyPages = 0;
-          appendRendered();
+          if (!state.collapsed) {
+            if (enriched) rebuildGrid();
+            else appendRendered();
+          }
           hideRecentFallback();
           scheduleUpNext();
         } else if (countEmpty !== false) {
