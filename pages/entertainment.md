@@ -5373,7 +5373,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     if (watchSub) watchSub.textContent = '@' + (info.author || 'YouTube').replace(/[^A-Za-z0-9]+/g, '');
     const viewsAge = [formatViews(info.viewCount), info.publishedText].filter(Boolean).join(' · ');
     if (nowViews) nowViews.textContent = viewsAge;
-    if (nowDescMeta) nowDescMeta.textContent = viewsAge;
+    // Views and age already sit under the title; keep the description box free of a second copy.
+    if (nowDescMeta) nowDescMeta.textContent = '';
     if (source === 'featured') {
       nowKicker.textContent = 'Featured video';
     } else {
