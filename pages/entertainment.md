@@ -2500,6 +2500,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 @media (prefers-reduced-motion: reduce) {
   .ent-hub .ent-side { transition: none; }
 }
+/* Creator shelf loaded counts stay muted, not blue link text */
+.ent-hub .ent-recent-channel[data-done="1"] .ent-more-msg,
+.ent-hub .ent-recent-channel:not(.is-folded)[data-done="1"] .ent-more-msg { color: #aaa; }
+.ent-hub .ent-recent-channel[data-failed="1"] .ent-more-msg,
+.ent-hub .ent-recent-channel:not(.is-folded)[data-failed="1"] .ent-more-msg { color: #ff7a70; }
 /* Search results: YouTube-style rows with a big thumbnail on the left */
 .ent-hub.ent-view-search .ent-results .ent-results-head { margin: 0 0 8px; }
 .ent-hub.ent-view-search .ent-results .ent-results-status { margin: 0 0 20px; }
