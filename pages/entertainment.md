@@ -3620,6 +3620,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       title: info.title || 'YouTube video',
       author: info.author || 'YouTube',
       thumb: thumbUrl(info.id),
+      isShort: info.isShort === true ? true : undefined,
       at: Date.now()
     };
     watchedVideos = [entry].concat(watchedVideos.filter((item) => item.id !== info.id)).slice(0, WATCH_MAX);
@@ -3637,7 +3638,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       lengthSeconds: item.lengthSeconds,
       viewCount: item.viewCount,
       publishedText: item.publishedText,
-      publishedAt: item.publishedAt
+      publishedAt: item.publishedAt,
+      isShort: item.isShort === true ? true : undefined
     });
   }
 
@@ -3999,7 +4001,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         thumb: video.thumb,
         lengthSeconds: video.lengthSeconds !== undefined ? video.lengthSeconds : known.lengthSeconds,
         viewCount: video.viewCount !== undefined ? video.viewCount : known.viewCount,
-        publishedText: video.publishedText || known.publishedText
+        publishedText: video.publishedText || known.publishedText,
+        isShort: video.isShort === true || known.isShort === true ? true : undefined
       };
       if (hideShorts && isShortVideo(item)) return;
       seen.add(video.videoId);
@@ -4011,6 +4014,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         lengthSeconds: item.lengthSeconds,
         viewCount: item.viewCount,
         publishedText: item.publishedText,
+        isShort: item.isShort,
         watched: watched,
         order: pool.length
       });
@@ -5359,7 +5363,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       lengthSeconds: extra.lengthSeconds,
       viewCount: extra.viewCount,
       publishedText: extra.publishedText || '',
-      publishedAt: extra.publishedAt
+      publishedAt: extra.publishedAt,
+      isShort: extra.isShort === true ? true : undefined
     };
     currentVideo = info;
     if (suggestSection) suggestSection.hidden = false;
@@ -5580,7 +5585,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       lengthSeconds: raw.lengthSeconds,
       viewCount: raw.viewCount,
       publishedText: raw.publishedText,
-      publishedAt: raw.publishedAt
+      publishedAt: raw.publishedAt,
+      isShort: raw.isShort === true ? true : undefined
     };
     if (job) {
       item.job = job;
@@ -5661,7 +5667,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
           thumb: entry.thumb,
           lengthSeconds: extra.lengthSeconds,
           viewCount: extra.viewCount,
-          publishedText: extra.publishedText
+          publishedText: extra.publishedText,
+          isShort: extra.isShort === true || entry.isShort === true ? true : undefined
         }, entry.author, null, -1);
       });
       listedVideos.forEach((video) => {
@@ -5698,7 +5705,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
           title: entry.title,
           author: entry.author,
           thumb: entry.thumb,
-          lengthSeconds: extra.lengthSeconds
+          lengthSeconds: extra.lengthSeconds,
+          isShort: extra.isShort === true || entry.isShort === true ? true : undefined
         }, entry.author, null, -1);
       });
     }
