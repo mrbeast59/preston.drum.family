@@ -2535,6 +2535,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   .ent-hub.ent-view-search .ent-results .ent-progress-text { display: none; }
   .ent-hub.ent-view-search .ent-results .ent-fav { top: 6px; right: 6px; width: 28px; height: 28px; font-size: 14px; }
 }
+/* Sticky 56 px header: keep in-page jumps and search jumps clear of it */
+.ent-hub [id] { scroll-margin-top: 64px; }
 /* YT-CSS-END */
 </style>
 
