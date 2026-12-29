@@ -3011,10 +3011,19 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   const $ = (id) => document.getElementById(id);
+  // Search tries Piped first: the Invidious instance often answers search
+  // with a slow 400, which shows up as a console error before any backup
+  // runs. Invidious stays last as a fallback. Trending prefers Invidious
+  // because it returns durations and view counts.
   const SOURCES = [
-    { kind: 'invidious', base: 'https://invidious.f5.si' },
     { kind: 'piped', base: 'https://pipedapi.ducks.party' },
-    { kind: 'piped', base: 'https://api.piped.private.coffee' }
+    { kind: 'piped', base: 'https://api.piped.private.coffee' },
+    { kind: 'invidious', base: 'https://invidious.f5.si' }
+  ];
+  const POPULAR_SOURCES = [
+    SOURCES[2],
+    SOURCES[0],
+    SOURCES[1]
   ];
   const MAX_RESULTS = 24;
   const CHANNEL_TARGET_VIDEOS = 1500;
@@ -6011,13 +6020,14 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     });
   }
 
-  function fromAnyServer(makeRequest) {
+  function fromAnyServer(makeRequest, sources) {
+    const pool = sources && sources.length ? sources : SOURCES;
     return new Promise((resolve, reject) => {
       let settled = false;
       let failed = 0;
       let backupsStarted = false;
       let timer = 0;
-      const maxFailures = SOURCES.length * 2;
+      const maxFailures = pool.length * 2;
       const finish = (value) => {
         if (settled) return;
         settled = true;
@@ -6051,9 +6061,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       const startBackups = () => {
         if (backupsStarted || settled) return;
         backupsStarted = true;
-        SOURCES.slice(1).forEach((source) => attempt(source, false));
+        pool.slice(1).forEach((source) => attempt(source, false));
       };
-      attempt(SOURCES[0], false);
+      attempt(pool[0], false);
       timer = setTimeout(startBackups, 1500);
     });
   }
@@ -6220,7 +6230,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function loadPopular() {
     popularStatus.hidden = false;
     popularStatus.textContent = 'Loading popular videos…';
-    fromAnyServer(fetchPopularFrom)
+    fromAnyServer(fetchPopularFrom, POPULAR_SOURCES)
       .then((videos) => {
         popularVideos = videos;
         popularLoaded = true;
