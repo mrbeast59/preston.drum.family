@@ -2495,7 +2495,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   .ent-hub .ent-footer-adjust { display: none; }
 }
 @media (max-width: 360px) {
-  .ent-hub .ent-logo-text { font-size: 17px; }
+  .ent-hub .ent-logo-text { display: inline; font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ent-hub .ent-side { transition: none; }
