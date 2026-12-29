@@ -4184,6 +4184,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 
   function isShortVideo(video) {
     if (!video || typeof video !== 'object') return false;
+    if (video.isShort === true) return true;
     const raw = video.lengthSeconds !== undefined ? video.lengthSeconds
       : video.duration !== undefined ? video.duration
       : video.dur !== undefined ? video.dur : undefined;
@@ -6424,7 +6425,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         lengthSeconds: Number.isFinite(length) && length > 0 ? length : undefined,
         viewCount: Number.isFinite(views) && views > 0 ? views : 0,
         publishedAt: Number.isFinite(when) && when > 0 ? when : undefined,
-        publishedText: typeof entry.publishedText === 'string' ? entry.publishedText : ''
+        publishedText: typeof entry.publishedText === 'string' ? entry.publishedText : '',
+        isShort: entry.isShort === true ? true : undefined
       });
     });
     return list;
@@ -6483,6 +6485,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       const hasTime = Number.isFinite(publishedTime) && publishedTime > 0;
       const statsEl = entry.getElementsByTagNameNS(RECENT_MEDIA, 'statistics')[0];
       const views = statsEl ? Number(statsEl.getAttribute('views')) : 0;
+      const linkEl = entry.getElementsByTagNameNS(RECENT_ATOM, 'link')[0];
+      const linkHref = linkEl ? (linkEl.getAttribute('href') || '') : '';
       seen.add(id);
       videos.push({
         videoId: id,
@@ -6490,7 +6494,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         author: author || 'YouTube',
         viewCount: Number.isFinite(views) && views > 0 ? views : 0,
         publishedAt: hasTime ? publishedTime : undefined,
-        publishedText: hasTime ? recentAge(publishedRaw) : ''
+        publishedText: hasTime ? recentAge(publishedRaw) : '',
+        isShort: /\/shorts\//.test(linkHref) || undefined
       });
     });
     if (!videos.length) throw new Error('No videos');
@@ -6558,7 +6563,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
           author: author || 'YouTube',
           viewCount: 0,
           publishedAt: Number.isFinite(when) ? when : undefined,
-          publishedText: Number.isFinite(when) ? recentAge(new Date(when).toISOString()) : ''
+          publishedText: Number.isFinite(when) ? recentAge(new Date(when).toISOString()) : '',
+          isShort: /\/shorts\//.test(typeof item.link === 'string' ? item.link : '') || undefined
         });
       });
     } else if (source.kind === 'invidious') {
