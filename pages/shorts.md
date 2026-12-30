@@ -594,6 +594,7 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
   const $ = (id) => document.getElementById(id);
 
   const HIDE_SHORTS_KEY = 'entHideShortsV1';
+  const MUTE_KEY = 'entVideoMutedV1';
   const READ_KEY = 'entReadableText';
   const CACHE_KEY = 'entShortsCacheV1';
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -642,6 +643,11 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
   const players = new Map();
   let activeIndex = -1;
   let muted = true;
+  try {
+    const savedMuted = localStorage.getItem(MUTE_KEY);
+    if (savedMuted === '0') muted = false;
+    else if (savedMuted === '1') muted = true;
+  } catch (e) {}
   let userPaused = false;
   let hiddenPause = false;
   let started = false;
@@ -953,10 +959,11 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
     playBtn.addEventListener('click', () => togglePlay(index));
     const soundBtn = makeEl('button', 'shorts-act-btn shorts-sound-btn');
     soundBtn.type = 'button';
-    soundBtn.innerHTML = ICON.mute;
-    soundBtn.setAttribute('aria-pressed', 'false');
-    soundBtn.setAttribute('aria-label', 'Turn sound on');
-    soundBtn.title = 'Turn sound on';
+    soundBtn.innerHTML = muted ? ICON.mute : ICON.volume;
+    soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    const soundLabel = muted ? 'Turn sound on' : 'Mute sound';
+    soundBtn.setAttribute('aria-label', soundLabel);
+    soundBtn.title = soundLabel;
     soundBtn.addEventListener('click', () => toggleMute(index));
     actions.append(playBtn, soundBtn);
     bottom.append(info, actions);
@@ -971,7 +978,6 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
     Array.from(players.keys()).forEach((index) => destroyPlayer(index));
     players.clear();
     activeIndex = -1;
-    muted = true;
     userPaused = false;
     hiddenPause = false;
     items = list;
@@ -1053,7 +1059,7 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
       refs.host.replaceChildren(mount);
       const playerVars = {
         autoplay: 0,
-        mute: 1,
+        mute: muted ? 1 : 0,
         controls: 0,
         playsinline: 1,
         rel: 0,
@@ -1123,7 +1129,13 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
   function onPlayerReady(index, entry) {
     if (!entry || entry.dead || entry.failed || players.get(index) !== entry) return;
     entry.ready = true;
-    try { entry.player.mute(); } catch (e) {}
+    try {
+      if (muted) entry.player.mute();
+      else {
+        entry.player.unMute();
+        if (typeof entry.player.setVolume === 'function') entry.player.setVolume(100);
+      }
+    } catch (e) {}
     if (index !== activeIndex) return;
     const refs = slides[index];
     if (userPaused) {
@@ -1224,18 +1236,17 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
       const prevRefs = slides[prev];
       if (prevRefs) {
         prevRefs.el.classList.remove('is-active', 'is-buffering', 'is-paused');
-        updateSoundUI(prev, true);
+        updateSoundUI(prev, muted);
       }
     }
     activeIndex = index;
-    muted = true;
     userPaused = false;
     hiddenPause = false;
     const refs = slides[index];
     if (!refs) return;
     refs.el.classList.add('is-active');
     refs.el.classList.remove('is-paused', 'is-buffering', 'is-error');
-    updateSoundUI(index, true);
+    updateSoundUI(index, muted);
     updatePlayUI(index, 'loading');
     const existing = players.get(index);
     if (existing && existing.failed) {
@@ -1311,6 +1322,7 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
   function toggleMute(index) {
     if (index !== activeIndex || index < 0) return;
     muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
     const entry = players.get(index);
     if (entry && entry.ready && entry.player && !entry.failed) {
       try {
@@ -1515,6 +1527,24 @@ body.shorts-yt-body .Page-content { display: block !important; margin: 0 !import
       event.preventDefault();
       toggleMute(activeIndex);
     }
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== MUTE_KEY) return;
+    const next = event.newValue !== '0';
+    if (next === muted) return;
+    muted = next;
+    if (activeIndex < 0) return;
+    const entry = players.get(activeIndex);
+    if (entry && entry.ready && entry.player && !entry.failed) {
+      try {
+        if (muted) entry.player.mute();
+        else {
+          entry.player.unMute();
+          if (typeof entry.player.setVolume === 'function') entry.player.setVolume(100);
+        }
+      } catch (e) {}
+    }
+    updateSoundUI(activeIndex, muted);
   });
   document.addEventListener('visibilitychange', () => {
     if (activeIndex < 0) return;

@@ -3241,6 +3241,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const AUTOPLAY_KEY = 'entAutoplayNextV1';
   const AUTOPLAY_DELAY = 5000;
   const HIDE_SHORTS_KEY = 'entHideShortsV1';
+  const VIDEO_MUTE_KEY = 'entVideoMutedV1';
   const SHORTS_LIMIT = 65;
   const UP_NEXT_MAX = 24;
   const SUGGEST_MAX = 10;
@@ -3394,6 +3395,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const fsHidden = [];
   let playing = false;
   let muted = false;
+  try { muted = localStorage.getItem(VIDEO_MUTE_KEY) === '1'; } catch (e) {}
   let volume = 100;
   let captionsPref = false;
   let captionsApplied = false;
@@ -4833,7 +4835,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 
   function createEmbedFrame(id, autoplay, start) {
     const frame = document.createElement('iframe');
-    const params = ['rel=0', 'playsinline=1', 'enablejsapi=1', 'autoplay=' + (autoplay ? '1' : '0')];
+    const params = ['rel=0', 'playsinline=1', 'enablejsapi=1', 'autoplay=' + (autoplay ? '1' : '0'), 'mute=' + (muted ? '1' : '0')];
     if (start > 0) params.push('start=' + Math.floor(start));
     const origin = getOrigin();
     if (origin) params.push('origin=' + encodeURIComponent(origin));
@@ -4874,7 +4876,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     playerWanted = false;
     pendingResume = null;
     const frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + info.id + '?rel=0&autoplay=1&playsinline=1' + (start > 0 ? '&start=' + Math.floor(start) : '');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + info.id + '?rel=0&autoplay=1&playsinline=1' + (muted ? '&mute=1' : '') + (start > 0 ? '&start=' + Math.floor(start) : '');
     frame.title = info.title || 'YouTube video player';
     frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     frame.allowFullscreen = true;
@@ -5036,6 +5038,10 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     ytLoading = false;
     ytReady = true;
     ytPrepared = false;
+    try {
+      if (muted) ytPlayer.mute();
+      else ytPlayer.unMute();
+    } catch (e) {}
     updateControls();
     updatePlayerLabels();
     if (playerWanted) {
@@ -5256,6 +5262,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function toggleMute() {
     if (!ytReady) return;
     muted = !muted;
+    try { localStorage.setItem(VIDEO_MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
     try { if (muted) ytPlayer.mute(); else ytPlayer.unMute(); } catch (e) {}
     updateControls();
     announce(muted ? 'Muted' : 'Unmuted');
@@ -5273,6 +5280,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     try { ytPlayer.setVolume(next); } catch (e) {}
     if (muted && delta > 0) {
       muted = false;
+      try { localStorage.setItem(VIDEO_MUTE_KEY, '0'); } catch (e) {}
       try { ytPlayer.unMute(); } catch (e) {}
     }
     updateControls();
@@ -8320,6 +8328,16 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   ctlPlay.addEventListener('click', togglePlay);
   ctlForward.addEventListener('click', () => seekBy(5));
   ctlMute.addEventListener('click', toggleMute);
+  window.addEventListener('storage', (event) => {
+    if (event.key !== VIDEO_MUTE_KEY) return;
+    const next = event.newValue === '1';
+    if (next === muted) return;
+    muted = next;
+    if (ytReady && ytPlayer) {
+      try { if (muted) ytPlayer.mute(); else ytPlayer.unMute(); } catch (e) {}
+      updateControls();
+    }
+  });
   ctlCaptions.addEventListener('click', toggleCaptions);
   ctlFullscreen.addEventListener('click', toggleFullscreen);
   if (ctlAutoplay) ctlAutoplay.addEventListener('click', toggleAutoplay);
