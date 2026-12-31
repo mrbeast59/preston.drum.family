@@ -5843,10 +5843,33 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     return item;
   }
 
-  // Up next order: the current creator's videos after this one first, then
-  // videos from channels the user favorited or watched, then any other loaded
-  // videos. The current video and duplicates never appear, and shorts are
-  // always skipped because they have their own page.
+  // Mixed suggested queue for Up next: the same videos as the Suggested row
+  // on home (picked creators and viewing history, mixed one video per creator
+  // at a time). When the video playing now is one of them, the queue starts
+  // after it, so autoplay keeps moving between creators (A, B, C, A, B…) in
+  // the same order as the Up next list instead of jumping back to the first
+  // creator after every video. If the first video is from the same creator as
+  // the one playing now, the queue starts at the next creator so autoplay does
+  // not play another video from the same channel when it can avoid that.
+  function mixedSuggestedQueue() {
+    if (!suggestedLists.length) return [];
+    const current = currentVideo || {};
+    const id = current.id || '';
+    const author = current.author || '';
+    const queue = mixSuggested(suggestedLists, { keep: id, limit: Infinity });
+    if (!queue.length || !author || !sameCreator(author, queue[0].author)) return queue;
+    for (let i = 1; i < queue.length; i++) {
+      if (!sameCreator(author, queue[i].author)) return queue.slice(i).concat(queue.slice(0, i));
+    }
+    return queue;
+  }
+
+  // Up next order: the mixed Suggested queue first, so autoplay and the Up
+  // next list move between creators instead of staying on the current one.
+  // If suggestions are not loaded yet, the current creator's videos after
+  // this one, favorited or watched channels, and other loaded videos fill the
+  // rest. The current video and duplicates never appear, and shorts are always
+  // skipped because they have their own page.
   function buildUpNext() {
     const current = currentVideo || {};
     const id = current.id || '';
@@ -5863,6 +5886,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       result.push(item);
     };
     const place = currentJobPlace();
+
+    // 0. Mixed suggested videos from the Suggested row.
+    mixedSuggestedQueue().forEach((raw) => add(raw, raw.author, null, -1));
 
     // 1. Same creator, videos after the current one.
     if (place.job) {
@@ -6621,9 +6647,13 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     return fetchSuggestedSearch(creator).then(finish);
   }
 
-  function mixSuggested(lists) {
+  function mixSuggested(lists, options) {
+    const opts = options || {};
+    const keepId = opts.keep || '';
+    const limit = opts.limit || SUGGEST_COUNT;
     const watchedIds = new Set(Object.keys(progress));
     watchedVideos.forEach((entry) => { if (entry && entry.id) watchedIds.add(entry.id); });
+    if (keepId) watchedIds.delete(keepId);
     const clean = lists.map((group) => {
       const own = new Set();
       return group.items.filter((item) => {
@@ -6637,9 +6667,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const out = [];
     const seen = new Set();
     let added = true;
-    while (out.length < SUGGEST_COUNT && added) {
+    while (out.length < limit && added) {
       added = false;
-      for (let i = 0; i < clean.length && out.length < SUGGEST_COUNT; i++) {
+      for (let i = 0; i < clean.length && out.length < limit; i++) {
         while (pos[i] < clean[i].length) {
           const item = clean[i][pos[i]++];
           if (seen.has(item.videoId)) continue;
@@ -6649,6 +6679,10 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
           break;
         }
       }
+    }
+    if (keepId) {
+      const at = out.findIndex((item) => item.videoId === keepId);
+      if (at !== -1) return out.slice(at + 1).concat(out.slice(0, at));
     }
     return out;
   }
