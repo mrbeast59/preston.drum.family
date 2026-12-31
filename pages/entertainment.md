@@ -3393,6 +3393,12 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   let fsSavedScroll = 0;
   let fsTouchOn = false;
   const fsHidden = [];
+  let ytNativeFs = false;
+  let autoplayFsMode = '';
+  let keepFsMode = '';
+  let keepFsNonce = 0;
+  let keepFsTimer = 0;
+  let keepFsBusy = false;
   let playing = false;
   let muted = false;
   try { muted = localStorage.getItem(VIDEO_MUTE_KEY) === '1'; } catch (e) {}
@@ -4538,12 +4544,46 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     watchFrameTitle();
   }
 
+  function activeFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
   function isNativeFullscreen() {
-    return (document.fullscreenElement || document.webkitFullscreenElement) === playerWrap;
+    return activeFullscreenElement() === playerWrap;
+  }
+
+  function playerIframe() {
+    if (ytFrame) return ytFrame;
+    if (ytPlayer && typeof ytPlayer.getIframe === 'function') {
+      try { return ytPlayer.getIframe(); } catch (e) {}
+    }
+    return null;
+  }
+
+  // The YouTube player has its own fullscreen button. When it is used, the
+  // browser makes the embedded player iframe fullscreen, so the parent page
+  // sees the iframe as the fullscreen element.
+  function isYtNativeFullscreen() {
+    const active = activeFullscreenElement();
+    if (!active || active === playerWrap) return false;
+    const frame = playerIframe();
+    if (frame && (active === frame || active === frame.parentNode)) return true;
+    return active.tagName === 'IFRAME' && !!nowPlayer && nowPlayer.contains(active);
   }
 
   function isFullscreen() {
-    return fallbackFs || isNativeFullscreen();
+    return fallbackFs || isNativeFullscreen() || isYtNativeFullscreen();
+  }
+
+  function videoAtEnd() {
+    if (!ytPlayer || typeof ytPlayer.getDuration !== 'function') return false;
+    try {
+      const dur = Number(ytPlayer.getDuration()) || 0;
+      const pos = Number(ytPlayer.getCurrentTime()) || 0;
+      return dur > 0 && pos >= dur - 1;
+    } catch (e) {
+      return false;
+    }
   }
 
   function setPlayIcon(isPlaying) {
@@ -5400,8 +5440,119 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     announce('Fullscreen on');
   }
 
+  function fullscreenForAutoplay() {
+    if (fallbackFs) return 'fallback';
+    if (isNativeFullscreen()) return 'page';
+    if (isYtNativeFullscreen() || ytNativeFs) return 'yt';
+    return autoplayFsMode;
+  }
+
+  function stopKeepFullscreen() {
+    keepFsMode = '';
+    keepFsBusy = false;
+    clearTimeout(keepFsTimer);
+    keepFsTimer = 0;
+  }
+
+  // After autoplay swaps the video, put fullscreen back the way it was. Native
+  // fullscreen (the page's own or the YouTube player iframe) needs a fresh tap
+  // in most browsers. If the browser refuses, use the page's own fullscreen
+  // player view instead, which needs no tap.
+  function startKeepFullscreen(mode) {
+    stopKeepFullscreen();
+    if (!mode) return;
+    keepFsMode = mode;
+    const nonce = ++keepFsNonce;
+    let verifyLeft = 1;
+    let attemptsLeft = 2;
+    const isKept = () => {
+      if (keepFsMode === 'fallback') return fallbackFs;
+      if (keepFsMode === 'page') return fallbackFs || isNativeFullscreen();
+      return fallbackFs || isYtNativeFullscreen() || isNativeFullscreen();
+    };
+    const finish = () => {
+      if (nonce === keepFsNonce) stopKeepFullscreen();
+    };
+    const fallBack = () => {
+      finish();
+      if (!fallbackFs && !isNativeFullscreen()) enterFallbackFullscreen();
+    };
+    const check = () => {
+      keepFsTimer = 0;
+      if (nonce !== keepFsNonce) return;
+      if (keepFsMode === 'fallback') {
+        finish();
+        if (!fallbackFs && !isNativeFullscreen() && !isYtNativeFullscreen()) enterFallbackFullscreen();
+        return;
+      }
+      if (isKept()) {
+        if (verifyLeft > 0) {
+          verifyLeft--;
+          keepFsTimer = setTimeout(check, 700);
+        } else {
+          finish();
+        }
+        return;
+      }
+      if (attemptsLeft <= 0) {
+        fallBack();
+        return;
+      }
+      if (keepFsBusy) {
+        keepFsTimer = setTimeout(check, 300);
+        return;
+      }
+      attemptsLeft--;
+      const target = keepFsMode === 'yt' ? playerIframe() : playerWrap;
+      const request = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+      if (!request) {
+        fallBack();
+        return;
+      }
+      keepFsBusy = true;
+      let settled = false;
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        keepFsBusy = false;
+        if (nonce !== keepFsNonce) return;
+        if (isKept()) {
+          keepFsTimer = setTimeout(check, 300);
+          return;
+        }
+        fallBack();
+      };
+      let result = null;
+      try {
+        result = request.call(target);
+      } catch (e) {
+        fail();
+        return;
+      }
+      if (result && typeof result.then === 'function') {
+        result.then(() => {
+          if (settled) return;
+          settled = true;
+          keepFsBusy = false;
+          if (nonce !== keepFsNonce) return;
+          verifyLeft = 1;
+          keepFsTimer = setTimeout(check, 600);
+        }, fail);
+      } else {
+        settled = true;
+        keepFsBusy = false;
+        if (nonce !== keepFsNonce) return;
+        verifyLeft = 1;
+        keepFsTimer = setTimeout(check, 350);
+      }
+      setTimeout(() => { if (!settled) fail(); }, 900);
+    };
+    keepFsTimer = setTimeout(check, 400);
+  }
+
   function exitFallbackFullscreen() {
     if (!fallbackFs) return;
+    stopKeepFullscreen();
     clearTimeout(fsCheckTimer);
     fsCheckTimer = 0;
     fallbackFs = false;
@@ -5424,8 +5575,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       return;
     }
     try {
-      const active = document.fullscreenElement || document.webkitFullscreenElement;
+      const active = activeFullscreenElement();
       if (active) {
+        stopKeepFullscreen();
         clearTimeout(fsCheckTimer);
         fsCheckTimer = 0;
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
@@ -5462,6 +5614,19 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 
   function onFullscreenChange() {
     const native = isNativeFullscreen();
+    const ytNative = isYtNativeFullscreen();
+    if (ytNative) {
+      ytNativeFs = true;
+      clearTimeout(fsCheckTimer);
+      fsCheckTimer = 0;
+      if (!fallbackFs) playerWrap.classList.remove('ent-fs');
+      wasFullscreen = false;
+      updateControls();
+      nowPlayer.focus({ preventScroll: true });
+      return;
+    }
+    const leftYtNative = ytNativeFs;
+    ytNativeFs = false;
     if (!native && fallbackFs) return;
     if (native) {
       clearTimeout(fsCheckTimer);
@@ -5483,6 +5648,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
     playerWrap.classList.remove('ent-fs');
     updateControls();
+    if (leftYtNative && (getPlayerStateValue() === 0 || autoplayPending || videoAtEnd())) {
+      if (!autoplayFsMode) autoplayFsMode = 'yt';
+    }
     if (wasFullscreen) {
       wasFullscreen = false;
       announce('Fullscreen off');
@@ -5601,6 +5769,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const options = opts || {};
     saveCurrentProgress();
     clearAutoplayPending();
+    if (source !== 'autoplay') stopKeepFullscreen();
     playOrigin = options.origin || null;
     const extra = options.item || {};
     const info = {
@@ -5758,6 +5927,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     clearTimeout(autoplayTimer);
     autoplayTimer = 0;
     autoplayPending = null;
+    autoplayFsMode = '';
     if (autoplayToast) autoplayToast.hidden = true;
     if (autoplayText) autoplayText.textContent = '';
   }
@@ -5774,6 +5944,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function cancelAutoplay() {
     const endedId = autoplayEndedId || (currentVideo && currentVideo.id) || '';
     clearAutoplayPending();
+    stopKeepFullscreen();
     autoplayCancelledId = endedId;
     announce('Autoplay canceled for this video');
   }
@@ -6103,6 +6274,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
     autoplayEndedId = endedId;
     autoplayPending = next;
+    autoplayFsMode = fullscreenForAutoplay();
     const nonce = ++autoplayNonce;
     if (autoplayText) autoplayText.textContent = 'Playing next: ' + (next.item.title || 'Untitled video');
     if (autoplayToast) autoplayToast.hidden = false;
@@ -6127,6 +6299,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const job = next.job || null;
     const item = next.item;
     const id = item.videoId;
+    const keepFs = autoplayFsMode;
+    autoplayFsMode = '';
     autoplayPending = null;
     autoplayTimer = 0;
     if (autoplayToast) autoplayToast.hidden = true;
@@ -6141,6 +6315,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       noScroll: true,
       keepFocus: true
     });
+    if (keepFs) startKeepFullscreen(keepFs);
     const card = job && job.block ? job.block.querySelector('.ent-result[data-video-id="' + id + '"]') : null;
     if (card && typeof card.scrollIntoView === 'function') {
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
