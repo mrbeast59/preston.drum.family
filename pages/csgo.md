@@ -1414,6 +1414,256 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   #scoreboard .sb-row.dead { opacity: .42; }
   #scoreboard .sb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #scoreboard .sb-foot { margin-top: 8px; color: #6f6a60; font-size: 8px; letter-spacing: .14em; text-align: right; }
+
+  /* ========================================================= CS:GO LOOK PASS */
+  #grade { background: linear-gradient(180deg, rgba(4, 7, 10, .3) 0%, transparent 14%, transparent 84%, rgba(4, 7, 10, .36) 100%); }
+  #topbar { top: 10px; gap: 0; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45)); }
+  .team, .round-clock { border-radius: 2px; background: linear-gradient(180deg, rgba(27, 31, 34, .9), rgba(12, 14, 16, .94)); border: 1px solid rgba(255, 255, 255, .08); backdrop-filter: blur(6px); box-shadow: none; }
+  .team { min-width: 84px; padding: 6px 12px; }
+  .team-t { border-top: 2px solid #e6a23c; background: linear-gradient(180deg, rgba(62, 44, 20, .94), rgba(20, 16, 12, .94)); }
+  .team-ct { border-top: 2px solid #5aa9e6; background: linear-gradient(180deg, rgba(18, 42, 62, .94), rgba(10, 16, 22, .94)); }
+  .team b { font-size: 21px; }
+  .team-tag { min-width: 24px; height: 22px; border-radius: 2px; font-size: 10px; }
+  .round-clock { min-width: 128px; padding: 5px 14px 6px; border-top: 2px solid rgba(255, 255, 255, .16); }
+  .round-clock span { color: #b9b2a2; letter-spacing: .16em; }
+  .round-clock b { font-size: 23px; letter-spacing: .02em; }
+  #rankHud { color: #e6a23c; }
+
+  #freezeBanner {
+    position: absolute; left: 50%; top: 92px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 12px;
+    background: linear-gradient(180deg, rgba(16, 19, 20, .9), rgba(8, 10, 11, .93));
+    border: 1px solid rgba(255, 255, 255, .1); border-left: 3px solid #e6a23c; border-radius: 2px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45); white-space: nowrap; pointer-events: none;
+  }
+  #freezeBanner.ct { border-left-color: #5aa9e6; }
+  #freezeBanner b { font: 800 12px/1 var(--sans); letter-spacing: .22em; color: #fff; }
+  #freezeBanner .fb-side { font: 800 9px/1 var(--mono); letter-spacing: .12em; padding: 3px 6px; border-radius: 2px; }
+  #freezeBanner .fb-side.t { color: #1c1206; background: #e6a23c; }
+  #freezeBanner .fb-side.ct { color: #06131d; background: #5aa9e6; }
+  #freezeBanner .fb-sub { color: #b7b1a3; font: 600 9px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  #freezeBanner .fb-sub kbd { font-size: 8px; }
+
+  #objective { top: 72px; padding: 4px 10px; border-radius: 2px; background: rgba(10, 13, 15, .62); border: 1px solid rgba(255, 255, 255, .08); color: #e9e3d3; font: 700 9px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  #objective::before { display: none; }
+  #objective.buying { display: none; }
+
+  #vitals {
+    left: 18px; bottom: 16px; gap: 0; align-items: stretch;
+    background: linear-gradient(180deg, rgba(20, 23, 25, .84), rgba(9, 11, 12, .9));
+    border: 1px solid rgba(255, 255, 255, .08); border-left: 2px solid #7fbf4d; border-radius: 2px;
+    backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  }
+  .vital { position: relative; min-width: 84px; padding: 7px 12px 8px 36px; background: none; border: 0; border-radius: 0; backdrop-filter: none; box-shadow: none; }
+  .vital + .vital { border-left: 1px solid rgba(255, 255, 255, .09); }
+  .vital::before {
+    content: ""; position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+    background: #e9e4d6; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat;
+  }
+  .vital:first-child::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 1h4v5h5v4h-5v5H6v-5H1V6h5z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 1h4v5h5v4h-5v5H6v-5H1V6h5z'/%3E%3C/svg%3E"); }
+  .vital:last-child::before { background: #9fc9ea; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l6 2v5c0 3.6-2.6 6.2-6 7-3.4-.8-6-3.4-6-7V3z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l6 2v5c0 3.6-2.6 6.2-6 7-3.4-.8-6-3.4-6-7V3z'/%3E%3C/svg%3E"); }
+  .vital-label { color: #9aa3a6; font: 800 7px/1.2 var(--mono); letter-spacing: .18em; }
+  .vital b { font-size: 25px; font-weight: 800; color: #f4efe4; }
+  .vital.low b { color: #ff5b4d; }
+  .helmet-badge { margin-left: 4px; padding: 1px 4px; border-radius: 1px; font-size: 6px; vertical-align: 2px; }
+
+  #money {
+    position: absolute; left: auto; right: 18px; top: auto; bottom: 98px;
+    display: inline-flex; align-items: baseline; gap: 3px; padding: 5px 11px 6px;
+    color: #a9e884; background: linear-gradient(180deg, rgba(20, 23, 25, .82), rgba(9, 11, 12, .88));
+    border: 1px solid rgba(255, 255, 255, .08); border-radius: 2px; backdrop-filter: blur(6px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+  }
+  #money .vital-label { display: inline-block; color: #7fa868; font-size: 12px; font-weight: 800; letter-spacing: 0; }
+  #money b { font-size: 18px; font-weight: 800; color: #a9e884; letter-spacing: .02em; }
+  body.hide-radar #money { top: auto; }
+
+  #ammoBox {
+    right: 18px; bottom: 16px; min-width: 158px; padding: 8px 13px 9px;
+    background: linear-gradient(180deg, rgba(20, 23, 25, .84), rgba(9, 11, 12, .9));
+    border: 1px solid rgba(255, 255, 255, .08); border-right: 2px solid #e6a23c; border-radius: 2px;
+    backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  }
+  #weaponName { color: #d6cfbf; letter-spacing: .18em; }
+  #ammo { font-size: 32px; }
+  .ammo-sep { font-size: 16px; }
+  #reserve { font-size: 16px; color: #b8b1a2; }
+
+  #radarWrap {
+    left: 18px; top: 66px; width: 184px; height: 184px; padding: 0; overflow: hidden;
+    background: #121a20; border: 1px solid rgba(255, 255, 255, .16); border-radius: 2px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .45); backdrop-filter: none;
+  }
+  #radarLabel { left: auto; right: 7px; top: 6px; color: rgba(255, 255, 255, .58); font: 800 7px/1 var(--sans); letter-spacing: .18em; }
+
+  #killfeed { top: 44px; right: 16px; gap: 3px; max-width: min(360px, 48vw); }
+  #killfeed > * {
+    display: flex; align-items: center; gap: 5px; padding: 4px 8px; color: #ddd7ca;
+    background: rgba(12, 15, 17, .76); border: 1px solid rgba(255, 255, 255, .07); border-left: 2px solid rgba(255, 255, 255, .12); border-radius: 2px;
+    backdrop-filter: blur(5px); font: 600 10px/1.3 var(--sans); letter-spacing: .01em;
+  }
+  #killfeed .kf b { font-weight: 800; }
+  #killfeed .kf b.s-t, #killfeed .kf .vic.s-t { color: #f4b45a; }
+  #killfeed .kf b.s-ct, #killfeed .kf .vic.s-ct { color: #7cc0f2; }
+  #killfeed .kf.me { border-color: rgba(230, 162, 60, .5); border-left-color: #e6a23c; background: rgba(40, 27, 12, .84); }
+  #killfeed .kf-ico { width: 24px; height: 10px; flex: none; fill: #d9d2c3; opacity: .9; }
+  #killfeed .hs { color: #ffb347; font: 800 8px/1 var(--mono); letter-spacing: .06em; padding: 1px 3px; border: 1px solid rgba(255, 179, 71, .5); border-radius: 2px; }
+  #fps { top: 10px; right: 16px; color: #cfc8b8; background: rgba(12, 15, 17, .6); border: 1px solid rgba(255, 255, 255, .06); border-radius: 2px; }
+
+  /* Flashbang white-out leaves the HUD soft for a moment. */
+  body.flashed #hud { filter: blur(2px); }
+  #hud { transition: filter .5s ease; }
+
+  /* Menus: CS:GO dark grey with orange highlights. */
+  .screen { background: radial-gradient(120% 90% at 50% 0%, rgba(230, 162, 60, .08), transparent 55%), linear-gradient(180deg, rgba(14, 16, 18, .6) 0%, rgba(10, 11, 13, .8) 60%, rgba(6, 7, 8, .93) 100%); }
+  .screen::before { opacity: .08; }
+  .screen::after { display: none; }
+  .screen-dim { background: rgba(7, 8, 9, .8); backdrop-filter: blur(6px); }
+  .start-card, .buy-card, .panel-card, .settings-card {
+    border-radius: 2px; border: 1px solid rgba(255, 255, 255, .09); border-top: 2px solid #e6a23c;
+    background: linear-gradient(180deg, rgba(31, 35, 38, .97) 0%, rgba(18, 21, 23, .985) 100%);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .68), inset 0 1px 0 rgba(255, 255, 255, .06);
+    backdrop-filter: none;
+  }
+  .start-card::before, .buy-card::before, .panel-card::before, .settings-card::before { display: none; }
+  .kicker { color: #e6a23c; letter-spacing: .3em; }
+  .start-card { width: min(860px, 100%); text-align: left; padding: clamp(24px, 3.6vw, 44px); }
+  .logo {
+    margin: 10px 0 0; font: 900 clamp(64px, 11vw, 112px)/.82 var(--sans); font-style: italic; letter-spacing: -.04em;
+    background: linear-gradient(100deg, #ffffff 6%, #f7e6c8 34%, #e6a23c 74%, #b9772a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 10px 26px rgba(0, 0, 0, .55));
+  }
+  .tagline { margin: 14px 0 0; max-width: 620px; color: #b7b1a3; font-size: 13px; line-height: 1.6; }
+  .rank-card { margin: 16px 0 0; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .09); border-left: 3px solid #e6a23c; border-radius: 2px; }
+  .rank-policy { text-align: left; margin: 8px 0 0; }
+  .diff-row { margin-top: 18px; }
+  .diff { padding: 11px 13px; text-align: left; border-radius: 2px; background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .025)); border: 1px solid rgba(255, 255, 255, .1); }
+  .diff:hover { border-color: rgba(230, 162, 60, .6); background: rgba(230, 162, 60, .1); transform: none; box-shadow: none; }
+  .diff[aria-pressed="true"] { color: #1b1206; background: linear-gradient(180deg, #f0ad45, #d88f2c); border-color: #f6bd61; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+  .diff[aria-pressed="true"] span { color: rgba(27, 18, 6, .78); }
+  .primary {
+    border-radius: 2px; padding: 15px 20px; color: #1a1207; text-transform: uppercase;
+    background: linear-gradient(180deg, #f3b04b 0%, #e0962f 55%, #c97f22 100%);
+    font: 800 12px/1 var(--sans); letter-spacing: .16em;
+    box-shadow: 0 3px 0 #8a5716, inset 0 1px 0 rgba(255, 255, 255, .35);
+  }
+  .primary:hover, .primary:focus-visible { filter: brightness(1.08); transform: none; outline: 2px solid #fff; outline-offset: 2px; }
+  .primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a5716, inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .ghost {
+    border-radius: 2px; padding: 12px 14px; color: #d9d3c5; text-transform: uppercase;
+    background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .14);
+    font: 800 10px/1 var(--sans); letter-spacing: .14em;
+  }
+  .ghost:hover, .ghost:focus-visible { background: rgba(230, 162, 60, .12); border-color: rgba(230, 162, 60, .6); color: #fff; transform: none; }
+  .all-games { border-radius: 2px; background: rgba(16, 19, 21, .8); }
+  .start-note { text-align: left; }
+  .fan-note { text-align: left; }
+
+  /* Buy menu: CS:GO slate panel, orange tabs, weapon silhouettes. */
+  .buy-card { width: min(1000px, 100%); background: linear-gradient(180deg, rgba(27, 34, 40, .98) 0%, rgba(15, 19, 23, .99) 100%); }
+  .buy-card .kicker { color: #8fa0aa; }
+  .buy-head h2, .panel-card h2 { font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+  .buy-meta span { color: #8fa0aa; }
+  .buy-meta b { color: #a9e884; font-size: 22px; }
+  #buyTimer { color: #e6a23c; background: rgba(230, 162, 60, .1); border: 1px solid rgba(230, 162, 60, .32); border-radius: 2px; font-size: 13px; padding: 2px 8px; }
+  .buy-tabs { gap: 2px; margin-top: 14px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
+  .buy-tab { min-height: 32px; padding: 8px 13px; color: #a4afb6; background: rgba(255, 255, 255, .03); border: 1px solid transparent; border-bottom: 0; border-radius: 2px 2px 0 0; font: 800 9px/1 var(--sans); letter-spacing: .14em; }
+  .buy-tab:hover, .buy-tab:focus-visible { color: #fff; background: rgba(255, 255, 255, .07); border-color: transparent; }
+  .buy-tab[aria-selected="true"] { color: #17110a; background: linear-gradient(180deg, #f3b04b, #db902b); border-color: transparent; }
+  .buy-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 10px; max-height: min(50vh, 470px); padding-right: 4px; scrollbar-color: rgba(230, 162, 60, .5) transparent; }
+  .buy-item {
+    min-height: 104px; padding: 10px 11px 30px; color: #e8e2d4; border-radius: 2px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .065), rgba(255, 255, 255, .025));
+    border: 1px solid rgba(255, 255, 255, .085);
+  }
+  .buy-item:hover, .buy-item:focus-visible { border-color: rgba(230, 162, 60, .78); background: linear-gradient(180deg, rgba(230, 162, 60, .17), rgba(230, 162, 60, .05)); transform: none; }
+  .bi-ico {
+    display: block; width: 100%; height: 28px; margin-bottom: 6px; background: #cfc8b8; opacity: .88;
+    -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat;
+  }
+  .buy-item[data-kind="rifle"] .bi-ico, .buy-item[data-kind="smg"] .bi-ico, .buy-item[data-kind="sniper"] .bi-ico, .buy-item[data-kind="shotgun"] .bi-ico, .buy-item[data-kind="lmg"] .bi-ico {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M2 12h8l3-3h6l2 3h22l2-3h6v3h4l3-4h5l2 4h9v3h-9l-2 4h-6v4h-3v-4H30l-3 5h-5v-4H10l-3 3H2z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M2 12h8l3-3h6l2 3h22l2-3h6v3h4l3-4h5l2 4h9v3h-9l-2 4h-6v4h-3v-4H30l-3 5h-5v-4H10l-3 3H2z'/%3E%3C/svg%3E");
+  }
+  .buy-item[data-kind="pistol"] .bi-ico {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M14 4h42v9h-6l-2 3h-5l-3 7h-10l-2-7h-5l-1-4h-8z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M14 4h42v9h-6l-2 3h-5l-3 7h-10l-2-7h-5l-1-4h-8z'/%3E%3C/svg%3E");
+  }
+  .buy-item[data-kind="knife"] .bi-ico {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M4 20l6-5 34-11 12-2 12 1-3 4-10 2-30 11-5 5-6-1z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M4 20l6-5 34-11 12-2 12 1-3 4-10 2-30 11-5 5-6-1z'/%3E%3C/svg%3E");
+  }
+  .buy-item[data-kind="grenade"] .bi-ico {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Ccircle cx='36' cy='15' r='8'/%3E%3Crect x='31' y='2' width='10' height='5' rx='1'/%3E%3Crect x='40' y='4' width='10' height='3'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Ccircle cx='36' cy='15' r='8'/%3E%3Crect x='31' y='2' width='10' height='5' rx='1'/%3E%3Crect x='40' y='4' width='10' height='3'/%3E%3C/svg%3E");
+  }
+  .buy-item[data-kind="gear"] .bi-ico {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M36 1l16 5v8c0 5-6 8-16 9-10-1-16-4-16-9V6z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M36 1l16 5v8c0 5-6 8-16 9-10-1-16-4-16-9V6z'/%3E%3C/svg%3E");
+  }
+  .buy-item[data-kind="ammo"] .bi-ico {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M14 22V9l5-6 5 6v13zM28 22V8l5-6 5 6v14zM42 22V9l5-6 5 6v13zM56 22v-8l4-5 4 5v8z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M14 22V9l5-6 5 6v13zM28 22V8l5-6 5 6v14zM42 22V9l5-6 5 6v13zM56 22v-8l4-5 4 5v8z'/%3E%3C/svg%3E");
+  }
+  .bi-name { color: #f0eadc; font-size: 13px; font-weight: 800; }
+  .bi-sub { color: #8d99a0; font: 600 8px/1.4 var(--mono); letter-spacing: .03em; }
+  .bi-price { color: #a9e884; font: 800 11px/1 var(--mono); }
+  .buy-item.owned { border-color: rgba(127, 191, 77, .45); background: rgba(127, 191, 77, .07); }
+  .buy-item[disabled] .bi-ico { opacity: .4; }
+  .buy-item[disabled] .bi-price { color: #d98a80; }
+  #buyNote { color: #8d99a0; }
+
+  /* Pause menu. */
+  #pauseMenu .panel-card { width: min(480px, 100%); }
+  #pauseMenu .panel-card h2 { margin-bottom: 14px; }
+  #pauseMenu .slider-row label { color: #b7b1a3; }
+  #pauseMenu .pause-actions { margin-top: 18px; }
+  #pauseMenu .pause-settings { margin-top: 8px; width: 100%; }
+
+  /* Round / match banners. */
+  .banner { border-radius: 2px; border-top: 2px solid #e6a23c; background: linear-gradient(180deg, rgba(18, 21, 23, .96), rgba(10, 12, 13, .9)); }
+  .banner.win #roundResultTitle { color: #e6a23c; }
+  .banner.lose #roundResultTitle { color: #ff6a5e; }
+  #matchOver .panel-card { border-top-color: #e6a23c; }
+
+  /* Phone and tablet layout for the new HUD and menus. */
+  @media (max-width: 980px) {
+    .buy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #money { right: 14px; bottom: 92px; }
+    #ammoBox { right: 14px; bottom: 16px; }
+    #vitals { left: 14px; bottom: 16px; }
+  }
+  @media (max-width: 780px) {
+    #startScreen { padding-top: 52px; }
+    #startScreen .start-card { padding-top: 22px; }
+    .start-card, .buy-card, .panel-card { padding: 20px 16px; }
+    .start-card { text-align: left; }
+    .logo { font-size: clamp(48px, 15vw, 84px); }
+    .buy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 44vh; }
+    .buy-item { min-height: 96px; padding: 9px 10px 28px; }
+    #topbar { top: 8px; gap: 0; }
+    .team { min-width: 66px; padding: 5px 8px; gap: 6px; }
+    .team b { font-size: 18px; }
+    .round-clock { min-width: 104px; padding: 4px 10px 5px; }
+    .round-clock b { font-size: 19px; }
+    #freezeBanner { top: 70px; padding: 5px 11px 5px 9px; gap: 7px; }
+    #freezeBanner b { font-size: 10px; letter-spacing: .16em; }
+    #freezeBanner .fb-sub { font-size: 8px; letter-spacing: .04em; }
+    #killfeed { top: 106px; right: 10px; max-width: 62vw; }
+  }
+  @media (max-width: 620px) {
+    #money { right: 12px; bottom: 82px; }
+    #ammoBox { right: 12px; bottom: 12px; }
+    #vitals { left: 12px; bottom: 12px; }
+    /* Keep a compact radar on phones, tucked under the clock beside the banner. */
+    #radarWrap { display: block; left: 10px; top: 68px; width: 84px; height: 84px; }
+    #radarLabel { display: none; }
+    #freezeBanner { top: 68px; left: calc(50% + 28px); max-width: calc(100vw - 110px); }
+    #freezeBanner .fb-sub { display: none; }
+    #killfeed { max-width: 58vw; }
+    #objective { display: none; }
+  }
 </style>
 
 <canvas id="game" aria-label="CSGO game view"></canvas>
@@ -1426,6 +1676,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div class="round-clock"><span id="roundLabel">ROUND 1 · HALF 1</span><b id="timer">1:55</b><small id="rankHud">GN2 · 1000</small></div>
     <div class="team team-ct"><b id="scoreCT">0</b><span class="team-tag">CT</span></div>
   </div>
+  <div id="freezeBanner" hidden><span class="fb-side t" id="freezeSide">TERRORISTS</span><b>FREEZE TIME</b><span class="fb-sub">BUY PHASE · <span id="freezeTimer">20</span>s · <kbd>B</kbd> BUY MENU</span></div>
   <div id="killfeed"></div>
   <div id="crosshair"><i class="ch-line ch-up"></i><i class="ch-line ch-down"></i><i class="ch-line ch-left"></i><i class="ch-line ch-right"></i><i class="ch-dot"></i></div>
   <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
@@ -1445,7 +1696,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div class="ammo-line"><b id="ammo">12</b><span class="ammo-sep">/</span><span id="reserve">36</span></div>
     <div id="grenadeHud" hidden></div>
   </div>
-  <div id="radarWrap"><canvas id="radar" width="360" height="360" aria-label="Tactical radar"></canvas><span id="radarLabel">DUST</span></div>
+  <div id="radarWrap"><canvas id="radar" width="360" height="360" aria-label="Tactical radar"></canvas><span id="radarLabel">DUST II</span></div>
   <div id="objective">Plant the bomb at A or B</div>
   <div id="bombBanner" hidden><span class="bomb-kicker">BOMB PLANTED</span><b id="bombTimer">40.0</b><span id="bombLabel">Defend the site</span></div>
   <div id="plantPrompt" hidden><span>HOLD <kbd>E</kbd> TO PLANT</span><div class="plant-bar"><i id="plantBar"></i></div></div>

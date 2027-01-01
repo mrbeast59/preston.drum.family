@@ -46,8 +46,11 @@ export function createRadar(canvas) {
 
     if (!state) return;
 
-    // Backdrop and faint world-aligned grid.
-    ctx.fillStyle = 'rgba(10, 12, 14, .42)';
+    // CS:GO style slate backdrop and faint world-aligned grid.
+    const bg = ctx.createLinearGradient(0, 0, width, height);
+    bg.addColorStop(0, 'rgba(28, 37, 44, .94)');
+    bg.addColorStop(1, 'rgba(13, 18, 22, .96)');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
     const bounds = safeBounds(state.bounds);
@@ -70,7 +73,7 @@ export function createRadar(canvas) {
     ctx.rect(mapX, mapZ, mapW, mapH);
     ctx.clip();
 
-    ctx.strokeStyle = 'rgba(217, 199, 161, .07)';
+    ctx.strokeStyle = 'rgba(190, 210, 224, .055)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = Math.ceil(bounds.minX / GRID_STEP) * GRID_STEP; x <= bounds.maxX; x += GRID_STEP) {
@@ -85,10 +88,10 @@ export function createRadar(canvas) {
     }
     ctx.stroke();
 
-    // Solid geometry.
+    // Solid geometry: pale map mass, like the CS:GO radar.
     const walls = Array.isArray(state.walls) ? state.walls : [];
-    ctx.fillStyle = 'rgba(217, 199, 161, .48)';
-    ctx.strokeStyle = 'rgba(176, 154, 116, .5)';
+    ctx.fillStyle = 'rgba(214, 204, 180, .72)';
+    ctx.strokeStyle = 'rgba(22, 28, 32, .5)';
     ctx.lineWidth = 1;
     for (let i = 0; i < walls.length; i++) {
       const wall = walls[i];
@@ -111,22 +114,25 @@ export function createRadar(canvas) {
     const sites = Array.isArray(state.sites) ? state.sites : [];
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+    ctx.font = '900 15px "Segoe UI", Arial, sans-serif';
     for (let i = 0; i < sites.length; i++) {
       const site = sites[i];
       if (!site || !site.name) continue;
       const siteX = toX(Number(site.x) || 0);
       const siteZ = toZ(Number(site.z) || 0);
-      const radius = Math.max(6, (Number(site.r) || 3) * scale);
+      const radius = Math.max(7, (Number(site.r) || 3) * scale);
       const active = planted && objective === site.name;
       ctx.beginPath();
       ctx.arc(siteX, siteZ, radius, 0, Math.PI * 2);
-      ctx.fillStyle = active ? 'rgba(229, 83, 75, .17)' : 'rgba(240, 160, 60, .13)';
+      ctx.fillStyle = active ? 'rgba(229, 83, 75, .2)' : 'rgba(240, 160, 60, .14)';
       ctx.fill();
-      ctx.strokeStyle = active ? 'rgba(229, 83, 75, .52)' : 'rgba(240, 160, 60, .34)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = active ? 'rgba(255, 106, 94, .85)' : 'rgba(240, 160, 60, .72)';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
-      ctx.fillStyle = active ? '#ff6a5e' : '#f0a03c';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(12, 16, 18, .75)';
+      ctx.strokeText(String(site.name), siteX, siteZ + 0.5);
+      ctx.fillStyle = active ? '#ff8a7e' : '#f6b04e';
       ctx.fillText(String(site.name), siteX, siteZ + 0.5);
     }
 
@@ -170,15 +176,18 @@ export function createRadar(canvas) {
       const botZ = toZ(Number(bot.z));
       if (!Number.isFinite(botX) || !Number.isFinite(botZ)) continue;
       ctx.beginPath();
-      ctx.arc(botX, botZ, 3.4, 0, Math.PI * 2);
-      ctx.fillStyle = '#e5534b';
+      ctx.arc(botX, botZ, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff4d42';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(18, 10, 10, .72)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(16, 8, 8, .8)';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
 
-    // Teammates (always shown, like the real radar).
+    // Teammates use the player's team colour, like CS:GO.
+    const isCT = state.playerSide === 'CT';
+    const teamColor = isCT ? '#6fb8f5' : '#ffb25e';
+    const teamRgb = isCT ? '111, 184, 245' : '255, 178, 94';
     const allies = Array.isArray(state.allies) ? state.allies : [];
     for (let i = 0; i < allies.length; i++) {
       const ally = allies[i];
@@ -187,11 +196,11 @@ export function createRadar(canvas) {
       const allyZ = toZ(Number(ally.z));
       if (!Number.isFinite(allyX) || !Number.isFinite(allyZ)) continue;
       ctx.beginPath();
-      ctx.arc(allyX, allyZ, 3.0, 0, Math.PI * 2);
-      ctx.fillStyle = '#5aa9e6';
+      ctx.arc(allyX, allyZ, 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = teamColor;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(10, 18, 24, .72)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(8, 14, 18, .85)';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
 
@@ -206,35 +215,39 @@ export function createRadar(canvas) {
       const rightX = Math.cos(yaw);
       const rightZ = -Math.sin(yaw);
 
-      const coneLength = 26;
+      const coneLength = 28;
       const spread = 0.42;
       const coneLeftX = playerX + (forwardX * Math.cos(spread) - forwardZ * Math.sin(spread)) * coneLength;
       const coneLeftZ = playerZ + (forwardX * Math.sin(spread) + forwardZ * Math.cos(spread)) * coneLength;
       const coneRightX = playerX + (forwardX * Math.cos(spread) + forwardZ * Math.sin(spread)) * coneLength;
       const coneRightZ = playerZ + (-forwardX * Math.sin(spread) + forwardZ * Math.cos(spread)) * coneLength;
+      const coneGrad = ctx.createRadialGradient(playerX, playerZ, 2, playerX, playerZ, coneLength);
+      coneGrad.addColorStop(0, `rgba(${teamRgb}, .34)`);
+      coneGrad.addColorStop(1, `rgba(${teamRgb}, 0)`);
       ctx.beginPath();
       ctx.moveTo(playerX, playerZ);
       ctx.lineTo(coneLeftX, coneLeftZ);
       ctx.lineTo(coneRightX, coneRightZ);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 178, 94, .18)';
+      ctx.fillStyle = coneGrad;
       ctx.fill();
 
-      const tipX = playerX + forwardX * 7.5;
-      const tipZ = playerZ + forwardZ * 7.5;
-      const wingX = rightX * 4.5;
-      const wingZ = rightZ * 4.5;
-      const backX = forwardX * 4.5;
-      const backZ = forwardZ * 4.5;
+      const tipX = playerX + forwardX * 8.5;
+      const tipZ = playerZ + forwardZ * 8.5;
+      const wingX = rightX * 5.2;
+      const wingZ = rightZ * 5.2;
+      const backX = forwardX * 5.2;
+      const backZ = forwardZ * 5.2;
       ctx.beginPath();
       ctx.moveTo(tipX, tipZ);
       ctx.lineTo(playerX - backX + wingX, playerZ - backZ + wingZ);
+      ctx.lineTo(playerX - backX * 0.35, playerZ - backZ * 0.35);
       ctx.lineTo(playerX - backX - wingX, playerZ - backZ - wingZ);
       ctx.closePath();
-      ctx.fillStyle = '#ffb25e';
+      ctx.fillStyle = teamColor;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, .9)';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(255, 255, 255, .95)';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
 
