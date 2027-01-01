@@ -34,53 +34,97 @@ const PLAYER = {
 const WEAPON_DEFAULTS = {
   category: 'Pistols', slot: 'secondary', model: 'pistol', auto: false, scope: false,
   price: 0, magSize: 12, reserveMax: 36, rpm: 400, damage: 30, headMult: 4,
-  legMult: 0.75, spread: 0.008, moveSpread: 0.035, recoil: 0.012, reload: 1.8, range: 208, penetration: 0.5
+  legMult: 0.75, reload: 1.8, range: 208, penetration: 0.5
 };
 const gun = (def) => ({ ...WEAPON_DEFAULTS, ...def });
 const WEAPONS = {
   // Pistols
-  pistol: gun({ name: 'USP-S', displayName: 'USP-S | GOLD DUNE', magSize: 12, reserveMax: 36, rpm: 380, damage: 22, headMult: 3.4, spread: 0.0055, moveSpread: 0.03, recoil: 0.011, reload: 1.55, penetration: 0.55 }),
+  pistol: gun({ name: 'USP-S', displayName: 'USP-S | GOLD DUNE', magSize: 12, reserveMax: 36, rpm: 380, damage: 22, headMult: 3.4, reload: 1.55, penetration: 0.55 }),
   glock: gun({ name: 'Glock-18', price: 200, magSize: 20, reserveMax: 120, rpm: 400, damage: 30, spread: 0.0095, recoil: 0.009, reload: 1.6, penetration: 0.5 }),
   p2000: gun({ name: 'P2000', price: 200, magSize: 13, reserveMax: 52, rpm: 352, damage: 32, spread: 0.0085, recoil: 0.01, reload: 1.7, penetration: 0.55 }),
   fiveseven: gun({ name: 'Five-SeveN', price: 500, magSize: 20, reserveMax: 100, rpm: 400, damage: 32, spread: 0.008, recoil: 0.01, reload: 1.9, penetration: 0.55 }),
   p250: gun({ name: 'P250', price: 300, magSize: 13, reserveMax: 26, rpm: 400, damage: 38, spread: 0.0085, recoil: 0.011, reload: 1.5, penetration: 0.6 }),
-  tec9: gun({ name: 'Tec-9', price: 500, magSize: 18, reserveMax: 90, rpm: 500, damage: 33, spread: 0.011, moveSpread: 0.06, recoil: 0.012, reload: 1.7, penetration: 0.55 }),
+  tec9: gun({ name: 'Tec-9', price: 500, magSize: 18, reserveMax: 90, rpm: 500, damage: 33, reload: 1.7, penetration: 0.55 }),
   elite: gun({ name: 'Dual Berettas', price: 300, magSize: 30, reserveMax: 120, rpm: 500, damage: 26, spread: 0.012, moveSpread: 0.05, reload: 2, penetration: 0.55 }),
-  deagle: gun({ name: 'Desert Eagle', price: 700, magSize: 7, reserveMax: 35, rpm: 267, damage: 63, spread: 0.006, moveSpread: 0.08, recoil: 0.03, reload: 2, penetration: 0.75 }),
-  revolver: gun({ name: 'R8 Revolver', price: 600, magSize: 8, reserveMax: 8, rpm: 150, damage: 86, spread: 0.004, moveSpread: 0.09, recoil: 0.045, reload: 2.2, penetration: 0.8 }),
-  cz75: gun({ name: 'CZ75-Auto', price: 500, magSize: 12, reserveMax: 12, rpm: 1000, damage: 33, auto: true, spread: 0.013, moveSpread: 0.05, recoil: 0.014, reload: 2.4, penetration: 0.55 }),
+  deagle: gun({ name: 'Desert Eagle', price: 700, magSize: 7, reserveMax: 35, rpm: 267, damage: 63, reload: 2, penetration: 0.75 }),
+  revolver: gun({ name: 'R8 Revolver', price: 600, magSize: 8, reserveMax: 8, rpm: 150, damage: 86, reload: 2.2, penetration: 0.8 }),
+  cz75: gun({ name: 'CZ75-Auto', price: 500, magSize: 12, reserveMax: 12, rpm: 1000, damage: 33, auto: true, reload: 2.4, penetration: 0.55 }),
   // SMGs
-  mac10: gun({ name: 'MAC-10', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1050, magSize: 30, reserveMax: 100, rpm: 800, damage: 29, spread: 0.009, moveSpread: 0.035, recoil: 0.012, reload: 1.9, penetration: 0.6 }),
-  mp9: gun({ name: 'MP9', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1250, magSize: 30, reserveMax: 120, rpm: 850, damage: 26, spread: 0.008, moveSpread: 0.03, recoil: 0.011, reload: 2, penetration: 0.6 }),
-  mp7: gun({ name: 'MP7', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1500, magSize: 30, reserveMax: 120, rpm: 750, damage: 29, spread: 0.008, moveSpread: 0.03, recoil: 0.011, reload: 2, penetration: 0.6 }),
-  mp5: gun({ name: 'MP5-SD', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1500, magSize: 30, reserveMax: 120, rpm: 750, damage: 27, spread: 0.0075, moveSpread: 0.028, recoil: 0.01, reload: 2.2, penetration: 0.6 }),
-  ump45: gun({ name: 'UMP-45', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1200, magSize: 25, reserveMax: 100, rpm: 650, damage: 35, spread: 0.0085, moveSpread: 0.032, recoil: 0.013, reload: 2.1, penetration: 0.65 }),
-  p90: gun({ name: 'P90', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 2350, magSize: 50, reserveMax: 100, rpm: 850, damage: 26, spread: 0.011, moveSpread: 0.035, recoil: 0.012, reload: 2.4, penetration: 0.65 }),
-  bizon: gun({ name: 'PP-Bizon', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1400, magSize: 64, reserveMax: 120, rpm: 750, damage: 27, spread: 0.012, moveSpread: 0.04, recoil: 0.011, reload: 2.2, penetration: 0.6 }),
+  mac10: gun({ name: 'MAC-10', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1050, magSize: 30, reserveMax: 100, rpm: 800, damage: 29, reload: 1.9, penetration: 0.6 }),
+  mp9: gun({ name: 'MP9', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1250, magSize: 30, reserveMax: 120, rpm: 850, damage: 26, reload: 2, penetration: 0.6 }),
+  mp7: gun({ name: 'MP7', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1500, magSize: 30, reserveMax: 120, rpm: 750, damage: 29, reload: 2, penetration: 0.6 }),
+  mp5: gun({ name: 'MP5-SD', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1500, magSize: 30, reserveMax: 120, rpm: 750, damage: 27, reload: 2.2, penetration: 0.6 }),
+  ump45: gun({ name: 'UMP-45', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1200, magSize: 25, reserveMax: 100, rpm: 650, damage: 35, reload: 2.1, penetration: 0.65 }),
+  p90: gun({ name: 'P90', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 2350, magSize: 50, reserveMax: 100, rpm: 850, damage: 26, reload: 2.4, penetration: 0.65 }),
+  bizon: gun({ name: 'PP-Bizon', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1400, magSize: 64, reserveMax: 120, rpm: 750, damage: 27, reload: 2.2, penetration: 0.6 }),
   // Rifles
-  galil: gun({ name: 'Galil AR', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 1800, magSize: 35, reserveMax: 90, rpm: 666, damage: 30, spread: 0.0055, moveSpread: 0.04, recoil: 0.016, reload: 2.3, penetration: 0.85 }),
-  famas: gun({ name: 'FAMAS', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2050, magSize: 25, reserveMax: 90, rpm: 666, damage: 30, spread: 0.006, moveSpread: 0.04, recoil: 0.016, reload: 2.3, penetration: 0.85 }),
-  rifle: gun({ name: 'AK-47', displayName: 'AK-47 | SOLAR STRIKE', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2700, magSize: 30, reserveMax: 90, rpm: 600, damage: 33, legMult: 0.72, spread: 0.0032, moveSpread: 0.042, recoil: 0.019, reload: 2.35, penetration: 1.05 }),
-  m4a4: gun({ name: 'M4A4', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 3100, magSize: 30, reserveMax: 90, rpm: 666, damage: 33, spread: 0.0038, moveSpread: 0.04, recoil: 0.017, reload: 2.4, penetration: 1 }),
-  m4a1s: gun({ name: 'M4A1-S', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2900, magSize: 20, reserveMax: 80, rpm: 600, damage: 38, spread: 0.0033, moveSpread: 0.038, recoil: 0.016, reload: 2.5, penetration: 1 }),
-  sg553: gun({ name: 'SG 553', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3000, magSize: 30, reserveMax: 90, rpm: 545, damage: 30, spread: 0.0035, moveSpread: 0.04, recoil: 0.02, reload: 2.4, penetration: 1.05 }),
-  aug: gun({ name: 'AUG', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3300, magSize: 30, reserveMax: 90, rpm: 666, damage: 28, spread: 0.0037, moveSpread: 0.04, recoil: 0.019, reload: 2.4, penetration: 1.05 }),
+  galil: gun({ name: 'Galil AR', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 1800, magSize: 35, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
+  famas: gun({ name: 'FAMAS', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2050, magSize: 25, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
+  rifle: gun({ name: 'AK-47', displayName: 'AK-47 | SOLAR STRIKE', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2700, magSize: 30, reserveMax: 90, rpm: 600, damage: 33, legMult: 0.72, reload: 2.35, penetration: 1.05 }),
+  m4a4: gun({ name: 'M4A4', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 3100, magSize: 30, reserveMax: 90, rpm: 666, damage: 33, reload: 2.4, penetration: 1 }),
+  m4a1s: gun({ name: 'M4A1-S', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2900, magSize: 20, reserveMax: 80, rpm: 600, damage: 38, reload: 2.5, penetration: 1 }),
+  sg553: gun({ name: 'SG 553', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3000, magSize: 30, reserveMax: 90, rpm: 545, damage: 30, reload: 2.4, penetration: 1.05 }),
+  aug: gun({ name: 'AUG', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3300, magSize: 30, reserveMax: 90, rpm: 666, damage: 28, reload: 2.4, penetration: 1.05 }),
   // Snipers
-  ssg08: gun({ name: 'SSG 08', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 1700, magSize: 10, reserveMax: 90, rpm: 48, damage: 88, spread: 0.002, moveSpread: 0.06, recoil: 0.025, reload: 2.6, penetration: 1.1 }),
-  awp: gun({ name: 'AWP', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 4750, magSize: 10, reserveMax: 30, rpm: 41, damage: 115, spread: 0.0015, moveSpread: 0.07, recoil: 0.03, reload: 3, penetration: 1.6 }),
-  g3sg1: gun({ name: 'G3SG1', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, spread: 0.003, moveSpread: 0.05, recoil: 0.022, reload: 3.2, penetration: 1.3 }),
-  scar20: gun({ name: 'SCAR-20', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, spread: 0.003, moveSpread: 0.05, recoil: 0.022, reload: 3.2, penetration: 1.3 }),
+  ssg08: gun({ name: 'SSG 08', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 1700, magSize: 10, reserveMax: 90, rpm: 48, damage: 88, reload: 2.6, penetration: 1.1 }),
+  awp: gun({ name: 'AWP', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 4750, magSize: 10, reserveMax: 30, rpm: 41, damage: 115, reload: 3, penetration: 1.6 }),
+  g3sg1: gun({ name: 'G3SG1', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, reload: 3.2, penetration: 1.3 }),
+  scar20: gun({ name: 'SCAR-20', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, reload: 3.2, penetration: 1.3 }),
   // Heavy
-  nova: gun({ name: 'Nova', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1050, magSize: 8, reserveMax: 32, rpm: 68, damage: 12, headMult: 2, pellets: 8, spread: 0.03, moveSpread: 0.06, recoil: 0.025, reload: 2.4, penetration: 0.3 }),
-  xm1014: gun({ name: 'XM1014', category: 'Heavy', slot: 'primary', model: 'shotgun', auto: true, price: 2000, magSize: 7, reserveMax: 32, rpm: 171, damage: 10, headMult: 2, pellets: 7, spread: 0.035, moveSpread: 0.07, recoil: 0.03, reload: 2.6, penetration: 0.3 }),
-  sawedoff: gun({ name: 'Sawed-Off', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1100, magSize: 7, reserveMax: 32, rpm: 68, damage: 16, headMult: 2, pellets: 8, spread: 0.045, moveSpread: 0.08, recoil: 0.03, reload: 2.4, penetration: 0.3 }),
-  mag7: gun({ name: 'MAG-7', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1300, magSize: 5, reserveMax: 32, rpm: 68, damage: 14, headMult: 2, pellets: 8, spread: 0.04, moveSpread: 0.07, recoil: 0.028, reload: 2.5, penetration: 0.3 }),
-  m249: gun({ name: 'M249', category: 'Heavy', slot: 'primary', model: 'lmg', auto: true, price: 5200, magSize: 100, reserveMax: 200, rpm: 750, damage: 32, spread: 0.006, moveSpread: 0.06, recoil: 0.02, reload: 4.2, penetration: 1.2 }),
-  negev: gun({ name: 'Negev', category: 'Heavy', slot: 'primary', model: 'lmg', auto: true, price: 1700, magSize: 150, reserveMax: 300, rpm: 800, damage: 35, spread: 0.008, moveSpread: 0.07, recoil: 0.022, reload: 5.2, penetration: 1.2 }),
+  nova: gun({ name: 'Nova', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1050, magSize: 8, reserveMax: 32, rpm: 68, damage: 12, headMult: 2, pellets: 8, reload: 2.4, penetration: 0.3 }),
+  xm1014: gun({ name: 'XM1014', category: 'Heavy', slot: 'primary', model: 'shotgun', auto: true, price: 2000, magSize: 7, reserveMax: 32, rpm: 171, damage: 10, headMult: 2, pellets: 7, reload: 2.6, penetration: 0.3 }),
+  sawedoff: gun({ name: 'Sawed-Off', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1100, magSize: 7, reserveMax: 32, rpm: 68, damage: 16, headMult: 2, pellets: 8, reload: 2.4, penetration: 0.3 }),
+  mag7: gun({ name: 'MAG-7', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1300, magSize: 5, reserveMax: 32, rpm: 68, damage: 14, headMult: 2, pellets: 8, reload: 2.5, penetration: 0.3 }),
+  m249: gun({ name: 'M249', category: 'Heavy', slot: 'primary', model: 'lmg', auto: true, price: 5200, magSize: 100, reserveMax: 200, rpm: 750, damage: 32, reload: 4.2, penetration: 1.2 }),
+  negev: gun({ name: 'Negev', category: 'Heavy', slot: 'primary', model: 'lmg', auto: true, price: 1700, magSize: 150, reserveMax: 300, rpm: 800, damage: 35, reload: 5.2, penetration: 1.2 }),
   // Gear
-  zeus: gun({ name: 'Zeus x27', category: 'Gear', model: 'pistol', price: 200, magSize: 1, reserveMax: 0, rpm: 60, damage: 500, headMult: 1, spread: 0, moveSpread: 0, recoil: 0, reload: 2, range: 4.6, penetration: 0 }),
+  zeus: gun({ name: 'Zeus x27', category: 'Gear', model: 'pistol', price: 200, magSize: 1, reserveMax: 0, rpm: 60, damage: 500, headMult: 1, reload: 2, range: 4.6, penetration: 0 }),
   // Always carried; never bought, dropped or listed in the buy menu.
-  knife: gun({ name: 'Knife', category: 'Melee', slot: 'knife', model: 'knife', price: 0, magSize: 0, reserveMax: 0, rpm: 120, damage: 40, headMult: 1, legMult: 1, spread: 0, moveSpread: 0, recoil: 0, reload: 0, range: 2.1, melee: true, penetration: 0 }),
+  knife: gun({ name: 'Knife', category: 'Melee', slot: 'knife', model: 'knife', price: 0, magSize: 0, reserveMax: 0, rpm: 120, damage: 40, headMult: 1, legMult: 1, reload: 0, range: 2.1, melee: true, penetration: 0 }),
+};
+
+// CS:GO accuracy and recoil data for every weapon, taken from the CS:GO weapon scripts
+// (Spread, InaccuracyCrouch/Stand/Jump/Land/Fire/Move, RecoveryTimeStand/Crouch,
+// RecoilAngle/AngleVariance/Magnitude/MagnitudeVariance/Seed, MaxPlayerSpeed). Values
+// are in thousandths of a radian, metres are converted with 39.37 CS:GO units per metre.
+// Scoped weapons carry an `alt` block (their scoped accuracy and move speed).
+const CS_ACCURACY = {
+  pistol: { speed: 240, spread: 2.5, stand: 4.9, crouch: 3.68, jump: 94.48, jumpInit: 96.6, land: 0.191, fire: 71, move: 13.87, recStand: 0.349532, recCrouch: 0.291277, angle: 0, angleVar: 0, mag: 29, magVar: 0, seed: 5426 },
+  glock: { speed: 240, spread: 2, stand: 5.6, crouch: 4.2, jump: 87.87, jumpInit: 96.6, land: 0.185, fire: 56, move: 12, recStand: 0.331572, recCrouch: 0.27631, angle: 0, angleVar: 20, mag: 18, magVar: 0, seed: 4484 },
+  p2000: { speed: 240, spread: 2, stand: 4.9, crouch: 3.68, jump: 94.48, jumpInit: 96.6, land: 0.191, fire: 50, move: 13, recStand: 0.349532, recCrouch: 0.291277, angle: 0, angleVar: 0, mag: 26, magVar: 0, seed: 5426 },
+  fiveseven: { speed: 240, spread: 2, stand: 9.1, crouch: 6.83, jump: 89.7, jumpInit: 99.9, land: 0.19, fire: 32.45, move: 13.41, recStand: 0.332613, recCrouch: 0.273844, angle: 0, angleVar: 5, mag: 25, magVar: 4, seed: 33244 },
+  p250: { speed: 240, spread: 2, stand: 9.1, crouch: 6.83, jump: 92.96, jumpInit: 96.6, land: 0.19, fire: 52.45, move: 13.41, recStand: 0.345388, recCrouch: 0.287823, angle: 0, angleVar: 10, mag: 26, magVar: 3, seed: 9788 },
+  tec9: { speed: 240, spread: 2, stand: 9.43, crouch: 7.57, jump: 79.78, jumpInit: 71.2, land: 0.211, fire: 36.88, move: 3.81, recStand: 0.386834, recCrouch: 0.322362, angle: 0, angleVar: 60, mag: 23, magVar: 3, seed: 789 },
+  elite: { speed: 240, spread: 2, stand: 7, crouch: 5.25, jump: 158.42, jumpInit: 95.9, land: 0.255, fire: 11.16, move: 17.85, recStand: 0.524989, recCrouch: 0.437491, angle: 0, angleVar: 20, mag: 27, magVar: 4, seed: 24563 },
+  deagle: { speed: 230, spread: 2, stand: 4.2, crouch: 2.18, jump: 371.55, jumpInit: 548.8, land: 0.73, fire: 72.23, move: 48.1, recStand: 0.8112, recCrouch: 0.449927, angle: 0, angleVar: 60, mag: 48.2, magVar: 18, seed: 1454 },
+  revolver: { speed: 220, spread: 0.5, stand: 2, crouch: 1, jump: 53.2, jumpInit: 18.6, land: 0.1, fire: 50, move: 6.5, recStand: 0.811, recCrouch: 0.45, angle: 0, angleVar: 40, mag: 20, magVar: 0, seed: 12345 },
+  cz75: { speed: 240, spread: 3, stand: 10.43, crouch: 7.6, jump: 92.96, jumpInit: 96.6, land: 0.19, fire: 35, move: 13.41, recStand: 0.345388, recCrouch: 0.287823, angle: 0, angleVar: 120, mag: 31, magVar: 16, seed: 9788 },
+  mac10: { speed: 240, spread: 0.6, stand: 13.3, crouch: 9.98, jump: 33.3, jumpInit: 35, land: 0.069, fire: 4.76, move: 13.99, recStand: 0.399729, recCrouch: 0.285521, angle: 0, angleVar: 70, mag: 18, magVar: 1, seed: 34079 },
+  mp9: { speed: 240, spread: 0.6, stand: 9, crouch: 5.5, jump: 18.43, jumpInit: 37.3, land: 0.056, fire: 3.7, move: 29.04, recStand: 0.25789, recCrouch: 0.184207, angle: 0, angleVar: 70, mag: 19, magVar: 1, seed: 50729 },
+  mp7: { speed: 220, spread: 0.6, stand: 10, crouch: 5.92, jump: 59.6, jumpInit: 55.4, land: 0.115, fire: 2.18, move: 19.86, recStand: 0.437491, recCrouch: 0.312494, angle: 0, angleVar: 70, mag: 16, magVar: 1, seed: 61649 },
+  mp5: { speed: 235, spread: 0.6, stand: 10, crouch: 8.5, jump: 59.6, jumpInit: 55.4, land: 0.1, fire: 2.2, move: 30, recStand: 0.438, recCrouch: 0.313, angle: 0, angleVar: 70, mag: 16, magVar: 1, seed: 61649 },
+  ump45: { speed: 230, spread: 1, stand: 13.43, crouch: 10.07, jump: 37.25, jumpInit: 47.2, land: 0.085, fire: 3.42, move: 28.76, recStand: 0.349993, recCrouch: 0.249995, angle: 0, angleVar: 40, mag: 23, magVar: 1, seed: 59299 },
+  p90: { speed: 230, spread: 1, stand: 13.65, crouch: 10.24, jump: 90.08, jumpInit: 104.6, land: 0.082, fire: 2.85, move: 31, recStand: 0.372098, recCrouch: 0.265784, angle: 0, angleVar: 70, mag: 16, magVar: 1, seed: 6213 },
+  bizon: { speed: 240, spread: 1, stand: 14, crouch: 10.5, jump: 33.47, jumpInit: 45.9, land: 0.08, fire: 2.88, move: 27.57, recStand: 0.331572, recCrouch: 0.236837, angle: 0, angleVar: 70, mag: 18, magVar: 1, seed: 36387 },
+  galil: { speed: 215, spread: 0.6, stand: 8.77, crouch: 6.58, jump: 180.1, jumpInit: 105.4, land: 0.256, fire: 8.78, move: 123.56, recStand: 0.538805, recCrouch: 0.384861, angle: 0, angleVar: 70, mag: 21, magVar: 1, seed: 51191 },
+  famas: { speed: 220, spread: 0.6, stand: 9.85, crouch: 7.39, jump: 37.8, jumpInit: 94.8, land: 0.205, fire: 6.7, move: 99.34, recStand: 0.470648, recCrouch: 0.336177, angle: 0, angleVar: 60, mag: 20, magVar: 1, seed: 39623 },
+  rifle: { speed: 215, spread: 0.6, stand: 6.41, crouch: 4.81, jump: 140.76, jumpInit: 100.9, land: 0.242, fire: 7.8, move: 175.06, recStand: 0.46, recCrouch: 0.381571, angle: 0, angleVar: 70, mag: 30, magVar: 0, seed: 223 },
+  m4a4: { speed: 225, spread: 0.6, stand: 4.9, crouch: 3.68, jump: 97.27, jumpInit: 94.4, land: 0.192, fire: 7, move: 137.88, recStand: 0.423676, recCrouch: 0.302625, angle: 0, angleVar: 70, mag: 23, magVar: 0, seed: 38965 },
+  m4a1s: { speed: 225, spread: 0.6, stand: 4.9, crouch: 3.68, jump: 99.7, jumpInit: 96.8, land: 0.197, fire: 12, move: 92.88, recStand: 0.423676, recCrouch: 0.302625, angle: 0, angleVar: 65, mag: 25, magVar: 3, seed: 38965 },
+  sg553: { speed: 210, spread: 0.5, stand: 3.78, crouch: 2.84, jump: 109, jumpInit: 78.8, land: 0.188, fire: 6.68, move: 136.01, recStand: 0.452886, recCrouch: 0.379204, angle: 0, angleVar: 60, mag: 28, magVar: 2, seed: 43500, alt: { spread: 0.3, stand: 2.18, crouch: 1.04, jump: 109, jumpInit: 78.8, land: 0.188, fire: 6.68, move: 136.01, speed: 150 } },
+  aug: { speed: 220, spread: 0.5, stand: 3.85, crouch: 2.88, jump: 105.99, jumpInit: 101.6, land: 0.208, fire: 6.16, move: 135.45, recStand: 0.429727, recCrouch: 0.30552, angle: 0, angleVar: 60, mag: 26, magVar: 0, seed: 24204, alt: { spread: 0.3, stand: 2.12, crouch: 1.01, jump: 105.99, jumpInit: 101.6, land: 0.208, fire: 6.16, move: 105.45, speed: 150 } },
+  ssg08: { speed: 230, spread: 0.28, stand: 31.7, crouch: 23.78, jump: 5.72, jumpInit: 208.7, land: 0.215, fire: 22.92, move: 123.45, recStand: 0.142096, recCrouch: 0.055783, angle: 0, angleVar: 20, mag: 33, magVar: 15, seed: 1278, alt: { spread: 0.23, stand: 3, crouch: 2.8, jump: 5.72, jumpInit: 208.7, land: 0.215, fire: 22.92, move: 123.45, speed: 230 } },
+  awp: { speed: 200, spread: 0.2, stand: 80.8, crouch: 60.6, jump: 133.83, jumpInit: 172.9, land: 0.307, fire: 53.85, move: 176.48, recStand: 0.34539, recCrouch: 0.24671, angle: 0, angleVar: 20, mag: 78, magVar: 15, seed: 4100, alt: { spread: 0.2, stand: 2, crouch: 1.5, jump: 133.83, jumpInit: 172.9, land: 0.1, fire: 53.85, move: 176.48, speed: 150 } },
+  g3sg1: { speed: 215, spread: 0.3, stand: 25.8, crouch: 19.35, jump: 153.77, jumpInit: 107.7, land: 0.262, fire: 18.61, move: 150.48, recStand: 0.544331, recCrouch: 0.388808, angle: 0, angleVar: 30, mag: 30, magVar: 4, seed: 29908, alt: { spread: 0.3, stand: 2, crouch: 1.5, jump: 153.77, jumpInit: 107.7, land: 0.262, fire: 18.61, move: 150.48, speed: 150 } },
+  scar20: { speed: 215, spread: 0.3, stand: 25.8, crouch: 19.35, jump: 153.77, jumpInit: 107.7, land: 0.262, fire: 18.61, move: 150.48, recStand: 0.544331, recCrouch: 0.388808, angle: 0, angleVar: 30, mag: 31, magVar: 4, seed: 19364, alt: { spread: 0.3, stand: 2, crouch: 1.5, jump: 153.77, jumpInit: 107.7, land: 0.262, fire: 18.61, move: 150.48, speed: 150 } },
+  nova: { speed: 220, spread: 40, stand: 7, crouch: 5.25, jump: 126.31, jumpInit: 109.7, land: 0.236, fire: 9.72, move: 36.75, recStand: 0.460517, recCrouch: 0.328941, angle: 0, angleVar: 20, mag: 143, magVar: 22, seed: 7763 },
+  xm1014: { speed: 215, spread: 38, stand: 7, crouch: 5.25, jump: 130.83, jumpInit: 100.4, land: 0.232, fire: 8.83, move: 36.03, recStand: 0.506569, recCrouch: 0.361835, angle: 0, angleVar: 20, mag: 80, magVar: 20, seed: 24862 },
+  sawedoff: { speed: 210, spread: 62, stand: 7, crouch: 5.25, jump: 57.7, jumpInit: 50.1, land: 0.108, fire: 9.72, move: 16.8, recStand: 0.460517, recCrouch: 0.328941, angle: 0, angleVar: 20, mag: 143, magVar: 22, seed: 1089 },
+  mag7: { speed: 225, spread: 40, stand: 7, crouch: 5.25, jump: 50.09, jumpInit: 52.6, land: 0.103, fire: 11.19, move: 15.99, recStand: 0.399729, recCrouch: 0.285521, angle: 0, angleVar: 20, mag: 165, magVar: 25, seed: 12518 },
+  m249: { speed: 195, spread: 2, stand: 7.7, crouch: 5.34, jump: 279.47, jumpInit: 118.3, land: 0.398, fire: 3.56, move: 156.25, recStand: 0.828931, recCrouch: 0.592093, angle: 0, angleVar: 50, mag: 25, magVar: 2, seed: 50310 },
+  negev: { speed: 195, spread: 2, stand: 10.17, crouch: 7.63, jump: 292.23, jumpInit: 116.3, land: 0.409, fire: 3.37, move: 159.14, recStand: 0.874982, recCrouch: 0.624987, angle: 0, angleVar: 50, mag: 22, magVar: 2, seed: 57966 },
+  zeus: { speed: 220, spread: 0, stand: 0, crouch: 0, jump: 0, jumpInit: 0, land: 0, fire: 0, move: 0, recStand: 0.3, recCrouch: 0.25, angle: 0, angleVar: 0, mag: 0, magVar: 0, seed: 1 },
+  knife: { speed: 250, spread: 0, stand: 0, crouch: 0, jump: 0, jumpInit: 0, land: 0, fire: 0, move: 0, recStand: 0.3, recCrouch: 0.25, angle: 0, angleVar: 0, mag: 0, magVar: 0, seed: 1 },
 };
 const GRENADES = {
   he: { name: 'HE Grenade', short: 'HE', price: 300, category: 'Grenades', sub: 'Grenade · area damage' },
@@ -175,7 +219,6 @@ const DROP_PICKUP_RADIUS = 1.75;
 const MAX_DROPPED_WEAPONS = 12;
 const AUTO_PICKUP_RADIUS = 0.9;
 const AUTO_PICKUP_ARM_RADIUS = 1.4;
-const KNIFE_SPEED_MULT = 1.1628; // 250 u/s knife run speed / 215 u/s rifle speed
 
 // ---------------------------------------------------------------- DOM
 const canvas = $('#game');
@@ -692,7 +735,10 @@ const player = {
   pitch: 0,
   recoilPitch: 0,
   recoilYaw: 0,
-  recoilStep: 0,
+  recoilVelPitch: 0,
+  recoilVelYaw: 0,
+  recoilIndex: 0,
+  accPenalty: 0,
   lastShotAt: -99,
   eye: PLAYER.eye,
   crouching: false,
@@ -747,8 +793,20 @@ const botTeam = {
 };
 
 // ---------------------------------------------------------------- helpers
+// Camera view: the aim punch is shown at view_recoil_tracking 0.45 of the bullet offset.
 function aimAngles() {
-  return { yaw: player.yaw + player.recoilYaw, pitch: clamp(player.pitch + player.recoilPitch, -1.48, 1.48) };
+  return {
+    yaw: player.yaw + player.recoilYaw * CS_VIEW_RECOIL_SCALE,
+    pitch: clamp(player.pitch + player.recoilPitch * CS_VIEW_RECOIL_SCALE, -1.48, 1.48)
+  };
+}
+
+// Bullet direction: the view angles plus the aim punch × weapon_recoil_scale (2).
+function bulletAngles() {
+  return {
+    yaw: player.yaw + player.recoilYaw * CS_RECOIL_SCALE,
+    pitch: clamp(player.pitch + player.recoilPitch * CS_RECOIL_SCALE, -1.48, 1.48)
+  };
 }
 
 function forwardFrom(yaw, pitch) {
@@ -760,40 +818,135 @@ function rightFrom(yaw) {
   return new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
 }
 
-function currentSpread() {
-  const w = WEAPONS[player.weapon];
-  const horiz = Math.hypot(player.vel.x, player.vel.z);
-  let spread = w.spread + (horiz / PLAYER.speed) * w.moveSpread;
-  if (!player.onGround) spread += 0.05;
-  if (player.crouching) spread *= 0.72;
-  if (state.scoped) spread *= 0.28;
-  if (state.time - (player.lastShotAt ?? -99) > 0.22) spread *= 0.72;
-  spread += Math.abs(player.recoilPitch) * 0.16 + Math.abs(player.recoilYaw) * 0.12;
-  return spread;
+// CS:GO recoil cvars (public values): weapon_recoil_scale 2, weapon_recoil_decay2_exp 8,
+// weapon_recoil_decay2_lin 18, weapon_recoil_vel_decay 4.5. Inaccuracy values are in
+// thousandths of a radian. Recoil tables are built from each weapon's real CS:GO recoil
+// seed, angle, angle variance, magnitude and magnitude variance.
+const CS_INACCURACY_UNIT = 0.001;
+const CS_RECOIL_SCALE = 2; // weapon_recoil_scale: the aim punch moves the shot by twice the punch
+const CS_VIEW_RECOIL_SCALE = CS_RECOIL_SCALE * 0.45; // view_recoil_tracking 0.45: camera shows 45 % of the bullet offset
+const CS_RECOIL_DECAY_EXP = 8;
+const CS_RECOIL_DECAY_LIN = 18;
+const CS_RECOIL_VEL_DECAY = 4.5;
+const CS_RECOIL_TABLE = 64;
+const CS_RECOIL_INDEX_DECAY = Math.LN10 * 2; // weapon_recoil_decay_coefficient 2.0
+const CS_RECOIL_INDEX_DELAY = 1.1; // index decay starts after cycle time × 1.1
+const CS_MOVE_INACCURACY_START = 0.34; // CS_PLAYER_SPEED_DUCK_MODIFIER
+const CS_MOVE_INACCURACY_FULL = 0.95;
+const CS_MOVE_CURVE_EXP = 0.25; // MOVEMENT_CURVE01_EXPONENT
+const CS_AIR_RECOVERY_MULT = 4; // recovery time is 4× slower in the air
+const CS_JUMP_IMPULSE_UNITS = 302; // sv_jump_impulse (7.67 m/s)
+const CS_UNITS_PER_METRE = 1 / 0.0254;
+const CS_DEG = Math.PI / 180;
+const CS_PLAYER_SPEED_UNITS = 215; // PLAYER.speed (5.461 m/s) in CS:GO units/s
+const CS_CROUCH_SPEED_UNITS = 85;
+const CS_WALK_SPEED_UNITS = 130;
+
+function accuracyFor(name) {
+  return CS_ACCURACY[name] || CS_ACCURACY.rifle;
 }
 
-function spreadDirection(dir, spread) {
-  if (spread <= 0) return dir.clone();
+// Precompute the scoped accuracy block (base values overridden by `alt`, as in CS:GO).
+for (const acc of Object.values(CS_ACCURACY)) {
+  if (acc.alt) acc.scoped = Object.assign({}, acc, acc.alt);
+}
+
+// The weapon's active accuracy block: scoped weapons use their scoped values while scoped.
+function activeAccuracy(name = player.weapon) {
+  const acc = accuracyFor(name);
+  return state.scoped && acc.scoped ? acc.scoped : acc;
+}
+
+// CS:GO inaccuracy in thousandths of a radian. On the ground: stance base + the movement
+// ramp (34 % to 95 % of the weapon's max speed, fourth-root curve) + fire/landing penalty.
+// In the air: standing base + at least the jump (apex) penalty + a vertical-speed term that
+// is zero near the apex and reaches jumpInit at full jump speed (up to 2× when falling fast).
+function currentInaccuracyUnits() {
+  const acc = activeAccuracy();
+  const penalty = player.accPenalty || 0;
+  if (!player.onGround) {
+    const jumpInit = acc.jumpInit || 0;
+    const vz = Math.abs(player.vel.y) * CS_UNITS_PER_METRE;
+    const t = jumpInit > 0 && vz > 0 ? clamp((Math.sqrt(vz / CS_JUMP_IMPULSE_UNITS) - 0.25) / 0.75, 0, 2) : 0;
+    return acc.stand + Math.max(penalty, acc.jump) + jumpInit * t;
+  }
+  let value = player.crouching ? acc.crouch : acc.stand;
+  const uSpeed = Math.hypot(player.vel.x, player.vel.z) * CS_UNITS_PER_METRE;
+  const lo = acc.speed * CS_MOVE_INACCURACY_START;
+  const hi = acc.speed * CS_MOVE_INACCURACY_FULL;
+  const f = uSpeed <= lo ? 0 : uSpeed >= hi ? 1 : (uSpeed - lo) / (hi - lo);
+  if (f > 0) value += acc.move * Math.pow(f, CS_MOVE_CURVE_EXP);
+  return value + penalty;
+}
+
+// Radians for the current shot: the inaccuracy disc radius and the per-pellet spread radius.
+function currentSpread() {
+  const acc = activeAccuracy();
+  return { inaccuracy: currentInaccuracyUnits() * CS_INACCURACY_UNIT, spread: acc.spread * CS_INACCURACY_UNIT };
+}
+
+// One draw inside an inaccuracy disc: a random point (right, up in radians) of that radius.
+function inaccuracyOffset(radius) {
+  if (!(radius > 0)) return { x: 0, y: 0 };
+  const r = Math.sqrt(Math.random()) * radius;
+  const a = Math.random() * Math.PI * 2;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+}
+
+// Final bullet direction: the shot's inaccuracy offset plus a fresh spread disc for each pellet.
+function shotDirection(dir, inacc, spread) {
+  let ox = inacc.x;
+  let oy = inacc.y;
+  if (spread > 0) {
+    const r = Math.sqrt(Math.random()) * spread;
+    const a = Math.random() * Math.PI * 2;
+    ox += Math.cos(a) * r;
+    oy += Math.sin(a) * r;
+  }
+  if (ox === 0 && oy === 0) return dir.clone();
   const right = new THREE.Vector3().crossVectors(dir, camera.up).normalize();
   if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
   const up = new THREE.Vector3().crossVectors(right, dir).normalize();
-  const angle = Math.random() * Math.PI * 2;
-  const radius = Math.sqrt(Math.random()) * spread;
-  return dir.clone()
-    .addScaledVector(right, Math.cos(angle) * radius)
-    .addScaledVector(up, Math.sin(angle) * radius)
-    .normalize();
+  return dir.clone().addScaledVector(right, ox).addScaledVector(up, oy).normalize();
 }
 
-function recoilPattern(w, step) {
-  const auto = !!w.auto;
-  const climb = auto ? Math.min(1.15, 0.8 + step * 0.06) : 1;
-  const pitch = w.recoil * climb;
-  const sway = auto
-    ? Math.sin(step * 1.7 + 0.35) * 0.55 + Math.sin(step * 0.55) * 0.22
-    : rand(-0.22, 0.22);
-  const yaw = w.recoil * sway * (step < 2 ? 0.45 : 1);
-  return { pitch, yaw };
+// Seeded PRNG so every weapon's spray pattern is fixed, like CS:GO's pre-set tables.
+function csRandom(seed) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const recoilTables = new Map();
+function recoilTableFor(name) {
+  if (recoilTables.has(name)) return recoilTables.get(name);
+  const acc = accuracyFor(name);
+  const rnd = csRandom(acc.seed);
+  const table = [];
+  let angle = acc.angle;
+  for (let i = 0; i < CS_RECOIL_TABLE; i++) {
+    // Early shots climb almost straight; the walk opens up over the first five shots.
+    const freedom = Math.min(1, i / 5);
+    angle += (rnd() * 2 - 1) * acc.angleVar * 0.35 * freedom;
+    const lo = acc.angle - acc.angleVar;
+    const hi = acc.angle + acc.angleVar;
+    if (angle < lo) angle = lo + (lo - angle) * 0.5;
+    if (angle > hi) angle = hi - (angle - hi) * 0.5;
+    const mag = Math.max(0, acc.mag + (rnd() * 2 - 1) * acc.magVar);
+    table.push({ angle: angle * CS_DEG, mag });
+  }
+  recoilTables.set(name, table);
+  return table;
+}
+
+function recoilPattern(name, step) {
+  const table = recoilTableFor(name);
+  const i = ((step % CS_RECOIL_TABLE) + CS_RECOIL_TABLE) % CS_RECOIL_TABLE;
+  return table[i];
 }
 
 function toast(message, ms = 2200) {
@@ -1652,7 +1805,9 @@ function switchWeapon(slot) {
   if (player.reloading > 0) player.reloading = 0;
   setScoped(false);
   player.weapon = name;
-  player.recoilStep = 0;
+  player.recoilIndex = 0;
+  player.recoilVelPitch = 0;
+  player.recoilVelYaw = 0;
   player.lastShotAt = -99;
   player.switching = 0.42;
   player.fireCooldown = Math.max(player.fireCooldown, 0.2);
@@ -1772,7 +1927,9 @@ function autoPickupDroppedWeapon() {
 function setHeldWeapon(name) {
   exitGrenadeMode();
   player.weapon = name;
-  player.recoilStep = 0;
+  player.recoilIndex = 0;
+  player.recoilVelPitch = 0;
+  player.recoilVelYaw = 0;
   player.lastShotAt = -99;
   player.reloading = 0;
   state.inspect = 0;
@@ -1947,15 +2104,24 @@ function tryFire() {
   muzzleLight.intensity = 5;
   if (w.model === 'sniper' || w.model === 'shotgun') state.shake = Math.max(state.shake, 0.16);
 
-  const angles = aimAngles();
+  const angles = bulletAngles();
   const baseDir = forwardFrom(angles.yaw, angles.pitch);
-  const spread = currentSpread();
-  if (state.time - (player.lastShotAt ?? -99) > 0.28) player.recoilStep = 0;
+  const accNow = activeAccuracy(name);
+  const cone = currentSpread();
+  const inacc = inaccuracyOffset(cone.inaccuracy);
   player.lastShotAt = state.time;
-  const pattern = recoilPattern(w, player.recoilStep++);
-  player.recoilPitch += pattern.pitch;
-  player.recoilYaw += pattern.yaw;
+  // CS:GO recoil index: the pattern entry is the integer part; the index then grows by one
+  // and decays as a float after the shot cycle (see updatePlayer), so taps return to the
+  // start of the pattern while a held spray walks up the weapon's fixed pattern.
+  const pattern = recoilPattern(name, Math.floor(player.recoilIndex + 1e-4));
+  player.recoilIndex += 1;
+  // CS:GO aim punch: the shot adds velocity from the pattern (unit kick; bullets use ×2,
+  // the camera shows 0.45 of the bullet offset).
+  player.recoilVelPitch = (player.recoilVelPitch || 0) + Math.cos(pattern.angle) * pattern.mag * CS_DEG;
+  player.recoilVelYaw = (player.recoilVelYaw || 0) - Math.sin(pattern.angle) * pattern.mag * CS_DEG;
   player.viewKick = 1;
+  // Fire penalty grows with every shot and fades over recovery time (faster crouched).
+  player.accPenalty = (player.accPenalty || 0) + accNow.fire;
 
   const origin = camera.position.clone();
   const maxDist = w.range || WEAPON_DEFAULTS.range;
@@ -1969,7 +2135,7 @@ function tryFire() {
   let anyTargetHit = false;
 
   for (let pellet = 0; pellet < pellets; pellet++) {
-    const dir = spreadDirection(baseDir, spread);
+    const dir = shotDirection(baseDir, inacc, cone.spread);
     // Wall penetration: trace the bullet through wall cells and props. The
     // bullet stops when its penetration budget is used up, so bots behind a
     // thin wall can be hit through it with reduced damage.
@@ -2088,8 +2254,13 @@ function updatePlayer(dt) {
 
   player.crouching = !!keys.ControlLeft;
   const tagScale = state.tagSlow > 0 ? 0.55 : 1;
-  const knifeScale = player.weapon === 'knife' ? KNIFE_SPEED_MULT : 1;
-  const targetSpeed = (player.crouching ? PLAYER.crouchSpeed : keys.ShiftLeft ? PLAYER.walkSpeed : PLAYER.speed) * tagScale * knifeScale;
+  // Real CS:GO weapon move speeds (MaxPlayerSpeed, and the scoped speed for scoped guns).
+  const accState = activeAccuracy(player.weapon);
+  const maxSpeed = PLAYER.speed * ((accState.speed || CS_PLAYER_SPEED_UNITS) / CS_PLAYER_SPEED_UNITS);
+  const baseSpeed = player.crouching
+    ? maxSpeed * (CS_CROUCH_SPEED_UNITS / CS_PLAYER_SPEED_UNITS)
+    : keys.ShiftLeft ? maxSpeed * (CS_WALK_SPEED_UNITS / CS_PLAYER_SPEED_UNITS) : maxSpeed;
+  const targetSpeed = baseSpeed * tagScale;
   state.tagSlow = Math.max(0, state.tagSlow - dt);
   const accel = player.onGround ? PLAYER.accel : PLAYER.airAccel;
   const targetX = wish.x * targetSpeed;
@@ -2118,12 +2289,19 @@ function updatePlayer(dt) {
   let feet = player.pos.y + player.vel.y * dt;
   const ground = world.groundAt(player.pos.x, player.pos.z, Math.max(player.pos.y, feet) + 0.2);
   if (feet <= ground + 0.001) {
-    if (!player.onGround && player.vel.y < -4) audio.land();
+    if (!player.onGround) {
+      const fell = (player.airTime || 0) > 0.05;
+      player.airTime = 0;
+      if (player.vel.y < -4) audio.land();
+      // CS:GO landing inaccuracy joins the fire/air penalty and fades over recovery time.
+      if (fell) player.accPenalty = (player.accPenalty || 0) + activeAccuracy(player.weapon).land;
+    }
     feet = ground;
     player.vel.y = 0;
     player.onGround = true;
   } else {
     player.onGround = false;
+    player.airTime = (player.airTime || 0) + dt;
   }
   player.pos.y = feet;
 
@@ -2152,9 +2330,33 @@ function updatePlayer(dt) {
   if (player.switching > 0) player.switching = Math.max(0, player.switching - dt);
   if (player.fireCooldown > 0) player.fireCooldown = Math.max(0, player.fireCooldown - dt);
 
-  const recoilDecay = Math.exp(-dt * 6.5);
-  player.recoilPitch *= recoilDecay;
-  player.recoilYaw *= recoilDecay;
+  // CS:GO aim punch: the kick velocity integrates, then decays at weapon_recoil_vel_decay
+  // (4.5/s); the punch decays exponentially (weapon_recoil_decay2_exp 8/s) and linearly
+  // (weapon_recoil_decay2_lin 18 deg/s).
+  player.recoilPitch += player.recoilVelPitch * dt;
+  player.recoilYaw += player.recoilVelYaw * dt;
+  const velDecay = Math.exp(-CS_RECOIL_VEL_DECAY * dt);
+  player.recoilVelPitch *= velDecay;
+  player.recoilVelYaw *= velDecay;
+  const punchLen = Math.hypot(player.recoilPitch, player.recoilYaw);
+  if (punchLen > 0) {
+    const nextLen = Math.max(0, punchLen * Math.exp(-CS_RECOIL_DECAY_EXP * dt) - (CS_RECOIL_DECAY_LIN * CS_DEG) * dt);
+    const punchScale = nextLen / punchLen;
+    player.recoilPitch *= punchScale;
+    player.recoilYaw *= punchScale;
+  }
+  // CS:GO accuracy penalty: in the air the weapon's jump (apex) penalty is the floor and it
+  // lingers after landing; recovery is 4× slower in the air and faster crouched on the ground.
+  if (!player.onGround && accState.jump > (player.accPenalty || 0)) player.accPenalty = accState.jump;
+  const recovery = Math.max(0.01, !player.onGround ? accState.recCrouch * CS_AIR_RECOVERY_MULT : player.crouching ? accState.recCrouch : accState.recStand);
+  player.accPenalty = (player.accPenalty || 0) * Math.exp(-dt * Math.LN10 / recovery);
+  if (player.accPenalty < 1e-4) player.accPenalty = 0;
+  // CS:GO recoil index: decays toward 0 after cycle time × 1.1 at ln(10) × 2/s.
+  const cycle = 60 / ((WEAPONS[player.weapon] && WEAPONS[player.weapon].rpm) || 600);
+  if (player.recoilIndex > 0 && state.time > (player.lastShotAt ?? -99) + cycle * CS_RECOIL_INDEX_DELAY) {
+    player.recoilIndex *= Math.exp(-dt * CS_RECOIL_INDEX_DECAY);
+    if (player.recoilIndex < 0.01) player.recoilIndex = 0;
+  }
 
   if (WEAPONS[player.weapon]?.auto && firingHeld && !state.paused && !state.grenade) tryFire();
 
@@ -2225,7 +2427,8 @@ function updateCamera(dt) {
 }
 
 function updateCrosshair() {
-  const spread = currentSpread();
+  const cone = currentSpread();
+  const spread = cone.inaccuracy + cone.spread;
   const px = clamp(5 + spread * 780, 4, 30);
   ui.crosshair.style.setProperty('--spread', `${px.toFixed(1)}px`);
 }
@@ -2600,7 +2803,10 @@ function   startPractice() {
   player.pitch = 0;
   player.recoilPitch = 0;
   player.recoilYaw = 0;
-  player.recoilStep = 0;
+  player.recoilVelPitch = 0;
+  player.recoilVelYaw = 0;
+  player.recoilIndex = 0;
+  player.accPenalty = 0;
   player.lastShotAt = -99;
   player.eye = PLAYER.eye;
   player.onGround = true;
@@ -4909,7 +5115,10 @@ function startBuyPhase() {
   player.pitch = 0;
   player.recoilPitch = 0;
   player.recoilYaw = 0;
-  player.recoilStep = 0;
+  player.recoilVelPitch = 0;
+  player.recoilVelYaw = 0;
+  player.recoilIndex = 0;
+  player.accPenalty = 0;
   player.lastShotAt = -99;
   player.eye = PLAYER.eye;
   player.onGround = true;
@@ -4973,7 +5182,9 @@ function deploy() {
 function equipWeapon(id) {
   exitGrenadeMode();
   player.weapon = id;
-  player.recoilStep = 0;
+  player.recoilIndex = 0;
+  player.recoilVelPitch = 0;
+  player.recoilVelYaw = 0;
   player.lastShotAt = -99;
   player.reloading = 0;
   player.switching = 0.1;
@@ -6159,8 +6370,59 @@ function installDebugApi() {
       player.fireCooldown = 0;
       player.recoilPitch = 0;
       player.recoilYaw = 0;
+      player.recoilVelPitch = 0;
+      player.recoilVelYaw = 0;
+      player.recoilIndex = 0;
+      player.accPenalty = 0;
+      player.lastShotAt = -99;
       tryFire();
       return true;
+    },
+    shootRaw() {
+      player.fireCooldown = 0;
+      tryFire();
+      return true;
+    },
+    resetRecoil() {
+      player.recoilPitch = 0;
+      player.recoilYaw = 0;
+      player.recoilVelPitch = 0;
+      player.recoilVelYaw = 0;
+      player.recoilIndex = 0;
+      player.accPenalty = 0;
+      player.lastShotAt = -99;
+      return true;
+    },
+    accuracy() {
+      const acc = activeAccuracy();
+      const cone = currentSpread();
+      const next = recoilPattern(player.weapon, Math.floor(player.recoilIndex + 1e-4));
+      return {
+        weapon: player.weapon, scoped: state.scoped, onGround: player.onGround, crouching: player.crouching,
+        inaccuracy: +currentInaccuracyUnits().toFixed(3),
+        inaccuracyRad: +cone.inaccuracy.toFixed(5), spreadRad: +cone.spread.toFixed(5),
+        punchPitchDeg: +(player.recoilPitch / CS_DEG).toFixed(2), punchYawDeg: +(player.recoilYaw / CS_DEG).toFixed(2),
+        bulletPitchOffsetDeg: +(player.recoilPitch * CS_RECOIL_SCALE / CS_DEG).toFixed(2),
+        bulletYawOffsetDeg: +(player.recoilYaw * CS_RECOIL_SCALE / CS_DEG).toFixed(2),
+        viewPitchOffsetDeg: +(player.recoilPitch * CS_VIEW_RECOIL_SCALE / CS_DEG).toFixed(2),
+        viewYawOffsetDeg: +(player.recoilYaw * CS_VIEW_RECOIL_SCALE / CS_DEG).toFixed(2),
+        punchVelPitchDeg: +((player.recoilVelPitch || 0) / CS_DEG).toFixed(2), punchVelYawDeg: +((player.recoilVelYaw || 0) / CS_DEG).toFixed(2),
+        recoilIndex: +player.recoilIndex.toFixed(3), penalty: +(player.accPenalty || 0).toFixed(3),
+        speedUnits: +(Math.hypot(player.vel.x, player.vel.z) * CS_UNITS_PER_METRE).toFixed(1), maxSpeedUnits: acc.speed,
+        verticalUnits: +(Math.abs(player.vel.y) * CS_UNITS_PER_METRE).toFixed(1),
+        recovery: acc.recStand, recoveryCrouch: acc.recCrouch,
+        nextPattern: { angleDeg: +(next.angle / CS_DEG).toFixed(2), magnitude: +next.mag.toFixed(2) }
+      };
+    },
+    setScope(value) {
+      setScoped(!!value);
+      return state.scoped;
+    },
+    impacts() {
+      return impacts
+        .filter((imp) => imp.mesh.visible)
+        .map((imp) => ({ x: +imp.mesh.position.x.toFixed(4), y: +imp.mesh.position.y.toFixed(4), z: +imp.mesh.position.z.toFixed(4), life: +imp.life.toFixed(3) }))
+        .sort((a, b) => b.life - a.life);
     },
     shootAt(index) {
       if (!window.__csgo.aimAtBot(index)) return false;
