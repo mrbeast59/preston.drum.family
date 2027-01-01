@@ -1814,7 +1814,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   border: 0;
 }
 .ent-hub .ent-menu-btn,
-.ent-hub .ent-search-open {
+.ent-hub .ent-search-open,
+.ent-hub .ent-settings-open {
   flex: none;
   display: grid;
   place-items: center;
@@ -1827,9 +1828,10 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   color: #f1f1f1;
   cursor: pointer;
 }
-.ent-hub .ent-menu-btn:hover, .ent-hub .ent-search-open:hover { background: rgba(255, 255, 255, .1); }
-.ent-hub .ent-menu-btn svg, .ent-hub .ent-search-open svg { display: block; width: 24px; height: 24px; fill: currentColor; }
+.ent-hub .ent-menu-btn:hover, .ent-hub .ent-search-open:hover, .ent-hub .ent-settings-open:hover { background: rgba(255, 255, 255, .1); }
+.ent-hub .ent-menu-btn svg, .ent-hub .ent-search-open svg, .ent-hub .ent-settings-open svg { display: block; width: 24px; height: 24px; fill: currentColor; }
 .ent-hub .ent-search-open { display: none; }
+.ent-hub .ent-settings-open[aria-pressed="true"] { background: rgba(255, 255, 255, .14); }
 .ent-hub .ent-logo,
 .ent-hub a.ent-logo:link,
 .ent-hub a.ent-logo:visited,
@@ -2036,14 +2038,17 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 @media (min-width: 1200px) {
   .ent-hub.ent-view-home.ent-side-open .ent-main,
   .ent-hub.ent-view-search.ent-side-open .ent-main,
-  .ent-hub.ent-view-watchlater.ent-side-open .ent-main { margin-left: 240px; }
+  .ent-hub.ent-view-watchlater.ent-side-open .ent-main,
+  .ent-hub.ent-view-settings.ent-side-open .ent-main { margin-left: 240px; }
 }
 .ent-hub.ent-view-watch .ent-main > .ent-new-line,
 .ent-hub.ent-view-watch .ent-main > .ent-chips,
 .ent-hub.ent-view-search .ent-main > .ent-new-line,
 .ent-hub.ent-view-search .ent-main > .ent-chips,
 .ent-hub.ent-view-watchlater .ent-main > .ent-new-line,
-.ent-hub.ent-view-watchlater .ent-main > .ent-chips { display: none !important; }
+.ent-hub.ent-view-watchlater .ent-main > .ent-chips,
+.ent-hub.ent-view-settings .ent-main > .ent-new-line,
+.ent-hub.ent-view-settings .ent-main > .ent-chips { display: none !important; }
 .ent-hub.ent-view-watch .ent-continue,
 .ent-hub.ent-view-watch .ent-just,
 .ent-hub.ent-view-watch .ent-suggest,
@@ -2068,7 +2073,19 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 .ent-hub.ent-view-watchlater .ent-home,
 .ent-hub.ent-view-watchlater .ent-favorites,
 .ent-hub.ent-view-watchlater .ent-recent,
-.ent-hub.ent-view-watchlater .ent-note { display: none !important; }
+.ent-hub.ent-view-watchlater .ent-note,
+.ent-hub.ent-view-watchlater .ent-settings,
+.ent-hub.ent-view-watch .ent-settings,
+.ent-hub.ent-view-search .ent-settings,
+.ent-hub.ent-view-settings .ent-continue,
+.ent-hub.ent-view-settings .ent-just,
+.ent-hub.ent-view-settings .ent-suggest,
+.ent-hub.ent-view-settings .ent-results,
+.ent-hub.ent-view-settings .ent-watchlater,
+.ent-hub.ent-view-settings .ent-home,
+.ent-hub.ent-view-settings .ent-favorites,
+.ent-hub.ent-view-settings .ent-recent,
+.ent-hub.ent-view-settings .ent-note { display: none !important; }
 
 /* Filter chips */
 .ent-hub .ent-chips {
@@ -2218,6 +2235,45 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 .ent-hub .ent-result:hover .ent-thumb { box-shadow: none; }
 .ent-hub .ent-result:hover .ent-thumb img { transform: none; }
 .ent-hub .ent-result:hover .ent-title { color: #f1f1f1; }
+
+/* Settings view */
+.ent-hub .ent-settings { margin: 0; padding: 16px 24px 280px; max-width: 880px; border: 0; scroll-margin-top: 64px; }
+.ent-hub .ent-settings-head { margin: 0 0 16px; }
+.ent-hub .ent-settings-head .ent-heading { margin: 0 0 4px; }
+.ent-hub .ent-settings-intro { margin: 0; color: #aaa; font-size: 13px; line-height: 19px; }
+.ent-hub .ent-settings-group { margin: 0 0 18px; }
+.ent-hub .ent-settings-group-title { margin: 0 0 8px; color: #f1f1f1; font-size: 15px; font-weight: 600; line-height: 21px; }
+.ent-hub .ent-settings-list { list-style: none; margin: 0; padding: 0; border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; background: #181818; }
+.ent-hub .ent-setting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, .08); min-width: 0; }
+.ent-hub .ent-setting:first-child { border-top: 0; }
+.ent-hub .ent-setting-text { flex: 1 1 210px; min-width: 0; }
+.ent-hub .ent-setting-name { display: block; color: #f1f1f1; font-size: 14px; font-weight: 500; line-height: 20px; }
+.ent-hub .ent-setting-help { margin: 2px 0 0; color: #aaa; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+.ent-hub .ent-setting-control { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; max-width: 100%; margin-left: auto; }
+.ent-hub .ent-setting-state { color: #ddd; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ent-hub .ent-setting-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 12px; border: 0; border-radius: 17px; background: rgba(255, 255, 255, .12); color: #f1f1f1; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; line-height: 18px; text-align: center; }
+.ent-hub .ent-setting-btn:hover { background: rgba(255, 255, 255, .22); color: #fff; }
+.ent-hub .ent-setting-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ent-hub .ent-setting-btn.is-primary { background: #f1f1f1; color: #0f0f0f; }
+.ent-hub .ent-setting-btn.is-primary:hover { background: #fff; color: #0f0f0f; }
+.ent-hub .ent-setting-btn.is-danger { color: #ff7b7b; }
+.ent-hub .ent-setting-btn.is-danger:hover { background: rgba(255, 80, 80, .18); color: #fff; }
+.ent-hub .ent-setting-select { max-width: 100%; min-width: 0; height: 36px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 8px; background: #0f0f0f; color: #f1f1f1; font: inherit; font-size: 13px; }
+.ent-hub .ent-setting-select:disabled { opacity: .65; }
+.ent-hub .ent-setting-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin: 2px 0 0; padding: 0; list-style: none; }
+.ent-hub .ent-setting-chip { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 2px 2px 2px 10px; border-radius: 14px; background: rgba(255, 255, 255, .1); color: #f1f1f1; font-size: 12px; line-height: 18px; }
+.ent-hub .ent-setting-chip-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ent-hub .ent-setting-chip-remove { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #ddd; cursor: pointer; font: inherit; font-size: 16px; line-height: 1; }
+.ent-hub .ent-setting-chip-remove:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.ent-hub .ent-setting-empty { margin: 0; color: #888; font-size: 12px; line-height: 17px; }
+.ent-hub .ent-setting-full { flex: 1 1 100%; min-width: 0; }
+@media (max-width: 700px) {
+  .ent-hub .ent-settings { padding: 12px 16px 280px; }
+  .ent-hub .ent-setting { padding: 12px; }
+  .ent-hub .ent-setting-text { flex-basis: 180px; }
+  .ent-hub .ent-setting-select { width: 150px; }
+  .ent-hub .ent-setting-chip-name { max-width: 150px; }
+}
 
 /* Pill buttons */
 .ent-hub .ent-more { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, .1); color: #f1f1f1; cursor: pointer; font-size: 14px; font-weight: 500; line-height: 1; transition: background .12s ease; }
@@ -2736,6 +2792,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         <a class="ent-page-link" href="/instagram/">Instagram</a>
       </nav>
       <button class="ent-read-toggle" id="entReadToggle" type="button" aria-pressed="false" aria-label="High contrast and larger text" title="High contrast and larger text"><span aria-hidden="true">Aa</span></button>
+      <button class="ent-settings-open" id="entSettingsOpen" type="button" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.73 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
       <a class="ent-profile" href="/" aria-label="Preston’s Site" title="Preston’s Site"><span aria-hidden="true">P</span></a>
       <button class="ent-search-open" id="entSearchOpen" type="button" aria-label="Search" title="Search">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -2752,6 +2811,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       <button class="ent-side-link" type="button" data-scroll="entFavorites"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><span>Favorites</span></button>
       <button class="ent-side-link" type="button" data-scroll="entSuggest"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3a9 9 0 1 0 8.95 10h-2.02A7 7 0 1 1 13 5c1.93 0 3.68.78 4.95 2.05L14 11h7V4l-2.59 2.59A8.96 8.96 0 0 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg><span>History</span></button>
       <button class="ent-side-link" type="button" data-scroll="entRecent"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"/></svg><span>Creators</span></button>
+      <button class="ent-side-link" id="entSideSettings" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg><span>Settings</span></button>
     </nav>
     <div class="ent-side-rule"></div>
     <div class="ent-side-row">
@@ -2970,6 +3030,121 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     <p class="ent-watchlater-empty" id="entWatchLaterEmpty">No saved videos yet. Tap Save on a video to keep it here.</p>
     <ul class="ent-grid" id="entWatchLaterGrid"></ul>
     <p class="ent-sr" id="entWatchLaterStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <section class="ent-settings" id="entSettings" hidden aria-labelledby="entSettingsTitle">
+    <div class="ent-settings-head">
+      <h2 class="ent-heading" id="entSettingsTitle">Settings</h2>
+      <p class="ent-settings-intro">All settings and filters on this page. Changes save on this device and stay after a reload.</p>
+    </div>
+    <p class="ent-sr" id="entSettingsStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+
+    <div class="ent-settings-group" role="group" aria-labelledby="entSetPlaybackTitle">
+      <h3 class="ent-settings-group-title" id="entSetPlaybackTitle">Playback</h3>
+      <ul class="ent-settings-list">
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Mute videos</span><p class="ent-setting-help">Mutes the player. The same saved setting is used on the Shorts page.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetMuteValue">Off</span><button class="ent-switch" id="entSetMute" type="button" role="switch" aria-checked="false" aria-label="Mute videos"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Autoplay next</span><p class="ent-setting-help">Plays the next video in the list when the current video ends.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetAutoplayValue">On</span><button class="ent-switch" id="entSetAutoplay" type="button" role="switch" aria-checked="true" aria-label="Autoplay next"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Keep fullscreen across autoplay</span><p class="ent-setting-help">Stays fullscreen when autoplay moves to the next video.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetKeepFullscreenValue">On</span><button class="ent-switch" id="entSetKeepFullscreen" type="button" role="switch" aria-checked="true" aria-label="Keep fullscreen across autoplay"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Captions</span><p class="ent-setting-help">Turns captions on when a video starts.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetCaptionsValue">Off</span><button class="ent-switch" id="entSetCaptions" type="button" role="switch" aria-checked="false" aria-label="Captions"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Mini player</span><p class="ent-setting-help">Keeps the video playing in a small corner when you leave the watch view.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetMiniPlayerValue">On</span><button class="ent-switch" id="entSetMiniPlayer" type="button" role="switch" aria-checked="true" aria-label="Mini player"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Resume playback</span><p class="ent-setting-help">Starts a saved video from where you stopped.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetResumeValue">On</span><button class="ent-switch" id="entSetResume" type="button" role="switch" aria-checked="true" aria-label="Resume playback"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Shuffle</span><p class="ent-setting-help">Plays random videos from one chosen creator until you stop. The selected creator is saved. Shuffle itself stops when the page reloads.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetShuffleValue">Off</span><select class="ent-setting-select" id="entSetShuffleSelect" aria-label="Creator to shuffle"></select><button class="ent-setting-btn" id="entSetShuffleBtn" type="button">Start shuffle</button></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ent-settings-group" role="group" aria-labelledby="entSetFiltersTitle">
+      <h3 class="ent-settings-group-title" id="entSetFiltersTitle">Filters and display</h3>
+      <ul class="ent-settings-list">
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Hide short videos in lists</span><p class="ent-setting-help">Hides videos of 65 seconds or less from home, search, creator lists and Up next. The Shorts page is separate.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetShortFilterValue">On</span><button class="ent-switch" id="entSetShortFilter" type="button" role="switch" aria-checked="true" aria-label="Hide short videos in lists"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Hide Shorts creators in suggestions</span><p class="ent-setting-help">Leaves creators with “Shorts” in the name out of suggested videos.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetHideShortCreatorsValue">On</span><button class="ent-switch" id="entSetHideShortCreators" type="button" role="switch" aria-checked="true" aria-label="Hide Shorts creators in suggestions"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Hide shorts</span><p class="ent-setting-help">Hides shorts on the Shorts page. The same saved setting is used there.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetHideShortsValue">Off</span><button class="ent-switch" id="entSetHideShorts" type="button" role="switch" aria-checked="false" aria-label="Hide shorts on the Shorts page"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Small thumbnails</span><p class="ent-setting-help">Uses smaller thumbnails that load faster. Turn off for larger thumbnails.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetSmallThumbsValue">On</span><button class="ent-switch" id="entSetSmallThumbs" type="button" role="switch" aria-checked="true" aria-label="Small thumbnails"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Lazy images</span><p class="ent-setting-help">Loads each thumbnail only when it scrolls into view.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetLazyThumbsValue">On</span><button class="ent-switch" id="entSetLazyThumbs" type="button" role="switch" aria-checked="true" aria-label="Lazy images"><span class="ent-switch-knob"></span></button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Readable text</span><p class="ent-setting-help">High contrast and larger text. Shared with the Shorts page.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetReadableValue">Off</span><button class="ent-switch" id="entSetReadable" type="button" role="switch" aria-checked="false" aria-label="Readable text"><span class="ent-switch-knob"></span></button></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ent-settings-group" role="group" aria-labelledby="entSetSavedTitle">
+      <h3 class="ent-settings-group-title" id="entSetSavedTitle">Saved lists and history</h3>
+      <ul class="ent-settings-list">
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Watch later</span><p class="ent-setting-help">Videos you saved with the Save button.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetWatchValue">0 videos</span><button class="ent-setting-btn" id="entSetWatchOpen" type="button">Open</button><button class="ent-setting-btn is-danger" id="entSetWatchClear" type="button" aria-label="Clear Watch later">Clear</button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Chosen creators</span><p class="ent-setting-help">Creators in the Chosen row. Add one with search or remove one here.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetChosenValue">0 creators</span><button class="ent-setting-btn" id="entSetChosenAdd" type="button">Add with search</button><button class="ent-setting-btn is-danger" id="entSetChosenClear" type="button" aria-label="Clear chosen creators">Clear</button></div>
+          <div class="ent-setting-full"><ul class="ent-setting-chips" id="entSetChosenList"></ul><p class="ent-setting-empty" id="entSetChosenEmpty">No chosen creators yet.</p></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Favorite creators</span><p class="ent-setting-help">Creators you starred with the star button.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetFavValue">0 creators</span><button class="ent-setting-btn is-danger" id="entSetFavClear" type="button" aria-label="Clear favorite creators">Clear</button></div>
+          <div class="ent-setting-full"><ul class="ent-setting-chips" id="entSetFavList"></ul><p class="ent-setting-empty" id="entSetFavEmpty">No favorite creators yet.</p></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Watch history</span><p class="ent-setting-help">Videos you watched on this page. Clearing it resets Suggested for you.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetHistoryValue">0 videos</span><button class="ent-setting-btn is-danger" id="entSetHistoryClear" type="button" aria-label="Clear watch history">Clear</button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Continue watching</span><p class="ent-setting-help">Saved places in videos. Clearing it removes resume points and the Continue watching row.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetProgressValue">0 videos</span><button class="ent-setting-btn is-danger" id="entSetProgressClear" type="button" aria-label="Clear watch progress">Clear</button></div>
+        </li>
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">Recent creator picks</span><p class="ent-setting-help">Creators used to pick Suggested videos. Clearing them resets recent picks.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetPickedValue">0 creators</span><button class="ent-setting-btn is-danger" id="entSetPickedClear" type="button" aria-label="Clear recent creator picks">Clear</button></div>
+          <div class="ent-setting-full"><ul class="ent-setting-chips" id="entSetPickedList"></ul><p class="ent-setting-empty" id="entSetPickedEmpty">No recent creator picks.</p></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ent-settings-group" role="group" aria-labelledby="entSetGateTitle">
+      <h3 class="ent-settings-group-title" id="entSetGateTitle">Access</h3>
+      <ul class="ent-settings-list">
+        <li class="ent-setting">
+          <div class="ent-setting-text"><span class="ent-setting-name">321 gate</span><p class="ent-setting-help">The page is unlocked for this tab. It locks again when the tab closes. Type 321 on the home page to unlock.</p></div>
+          <div class="ent-setting-control"><span class="ent-setting-state" id="entSetGateValue">Unlocked for this tab</span><button class="ent-setting-btn is-danger" id="entSetGateLock" type="button">Lock this tab</button></div>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <section class="ent-favorites" id="entFavorites" aria-labelledby="entFavoritesTitle">
@@ -5171,6 +5346,9 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const watchLaterStatus = $('entWatchLaterStatus');
   const sideWatchLater = $('entSideWatchLater');
   const sideWatchLaterCount = $('entSideWatchLaterCount');
+  const settingsSection = $('entSettings');
+  const settingsOpenBtn = $('entSettingsOpen');
+  const sideSettings = $('entSideSettings');
   const autoplayTop = $('entAutoplayTop');
   const menuBtn = $('entMenuBtn');
   const sideScrim = $('entSideScrim');
@@ -5263,6 +5441,16 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const AUTOPLAY_DELAY = 5000;
   const HIDE_SHORTS_KEY = 'entHideShortsV1';
   const VIDEO_MUTE_KEY = 'entVideoMutedV1';
+  const KEEP_FULLSCREEN_KEY = 'entKeepFullscreenV1';
+  const CAPTIONS_KEY = 'entCaptionsPrefV1';
+  const MINI_KEY = 'entMiniPlayerV1';
+  const RESUME_KEY = 'entResumePlaybackV1';
+  const SMALL_THUMBS_KEY = 'entSmallThumbsV1';
+  const LAZY_THUMBS_KEY = 'entLazyThumbsV1';
+  const SHORT_FILTER_KEY = 'entShortFilterV1';
+  const HIDE_SHORT_CREATORS_KEY = 'entHideShortCreatorsV1';
+  const SHUFFLE_CREATOR_KEY = 'entShuffleCreatorV1';
+  const GATE_KEY = 'entUnlockedV1';
   const SHORTS_LIMIT = 65;
   const UP_NEXT_MAX = 24;
   const SUGGEST_MAX = 10;
@@ -5423,8 +5611,25 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   let playing = false;
   let muted = false;
   try { muted = localStorage.getItem(VIDEO_MUTE_KEY) === '1'; } catch (e) {}
+  let keepFullscreenOn = true;
+  try { keepFullscreenOn = localStorage.getItem(KEEP_FULLSCREEN_KEY) !== '0'; } catch (e) {}
+  let miniPlayerOn = true;
+  try { miniPlayerOn = localStorage.getItem(MINI_KEY) !== '0'; } catch (e) {}
+  let resumePlaybackOn = true;
+  try { resumePlaybackOn = localStorage.getItem(RESUME_KEY) !== '0'; } catch (e) {}
+  let smallThumbs = true;
+  try { smallThumbs = localStorage.getItem(SMALL_THUMBS_KEY) !== '0'; } catch (e) {}
+  let lazyThumbs = true;
+  try { lazyThumbs = localStorage.getItem(LAZY_THUMBS_KEY) !== '0'; } catch (e) {}
+  let shortFilterOn = true;
+  try { shortFilterOn = localStorage.getItem(SHORT_FILTER_KEY) !== '0'; } catch (e) {}
+  let hideShortCreators = true;
+  try { hideShortCreators = localStorage.getItem(HIDE_SHORT_CREATORS_KEY) !== '0'; } catch (e) {}
+  let shuffleCreator = '';
+  try { shuffleCreator = localStorage.getItem(SHUFFLE_CREATOR_KEY) || ''; } catch (e) {}
   let volume = 100;
   let captionsPref = false;
+  try { captionsPref = localStorage.getItem(CAPTIONS_KEY) === '1'; } catch (e) {}
   let captionsApplied = false;
   let captionsPending = false;
   let captionsAnnounce = false;
@@ -5733,6 +5938,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       sideWatchLater.setAttribute('aria-label', count > 0 ? 'Watch later, ' + count + (count === 1 ? ' saved video' : ' saved videos') : 'Watch later');
     }
     syncFavButtons();
+    syncSettingsUi();
   }
 
   function refreshWatchLaterUI() {
@@ -5840,10 +6046,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     });
     renderSideSubs();
     syncWatchFav();
+    syncSettingsUi();
   }
 
   function thumbUrl(id) {
-    return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    return 'https://i.ytimg.com/vi/' + id + '/' + (smallThumbs ? 'mqdefault' : 'hqdefault') + '.jpg';
   }
 
   function cleanThumb(value, id) {
@@ -5856,30 +6063,59 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       if (!entry.isIntersecting) return;
       const img = entry.target;
       observer.unobserve(img);
-      const id = img.dataset.videoId;
+      const id = img.dataset.videoId || img.dataset.thumbId;
       if (!id) return;
       img.removeAttribute('data-video-id');
-      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+      img.src = thumbUrl(id);
     });
   }, { rootMargin: '0px', threshold: 0.01 }) : null;
 
   function prepareThumbImage(img, id) {
-    img.loading = 'lazy';
+    img.dataset.thumbId = id;
+    img.loading = lazyThumbs ? 'lazy' : 'eager';
     img.decoding = 'async';
     img.alt = '';
-    img.width = 320;
-    img.height = 180;
-    img.dataset.videoId = id;
+    img.width = smallThumbs ? 320 : 480;
+    img.height = smallThumbs ? 180 : 360;
     img.addEventListener('error', () => {
       if (img.dataset.fallback) return;
       img.dataset.fallback = '1';
       img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
     });
-    if (lazyThumbObserver) lazyThumbObserver.observe(img);
-    else {
+    if (lazyThumbs && lazyThumbObserver) {
+      img.dataset.videoId = id;
+      lazyThumbObserver.observe(img);
+    } else {
       img.removeAttribute('data-video-id');
-      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+      img.src = thumbUrl(id);
     }
+  }
+
+  function applyThumbSettings() {
+    if (!hub) return;
+    Array.from(hub.querySelectorAll('img[data-thumb-id]')).forEach((img) => {
+      const id = img.dataset.thumbId;
+      if (!id) return;
+      img.loading = lazyThumbs ? 'lazy' : 'eager';
+      img.width = smallThumbs ? 320 : 480;
+      img.height = smallThumbs ? 180 : 360;
+      const loaded = !!img.getAttribute('src');
+      if (!lazyThumbs || loaded) {
+        if (lazyThumbObserver) lazyThumbObserver.unobserve(img);
+        img.removeAttribute('data-video-id');
+        const want = thumbUrl(id);
+        if (img.getAttribute('src') !== want) {
+          delete img.dataset.fallback;
+          img.src = want;
+        }
+      } else if (lazyThumbObserver) {
+        img.dataset.videoId = id;
+        lazyThumbObserver.observe(img);
+      } else {
+        img.src = thumbUrl(id);
+      }
+    });
+    if (facadePoster && facadePoster.getAttribute('src')) facadePoster.src = thumbUrl('iWWWyG5ZwG8');
   }
 
   function loadWatched() {
@@ -5931,6 +6167,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     saveWatched();
     renderSuggestions();
     scheduleSuggestedUpdate();
+    syncSettingsUi();
   }
 
   function registerListed(item) {
@@ -6094,6 +6331,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     saveProgressStore();
     refreshProgressCards(id);
     renderContinueWatching();
+    syncSettingsUi();
   }
 
   function writeProgress(id, pos, dur, ended) {
@@ -6140,9 +6378,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     saveProgressStore();
     refreshProgressCards(id);
     renderContinueWatching();
+    syncSettingsUi();
   }
 
   function resumeStartFor(id) {
+    if (!resumePlaybackOn) return 0;
     const entry = progress[id];
     if (!entry || entry.done || !(entry.pos > 0) || !(entry.dur > 0)) return 0;
     if (nearEnd(entry.pos, entry.dur)) {
@@ -6301,7 +6541,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         publishedText: video.publishedText || known.publishedText,
         isShort: video.isShort === true || known.isShort === true ? true : undefined
       };
-      if (isShortVideo(item)) return;
+      if (!canShowVideo(item)) return;
       seen.add(video.videoId);
       pool.push({
         videoId: item.videoId,
@@ -6407,6 +6647,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     suggestPrompt = 'undo';
     renderSuggestions();
     scheduleSuggestedUpdate();
+    syncSettingsUi();
     if (suggestUndoBtn) suggestUndoBtn.focus();
     announceSuggest('Watch history cleared.');
   }
@@ -6426,6 +6667,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     saveWatched();
     renderSuggestions();
     scheduleSuggestedUpdate();
+    syncSettingsUi();
     if (suggestClearBtn) suggestClearBtn.focus();
     announceSuggest('Watch history restored.');
   }
@@ -6479,6 +6721,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     Array.from(pickedChips.querySelectorAll('.ent-picked-item')).forEach((node) => node.remove());
     if (!chosenCreators.length) {
       pickedChips.hidden = true;
+      syncSettingsUi();
       return;
     }
     pickedChips.hidden = false;
@@ -6507,6 +6750,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       pickedChips.append(wrap);
     });
     syncChosenActive();
+    syncSettingsUi();
   }
 
   function syncChosenActive() {
@@ -6564,6 +6808,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       scheduleSuggestedUpdate();
     }
     renderChosenCreators();
+    syncSettingsUi();
   }
 
   function openPickedCreator(channelId) {
@@ -6577,7 +6822,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         recentList.append(job.block);
       }
     }
-    if (!watchSection.hidden || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
+    if (!watchSection.hidden || (settingsSection && !settingsSection.hidden) || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
     recentVisible = true;
     if (recentTitle) recentTitle.textContent = 'Creator videos';
     if (recentStatus) recentStatus.textContent = 'Loading videos from ' + (item.label || item.creator) + '…';
@@ -6830,11 +7075,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     return Number.isFinite(seconds) && seconds > 0 && seconds <= SHORTS_LIMIT;
   }
 
-  // Shorts have their own page now, so they never show in the home rows,
-  // suggested videos, search results or Up next. The Hide shorts switch only
-  // controls the Shorts page.
+  // Shorts have their own page, so by default they never show in the home rows,
+  // suggested videos, search results or Up next. The short video filter setting
+  // can turn this off. The Hide shorts switch only controls the Shorts page.
   function canShowVideo(video) {
-    return !isShortVideo(video);
+    return !shortFilterOn || !isShortVideo(video);
   }
 
   function formatViews(count) {
@@ -7598,8 +7843,16 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   function setCaptions(on, announceResult) {
-    if (!ytReady || !ytPlayer) return;
     captionsPref = !!on;
+    try { localStorage.setItem(CAPTIONS_KEY, captionsPref ? '1' : '0'); } catch (e) {}
+    updateControls();
+    syncSettingsUi();
+    if (!ytReady || !ytPlayer) {
+      captionsPending = false;
+      captionsAnnounce = false;
+      if (announceResult) announce(captionsPref ? 'Captions on' : 'Captions off');
+      return;
+    }
     captionsAnnounce = !!announceResult;
     clearTimeout(captionsTimer);
     if (!on) {
@@ -7627,8 +7880,10 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         return;
       }
       captionsPref = false;
+      try { localStorage.setItem(CAPTIONS_KEY, '0'); } catch (e) {}
       captionsPending = false;
       updateControls();
+      syncSettingsUi();
       if (captionsAnnounce) {
         captionsAnnounce = false;
         announce('Captions are not available for this video.');
@@ -7690,13 +7945,20 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     scheduleStartCheck();
   }
 
+  function setMutedSetting(on, announceChange) {
+    muted = !!on;
+    try { localStorage.setItem(VIDEO_MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+    if (ytReady && ytPlayer) {
+      try { if (muted) ytPlayer.mute(); else ytPlayer.unMute(); } catch (e) {}
+    }
+    updateControls();
+    syncSettingsUi();
+    if (announceChange) announce(muted ? 'Muted' : 'Unmuted');
+  }
+
   function toggleMute() {
     if (!ytReady) return;
-    muted = !muted;
-    try { localStorage.setItem(VIDEO_MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
-    try { if (muted) ytPlayer.mute(); else ytPlayer.unMute(); } catch (e) {}
-    updateControls();
-    announce(muted ? 'Muted' : 'Unmuted');
+    setMutedSetting(!muted, true);
   }
 
   function changeVolume(delta) {
@@ -8043,7 +8305,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
     playerWrap.classList.remove('ent-fs');
     updateControls();
-    if (leftYtNative && (getPlayerStateValue() === 0 || autoplayPending || videoAtEnd())) {
+    if (keepFullscreenOn && leftYtNative && (getPlayerStateValue() === 0 || autoplayPending || videoAtEnd())) {
       if (!autoplayFsMode) autoplayFsMode = 'yt';
     }
     if (wasFullscreen) {
@@ -8086,6 +8348,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       readToggleSide.textContent = 'High contrast text · ' + (on ? 'On' : 'Aa');
     }
     try { localStorage.setItem(READ_KEY, on ? '1' : '0'); } catch (e) {}
+    syncSettingsUi();
     if (announceChange) announce('High contrast and larger text ' + (on ? 'on' : 'off'));
   }
 
@@ -8111,10 +8374,13 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const watch = watchVisible && (!miniActive || miniWatchMode);
     const search = !watch && !!(resultsSection && !resultsSection.hidden);
     const watchLaterView = !watch && !search && !!(watchLaterSection && !watchLaterSection.hidden);
+    const settingsView = !watch && !search && !watchLaterView && !!(settingsSection && !settingsSection.hidden);
     hub.classList.toggle('ent-view-watch', watch);
     hub.classList.toggle('ent-view-search', search);
     hub.classList.toggle('ent-view-watchlater', watchLaterView);
-    hub.classList.toggle('ent-view-home', !watch && !search && !watchLaterView);
+    hub.classList.toggle('ent-view-settings', settingsView);
+    hub.classList.toggle('ent-view-home', !watch && !search && !watchLaterView && !settingsView);
+    if (settingsOpenBtn) settingsOpenBtn.setAttribute('aria-pressed', settingsView ? 'true' : 'false');
     syncSideScrim();
   }
 
@@ -8165,6 +8431,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   // the player's old place. mode "browse": the watch page is hidden by its
   // view, so only the fixed mini player stays.
   function enterMini(mode) {
+    if (!miniPlayerOn) return;
     if (!playerActive()) return;
     if (miniActive) {
       if (mode === 'browse' && miniWatchMode) {
@@ -8213,6 +8480,24 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     announce('Back to big player');
   }
 
+  function stopPlayerForNoMini() {
+    if (!playerActive()) return;
+    saveCurrentProgress();
+    clearAutoplayPending();
+    stopKeepFullscreen();
+    stopShuffle(false);
+    if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+      try { ytPlayer.stopVideo(); } catch (e) {}
+    }
+    playerWanted = false;
+    pendingResume = null;
+    setPlayIcon(false);
+    if (miniActive) leaveMiniMode();
+    if (watchSection) watchSection.hidden = true;
+    updateHubView();
+    updateControls();
+  }
+
   function closeMiniPlayer() {
     if (!miniActive) return;
     const wasWatchMode = miniWatchMode;
@@ -8239,7 +8524,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   function checkMiniOnScroll() {
-    if (miniActive || Date.now() < miniSuppressUntil || !watchSection || watchSection.hidden || !playerActive()) return;
+    if (!miniPlayerOn || miniActive || Date.now() < miniSuppressUntil || !watchSection || watchSection.hidden || !playerActive()) return;
     if (!hub.classList.contains('ent-view-watch')) return;
     const rect = nowPlayer ? nowPlayer.getBoundingClientRect() : null;
     if (!rect || rect.height <= 0) return;
@@ -8260,6 +8545,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     if (homeSection) homeSection.hidden = true;
     if (resultsSection) resultsSection.hidden = true;
     if (watchLaterSection) watchLaterSection.hidden = true;
+    if (settingsSection) settingsSection.hidden = true;
     updateHubView();
     if (!wasWatch) setSidebar(false, true);
   }
@@ -8275,6 +8561,10 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
     if (watchSection.hidden) return;
     if (playerActive()) {
+      if (!miniPlayerOn) {
+        stopPlayerForNoMini();
+        return;
+      }
       enterMini('browse');
       return;
     }
@@ -8297,7 +8587,441 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     hideShorts = !!on;
     try { localStorage.setItem(HIDE_SHORTS_KEY, hideShorts ? '1' : '0'); } catch (e) {}
     syncHideShortsControls();
+    syncSettingsUi();
     if (announceChange) announce(hideShorts ? 'Shorts hidden on the Shorts page' : 'Shorts shown on the Shorts page');
+  }
+
+  function saveSettingFlag(key, on) {
+    try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) {}
+  }
+
+  function setKeepFullscreen(on, announceChange) {
+    keepFullscreenOn = !!on;
+    saveSettingFlag(KEEP_FULLSCREEN_KEY, keepFullscreenOn);
+    if (!keepFullscreenOn) {
+      autoplayFsMode = '';
+      stopKeepFullscreen();
+    }
+    syncSettingsUi();
+    if (announceChange) announce('Keep fullscreen across autoplay ' + (keepFullscreenOn ? 'on' : 'off'));
+  }
+
+  function setMiniPlayer(on, announceChange) {
+    miniPlayerOn = !!on;
+    saveSettingFlag(MINI_KEY, miniPlayerOn);
+    if (!miniPlayerOn && miniActive) stopPlayerForNoMini();
+    syncSettingsUi();
+    if (announceChange) announce('Mini player ' + (miniPlayerOn ? 'on' : 'off'));
+  }
+
+  function setResumePlayback(on, announceChange) {
+    resumePlaybackOn = !!on;
+    saveSettingFlag(RESUME_KEY, resumePlaybackOn);
+    syncSettingsUi();
+    if (announceChange) announce('Resume playback ' + (resumePlaybackOn ? 'on' : 'off'));
+  }
+
+  function setSmallThumbs(on, announceChange) {
+    smallThumbs = !!on;
+    saveSettingFlag(SMALL_THUMBS_KEY, smallThumbs);
+    applyThumbSettings();
+    syncSettingsUi();
+    if (announceChange) announce('Small thumbnails ' + (smallThumbs ? 'on' : 'off'));
+  }
+
+  function setLazyThumbs(on, announceChange) {
+    lazyThumbs = !!on;
+    saveSettingFlag(LAZY_THUMBS_KEY, lazyThumbs);
+    applyThumbSettings();
+    syncSettingsUi();
+    if (announceChange) announce('Lazy images ' + (lazyThumbs ? 'on' : 'off'));
+  }
+
+  function applyShortFilterChange() {
+    if (historyG && historyG.jobs) {
+      historyG.jobs.forEach((job) => {
+        if (job && typeof job.applyFilter === 'function') job.applyFilter();
+      });
+    }
+    if (curatedGrid) buildCurated();
+    renderSuggestions();
+    renderJustUploaded();
+    if (suggestedLoaded) paintLocalSuggested();
+    renderUpNext();
+    if (searchState) paintSearchResults();
+  }
+
+  function setShortFilter(on, announceChange) {
+    shortFilterOn = !!on;
+    saveSettingFlag(SHORT_FILTER_KEY, shortFilterOn);
+    applyShortFilterChange();
+    syncSettingsUi();
+    if (announceChange) announce('Hide short videos in lists ' + (shortFilterOn ? 'on' : 'off'));
+  }
+
+  function setHideShortCreators(on, announceChange) {
+    hideShortCreators = !!on;
+    saveSettingFlag(HIDE_SHORT_CREATORS_KEY, hideShortCreators);
+    if (suggestedLoaded) paintLocalSuggested();
+    syncSettingsUi();
+    if (announceChange) announce('Hide Shorts creators in suggestions ' + (hideShortCreators ? 'on' : 'off'));
+  }
+
+  function startShuffleForChannel(channelId) {
+    const item = creatorById(channelId);
+    if (!item) return;
+    let job = historyG.jobs.find((entry) => entry.channel && entry.channel.id === channelId);
+    if (!job) {
+      job = buildRecentChannel({ id: item.channelId, name: item.label || item.creator, order: chosenCreators.indexOf(channelId) });
+      if (recentList) {
+        recentList.hidden = false;
+        recentList.append(job.block);
+      }
+    }
+    if (!job) return;
+    shuffleCreator = channelId;
+    try { localStorage.setItem(SHUFFLE_CREATOR_KEY, shuffleCreator); } catch (e) {}
+    toggleShuffleForJob(job);
+    syncSettingsUi();
+  }
+
+  function clearAllWatchLater() {
+    if (!watchLater.length) return;
+    watchLater = [];
+    saveWatchLater();
+    refreshWatchLaterUI();
+    syncSettingsUi();
+    announce('Watch later cleared');
+  }
+
+  function clearAllChosenCreators() {
+    if (!chosenCreators.length) return;
+    chosenCreators.slice().forEach((channelId) => removeChosenCreator(channelId));
+    if (chosenCreators.length) {
+      chosenCreators = [];
+      saveChosenCreators();
+      renderChosenCreators();
+    }
+    shuffleCreator = '';
+    try { localStorage.removeItem(SHUFFLE_CREATOR_KEY); } catch (e) {}
+    syncSettingsUi();
+    announce('Chosen creators cleared');
+  }
+
+  function clearAllFavorites() {
+    if (!favorites.length) return;
+    favorites = [];
+    saveFavorites();
+    renderFavorites();
+    syncFavButtons();
+    renderSuggestions();
+    scheduleSuggestedUpdate();
+    syncSettingsUi();
+    announce('Favorite creators cleared');
+  }
+
+  function clearAllHistoryFromSettings() {
+    if (!watchedVideos.length) return;
+    watchedVideos = [];
+    lastClearedWatched = [];
+    suggestPrompt = null;
+    saveWatched();
+    renderSuggestions();
+    scheduleSuggestedUpdate();
+    syncSettingsUi();
+    announce('Watch history cleared');
+  }
+
+  function clearAllProgressFromSettings() {
+    if (!Object.keys(progress).length) return;
+    progress = Object.create(null);
+    saveProgressStore();
+    progressCards.forEach((_, id) => refreshProgressCards(id));
+    renderContinueWatching();
+    syncSettingsUi();
+    announce('Watch progress cleared');
+  }
+
+  function clearAllPickedFromSettings() {
+    if (!pickedCreators.length) return;
+    pickedCreators = [];
+    try { localStorage.setItem(PICKED_KEY, '[]'); } catch (e) {}
+    if (suggestedLoaded) scheduleSuggestedUpdate();
+    syncSettingsUi();
+    announce('Recent creator picks cleared');
+  }
+
+  function removePickedCreatorFromSettings(name) {
+    const at = pickedCreators.indexOf(name);
+    if (at === -1) return;
+    pickedCreators.splice(at, 1);
+    try { localStorage.setItem(PICKED_KEY, JSON.stringify(pickedCreators)); } catch (e) {}
+    if (suggestedLoaded) scheduleSuggestedUpdate();
+    syncSettingsUi();
+  }
+
+  function lockThisTab() {
+    try { sessionStorage.removeItem(GATE_KEY); } catch (e) {}
+    try { window.location.reload(); } catch (e) { window.location.href = window.location.pathname; }
+  }
+
+  function resetConfirmButton(button) {
+    if (!button || button.dataset.armed !== '1') return;
+    button.dataset.armed = '';
+    const timer = Number(button.dataset.timer || 0);
+    if (timer) clearTimeout(timer);
+    button.dataset.timer = '';
+    if (button.dataset.origLabel) button.textContent = button.dataset.origLabel;
+  }
+
+  function armConfirmButton(button, action) {
+    if (!button) return;
+    if (button.dataset.armed === '1') {
+      resetConfirmButton(button);
+      action();
+      return;
+    }
+    if (!button.dataset.origLabel) button.dataset.origLabel = button.textContent;
+    button.dataset.armed = '1';
+    button.textContent = 'Tap again';
+    const oldTimer = Number(button.dataset.timer || 0);
+    if (oldTimer) clearTimeout(oldTimer);
+    const timer = setTimeout(() => {
+      button.dataset.timer = '';
+      if (button.dataset.armed === '1') resetConfirmButton(button);
+    }, 4000);
+    button.dataset.timer = String(timer);
+    announce('Tap again to confirm.');
+  }
+
+  function setConfirmDisabled(button, disabled) {
+    if (!button) return;
+    button.disabled = !!disabled;
+    if (disabled) resetConfirmButton(button);
+  }
+
+  function setSettingSwitch(switchId, valueId, on) {
+    const sw = $(switchId);
+    const val = $(valueId);
+    if (sw) sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (val) val.textContent = on ? 'On' : 'Off';
+  }
+
+  function fillSettingChips(listEl, emptyEl, entries, removeLabel) {
+    if (!listEl) return;
+    listEl.replaceChildren();
+    entries.forEach((entry) => {
+      const li = document.createElement('li');
+      li.className = 'ent-setting-chip';
+      const name = document.createElement('span');
+      name.className = 'ent-setting-chip-name';
+      name.textContent = entry.label;
+      name.title = entry.label;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ent-setting-chip-remove';
+      remove.setAttribute('aria-label', 'Remove ' + entry.label + ' from ' + removeLabel);
+      remove.title = 'Remove';
+      remove.textContent = '×';
+      remove.addEventListener('click', entry.remove);
+      li.append(name, remove);
+      listEl.append(li);
+    });
+    if (emptyEl) emptyEl.hidden = entries.length > 0;
+  }
+
+  function countText(count, one, many) {
+    return count + ' ' + (count === 1 ? one : many);
+  }
+
+  function syncSettingsUi() {
+    if (!settingsSection) return;
+    setSettingSwitch('entSetMute', 'entSetMuteValue', muted);
+    setSettingSwitch('entSetHideShorts', 'entSetHideShortsValue', hideShorts);
+    setSettingSwitch('entSetAutoplay', 'entSetAutoplayValue', autoplayNext);
+    setSettingSwitch('entSetKeepFullscreen', 'entSetKeepFullscreenValue', keepFullscreenOn);
+    setSettingSwitch('entSetCaptions', 'entSetCaptionsValue', captionsPref);
+    setSettingSwitch('entSetMiniPlayer', 'entSetMiniPlayerValue', miniPlayerOn);
+    setSettingSwitch('entSetResume', 'entSetResumeValue', resumePlaybackOn);
+    setSettingSwitch('entSetReadable', 'entSetReadableValue', hub.classList.contains('ent-readable'));
+    setSettingSwitch('entSetSmallThumbs', 'entSetSmallThumbsValue', smallThumbs);
+    setSettingSwitch('entSetLazyThumbs', 'entSetLazyThumbsValue', lazyThumbs);
+    setSettingSwitch('entSetShortFilter', 'entSetShortFilterValue', shortFilterOn);
+    setSettingSwitch('entSetHideShortCreators', 'entSetHideShortCreatorsValue', hideShortCreators);
+
+    const activeShuffleId = shuffleState ? shuffleState.channelId : '';
+    if (chosenCreators.indexOf(shuffleCreator) === -1) {
+      shuffleCreator = chosenCreators.length ? chosenCreators[0] : '';
+      try {
+        if (shuffleCreator) localStorage.setItem(SHUFFLE_CREATOR_KEY, shuffleCreator);
+        else localStorage.removeItem(SHUFFLE_CREATOR_KEY);
+      } catch (e) {}
+    }
+    const shuffleSelect = $('entSetShuffleSelect');
+    if (shuffleSelect) {
+      const entries = chosenCreators.map((id) => {
+        const item = creatorById(id);
+        return item ? { id: item.channelId, label: item.label || item.creator } : null;
+      }).filter(Boolean);
+      const sig = entries.map((entry) => entry.id + '|' + entry.label).join(';');
+      if (shuffleSelect.dataset.sig !== sig) {
+        shuffleSelect.replaceChildren();
+        if (!entries.length) {
+          const none = document.createElement('option');
+          none.value = '';
+          none.textContent = 'No chosen creators';
+          shuffleSelect.append(none);
+        } else {
+          entries.forEach((entry) => {
+            const option = document.createElement('option');
+            option.value = entry.id;
+            option.textContent = entry.label;
+            shuffleSelect.append(option);
+          });
+        }
+        shuffleSelect.dataset.sig = sig;
+      }
+      shuffleSelect.value = activeShuffleId || shuffleCreator || (entries[0] ? entries[0].id : '');
+      shuffleSelect.disabled = !!activeShuffleId || !entries.length;
+    }
+    const shuffleBtn = $('entSetShuffleBtn');
+    const shuffleVal = $('entSetShuffleValue');
+    if (shuffleVal) {
+      if (activeShuffleId) {
+        const activeItem = creatorById(activeShuffleId);
+        shuffleVal.textContent = 'On · ' + ((activeItem && (activeItem.label || activeItem.creator)) || 'creator');
+      } else {
+        shuffleVal.textContent = 'Off';
+      }
+    }
+    if (shuffleBtn) {
+      shuffleBtn.textContent = activeShuffleId ? 'Stop shuffle' : 'Start shuffle';
+      shuffleBtn.disabled = !activeShuffleId && !chosenCreators.length;
+      shuffleBtn.classList.toggle('is-primary', !activeShuffleId && chosenCreators.length > 0);
+      shuffleBtn.setAttribute('aria-label', activeShuffleId ? 'Stop shuffle' : 'Start shuffle from the selected creator');
+    }
+
+    const watchCount = watchLater.length;
+    const watchVal = $('entSetWatchValue');
+    if (watchVal) watchVal.textContent = countText(watchCount, 'video', 'videos');
+    setConfirmDisabled($('entSetWatchClear'), watchCount === 0);
+
+    const chosenVal = $('entSetChosenValue');
+    if (chosenVal) chosenVal.textContent = countText(chosenCreators.length, 'creator', 'creators');
+    setConfirmDisabled($('entSetChosenClear'), chosenCreators.length === 0);
+    const chosenEntries = chosenCreators.map((id) => {
+      const item = creatorById(id);
+      return item ? { label: item.label || item.creator, remove: () => removeChosenCreator(id) } : null;
+    }).filter(Boolean);
+    fillSettingChips($('entSetChosenList'), $('entSetChosenEmpty'), chosenEntries, 'chosen creators');
+
+    const favVal = $('entSetFavValue');
+    if (favVal) favVal.textContent = countText(favorites.length, 'creator', 'creators');
+    setConfirmDisabled($('entSetFavClear'), favorites.length === 0);
+    const favEntries = favorites.map((name) => ({ label: name, remove: () => toggleFavorite(name) }));
+    fillSettingChips($('entSetFavList'), $('entSetFavEmpty'), favEntries, 'favorite creators');
+
+    const historyVal = $('entSetHistoryValue');
+    if (historyVal) historyVal.textContent = countText(watchedVideos.length, 'video', 'videos');
+    setConfirmDisabled($('entSetHistoryClear'), watchedVideos.length === 0);
+
+    const progressCount = Object.keys(progress).length;
+    const progressVal = $('entSetProgressValue');
+    if (progressVal) progressVal.textContent = countText(progressCount, 'video', 'videos');
+    setConfirmDisabled($('entSetProgressClear'), progressCount === 0);
+
+    const pickedVal = $('entSetPickedValue');
+    if (pickedVal) pickedVal.textContent = countText(pickedCreators.length, 'creator', 'creators');
+    setConfirmDisabled($('entSetPickedClear'), pickedCreators.length === 0);
+    const pickedEntries = pickedCreators.map((name) => ({ label: name, remove: () => removePickedCreatorFromSettings(name) }));
+    fillSettingChips($('entSetPickedList'), $('entSetPickedEmpty'), pickedEntries, 'recent creator picks');
+
+    let unlocked = false;
+    try { unlocked = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
+    const gateVal = $('entSetGateValue');
+    if (gateVal) gateVal.textContent = unlocked ? 'Unlocked for this tab' : 'Locked';
+  }
+
+  function initSettingsControls() {
+    const onSwitch = (id, handler) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('click', () => handler(el.getAttribute('aria-checked') !== 'true'));
+    };
+    onSwitch('entSetMute', (on) => setMutedSetting(on, true));
+    onSwitch('entSetHideShorts', (on) => setHideShorts(on, true));
+    onSwitch('entSetAutoplay', (on) => { if (autoplayNext !== on) toggleAutoplay(); });
+    onSwitch('entSetKeepFullscreen', (on) => setKeepFullscreen(on, true));
+    onSwitch('entSetCaptions', (on) => setCaptions(on, true));
+    onSwitch('entSetMiniPlayer', (on) => setMiniPlayer(on, true));
+    onSwitch('entSetResume', (on) => setResumePlayback(on, true));
+    onSwitch('entSetReadable', (on) => setReadable(on, true));
+    onSwitch('entSetSmallThumbs', (on) => setSmallThumbs(on, true));
+    onSwitch('entSetLazyThumbs', (on) => setLazyThumbs(on, true));
+    onSwitch('entSetShortFilter', (on) => setShortFilter(on, true));
+    onSwitch('entSetHideShortCreators', (on) => setHideShortCreators(on, true));
+
+    const shuffleSelect = $('entSetShuffleSelect');
+    if (shuffleSelect) {
+      shuffleSelect.addEventListener('change', () => {
+        if (shuffleState) {
+          syncSettingsUi();
+          return;
+        }
+        shuffleCreator = shuffleSelect.value;
+        try {
+          if (shuffleCreator) localStorage.setItem(SHUFFLE_CREATOR_KEY, shuffleCreator);
+          else localStorage.removeItem(SHUFFLE_CREATOR_KEY);
+        } catch (e) {}
+        syncSettingsUi();
+        announce('Shuffle creator selected');
+      });
+    }
+    const shuffleBtn = $('entSetShuffleBtn');
+    if (shuffleBtn) {
+      shuffleBtn.addEventListener('click', () => {
+        if (shuffleState) {
+          stopShuffle(true);
+          return;
+        }
+        const select = $('entSetShuffleSelect');
+        const id = select ? select.value : '';
+        if (id) startShuffleForChannel(id);
+      });
+    }
+
+    const bindClick = (id, handler) => {
+      const el = $(id);
+      if (el) el.addEventListener('click', handler);
+    };
+    bindClick('entSetWatchOpen', () => {
+      showWatchLaterView();
+      setSideNav(sideWatchLater);
+    });
+    bindClick('entSetWatchClear', (event) => armConfirmButton(event.currentTarget, clearAllWatchLater));
+    bindClick('entSetChosenAdd', (event) => {
+      event.stopPropagation();
+      showHomeView();
+      setSideNav(sideHome);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      hub.classList.add('ent-search-expanded');
+      setTimeout(() => { try { input.focus(); } catch (e) {} }, 30);
+      announce('Search for a creator to add');
+    });
+    bindClick('entSetChosenClear', (event) => armConfirmButton(event.currentTarget, clearAllChosenCreators));
+    bindClick('entSetFavClear', (event) => armConfirmButton(event.currentTarget, clearAllFavorites));
+    bindClick('entSetHistoryClear', (event) => armConfirmButton(event.currentTarget, clearAllHistoryFromSettings));
+    bindClick('entSetProgressClear', (event) => armConfirmButton(event.currentTarget, clearAllProgressFromSettings));
+    bindClick('entSetPickedClear', (event) => armConfirmButton(event.currentTarget, clearAllPickedFromSettings));
+    bindClick('entSetGateLock', lockThisTab);
+    if (settingsOpenBtn) {
+      settingsOpenBtn.addEventListener('click', () => {
+        showSettingsView();
+        setSideNav(sideSettings);
+        if (!isDesktopWide()) setSidebar(false, true);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+    }
   }
 
   function playVideo(id, title, author, source, opts) {
@@ -8485,6 +9209,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
     saveAutoplaySetting();
     updateControls();
+    syncSettingsUi();
     announce('Autoplay next ' + (autoplayNext ? 'on' : 'off'));
   }
 
@@ -8603,7 +9328,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       if (result.length >= UP_NEXT_MAX) return;
       const item = upNextItem(raw, fallbackAuthor, job, index);
       if (!item || seen.has(item.videoId)) return;
-      if (isShortVideo(item)) return;
+      if (!canShowVideo(item)) return;
       seen.add(item.videoId);
       result.push(item);
     };
@@ -8797,7 +9522,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const list = [];
     if (!job || !Array.isArray(job.list)) return list;
     job.list.forEach((video, index) => {
-      if (!video || !canShowVideo(video) || isShortVideo(video)) return;
+      if (!video || !canShowVideo(video)) return;
       list.push({ item: video, index: index });
     });
     return list;
@@ -8834,6 +9559,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 
   function updateShuffleUi() {
     const activeId = shuffleState ? shuffleState.channelId : '';
+    syncSettingsUi();
     document.querySelectorAll('.ent-hub .ent-shuffle').forEach((button) => {
       const on = !!activeId && button.dataset.channel === activeId;
       const name = button.dataset.name || 'creator';
@@ -8933,7 +9659,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
     autoplayEndedId = endedId;
     autoplayPending = next;
-    autoplayFsMode = fullscreenForAutoplay();
+    autoplayFsMode = keepFullscreenOn ? fullscreenForAutoplay() : '';
     const nonce = ++autoplayNonce;
     if (autoplayText) autoplayText.textContent = 'Playing next: ' + (next.item.title || 'Untitled video');
     if (autoplayToast) autoplayToast.hidden = false;
@@ -8965,6 +9691,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     autoplayTimer = 0;
     if (autoplayToast) autoplayToast.hidden = true;
     if (autoplayText) autoplayText.textContent = '';
+    if (!keepFullscreenOn && !inMini) exitFullscreenForMini();
     if (job) {
       if (!inMini && (historyG.openJob !== job || (job.state && job.state.collapsed))) openCreatorPanel(job);
       if (typeof job.ensureIndex === 'function' && next.index >= 0) job.ensureIndex(next.index);
@@ -9046,7 +9773,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         .then((data) => {
           if (!data || !Array.isArray(data.items)) throw new Error('Bad data');
           return {
-            items: data.items.map(normalizeVideo).filter((item) => item && !item.isShort),
+            items: data.items.map(normalizeVideo).filter((item) => item && (!shortFilterOn || !item.isShort)),
             next: data.nextpage ? { source: source, nextpage: String(data.nextpage) } : null
           };
         });
@@ -9056,7 +9783,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     return fetchJson(source.base, '/api/v1/search?q=' + encodeURIComponent(query) + '&type=video' + pageParam)
       .then((data) => {
         if (!Array.isArray(data)) throw new Error('Bad data');
-        const items = data.map(normalizeVideo).filter((item) => item && !item.isShort);
+        const items = data.map(normalizeVideo).filter((item) => item && (!shortFilterOn || !item.isShort));
         return {
           items: items,
           next: items.length ? { source: source, page: page + 1 } : null
@@ -9073,7 +9800,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         : '/channel/' + encodeURIComponent(channelId);
       return fetchJson(source.base, path).then((data) => {
         if (!data || !Array.isArray(data.relatedStreams)) throw new Error('Bad data');
-        const items = data.relatedStreams.map(normalizeVideo).filter((item) => item && !item.isShort);
+        const items = data.relatedStreams.map(normalizeVideo).filter((item) => item && (!shortFilterOn || !item.isShort));
         if (!items.length && !isNextPage) throw new Error('No videos');
         return {
           items: items,
@@ -9343,6 +10070,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     pickedCreators = next;
     try { localStorage.setItem(PICKED_KEY, JSON.stringify(pickedCreators)); } catch (e) {}
     if (suggestedLoaded) scheduleSuggestedUpdate();
+    syncSettingsUi();
   }
 
   function suggestionChipFor(name) {
@@ -9395,7 +10123,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       if (!creator) return;
       if (creator.channelId || creator.key) used.add(creator.channelId || creator.key);
     });
-    const pool = creatorCatalog.filter((item) => !/shorts/i.test(item.creator || '') && !used.has(item.channelId));
+    const pool = creatorCatalog.filter((item) => (!hideShortCreators || !/shorts/i.test(item.creator || '')) && !used.has(item.channelId));
     const want = Math.min(count || SUGGEST_CREATORS, pool.length);
     const list = [];
     if (!want) return list;
@@ -9541,7 +10269,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 
   function paintLocalSuggested() {
     if (!suggestedGrid || !suggestedStatus) return;
-    const jobs = historyG.jobs.filter((job) => job && job.list && job.list.length);
+    const jobs = historyG.jobs.filter((job) => job && job.list && job.list.length && (!hideShortCreators || !/shorts/i.test((job.channel && job.channel.name) || '')));
     const items = [];
     const seen = new Set();
     const watchedIds = new Set(watchedVideos.map((entry) => entry.id));
@@ -10255,7 +10983,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
         const item = list[index];
         scanIndex++;
         const isShort = isShortVideo(item);
-        if (useShorts ? !isShort : isShort) continue;
+        if (useShorts ? !isShort : !canShowVideo(item)) continue;
         if (wait.parentNode === grid) grid.removeChild(wait);
         grid.classList.remove('is-loading');
         grid.append(renderCard(item, 'recent', { job: job, index: index, shortFallback: useShorts }));
@@ -11047,8 +11775,10 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     homeSection.hidden = true;
     resultsSection.hidden = false;
     if (watchLaterSection) watchLaterSection.hidden = true;
+    if (settingsSection) settingsSection.hidden = true;
     updateHubView();
     setSidebar(isDesktopWide(), true);
+    if (typeof setSideNav === 'function') setSideNav(null);
     updateRecentVisibility();
     resultsTitle.textContent = channelId ? 'Videos from “' + query + '”' : 'Search results for “' + query + '”';
     resultsGrid.replaceChildren();
@@ -11156,6 +11886,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     resultsTitle.textContent = 'Search results';
     homeSection.hidden = true;
     if (watchLaterSection) watchLaterSection.hidden = false;
+    if (settingsSection) settingsSection.hidden = true;
     updateHubView();
     updateRecentVisibility();
     setSidebar(isDesktopWide(), true);
@@ -11165,6 +11896,35 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     if (watchLaterSection) {
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       watchLaterSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function showSettingsView() {
+    hideSearchPanel();
+    hub.classList.remove('ent-search-expanded');
+    closeWatchViewIfOpen();
+    searchToken++;
+    searchBtn.disabled = false;
+    searchState = null;
+    loadingMore = false;
+    setMoreMessage('');
+    updateMoreButton();
+    resultsSection.hidden = true;
+    resultsGrid.replaceChildren();
+    statusEl.replaceChildren();
+    resultsTitle.textContent = 'Search results';
+    homeSection.hidden = true;
+    if (watchLaterSection) watchLaterSection.hidden = true;
+    if (settingsSection) settingsSection.hidden = false;
+    updateHubView();
+    updateRecentVisibility();
+    setSidebar(isDesktopWide(), true);
+    markTopic(null);
+    input.value = '';
+    syncSettingsUi();
+    if (settingsSection) {
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      settingsSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }
   }
 
@@ -11183,6 +11943,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     resultsTitle.textContent = 'Search results';
     homeSection.hidden = false;
     if (watchLaterSection) watchLaterSection.hidden = true;
+    if (settingsSection) settingsSection.hidden = true;
     updateHubView();
     updateRecentVisibility();
     setSidebar(isDesktopWide(), true);
@@ -11264,7 +12025,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       const topic = button.dataset.topic;
       if (!topic) return;
       if (topic === 'All') {
-        if (!watchSection.hidden || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
+        if (!watchSection.hidden || (settingsSection && !settingsSection.hidden) || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
         markTopic(null);
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -11273,7 +12034,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       if (button.dataset.channel) {
         const job = historyG.jobs.find((item) => item.channel.id === button.dataset.channel);
         if (job && job.block && job.block.isConnected) {
-          if (!watchSection.hidden || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
+          if (!watchSection.hidden || (settingsSection && !settingsSection.hidden) || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
           historyStartCreator(job);
           return;
         }
@@ -11324,6 +12085,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       try { if (muted) ytPlayer.mute(); else ytPlayer.unMute(); } catch (e) {}
       updateControls();
     }
+    syncSettingsUi();
   });
   ctlCaptions.addEventListener('click', toggleCaptions);
   ctlFullscreen.addEventListener('click', toggleFullscreen);
@@ -11393,10 +12155,17 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       if (!isDesktopWide()) setSidebar(false, true);
     });
   }
+  if (sideSettings) {
+    sideSettings.addEventListener('click', () => {
+      showSettingsView();
+      setSideNav(sideSettings);
+      if (!isDesktopWide()) setSidebar(false, true);
+    });
+  }
   document.querySelectorAll('.ent-side-link[data-scroll]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = $(btn.dataset.scroll);
-      if (!watchSection.hidden || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
+      if (!watchSection.hidden || (settingsSection && !settingsSection.hidden) || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
       setSideNav(btn);
       if (!isDesktopWide()) setSidebar(false, true);
       if (target && !target.hidden) {
@@ -11475,7 +12244,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const wide = isDesktopWide();
     if (wide !== lastWide) {
       lastWide = wide;
-      if (hub.classList.contains('ent-view-home') || hub.classList.contains('ent-view-search') || hub.classList.contains('ent-view-watchlater')) setSidebar(wide, true);
+      if (hub.classList.contains('ent-view-home') || hub.classList.contains('ent-view-search') || hub.classList.contains('ent-view-watchlater') || hub.classList.contains('ent-view-settings')) setSidebar(wide, true);
       else setSidebar(false, true);
     } else {
       syncSideScrim();
@@ -11518,6 +12287,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
   }
 
+  initSettingsControls();
   syncHideShortsControls();
   updateHubView();
   setSidebar(isDesktopWide(), true);
@@ -11529,6 +12299,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   syncWatchSave();
   renderContinueWatching();
   renderChosenCreators();
+  applyThumbSettings();
+  syncSettingsUi();
   loadSuggested();
   openFromLink();
 })();
