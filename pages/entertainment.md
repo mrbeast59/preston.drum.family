@@ -2603,6 +2603,33 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 }
 /* Sticky 56 px header: keep in-page jumps and search jumps clear of it */
 .ent-hub [id] { scroll-margin-top: 64px; }
+/* Chosen creator row */
+.ent-hub .ent-picked-chips { margin-bottom: 0; padding-top: 0; padding-bottom: 8px; }
+.ent-hub .ent-picked-chips[hidden] { display: none; }
+.ent-hub .ent-picked-item { flex: none; display: inline-flex; align-items: stretch; border-radius: 8px; background: #272727; }
+.ent-hub .ent-picked-chip { flex: none; height: 32px; padding: 0 10px 0 12px; border: 0; border-radius: 8px 0 0 8px; background: transparent; color: #f1f1f1; font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; cursor: pointer; }
+.ent-hub .ent-picked-chip:hover { background: #3f3f3f; }
+.ent-hub .ent-picked-chip[aria-pressed="true"], .ent-hub .ent-picked-chip[aria-pressed="true"]:hover { background: #f1f1f1; color: #0f0f0f; }
+.ent-hub .ent-picked-remove { flex: none; width: 28px; padding: 0; border: 0; border-left: 1px solid rgba(255, 255, 255, .12); border-radius: 0 8px 8px 0; background: transparent; color: #aaa; font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
+.ent-hub .ent-picked-remove:hover { background: #3f3f3f; color: #fff; }
+/* Search suggestions */
+.ent-hub .ent-search-panel { position: absolute; top: calc(100% + 4px); left: 50%; z-index: 120; width: min(600px, calc(100% - 32px)); max-height: min(70vh, 460px); overflow-y: auto; padding: 6px; background: #212121; border: 1px solid #3a3a3a; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .55); transform: translateX(-50%); }
+.ent-hub .ent-search-panel[hidden] { display: none; }
+.ent-hub .ent-search-panel-title { margin: 0; padding: 8px 10px 4px; color: #aaa; font-size: 12px; font-weight: 600; letter-spacing: .03em; line-height: 16px; text-transform: uppercase; }
+.ent-hub .ent-search-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #f1f1f1; font: inherit; text-align: left; cursor: pointer; }
+.ent-hub .ent-search-option:hover, .ent-hub .ent-search-option:focus-visible { background: #3a3a3a; outline: none; }
+.ent-hub .ent-search-avatar { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #3f3f3f; color: #fff; font-size: 12px; font-weight: 600; line-height: 1; }
+.ent-hub .ent-search-option-text { display: flex; flex-direction: column; min-width: 0; }
+.ent-hub .ent-search-option-name { overflow: hidden; color: #f1f1f1; font-size: 14px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.ent-hub .ent-search-option-sub { overflow: hidden; color: #aaa; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.ent-hub .ent-search-empty { margin: 0; padding: 8px 10px; color: #aaa; font-size: 13px; line-height: 18px; }
+.ent-hub .ent-search-all { margin-top: 4px; border-top: 1px solid #333; border-radius: 0 0 8px 8px; color: #3ea6ff; }
+.ent-hub .ent-thumb img:not([src]) { opacity: 0; }
+@media (max-width: 700px) {
+  .ent-hub .ent-main > .ent-picked-chips { padding-top: 0; padding-bottom: 4px; }
+  .ent-hub .ent-picked-chip { height: 32px; font-size: 13px; }
+  .ent-hub .ent-search-panel { top: calc(100% + 4px); left: 0; right: 0; width: auto; max-height: 60vh; border-radius: 0 0 12px 12px; transform: none; }
+}
 /* YT-CSS-END */
 </style>
 
@@ -2623,8 +2650,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
           id="entSearchInput"
           name="q"
           type="search"
-          placeholder="Search"
+          placeholder="Search creators or videos"
           autocomplete="off"
+          role="combobox"
+          aria-controls="entSearchPanel"
+          aria-expanded="false"
           spellcheck="false"
           enterkeyhint="search"
         >
@@ -2632,6 +2662,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
         </button>
       </form>
+      <div class="ent-search-panel" id="entSearchPanel" role="listbox" aria-label="Creators and videos" hidden></div>
       <button class="ent-mic-btn" id="entMicBtn" type="button" aria-label="Search" title="Search">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
       </button>
@@ -2695,2307 +2726,14 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     <button class="ent-chip" type="button" data-topic="Learning" aria-pressed="false">Learning</button>
   </div>
 
-  <div class="ent-chips ent-creator-chips" role="group" aria-label="Creator shortcuts">
-    <span class="ent-chips-label">Creators</span>
-    <button class="ent-chip" type="button" data-topic="Kanel Joseph" data-creator="Kanel Joseph" data-channel="UCpn_ODet9knMmEj5DB0_KnQ" aria-pressed="false">Kanel Joseph</button>
-    <button class="ent-chip" type="button" data-topic="Mr Eugene" data-creator="Eugene DingleBerry" data-channel="UCY4xpHkk6y-cBmdjWzwPANg" aria-pressed="false">Mr Eugene</button>
-    <button class="ent-chip" type="button" data-topic="Kanel Jr" data-creator="Kanel Jr" data-channel="UC20jNzrpIYyT2ZUrtVaBkbA" aria-pressed="false">Kanel Jr</button>
-    <button class="ent-chip" type="button" data-topic="Kanel Burner" data-creator="Kanel Burner" data-channel="UCS9nS3wUIPqPIDKwTDuXLVg" aria-pressed="false">Kanel Burner</button>
-    <button class="ent-chip" type="button" data-topic="Kanel Joseph Vods" data-creator="Kanel Joseph Vods" data-channel="UCGfakVNyDRDqzFy5F7Hl88A" aria-pressed="false">Kanel Joseph Vods</button>
-    <button class="ent-chip" type="button" data-topic="Kanel Joseph Shorts" data-creator="Kanel Joseph Shorts" data-channel="UCYC5gGiIWF2qyFtAD7ZKe0w" aria-pressed="false">Kanel Joseph Shorts</button>
-    <button class="ent-chip" type="button" data-topic="Ernest Eats" data-creator="Ernest Eats" data-channel="UCYtsL6yATRwf7XuvyIfx8Lw" aria-pressed="false">Ernest Eats</button>
-    <button class="ent-chip" type="button" data-topic="Joe Bart" data-creator="Joe Bartolozzi" data-channel="UCGRryxFxjXbVAtBPE9EbyMg" aria-pressed="false">Joe Bart</button>
-    <button class="ent-chip" type="button" data-topic="JiDion" data-creator="JiDion" data-channel="UCvj3hNvwrEgTRkeut7_cBAQ" aria-pressed="false">JiDion</button>
-    <button class="ent-chip" type="button" data-topic="JiDionPremium" data-creator="JiDionPremium" data-channel="UC8pOnl4XYXcKfZ_aWBO0o_A" aria-pressed="false">JiDionPremium</button>
-    <button class="ent-chip" type="button" data-topic="Family Friendly" data-creator="Family Friendly" data-channel="UCrR-9qug_zHoiBBGTXGP2Hw" aria-pressed="false">Family Friendly</button>
-    <button class="ent-chip" type="button" data-topic="Patty Mayo" data-creator="Patty Mayo" data-channel="UCEYLdM2bdhmw-TS3c0TjFNw" aria-pressed="false">Patty Mayo</button>
-    <button class="ent-chip" type="button" data-topic="MrBeast" data-creator="MrBeast" data-channel="UCX6OQ3DkcsbYNE6H8uQQuVA" aria-pressed="false">MrBeast</button>
-    <button class="ent-chip" type="button" data-topic="Airrack" data-creator="Airrack" data-channel="UCyps-v4WNjWDnYRKmZ4BUGw" aria-pressed="false">Airrack</button>
-    <button class="ent-chip" type="button" data-topic="PewDiePie" data-creator="PewDiePie" data-channel="UC-lHJZR3Gqxm24_Vd_AJ5Yw" aria-pressed="false">PewDiePie</button>
-    <button class="ent-chip" type="button" data-topic="Stokes Twins" data-creator="Stokes Twins" data-channel="UCbp9MyKCTEww4CxEzc_Tp0Q" aria-pressed="false">Stokes Twins</button>
-    <button class="ent-chip" type="button" data-topic="Zach King" data-creator="Zach King" data-channel="UCq8DICunczvLuJJq414110A" aria-pressed="false">Zach King</button>
-    <button class="ent-chip" type="button" data-topic="Ryan Trahan" data-creator="Ryan Trahan" data-channel="UCnmGIkw-KdI0W5siakKPKog" aria-pressed="false">Ryan Trahan</button>
-    <button class="ent-chip" type="button" data-topic="SSSniperWolf" data-creator="SSSniperWolf" data-channel="UCpB959t8iPrxQWj7G6n0ctQ" aria-pressed="false">SSSniperWolf</button>
-    <button class="ent-chip" type="button" data-topic="Rebecca Zamolo" data-creator="Rebecca Zamolo" data-channel="UCfw8x3VR-ElcaWW2Tg_jgSA" aria-pressed="false">Rebecca Zamolo</button>
-    <button class="ent-chip" type="button" data-topic="Unspeakable" data-creator="Unspeakable" data-channel="UCwIWAbIeu0xI0ReKWOcw3eg" aria-pressed="false">Unspeakable</button>
-    <button class="ent-chip" type="button" data-topic="Topper Guild" data-creator="Topper Guild" data-channel="UCPuEAY09CtdTzFNWuqVZgDw" aria-pressed="false">Topper Guild</button>
-    <button class="ent-chip" type="button" data-topic="Lachlan" data-creator="Lachlan" data-channel="UCh7EqOZt7EvO2osuKbIlpGg" aria-pressed="false">Lachlan</button>
-    <button class="ent-chip" type="button" data-topic="PrestonPlayz" data-creator="PrestonPlayz" data-channel="UCJZam2u1G0syq3kyqrCXrNw" aria-pressed="false">PrestonPlayz</button>
-    <button class="ent-chip" type="button" data-topic="Kids Diana Show" data-creator="Kids Diana Show" data-channel="UCk8GzjMOrta8yxDcKfylJYw" aria-pressed="false">Kids Diana Show</button>
-    <button class="ent-chip" type="button" data-topic="Like Nastya" data-creator="Like Nastya" data-channel="UCJplp5SjeGSdVdwsfb9Q7lQ" aria-pressed="false">Like Nastya</button>
-    <button class="ent-chip" type="button" data-topic="Vlad and Niki" data-creator="Vlad and Niki" data-channel="UCvlE5gTbOvjiolFlEm-c_Ow" aria-pressed="false">Vlad and Niki</button>
-    <button class="ent-chip" type="button" data-topic="Cocomelon" data-creator="Cocomelon" data-channel="UCbCmjCuTUZos6Inko4u57UQ" aria-pressed="false">Cocomelon</button>
-    <button class="ent-chip" type="button" data-topic="Kai Cenat" data-creator="Kai Cenat" data-channel="UCoEmptob-eEGKk18c2VplJg" aria-pressed="false">Kai Cenat</button>
-    <button class="ent-chip" type="button" data-topic="Alan Becker" data-creator="Alan Becker" data-channel="UCbKWv2x9t6u8yZoB3KcPtnw" aria-pressed="false">Alan Becker</button>
-    <button class="ent-chip" type="button" data-topic="TED-Ed" data-creator="TED-Ed" data-channel="UCsooa4yRKGN_zEE8iknghZA" aria-pressed="false">TED-Ed</button>
-    <button class="ent-chip" type="button" data-topic="Mark Rober" data-creator="Mark Rober" data-channel="UCY1kMZp36IQSyNx_9h4mpCg" aria-pressed="false">Mark Rober</button>
-    <button class="ent-chip" type="button" data-topic="Dude Perfect" data-creator="Dude Perfect" data-channel="UCRijo3ddMTht_IHyNSNXpNQ" aria-pressed="false">Dude Perfect</button>
-    <button class="ent-chip" type="button" data-topic="Kurzgesagt" data-creator="Kurzgesagt" data-channel="UCsXVk37bltHxD1rDPwtNM8Q" aria-pressed="false">Kurzgesagt</button>
-    <button class="ent-chip" type="button" data-topic="Alan's Universe" data-creator="Alan's Universe" data-channel="UC5gxP-2QqIh_09djvlm9Xcg" aria-pressed="false">Alan's Universe</button>
-    <button class="ent-chip" type="button" data-topic="MrBeast 2" data-creator="MrBeast 2" data-channel="UC4-79UOlP48-QNGgCko5p2g" aria-pressed="false">MrBeast 2</button>
-    <button class="ent-chip" type="button" data-topic="IShowSpeed" data-creator="IShowSpeed" data-channel="UCWsDFcIhY2DBi3GB5uykGXA" aria-pressed="false">IShowSpeed</button>
-    <button class="ent-chip" type="button" data-topic="MrBeast Gaming" data-creator="MrBeast Gaming" data-channel="UCIPPMRA040LQr5QPyJEbmXA" aria-pressed="false">MrBeast Gaming</button>
-    <button class="ent-chip" type="button" data-topic="Ben Azelart" data-creator="Ben Azelart" data-channel="UCwVg9btOceLQuNCdoQk9CXg" aria-pressed="false">Ben Azelart</button>
-    <button class="ent-chip" type="button" data-topic="Jesser" data-creator="Jesser" data-channel="UCQIUhhcmXsu6cN6n3y9-Pww" aria-pressed="false">Jesser</button>
-    <button class="ent-chip" type="button" data-topic="Brent Rivera" data-creator="Brent Rivera" data-channel="UC56D-IHcUvLVFTX_8NpQMXg" aria-pressed="false">Brent Rivera</button>
-    <button class="ent-chip" type="button" data-topic="Ryan's World" data-creator="Ryan's World" data-channel="UChGJGhZ9SOOHvBB0Y4DOO_w" aria-pressed="false">Ryan's World</button>
-    <button class="ent-chip" type="button" data-topic="Beast Reacts" data-creator="Beast Reacts" data-channel="UCUaT_39o1x6qWjz7K2pWcgw" aria-pressed="false">Beast Reacts</button>
-    <button class="ent-chip" type="button" data-topic="Dream" data-creator="Dream" data-channel="UCTkXRDQl0luXxVQrRQvWS6w" aria-pressed="false">Dream</button>
-    <button class="ent-chip" type="button" data-topic="Jacksepticeye" data-creator="jacksepticeye" data-channel="UCYzPXprvl5Y-Sf0g4vX-m6g" aria-pressed="false">Jacksepticeye</button>
-    <button class="ent-chip" type="button" data-topic="Diana and Roma" data-creator="Diana and Roma EN" data-channel="UCl_P0sCqxOdQpMwuajdXkRg" aria-pressed="false">Diana and Roma</button>
-    <button class="ent-chip" type="button" data-topic="DanTDM" data-creator="DanTDM" data-channel="UCS5Oz6CHmeoF7vSad0qqXfw" aria-pressed="false">DanTDM</button>
-    <button class="ent-chip" type="button" data-topic="Dhar Mann" data-creator="Dhar Mann Studios" data-channel="UC_hK9fOxyy_TM8FJGXIyG8Q" aria-pressed="false">Dhar Mann</button>
-    <button class="ent-chip" type="button" data-topic="FGTeeV" data-creator="FGTeeV" data-channel="UCC-RHF_77zQdKcA75hr5oTQ" aria-pressed="false">FGTeeV</button>
-    <button class="ent-chip" type="button" data-topic="SSundee" data-creator="SSundee" data-channel="UCke6I9N4KfC968-yRcd5YRg" aria-pressed="false">SSundee</button>
-    <button class="ent-chip" type="button" data-topic="Aphmau" data-creator="Aphmau" data-channel="UCzYfz8uibvnB7Yc1LjePi4g" aria-pressed="false">Aphmau</button>
-    <button class="ent-chip" type="button" data-topic="Logan Paul" data-creator="Logan Paul" data-channel="UCG8rbF3g2AMX70yOd8vqIZg" aria-pressed="false">Logan Paul</button>
-    <button class="ent-chip" type="button" data-topic="Sidemen" data-creator="Sidemen" data-channel="UCDogdKl7t7NHzQ95aEwkdMw" aria-pressed="false">Sidemen</button>
-    <button class="ent-chip" type="button" data-topic="Ninja" data-creator="Ninja" data-channel="UCAW-NpUFkMyCNrvRSSGIvDQ" aria-pressed="false">Ninja</button>
-    <button class="ent-chip" type="button" data-topic="Jelly" data-creator="Jelly" data-channel="UC0DZmkupLYwc0yDsfocLh0A" aria-pressed="false">Jelly</button>
-    <button class="ent-chip" type="button" data-topic="Mrwhosetheboss" data-creator="Mrwhosetheboss" data-channel="UCMiJRAwDNSNzuYeN2uWa0pA" aria-pressed="false">Mrwhosetheboss</button>
-    <button class="ent-chip" type="button" data-topic="Marques Brownlee" data-creator="Marques Brownlee" data-channel="UCBJycsmduvYEL83R_U4JriQ" aria-pressed="false">Marques Brownlee</button>
-    <button class="ent-chip" type="button" data-topic="Veritasium" data-creator="Veritasium" data-channel="UCHnyfMqiRRG1u-2MsSQLbXA" aria-pressed="false">Veritasium</button>
-    <button class="ent-chip" type="button" data-topic="Jake Paul" data-creator="Jake Paul" data-channel="UCcgVECVN4OKV6DH1jLkqmcA" aria-pressed="false">Jake Paul</button>
-    <button class="ent-chip" type="button" data-topic="TheOdd1sOut" data-creator="TheOdd1sOut" data-channel="UCo8bcnLyZH8tBIH9V1mLgqQ" aria-pressed="false">TheOdd1sOut</button>
-    <button class="ent-chip" type="button" data-topic="Daily Dose Of Internet" data-creator="Daily Dose Of Internet" data-channel="UCdC0An4ZPNr_YiFiYoVbwaw" aria-pressed="false">Daily Dose Of Internet</button>
-    <button class="ent-chip" type="button" data-topic="KSI" data-creator="KSI" data-channel="UCGmnsW623G1r-Chmo5RB4Yw" aria-pressed="false">KSI</button>
-    <button class="ent-chip" type="button" data-topic="KreekCraft" data-creator="KreekCraft" data-channel="UCxsk7hqE_CwZWGEJEkGanbA" aria-pressed="false">KreekCraft</button>
-    <button class="ent-chip" type="button" data-topic="David Dobrik" data-creator="David Dobrik" data-channel="UCmh5gdwCx6lN7gEC20leNVA" aria-pressed="false">David Dobrik</button>
-    <button class="ent-chip" type="button" data-topic="Linus Tech Tips" data-creator="Linus Tech Tips" data-channel="UCXuqSBlHAE6Xw-yeJA0Tunw" aria-pressed="false">Linus Tech Tips</button>
-    <button class="ent-chip" type="button" data-topic="TommyInnit" data-creator="TommyInnit" data-channel="UC5p_l5ZeB_wGjO_yDXwiqvw" aria-pressed="false">TommyInnit</button>
-    <!-- New Minecraft creators, grouped by the list sent for approval. -->
-    <!-- 1. Survival and Let's Play -->
-    <button class="ent-chip" type="button" data-topic="Grian" data-creator="Grian" data-channel="UCR9Gcq0CMm6YgTzsDxAxjOQ" aria-pressed="false">Grian</button>
-    <button class="ent-chip" type="button" data-topic="LDShadowLady" data-creator="LDShadowLady" data-channel="UCzTlXb7ivVzuFlugVCv3Kvg" aria-pressed="false">LDShadowLady</button>
-    <button class="ent-chip" type="button" data-topic="SmallishBeans" data-creator="SmallishBeans" data-channel="UC4qdHN4zHhd4VvNy3zNgXPA" aria-pressed="false">SmallishBeans</button>
-    <button class="ent-chip" type="button" data-topic="EthosLab" data-creator="EthosLab" data-channel="UCFKDEp9si4RmHFWJW1vYsMA" aria-pressed="false">EthosLab</button>
-    <button class="ent-chip" type="button" data-topic="GeminiTay" data-creator="GeminiTay" data-channel="UCUBsjvdHcwZd3ztdY1Zadcw" aria-pressed="false">GeminiTay</button>
-    <button class="ent-chip" type="button" data-topic="GoodTimesWithScar" data-creator="GoodTimesWithScar" data-channel="UCodkNmk9oWRTIYZdr_HuSlg" aria-pressed="false">GoodTimesWithScar</button>
-    <button class="ent-chip" type="button" data-topic="BdoubleO100" data-creator="BdoubleO100" data-channel="UClu2e7S8atp6tG2galK9hgg" aria-pressed="false">BdoubleO100</button>
-    <button class="ent-chip" type="button" data-topic="Xisumavoid" data-creator="xisumavoid" data-channel="UCU9pX8hKcrx06XfOB-VQLdw" aria-pressed="false">Xisumavoid</button>
-    <button class="ent-chip" type="button" data-topic="VintageBeef" data-creator="VintageBeef" data-channel="UCu17Sme-KE87ca9OTzP0p7g" aria-pressed="false">VintageBeef</button>
-    <button class="ent-chip" type="button" data-topic="Smajor" data-creator="Dangthatsalongname" data-channel="UCxucf8O8itcmkqu3d7yUavg" aria-pressed="false">Smajor</button>
-    <button class="ent-chip" type="button" data-topic="Solidarity" data-creator="Solidarity" data-channel="UC6XAct-Bus4x3mYz3VC_HUw" aria-pressed="false">Solidarity</button>
-    <button class="ent-chip" type="button" data-topic="impulseSV" data-creator="impulseSV" data-channel="UCuMJPFqazQI4SofSFEd-5zA" aria-pressed="false">impulseSV</button>
-    <button class="ent-chip" type="button" data-topic="Tango Tek" data-creator="Tango Tek" data-channel="UC4YUKOBld2PoOLzk0YZ80lw" aria-pressed="false">Tango Tek</button>
-    <button class="ent-chip" type="button" data-topic="TheMythicalSausage" data-creator="TheMythicalSausage" data-channel="UC3-8qZ-rZvlSVWwkHoeelCA" aria-pressed="false">TheMythicalSausage</button>
-    <button class="ent-chip" type="button" data-topic="docm77" data-creator="docm77" data-channel="UC4O9HKe9Jt5yAhKuNv3LXpQ" aria-pressed="false">docm77</button>
-    <button class="ent-chip" type="button" data-topic="Shubble" data-creator="Shubble" data-channel="UCg-HvGLsfJ-7P_f9kUuWuiQ" aria-pressed="false">Shubble</button>
-    <button class="ent-chip" type="button" data-topic="Pixlriffs" data-creator="Pixlriffs" data-channel="UCgGjBqZZtAjxfpGSba7d6ww" aria-pressed="false">Pixlriffs</button>
-    <button class="ent-chip" type="button" data-topic="PearlescentMoon" data-creator="PearlescentMoon" data-channel="UC1GJ5aeqpEWklMBQ3oXrPQQ" aria-pressed="false">PearlescentMoon</button>
-    <button class="ent-chip" type="button" data-topic="cubfan135" data-creator="cubfan135" data-channel="UC9lJXqw4QZw-HWaZH6sN-xw" aria-pressed="false">cubfan135</button>
-    <button class="ent-chip" type="button" data-topic="iJevin" data-creator="iJevin" data-channel="UCrEtZMErQXaSYy_JDGoU5Qw" aria-pressed="false">iJevin</button>
-    <button class="ent-chip" type="button" data-topic="Rendog" data-creator="rendog" data-channel="UCDpdtiUfcdUCzokpRWORRqA" aria-pressed="false">Rendog</button>
-    <button class="ent-chip" type="button" data-topic="Welsknight" data-creator="Welsknight Gaming" data-channel="UCKEJZ-dqIA03evnzEy1_owg" aria-pressed="false">Welsknight</button>
-    <button class="ent-chip" type="button" data-topic="FalseSymmetry" data-creator="FalseSymmetry" data-channel="UCuQYHhF6on6EXXO-_i_ClHQ" aria-pressed="false">FalseSymmetry</button>
-    <button class="ent-chip" type="button" data-topic="ZedaphPlays" data-creator="ZedaphPlays" data-channel="UCPK5G4jeoVEbUp5crKJl6CQ" aria-pressed="false">ZedaphPlays</button>
-    <button class="ent-chip" type="button" data-topic="Keralis" data-creator="Keralis" data-channel="UCcJgOennb0II4a_qi9OMkRA" aria-pressed="false">Keralis</button>
-    <button class="ent-chip" type="button" data-topic="ibxtoycat" data-creator="ibxtoycat" data-channel="UC_GQ4mac4oN3wl1UdbFuTEA" aria-pressed="false">ibxtoycat</button>
-    <button class="ent-chip" type="button" data-topic="SilentWhisperer" data-creator="silentwisperer" data-channel="UCUxzwCjOUhswNDsLA5ux0IQ" aria-pressed="false">SilentWhisperer</button>
-    <!-- 2. Hardcore, 100 Days and Challenges -->
-    <button class="ent-chip" type="button" data-topic="SB737" data-creator="SB737" data-channel="UCFrVj6wBM42y3XuKCAj8n5A" aria-pressed="false">SB737</button>
-    <button class="ent-chip" type="button" data-topic="Luke TheNotable" data-creator="Luke TheNotable" data-channel="UC9FkeEFIGd9FXRfxpTltXYA" aria-pressed="false">Luke TheNotable</button>
-    <button class="ent-chip" type="button" data-topic="aCookieGod" data-creator="aCookieGod" data-channel="UCIVSqoHCUN1XdEpiVItxfoQ" aria-pressed="false">aCookieGod</button>
-    <button class="ent-chip" type="button" data-topic="EYstreem" data-creator="EYstreem" data-channel="UC-g_O9HWb5B0rVDG1hLd5Hw" aria-pressed="false">EYstreem</button>
-    <button class="ent-chip" type="button" data-topic="fWhip" data-creator="fWhip" data-channel="UCwqJYTxm3FAZXeV58EdFcRQ" aria-pressed="false">fWhip</button>
-    <button class="ent-chip" type="button" data-topic="Forge Labs" data-creator="Forge Labs" data-channel="UCiSVf-UpLC9rRjAT1qRTW0g" aria-pressed="false">Forge Labs</button>
-    <button class="ent-chip" type="button" data-topic="WelcominTV" data-creator="WelcominTV" data-channel="UCSOhRA9nE6wNLHlYF2XdsvA" aria-pressed="false">WelcominTV</button>
-    <button class="ent-chip" type="button" data-topic="Farzy" data-creator="Farzy" data-channel="UCVtz3s3FUxVxBgPl2OWtIJQ" aria-pressed="false">Farzy</button>
-    <button class="ent-chip" type="button" data-topic="Tootsie" data-creator="Tootsie" data-channel="UCH_y9b1Giqv5KbKqQ_XkAKg" aria-pressed="false">Tootsie</button>
-    <button class="ent-chip" type="button" data-topic="Wrld" data-creator="Wrld" data-channel="UCFYhYSwQduqpjXgraIH0wEg" aria-pressed="false">Wrld</button>
-    <button class="ent-chip" type="button" data-topic="Fru" data-creator="Fru" data-channel="UCM-griDiY16_LqjS647XgRg" aria-pressed="false">Fru</button>
-    <button class="ent-chip" type="button" data-topic="unsorted guy" data-creator="unsorted guy" data-channel="UCJ3wC_LyLPOrwhLpBu6KtnA" aria-pressed="false">unsorted guy</button>
-    <button class="ent-chip" type="button" data-topic="ShadowMech" data-creator="ShadowMech" data-channel="UCAb5fqk2815yU_6q-xS80Pw" aria-pressed="false">ShadowMech</button>
-    <button class="ent-chip" type="button" data-topic="That Chief Guy" data-creator="That Chief Guy" data-channel="UCMaGRL-UnufF-eIcPObFdXQ" aria-pressed="false">That Chief Guy</button>
-    <button class="ent-chip" type="button" data-topic="Skippy T" data-creator="Skippy T" data-channel="UCi5-loC4B9rCp9oxXvFPCnw" aria-pressed="false">Skippy T</button>
-    <button class="ent-chip" type="button" data-topic="OkRobert" data-creator="OkRobert" data-channel="UCRVoTH3j2f7ScttHA896few" aria-pressed="false">OkRobert</button>
-    <button class="ent-chip" type="button" data-topic="Sneve" data-creator="Sneve" data-channel="UCkYFUtP8H6wtaHziy0ZJ-Xg" aria-pressed="false">Sneve</button>
-    <button class="ent-chip" type="button" data-topic="Snifferish" data-creator="Snifferish" data-channel="UCLsJV3jQb7C63OLmsuPGuTQ" aria-pressed="false">Snifferish</button>
-    <button class="ent-chip" type="button" data-topic="Dactus" data-creator="Dactus" data-channel="UCsKGJBIR_ebsTIWzv39P-iw" aria-pressed="false">Dactus</button>
-    <button class="ent-chip" type="button" data-topic="Beppo" data-creator="Beppo" data-channel="UC9OABighzB6Qr5OAOm5RLdA" aria-pressed="false">Beppo</button>
-    <button class="ent-chip" type="button" data-topic="Legundo" data-creator="Legundo" data-channel="UC8hNLyX7ZIj59YZET9blxpw" aria-pressed="false">Legundo</button>
-    <!-- 3. Building, Redstone and Guides -->
-    <button class="ent-chip" type="button" data-topic="Mumbo Jumbo" data-creator="Mumbo Jumbo" data-channel="UChFur_NwVSbUozOcF_F2kMg" aria-pressed="false">Mumbo Jumbo</button>
-    <button class="ent-chip" type="button" data-topic="Mogswamp" data-creator="Mogswamp" data-channel="UCRJBLIR5E1bfDmq3kAzRpeg" aria-pressed="false">Mogswamp</button>
-    <button class="ent-chip" type="button" data-topic="Phoenix SC" data-creator="Phoenix SC" data-channel="UCj4zC1Hfj-uc90FUXzRamNw" aria-pressed="false">Phoenix SC</button>
-    <button class="ent-chip" type="button" data-topic="Shulkercraft" data-creator="Shulkercraft" data-channel="UCLdQc5zUbFpM4Y0iKfESDTA" aria-pressed="false">Shulkercraft</button>
-    <button class="ent-chip" type="button" data-topic="Jeracraft" data-creator="Jeracraft" data-channel="UCV8XYKE0Y1eQDSzbJFUbj5A" aria-pressed="false">Jeracraft</button>
-    <button class="ent-chip" type="button" data-topic="JC Playz" data-creator="JC Playz" data-channel="UC28FPve5TtZ469khubfiAPw" aria-pressed="false">JC Playz</button>
-    <button class="ent-chip" type="button" data-topic="Eyecraftmc" data-creator="Eyecraftmc" data-channel="UCgVWsL9Do0tKUPBD5GpIKZw" aria-pressed="false">Eyecraftmc</button>
-    <button class="ent-chip" type="button" data-topic="BlueNerd" data-creator="BlueNerd" data-channel="UC1ANc72wQdusmOHwOL1-93g" aria-pressed="false">BlueNerd</button>
-    <button class="ent-chip" type="button" data-topic="CraftyMasterman" data-creator="CraftyMasterman" data-channel="UCYsoTC13yJNQRIsntEygEGQ" aria-pressed="false">CraftyMasterman</button>
-    <button class="ent-chip" type="button" data-topic="mattbatwings" data-creator="mattbatwings" data-channel="UCz28y3fThmxHaIh7Zl-i6KA" aria-pressed="false">mattbatwings</button>
-    <button class="ent-chip" type="button" data-topic="wykull" data-creator="wykull" data-channel="UCoP6dSvAc9886Y4DrMF-QWA" aria-pressed="false">wykull</button>
-    <button class="ent-chip" type="button" data-topic="Avomance" data-creator="Avomance" data-channel="UCeprnLp3l8oZPAig8XjVLnA" aria-pressed="false">Avomance</button>
-    <button class="ent-chip" type="button" data-topic="Building Every Block" data-creator="Building Every Block" data-channel="UC_DO2NaWI-OWnjnvqB5U1bw" aria-pressed="false">Building Every Block</button>
-    <button class="ent-chip" type="button" data-topic="MegRae" data-creator="MegRae" data-channel="UCCsif9HIEEIuFbXIg8ftkBQ" aria-pressed="false">MegRae</button>
-    <!-- 4. Cursed Mods, Lucky Blocks and Funny "Minecraft But" -->
-    <button class="ent-chip" type="button" data-topic="Knarfy" data-creator="Knarfy" data-channel="UC3wXNek0WLlrsirz2oz-UEQ" aria-pressed="false">Knarfy</button>
-    <button class="ent-chip" type="button" data-topic="Kiply" data-creator="Kiply" data-channel="UCgpaD9_zC7AIX_vO08y-PEQ" aria-pressed="false">Kiply</button>
-    <button class="ent-chip" type="button" data-topic="Doodle" data-creator="Doodle" data-channel="UCaLLP6hdd6_Dzu68jP2xNfg" aria-pressed="false">Doodle</button>
-    <button class="ent-chip" type="button" data-topic="Henwy" data-creator="Henwy" data-channel="UCNnYaoXfEcBt3SdRKPpDrxQ" aria-pressed="false">Henwy</button>
-    <button class="ent-chip" type="button" data-topic="BeckBroJack" data-creator="BeckBroJack" data-channel="UC_cvTMeip9po2hZdF3aBXrA" aria-pressed="false">BeckBroJack</button>
-    <button class="ent-chip" type="button" data-topic="Bionic" data-creator="Bionic" data-channel="UCETZ7OiW7-wqwb-6hsz3C4w" aria-pressed="false">Bionic</button>
-    <button class="ent-chip" type="button" data-topic="Wisp" data-creator="Wisp" data-channel="UC0h07r_UgTD0Tc-Dn5XLX3g" aria-pressed="false">Wisp</button>
-    <button class="ent-chip" type="button" data-topic="Omz" data-creator="Omz" data-channel="UClCvmntMJCrerMDSc1WQGNg" aria-pressed="false">Omz</button>
-    <button class="ent-chip" type="button" data-topic="Nico" data-creator="Nico" data-channel="UCTn7pr9tqS0ySAB2UyXse6w" aria-pressed="false">Nico</button>
-    <button class="ent-chip" type="button" data-topic="Doni Bobes" data-creator="Doni Bobes" data-channel="UCBGp_XPj3Oudk207UNw_tAg" aria-pressed="false">Doni Bobes</button>
-    <button class="ent-chip" type="button" data-topic="SystemZee" data-creator="SystemZee" data-channel="UC14fB9eWBu579yRWLUhbFdQ" aria-pressed="false">SystemZee</button>
-    <button class="ent-chip" type="button" data-topic="Dash" data-creator="Dash" data-channel="UCpHCfDBZ3AJyuofz6DHy-ew" aria-pressed="false">Dash</button>
-    <button class="ent-chip" type="button" data-topic="Frosty" data-creator="Frosty" data-channel="UCtdiQggglEvrKsUtJKzjGoQ" aria-pressed="false">Frosty</button>
-    <button class="ent-chip" type="button" data-topic="Lynix" data-creator="Lynix" data-channel="UCRssngNOZ9DN2uAU18sLiUQ" aria-pressed="false">Lynix</button>
-    <button class="ent-chip" type="button" data-topic="CaylusCraft" data-creator="CaylusCraft" data-channel="UC2vQdergcFuZIZ5ufQiPnbg" aria-pressed="false">CaylusCraft</button>
-    <button class="ent-chip" type="button" data-topic="TechyCraft" data-creator="TechyCraft" data-channel="UCVJySEgGPUCnSCrtAmWiKcw" aria-pressed="false">TechyCraft</button>
-    <button class="ent-chip" type="button" data-topic="ShadowApples" data-creator="ShadowApples" data-channel="UC8uA7pvD52YlcqTsjpH_Wzg" aria-pressed="false">ShadowApples</button>
-    <button class="ent-chip" type="button" data-topic="ChosenArchitect" data-creator="ChosenArchitect" data-channel="UClmdJ2bwqHjZONP9rIK7geA" aria-pressed="false">ChosenArchitect</button>
-    <button class="ent-chip" type="button" data-topic="Direwolf20" data-creator="direwolf20" data-channel="UC_ViSsVg_3JUDyLS3E2Un5g" aria-pressed="false">Direwolf20</button>
-    <button class="ent-chip" type="button" data-topic="Dejojotheawsome" data-creator="Dejojotheawsome" data-channel="UCHMaWSgPAVlLohSt1MSZ1ag" aria-pressed="false">Dejojotheawsome</button>
-    <button class="ent-chip" type="button" data-topic="Kratzy" data-creator="Kratzy" data-channel="UC0j-CFvERlzPYwB7M5-blow" aria-pressed="false">Kratzy</button>
-    <button class="ent-chip" type="button" data-topic="Stubaroo" data-creator="Stubaroo" data-channel="UCCSM9UVNCJ1Pv2OtAw1Dt1A" aria-pressed="false">Stubaroo</button>
-    <!-- 5. Spooky Mods and Horror -->
-    <button class="ent-chip" type="button" data-topic="Chiefxd" data-creator="Chiefxd" data-channel="UCsWwltHud8jAo7txdIOqMSg" aria-pressed="false">Chiefxd</button>
-    <button class="ent-chip" type="button" data-topic="Vivilly" data-creator="Vivilly" data-channel="UC6Wl77tvLJCAZDlzq2CWJhg" aria-pressed="false">Vivilly</button>
-    <button class="ent-chip" type="button" data-topic="Boffy" data-creator="Boffy" data-channel="UCgTaH6nm8sby0hpb2DSKNhg" aria-pressed="false">Boffy</button>
-    <button class="ent-chip" type="button" data-topic="Puff" data-creator="Puff" data-channel="UCSbuOIo2E2IVg3_zA1k2DTQ" aria-pressed="false">Puff</button>
-    <button class="ent-chip" type="button" data-topic="Lord0wnage" data-creator="Lord0wnage" data-channel="UC_n5UHs6zzvykqtxNru_Q8A" aria-pressed="false">Lord0wnage</button>
-    <!-- 6. Story, Roleplay and Big Server Events -->
-    <button class="ent-chip" type="button" data-topic="Parrot" data-creator="Parrot" data-channel="UCPLMPHT-d8GZOqL_AHJFdQQ" aria-pressed="false">Parrot</button>
-    <button class="ent-chip" type="button" data-topic="Wifies" data-creator="Wifies" data-channel="UCiVJZlfcmWMUiXv5oywnDhQ" aria-pressed="false">Wifies</button>
-    <button class="ent-chip" type="button" data-topic="Evbo" data-creator="Evbo" data-channel="UC1HL3TABt6QGd_P857BH_CA" aria-pressed="false">Evbo</button>
-    <button class="ent-chip" type="button" data-topic="Spoke" data-creator="Spoke" data-channel="UCk2uxbWi5py_iJXaEsh2YRA" aria-pressed="false">Spoke</button>
-    <button class="ent-chip" type="button" data-topic="Wemmbu" data-creator="Wemmbu" data-channel="UCkzzNLnuM-VsATWC53ehwOQ" aria-pressed="false">Wemmbu</button>
-    <button class="ent-chip" type="button" data-topic="JoofyLooby" data-creator="JoofyLooby" data-channel="UChsvwjv3ApZNAz3oeiUAWWQ" aria-pressed="false">JoofyLooby</button>
-    <button class="ent-chip" type="button" data-topic="Ethobot" data-creator="Ethobot" data-channel="UCzrlI6MuQz0IzprmuUZb8-Q" aria-pressed="false">Ethobot</button>
-    <button class="ent-chip" type="button" data-topic="SpeedSilver" data-creator="SpeedSilver" data-channel="UCss_0YiNRBiQzFLt2dosZIg" aria-pressed="false">SpeedSilver</button>
-    <!-- 7. Speedrunning and Seeds -->
-    <button class="ent-chip" type="button" data-topic="Couriway" data-creator="Couriway" data-channel="UCnesGE3TRvAYfTa88hukm8A" aria-pressed="false">Couriway</button>
-    <button class="ent-chip" type="button" data-topic="Feinberg" data-creator="Feinberg" data-channel="UCAdKNsVKLW1xWNpy4eB_5AQ" aria-pressed="false">Feinberg</button>
-    <button class="ent-chip" type="button" data-topic="skycrab1" data-creator="skycrab1" data-channel="UCuqy6M-rLvfFdwowQA0lvhA" aria-pressed="false">skycrab1</button>
-    <button class="ent-chip" type="button" data-topic="GradientGray" data-creator="GradientGray" data-channel="UCjxYLcdkhwp9k7ESm05Nznw" aria-pressed="false">GradientGray</button>
-    <button class="ent-chip" type="button" data-topic="Lewis Fulham" data-creator="Lewis Fulham" data-channel="UCPinQThWHALAiIx2hhd-_yA" aria-pressed="false">Lewis Fulham</button>
-    <button class="ent-chip" type="button" data-topic="Rovant" data-creator="Rovant" data-channel="UCCfM4nXbT4cVDjezVy2cF4Q" aria-pressed="false">Rovant</button>
-    <button class="ent-chip" type="button" data-topic="Minecraft and Chill" data-creator="Minecraft &amp; Chill" data-channel="UCAY1zuglywKo5de91EqMwuw" aria-pressed="false">Minecraft and Chill</button>
-    <button class="ent-chip" type="button" data-topic="akirby80" data-creator="akirby80 - Minecraft Seeds" data-channel="UCwWy7O-2yNg5t7-zCHKTd_Q" aria-pressed="false">akirby80</button>
-    <button class="ent-chip" type="button" data-topic="Cubinized" data-creator="Cubinized" data-channel="UCrRy4ctQaCOan1o1z5KD2iA" aria-pressed="false">Cubinized</button>
-    <button class="ent-chip" type="button" data-topic="ShowMe7" data-creator="ShowMe7" data-channel="UC7bVlM2CaxO7SzhQ-a_vCrg" aria-pressed="false">ShowMe7</button>
-    <button class="ent-chip" type="button" data-topic="ECKOSOLDIER" data-creator="ECKOSOLDIER" data-channel="UCkjxZqW8zRi4rexA3TMvmrA" aria-pressed="false">ECKOSOLDIER</button>
-    <!-- 8. Minigames, Party Games and Shorts -->
-    <button class="ent-chip" type="button" data-topic="tinymacdude" data-creator="tinymacdude" data-channel="UC7WemAhaeST5vzIXylQUkdw" aria-pressed="false">tinymacdude</button>
-    <button class="ent-chip" type="button" data-topic="Cash" data-creator="Cash" data-channel="UC0eLBYhxW9HC0P9PXQ73mpQ" aria-pressed="false">Cash</button>
-    <button class="ent-chip" type="button" data-topic="camman18" data-creator="camman18" data-channel="UCiZ2z8F8ilr6SC7lOaxAQ4g" aria-pressed="false">camman18</button>
-    <button class="ent-chip" type="button" data-topic="Skip the Tutorial" data-creator="Skip the Tutorial" data-channel="UC3xZYc4SZUGfRERIvDRGqDQ" aria-pressed="false">Skip the Tutorial</button>
-    <button class="ent-chip" type="button" data-topic="CheapPickle" data-creator="CheapPickle" data-channel="UCI6iuVp86M118Pa2_0NcjOw" aria-pressed="false">CheapPickle</button>
-    <button class="ent-chip" type="button" data-topic="Craftee" data-creator="Craftee" data-channel="UCKGNVB2moP-zeAWPmw8HvAA" aria-pressed="false">Craftee</button>
-    <button class="ent-chip" type="button" data-topic="Milo and Chip" data-creator="Milo and Chip" data-channel="UC_NqVr5AA1vziN0ZLR-QiLw" aria-pressed="false">Milo and Chip</button>
-    <button class="ent-chip" type="button" data-topic="Firelight" data-creator="Firelight" data-channel="UCharrcPjOA4XLCVcfkyepDg" aria-pressed="false">Firelight</button>
-    <button class="ent-chip" type="button" data-topic="Wallibear" data-creator="Wallibear" data-channel="UCQFREgqmtkYbI7o9xvEuA-g" aria-pressed="false">Wallibear</button>
-    <button class="ent-chip" type="button" data-topic="estabr0k" data-creator="estabr0k" data-channel="UCbgZxm7tHvQLPUjTilqVGxQ" aria-pressed="false">estabr0k</button>
-    <button class="ent-chip" type="button" data-topic="SenaVD" data-creator="SenaVD" data-channel="UCwIJRobfWmPX6uR8TM6ob1w" aria-pressed="false">SenaVD</button>
-    <button class="ent-chip" type="button" data-topic="BLOX" data-creator="BLOX" data-channel="UCi4oaPnysjad4Vb5G_8SkFg" aria-pressed="false">BLOX</button>
-    <button class="ent-chip" type="button" data-topic="Noxcrew" data-creator="Noxcrew" data-channel="UC2o-IioLi5ijTLqwiqC8tdQ" aria-pressed="false">Noxcrew</button>
-    <button class="ent-chip" type="button" data-topic="Felizio" data-creator="Felizio" data-channel="UCz07zICd6eyfy6TMkRucGeA" aria-pressed="false">Felizio</button>
-    <button class="ent-chip" type="button" data-topic="Maizen" data-creator="Maizen" data-channel="UCJHBJ7F-nAIlMGolm0Hu4vg" aria-pressed="false">Maizen</button>
-    <!-- 9. Classics and Variety -->
-    <button class="ent-chip" type="button" data-topic="Stampy" data-creator="stampylonghead" data-channel="UCj5i58mCkAREDqFWlhaQbOw" aria-pressed="false">Stampy</button>
-    <button class="ent-chip" type="button" data-topic="CaptainSparklez" data-creator="CaptainSparklez" data-channel="UCshoKvlZGZ20rVgazZp5vnQ" aria-pressed="false">CaptainSparklez</button>
-    <button class="ent-chip" type="button" data-topic="JeromeASF" data-creator="JeromeASF" data-channel="UCrYnLkVfvVf0Qy0YOUQdk2A" aria-pressed="false">JeromeASF</button>
-    <!-- More creators: Tech and phones -->
-    <button class="ent-chip" type="button" data-topic="Unbox Therapy" data-creator="Unbox Therapy" data-channel="UCsTcErHg8oDvUnTzoqsYeNw" aria-pressed="false">Unbox Therapy</button>
-    <button class="ent-chip" type="button" data-topic="Dave2D" data-creator="Dave2D" data-channel="UCVYamHliCI9rw1tHR1xbkfw" aria-pressed="false">Dave2D</button>
-    <button class="ent-chip" type="button" data-topic="JerryRigEverything" data-creator="JerryRigEverything" data-channel="UCWFKCr40YwOZQx8FHU_ZqqQ" aria-pressed="false">JerryRigEverything</button>
-    <button class="ent-chip" type="button" data-topic="iJustine" data-creator="iJustine" data-channel="UCey_c7U86mJGz1VJWH5CYPA" aria-pressed="false">iJustine</button>
-    <button class="ent-chip" type="button" data-topic="Austin Evans" data-creator="Austin Evans" data-channel="UCXGgrKt94gR6lmN4aN3mYTg" aria-pressed="false">Austin Evans</button>
-    <button class="ent-chip" type="button" data-topic="Peter McKinnon" data-creator="Peter McKinnon" data-channel="UC3DkFux8Iv-aYnTRWzwaiBA" aria-pressed="false">Peter McKinnon</button>
-    <button class="ent-chip" type="button" data-topic="SnazzyLabs" data-creator="SnazzyLabs" data-channel="UCH7_fVl9_71cNjNDCCZAH6w" aria-pressed="false">SnazzyLabs</button>
-    <button class="ent-chip" type="button" data-topic="ZONEofTECH" data-creator="ZONEofTECH" data-channel="UCr6JcgG9eskEzL-k6TtL9EQ" aria-pressed="false">ZONEofTECH</button>
-    <button class="ent-chip" type="button" data-topic="TechRax" data-creator="TechRax" data-channel="UCmlsu3V3SzIm2Jmo0S0qiMg" aria-pressed="false">TechRax</button>
-    <button class="ent-chip" type="button" data-topic="Sara Dietschy" data-creator="Sara Dietschy" data-channel="UC3fg6pL63upkXCc0T203wVg" aria-pressed="false">Sara Dietschy</button>
-    <button class="ent-chip" type="button" data-topic="SuperSaf" data-creator="SuperSaf" data-channel="UCIrrRLyFMVmmL9NDAU2obJA" aria-pressed="false">SuperSaf</button>
-    <button class="ent-chip" type="button" data-topic="EverythingApplePro" data-creator="EverythingApplePro" data-channel="UCj34AOIMl_k1fF7hcBkD_dw" aria-pressed="false">EverythingApplePro</button>
-    <button class="ent-chip" type="button" data-topic="Doctor Mike" data-creator="Doctor Mike" data-channel="UC0QHWhjbe5fGJEPz3sVb6nw" aria-pressed="false">Doctor Mike</button>
-    <button class="ent-chip" type="button" data-topic="Medlife Crisis" data-creator="Medlife Crisis" data-channel="UCgRBRE1DUP2w7HTH9j_L4OQ" aria-pressed="false">Medlife Crisis</button>
-    <button class="ent-chip" type="button" data-topic="Chubbyemu" data-creator="Chubbyemu" data-channel="UCKOvOaJv4GK-oDqx-sj7VVg" aria-pressed="false">Chubbyemu</button>
-    <button class="ent-chip" type="button" data-topic="Ali Abdaal" data-creator="Ali Abdaal" data-channel="UCoOae5nYA7VqaXzerajD0lg" aria-pressed="false">Ali Abdaal</button>
-    <button class="ent-chip" type="button" data-topic="Thomas Frank Explains" data-creator="Thomas Frank Explains" data-channel="UCd_WBvzBg1UbHE8j8MIL5Ng" aria-pressed="false">Thomas Frank Explains</button>
-    <button class="ent-chip" type="button" data-topic="Gamers Nexus" data-creator="Gamers Nexus" data-channel="UChIs72whgZI9w6d6FhwGGHA" aria-pressed="false">Gamers Nexus</button>
-    <button class="ent-chip" type="button" data-topic="JayzTwoCents" data-creator="JayzTwoCents" data-channel="UCkWQ0gDrqOCarmUKmppD7GQ" aria-pressed="false">JayzTwoCents</button>
-    <!-- More creators: Science and learning -->
-    <button class="ent-chip" type="button" data-topic="Vsauce" data-creator="Vsauce" data-channel="UC6nSFpj9HTCZ5t-N3Rm3-HA" aria-pressed="false">Vsauce</button>
-    <button class="ent-chip" type="button" data-topic="Vsauce2" data-creator="Vsauce2" data-channel="UCqmugCqELzhIMNYnsjScXXw" aria-pressed="false">Vsauce2</button>
-    <button class="ent-chip" type="button" data-topic="Vsauce3" data-creator="Vsauce3" data-channel="UCwmFOfFuvRPI112vR5DNnrA" aria-pressed="false">Vsauce3</button>
-    <button class="ent-chip" type="button" data-topic="SciShow" data-creator="SciShow" data-channel="UCZYTClx2T1of7BRZ86-8fow" aria-pressed="false">SciShow</button>
-    <button class="ent-chip" type="button" data-topic="minutephysics" data-creator="minutephysics" data-channel="UCUHW94eEFW7hkUMVaZz4eDg" aria-pressed="false">minutephysics</button>
-    <button class="ent-chip" type="button" data-topic="MinuteEarth" data-creator="MinuteEarth" data-channel="UCeiYXex_fwgYDonaTcSIk6w" aria-pressed="false">MinuteEarth</button>
-    <button class="ent-chip" type="button" data-topic="SmarterEveryDay" data-creator="SmarterEveryDay" data-channel="UC6107grRI4m0o2-emgoDnAA" aria-pressed="false">SmarterEveryDay</button>
-    <button class="ent-chip" type="button" data-topic="3Blue1Brown" data-creator="3Blue1Brown" data-channel="UCYO_jab_esuFRV4b17AJtAw" aria-pressed="false">3Blue1Brown</button>
-    <button class="ent-chip" type="button" data-topic="Numberphile" data-creator="Numberphile" data-channel="UCoxcjq-8xIDTYp3uz647V5A" aria-pressed="false">Numberphile</button>
-    <button class="ent-chip" type="button" data-topic="Computerphile" data-creator="Computerphile" data-channel="UC9-y-6csu5WGm29I7JiwpnA" aria-pressed="false">Computerphile</button>
-    <button class="ent-chip" type="button" data-topic="Tom Scott" data-creator="Tom Scott" data-channel="UCBa659QWEk1AI4Tg--mrJ2A" aria-pressed="false">Tom Scott</button>
-    <button class="ent-chip" type="button" data-topic="Steve Mould" data-creator="Steve Mould" data-channel="UCEIwxahdLz7bap-VDs9h35A" aria-pressed="false">Steve Mould</button>
-    <button class="ent-chip" type="button" data-topic="Physics Girl" data-creator="Physics Girl" data-channel="UC7DdEm33SyaTDtWYGO2CwdA" aria-pressed="false">Physics Girl</button>
-    <button class="ent-chip" type="button" data-topic="Kyle Hill" data-creator="Kyle Hill" data-channel="UCFbtcTaMFnOAP0pFO1L8hVw" aria-pressed="false">Kyle Hill</button>
-    <button class="ent-chip" type="button" data-topic="The Action Lab" data-creator="The Action Lab" data-channel="UC1VLQPn9cYSqx8plbk9RxxQ" aria-pressed="false">The Action Lab</button>
-    <button class="ent-chip" type="button" data-topic="Zack D. Films" data-creator="Zack D. Films" data-channel="UCvz84_Q0BbvZThy75mbd-Dg" aria-pressed="false">Zack D. Films</button>
-    <button class="ent-chip" type="button" data-topic="Half as Interesting" data-creator="Half as Interesting" data-channel="UCuCkxoKLYO_EQ2GeFtbM_bw" aria-pressed="false">Half as Interesting</button>
-    <button class="ent-chip" type="button" data-topic="Wendover Productions" data-creator="Wendover Productions" data-channel="UC9RM-iSvTu1uPJb8X5yp3EQ" aria-pressed="false">Wendover Productions</button>
-    <button class="ent-chip" type="button" data-topic="RealLifeLore" data-creator="RealLifeLore" data-channel="UCP5tjEmvPItGyLhmjdwP7Ww" aria-pressed="false">RealLifeLore</button>
-    <button class="ent-chip" type="button" data-topic="Sabine Hossenfelder" data-creator="Sabine Hossenfelder" data-channel="UC1yNl2E66ZzKApQdRuTQ4tw" aria-pressed="false">Sabine Hossenfelder</button>
-    <button class="ent-chip" type="button" data-topic="CrashCourse" data-creator="CrashCourse" data-channel="UCX6b17PVsYBQ0ip5gyeme-Q" aria-pressed="false">CrashCourse</button>
-    <button class="ent-chip" type="button" data-topic="Khan Academy" data-creator="Khan Academy" data-channel="UC4a-Gbdw7vOaccHmFo40b9g" aria-pressed="false">Khan Academy</button>
-    <button class="ent-chip" type="button" data-topic="AsapSCIENCE" data-creator="AsapSCIENCE" data-channel="UCC552Sd-3nyi_tk2BudLUzA" aria-pressed="false">AsapSCIENCE</button>
-    <button class="ent-chip" type="button" data-topic="Big Think" data-creator="Big Think" data-channel="UCvQECJukTDE2i6aCoMnS-Vg" aria-pressed="false">Big Think</button>
-    <button class="ent-chip" type="button" data-topic="Arvin Ash" data-creator="Arvin Ash" data-channel="UCpMcsdZf2KkAnfmxiq2MfMQ" aria-pressed="false">Arvin Ash</button>
-    <button class="ent-chip" type="button" data-topic="The Royal Institution" data-creator="The Royal Institution" data-channel="UCYeF244yNGuFefuFKqxIAXw" aria-pressed="false">The Royal Institution</button>
-    <button class="ent-chip" type="button" data-topic="Tibees" data-creator="Tibees" data-channel="UC52kszkc08-acFOuogFl5jw" aria-pressed="false">Tibees</button>
-    <button class="ent-chip" type="button" data-topic="Looking Glass Universe" data-creator="Looking Glass Universe" data-channel="UCFk__1iexL3T5gvGcMpeHNA" aria-pressed="false">Looking Glass Universe</button>
-    <button class="ent-chip" type="button" data-topic="Up and Atom" data-creator="Up and Atom" data-channel="UCSIvk78tK2TiviLQn4fSHaw" aria-pressed="false">Up and Atom</button>
-    <button class="ent-chip" type="button" data-topic="Domain of Science" data-creator="Domain of Science" data-channel="UCxqAWLTk1CmBvZFPzeZMd9A" aria-pressed="false">Domain of Science</button>
-    <button class="ent-chip" type="button" data-topic="Dr. Becky" data-creator="Dr. Becky" data-channel="UCYNbYGl89UUowy8oXkipC-Q" aria-pressed="false">Dr. Becky</button>
-    <button class="ent-chip" type="button" data-topic="TED" data-creator="TED" data-channel="UCAuUUnT6oDeKwE6v1NGQxug" aria-pressed="false">TED</button>
-    <button class="ent-chip" type="button" data-topic="OverSimplified" data-creator="OverSimplified" data-channel="UCNIuvl7V8zACPpTmmNIqP2A" aria-pressed="false">OverSimplified</button>
-    <button class="ent-chip" type="button" data-topic="PolyMatter" data-creator="PolyMatter" data-channel="UCgNg3vwj3xt7QOrcIDaHdFg" aria-pressed="false">PolyMatter</button>
-    <button class="ent-chip" type="button" data-topic="Economics Explained" data-creator="Economics Explained" data-channel="UCZ4AMrDcNrfy3X6nsU8-rPg" aria-pressed="false">Economics Explained</button>
-    <button class="ent-chip" type="button" data-topic="The Paint Explainer" data-creator="The Paint Explainer" data-channel="UCnwUjPK7dXety-AJ4fNw_RQ" aria-pressed="false">The Paint Explainer</button>
-    <button class="ent-chip" type="button" data-topic="Simple History" data-creator="Simple History" data-channel="UC510QYlOlKNyhy_zdQxnGYw" aria-pressed="false">Simple History</button>
-    <button class="ent-chip" type="button" data-topic="Kings and Generals" data-creator="Kings and Generals" data-channel="UCMmaBzfCCwZ2KqaBJjkj0fw" aria-pressed="false">Kings and Generals</button>
-    <button class="ent-chip" type="button" data-topic="Extra Credits" data-creator="Extra Credits" data-channel="UCVzt0Ltq6VNKRqRMrry3OIA" aria-pressed="false">Extra Credits</button>
-    <button class="ent-chip" type="button" data-topic="vlogbrothers" data-creator="vlogbrothers" data-channel="UCGaVdbSav8xWuFWTadK6loA" aria-pressed="false">vlogbrothers</button>
-    <button class="ent-chip" type="button" data-topic="Real Engineering" data-creator="Real Engineering" data-channel="UCR1IuLEqb6UEA_zQ81kwXfg" aria-pressed="false">Real Engineering</button>
-    <button class="ent-chip" type="button" data-topic="The Efficient Engineer" data-creator="The Efficient Engineer" data-channel="UCXAS_Ekkq0iFJ9dSUIkcAkw" aria-pressed="false">The Efficient Engineer</button>
-    <button class="ent-chip" type="button" data-topic="GothamChess" data-creator="GothamChess" data-channel="UCQHX6ViZmPsWiYSFAyS0a3Q" aria-pressed="false">GothamChess</button>
-    <!-- More creators: Building, making and engineering -->
-    <button class="ent-chip" type="button" data-topic="Stuff Made Here" data-creator="Stuff Made Here" data-channel="UCj1VqrHhDte54oLgPG4xpuQ" aria-pressed="false">Stuff Made Here</button>
-    <button class="ent-chip" type="button" data-topic="Hacksmith" data-creator="Hacksmith Industries" data-channel="UCjgpFI5dU-D1-kh9H1muoxQ" aria-pressed="false">Hacksmith</button>
-    <button class="ent-chip" type="button" data-topic="Colin Furze" data-creator="colinfurze" data-channel="UCp68_FLety0O-n9QU6phsgw" aria-pressed="false">Colin Furze</button>
-    <button class="ent-chip" type="button" data-topic="NileRed" data-creator="NileRed" data-channel="UCFhXFikryT4aFcLkLw2LBLA" aria-pressed="false">NileRed</button>
-    <button class="ent-chip" type="button" data-topic="TheBackyardScientist" data-creator="TheBackyardScientist" data-channel="UC06E4Y_-ybJgBUMtXx8uNNw" aria-pressed="false">TheBackyardScientist</button>
-    <button class="ent-chip" type="button" data-topic="styropyro" data-creator="styropyro" data-channel="UCJYJgj7rzsn0vdR7fkgjuIA" aria-pressed="false">styropyro</button>
-    <button class="ent-chip" type="button" data-topic="William Osman" data-creator="William Osman" data-channel="UCfMJ2MchTSW2kWaT0kK94Yw" aria-pressed="false">William Osman</button>
-    <button class="ent-chip" type="button" data-topic="Code Bullet" data-creator="Code Bullet" data-channel="UC0e3QhIYukixgh5VVpKHH9Q" aria-pressed="false">Code Bullet</button>
-    <button class="ent-chip" type="button" data-topic="Fireship" data-creator="Fireship" data-channel="UCsBjURrPoezykLs9EqgamOA" aria-pressed="false">Fireship</button>
-    <button class="ent-chip" type="button" data-topic="Ben Eater" data-creator="Ben Eater" data-channel="UCS0N5baNlQWJCUrhCEo8WlA" aria-pressed="false">Ben Eater</button>
-    <button class="ent-chip" type="button" data-topic="Devon Crawford" data-creator="Devon Crawford" data-channel="UCDrekHmOnkptxq3gUU0IyfA" aria-pressed="false">Devon Crawford</button>
-    <button class="ent-chip" type="button" data-topic="Sebastian Lague" data-creator="Sebastian Lague" data-channel="UCmtyQOKKmrMVaKuRXz02jbQ" aria-pressed="false">Sebastian Lague</button>
-    <button class="ent-chip" type="button" data-topic="Michael Reeves" data-creator="Michael Reeves" data-channel="UCtHaxi4GTYDpJgMSGy7AeSw" aria-pressed="false">Michael Reeves</button>
-    <button class="ent-chip" type="button" data-topic="Integza" data-creator="Integza" data-channel="UC2avWDLN1EI3r1RZ_dlSxCw" aria-pressed="false">Integza</button>
-    <button class="ent-chip" type="button" data-topic="Engineezy" data-creator="Engineezy" data-channel="UCSksodwjNeOQ3Oywr1G4Nag" aria-pressed="false">Engineezy</button>
-    <button class="ent-chip" type="button" data-topic="Corridor Crew" data-creator="Corridor Crew" data-channel="UCSpFnDQr88xCZ80N-X7t0nQ" aria-pressed="false">Corridor Crew</button>
-    <!-- More creators: Entertainment, comedy and animation -->
-    <button class="ent-chip" type="button" data-topic="Matthew Beem" data-creator="Matthew Beem" data-channel="UCR_J_SntqJh5eXw66d5hJxA" aria-pressed="false">Matthew Beem</button>
-    <button class="ent-chip" type="button" data-topic="Jubilee" data-creator="Jubilee" data-channel="UCJjSDX-jUChzOEyok9XYRJQ" aria-pressed="false">Jubilee</button>
-    <button class="ent-chip" type="button" data-topic="Cut" data-creator="Cut" data-channel="UCbaGn5VkOVlcRgIWAHcrJKA" aria-pressed="false">Cut</button>
-    <button class="ent-chip" type="button" data-topic="Smosh" data-creator="Smosh" data-channel="UCY30JRSgfhYXA6i6xX1erWg" aria-pressed="false">Smosh</button>
-    <button class="ent-chip" type="button" data-topic="The Try Guys" data-creator="The Try Guys" data-channel="UCpi8TJfiA4lKGkaXs__YdBA" aria-pressed="false">The Try Guys</button>
-    <button class="ent-chip" type="button" data-topic="Daniel Thrasher" data-creator="Daniel Thrasher" data-channel="UCnZx--LpG2spgmlxOcC-DRA" aria-pressed="false">Daniel Thrasher</button>
-    <button class="ent-chip" type="button" data-topic="JaidenAnimations" data-creator="JaidenAnimations" data-channel="UCGwu0nbY2wSkW8N-cghnLpA" aria-pressed="false">JaidenAnimations</button>
-    <button class="ent-chip" type="button" data-topic="SomeThingElseYT" data-creator="SomeThingElseYT" data-channel="UCvUmwreRrbxeR1mbmojj8fg" aria-pressed="false">SomeThingElseYT</button>
-    <button class="ent-chip" type="button" data-topic="illymation" data-creator="illymation" data-channel="UCsKVP_4zQ877TEiH_Ih5yDQ" aria-pressed="false">illymation</button>
-    <button class="ent-chip" type="button" data-topic="Domics" data-creator="Domics" data-channel="UCn1XB-jvmd9fXMzhiA6IR0w" aria-pressed="false">Domics</button>
-    <button class="ent-chip" type="button" data-topic="TomSka" data-creator="TomSka" data-channel="UCOYWgypDktXdb-HfZnSMK6A" aria-pressed="false">TomSka</button>
-    <button class="ent-chip" type="button" data-topic="Nathaniel Bandy" data-creator="Nathaniel Bandy" data-channel="UCRwczJ_nk1t9IGHyHfHbXRQ" aria-pressed="false">Nathaniel Bandy</button>
-    <button class="ent-chip" type="button" data-topic="CGP Grey" data-creator="CGP Grey" data-channel="UC2C_jShtL725hvbm1arSV9w" aria-pressed="false">CGP Grey</button>
-    <button class="ent-chip" type="button" data-topic="Steven He" data-creator="Steven He" data-channel="UCP0_k4INXrwPS6HhIyYqsTg" aria-pressed="false">Steven He</button>
-    <button class="ent-chip" type="button" data-topic="The Slow Mo Guys" data-creator="The Slow Mo Guys" data-channel="UCUK0HBIBWgM2c4vsPhkYY4w" aria-pressed="false">The Slow Mo Guys</button>
-    <button class="ent-chip" type="button" data-topic="How Ridiculous" data-creator="How Ridiculous" data-channel="UC5f5IV0Bf79YLp_p9nfInRA" aria-pressed="false">How Ridiculous</button>
-    <button class="ent-chip" type="button" data-topic="Ludwig" data-creator="Ludwig" data-channel="UCrPseYLGpNygVi34QpGNqpA" aria-pressed="false">Ludwig</button>
-    <button class="ent-chip" type="button" data-topic="CDawgVA" data-creator="CDawgVA" data-channel="UCPsZ_0SkFdi551iYTG04R2g" aria-pressed="false">CDawgVA</button>
-    <button class="ent-chip" type="button" data-topic="Abroad in Japan" data-creator="Abroad in Japan" data-channel="UCHL9bfHTxCMi-7vfxQ-AYtg" aria-pressed="false">Abroad in Japan</button>
-    <button class="ent-chip" type="button" data-topic="Max Fosh" data-creator="Max Fosh" data-channel="UCb31gOY6OD8ES0zP8M0GhAw" aria-pressed="false">Max Fosh</button>
-    <button class="ent-chip" type="button" data-topic="Chunkz" data-creator="Chunkz" data-channel="UCv-GNHtqM97EaU_i7gN_Ikw" aria-pressed="false">Chunkz</button>
-    <button class="ent-chip" type="button" data-topic="Yung Filly" data-creator="Yung Filly" data-channel="UCq3xWfTdDRjgyd7_WOK94Fg" aria-pressed="false">Yung Filly</button>
-    <button class="ent-chip" type="button" data-topic="Beta Squad" data-creator="Beta Squad" data-channel="UCxOzbkk0bdVl6-tH1Fcajfg" aria-pressed="false">Beta Squad</button>
-    <button class="ent-chip" type="button" data-topic="Kurtis Conner" data-creator="Kurtis Conner" data-channel="UC7zsxKqd5MicTf4VhS9Y74g" aria-pressed="false">Kurtis Conner</button>
-    <button class="ent-chip" type="button" data-topic="Drew Gooden" data-creator="Drew Gooden" data-channel="UCjtkaY_1JrDw6uUtwvcPsTg" aria-pressed="false">Drew Gooden</button>
-    <button class="ent-chip" type="button" data-topic="Cody Ko" data-creator="Cody Ko" data-channel="UCfp86n--4JvqKbunwSI2lYQ" aria-pressed="false">Cody Ko</button>
-    <button class="ent-chip" type="button" data-topic="Zac Alsop" data-creator="Zac Alsop" data-channel="UCcjx6m03fZwtRBFn1Cf7kKQ" aria-pressed="false">Zac Alsop</button>
-    <button class="ent-chip" type="button" data-topic="Michelle Khare" data-creator="Michelle Khare" data-channel="UCGGZ_POGmIWG1pQXTDzQv-g" aria-pressed="false">Michelle Khare</button>
-    <button class="ent-chip" type="button" data-topic="Colin and Samir" data-creator="Colin and Samir" data-channel="UCamLstJyCa-t5gfZegxsFMw" aria-pressed="false">Colin and Samir</button>
-    <button class="ent-chip" type="button" data-topic="Daniel LaBelle" data-creator="Daniel LaBelle" data-channel="UCb8vrqP8Z7Oz9ZTYvUtjUHQ" aria-pressed="false">Daniel LaBelle</button>
-    <button class="ent-chip" type="button" data-topic="ZHC" data-creator="zhc" data-channel="UCD0sTcq2bxm4cOPSAAdEfdQ" aria-pressed="false">ZHC</button>
-    <button class="ent-chip" type="button" data-topic="Deji" data-creator="Deji" data-channel="UCrqsNpKuDQZreGaxBL_a5Jg" aria-pressed="false">Deji</button>
-    <!-- More creators: Gaming and streaming -->
-    <button class="ent-chip" type="button" data-topic="Markiplier" data-creator="Markiplier" data-channel="UC7_YxT-KID8kRbqZo7MyscQ" aria-pressed="false">Markiplier</button>
-    <button class="ent-chip" type="button" data-topic="VanossGaming" data-creator="VanossGaming" data-channel="UCKqH_9mk1waLgBiL2vT5b9g" aria-pressed="false">VanossGaming</button>
-    <button class="ent-chip" type="button" data-topic="H2ODelirious" data-creator="H2ODelirious" data-channel="UCClNRixXlagwAd--5MwJKCw" aria-pressed="false">H2ODelirious</button>
-    <button class="ent-chip" type="button" data-topic="SMii7Y" data-creator="SMii7Y" data-channel="UCzXwjTI6c6mVn6oui_p6oiw" aria-pressed="false">SMii7Y</button>
-    <button class="ent-chip" type="button" data-topic="LazarBeam" data-creator="LazarBeam" data-channel="UCw1SQ6QRRtfAhrN_cjkrOgA" aria-pressed="false">LazarBeam</button>
-    <button class="ent-chip" type="button" data-topic="Vikkstar123" data-creator="Vikkstar123" data-channel="UCvwgF_0NOZe2vN4Q3g1bY-A" aria-pressed="false">Vikkstar123</button>
-    <button class="ent-chip" type="button" data-topic="Zerkaa" data-creator="Zerkaa" data-channel="UChntGq8THlUokhc1tT-M2wA" aria-pressed="false">Zerkaa</button>
-    <button class="ent-chip" type="button" data-topic="Miniminter" data-creator="Miniminter" data-channel="UCWZmCMB7mmKWcXJSIPRhzZw" aria-pressed="false">Miniminter</button>
-    <button class="ent-chip" type="button" data-topic="W2S" data-creator="W2S" data-channel="UCjtLOfx1yt1NlnFIDyAX3Ug" aria-pressed="false">W2S</button>
-    <button class="ent-chip" type="button" data-topic="Behzinga" data-creator="Behzinga" data-channel="UCHhfSXoDG6gSgpOvLH4wrRw" aria-pressed="false">Behzinga</button>
-    <button class="ent-chip" type="button" data-topic="TBJZL" data-creator="TBJZL" data-channel="UCfNWN9s_s8kRTCadk04WWJA" aria-pressed="false">TBJZL</button>
-    <button class="ent-chip" type="button" data-topic="Jynxzi" data-creator="Jynxzi" data-channel="UCjiXtODGCCulmhwypZAWSag" aria-pressed="false">Jynxzi</button>
-    <button class="ent-chip" type="button" data-topic="Sketch" data-creator="sketch" data-channel="UC04ewwTHjn4hCU40Tj2QneQ" aria-pressed="false">Sketch</button>
-    <button class="ent-chip" type="button" data-topic="MoreSketch" data-creator="moresketch" data-channel="UCUepYhqnzDaS2cl6BYkNgKw" aria-pressed="false">MoreSketch</button>
-    <button class="ent-chip" type="button" data-topic="SypherPK" data-creator="SypherPK" data-channel="UC_q5WZtFp36adwqhKpZzxwQ" aria-pressed="false">SypherPK</button>
-    <button class="ent-chip" type="button" data-topic="Nick Eh 30" data-creator="Nick Eh 30" data-channel="UCt9nYeSz90lnOnaVFjxFJzw" aria-pressed="false">Nick Eh 30</button>
-    <button class="ent-chip" type="button" data-topic="Typical Gamer" data-creator="Typical Gamer" data-channel="UC2wKfjlioOCLP4xQMOWNcgg" aria-pressed="false">Typical Gamer</button>
-    <button class="ent-chip" type="button" data-topic="Flamingo" data-creator="Flamingo" data-channel="UCm-X6o81nRsXQTmqpyArkBQ" aria-pressed="false">Flamingo</button>
-    <button class="ent-chip" type="button" data-topic="LankyBox" data-creator="LankyBox" data-channel="UCSf0s2ogUVYpJPuzW1zpAOg" aria-pressed="false">LankyBox</button>
-    <button class="ent-chip" type="button" data-topic="ItsFunneh" data-creator="ItsFunneh" data-channel="UCUk7VggtJdo9XYTy3Z5QVAw" aria-pressed="false">ItsFunneh</button>
-    <button class="ent-chip" type="button" data-topic="TanqR" data-creator="TanqR" data-channel="UCquKkmifC6eDU-bbKxqjJgw" aria-pressed="false">TanqR</button>
-    <button class="ent-chip" type="button" data-topic="Denis" data-creator="Denis" data-channel="UCOaMOXfe8EWH1GJyhqhXrAA" aria-pressed="false">Denis</button>
-    <button class="ent-chip" type="button" data-topic="Clix" data-creator="Clix" data-channel="UCym0XKpmoSl594oT9yhEk0Q" aria-pressed="false">Clix</button>
-    <button class="ent-chip" type="button" data-topic="Bugha" data-creator="Bugha" data-channel="UCgIoEgOk3wzhhORNC9AbzhQ" aria-pressed="false">Bugha</button>
-    <button class="ent-chip" type="button" data-topic="Mongraal" data-creator="Mongraal" data-channel="UCpWim4NdcGFkG8x8kPROCwA" aria-pressed="false">Mongraal</button>
-    <button class="ent-chip" type="button" data-topic="MrSavage" data-creator="MrSavage" data-channel="UCmwRAiAX6NDvlboBfZKr9hQ" aria-pressed="false">MrSavage</button>
-    <button class="ent-chip" type="button" data-topic="TimTheTatman" data-creator="TimTheTatman" data-channel="UCXBE_QQSZueB8082ml5fslg" aria-pressed="false">TimTheTatman</button>
-    <button class="ent-chip" type="button" data-topic="CouRage" data-creator="CouRage" data-channel="UCrgTEmBuoObZiEXvZ6r3PQg" aria-pressed="false">CouRage</button>
-    <button class="ent-chip" type="button" data-topic="Shroud" data-creator="shroud" data-channel="UCoz3Kpu5lv-ALhR4h9bDvcw" aria-pressed="false">Shroud</button>
-    <button class="ent-chip" type="button" data-topic="summit1g" data-creator="summit1g" data-channel="UC9XKrQI5N24RDzZA8fheEjg" aria-pressed="false">summit1g</button>
-    <button class="ent-chip" type="button" data-topic="xQc" data-creator="xQc" data-channel="UCmDTrq0LNgPodDOFZiSbsww" aria-pressed="false">xQc</button>
-    <button class="ent-chip" type="button" data-topic="CoryxKenshin" data-creator="CoryxKenshin" data-channel="UCiYcA0gJzg855iSKMrX3oHg" aria-pressed="false">CoryxKenshin</button>
-    <button class="ent-chip" type="button" data-topic="The Game Theorists" data-creator="The Game Theorists" data-channel="UCo_IB5145EVNcf8hw1Kku7w" aria-pressed="false">The Game Theorists</button>
-    <button class="ent-chip" type="button" data-topic="8-BitRyan" data-creator="8-BitRyan" data-channel="UCx8vbgWs666cAS7wsKos5sA" aria-pressed="false">8-BitRyan</button>
-    <button class="ent-chip" type="button" data-topic="penguinz0" data-creator="penguinz0" data-channel="UCq6VFHwMzcMXbuKyG7SQYIg" aria-pressed="false">penguinz0</button>
-    <button class="ent-chip" type="button" data-topic="Jschlatt" data-creator="jschlatt" data-channel="UCzj25NxFjI5jJM8StIBOvPA" aria-pressed="false">Jschlatt</button>
-    <button class="ent-chip" type="button" data-topic="Quackity" data-creator="Quackity" data-channel="UC_8NknAFiyhOUaZqHR3lq3Q" aria-pressed="false">Quackity</button>
-    <button class="ent-chip" type="button" data-topic="Karl Jacobs" data-creator="Karl Jacobs" data-channel="UCn2kzGnWRl4jkrrvrIR4hIQ" aria-pressed="false">Karl Jacobs</button>
-    <button class="ent-chip" type="button" data-topic="GeorgeNotFound" data-creator="GeorgeNotFound" data-channel="UCA2tt9GSU2sl8rAqjlLR3mQ" aria-pressed="false">GeorgeNotFound</button>
-    <button class="ent-chip" type="button" data-topic="Sapnap" data-creator="Sapnap" data-channel="UCqynl7rdtktKMQESdSBmE-g" aria-pressed="false">Sapnap</button>
-    <button class="ent-chip" type="button" data-topic="Skeppy" data-creator="Skeppy" data-channel="UCzMjRlKVO9XIqH_crIFpi6w" aria-pressed="false">Skeppy</button>
-    <button class="ent-chip" type="button" data-topic="Technoblade" data-creator="Technoblade" data-channel="UCFAiFyGs6oDiF1Nf-rRJpZA" aria-pressed="false">Technoblade</button>
-    <button class="ent-chip" type="button" data-topic="Philza" data-creator="PhILzA" data-channel="UC24VnbJlcjUkGoRMfmGiXgQ" aria-pressed="false">Philza</button>
-    <button class="ent-chip" type="button" data-topic="Valkyrae" data-creator="Valkyrae" data-channel="UCWxlUwW9BgGISaakjGM37aw" aria-pressed="false">Valkyrae</button>
-    <button class="ent-chip" type="button" data-topic="Disguised Toast" data-creator="Disguised Toast" data-channel="UCUT8RoNBTJvwW1iErP6-b-A" aria-pressed="false">Disguised Toast</button>
-    <button class="ent-chip" type="button" data-topic="Sykkuno" data-creator="Sykkuno" data-channel="UCRAEUAmW9kletIzOxhpLRFw" aria-pressed="false">Sykkuno</button>
-    <button class="ent-chip" type="button" data-topic="LilyPichu" data-creator="LilyPichu" data-channel="UCvWU1K29wCZ8j1NsXsRrKnA" aria-pressed="false">LilyPichu</button>
-    <button class="ent-chip" type="button" data-topic="Daz Games" data-creator="Daz Games" data-channel="UCDBCCMlFD-hArPbWv38FINA" aria-pressed="false">Daz Games</button>
-    <!-- More creators: Sports and food challenges -->
-    <button class="ent-chip" type="button" data-topic="Deestroying" data-creator="Deestroying" data-channel="UC4mLlRa_dezwvytudo9s1sw" aria-pressed="false">Deestroying</button>
-    <button class="ent-chip" type="button" data-topic="Cristiano Ronaldo" data-creator="UR · Cristiano" data-channel="UCtxD0x6AuNNqdXO9Wp5GHew" aria-pressed="false">Cristiano Ronaldo</button>
-    <button class="ent-chip" type="button" data-topic="Matt Stonie" data-creator="MattStonie" data-channel="UCd1fLoVFooPeWqCEYVUJZqg" aria-pressed="false">Matt Stonie</button>
-    <button class="ent-chip" type="button" data-topic="BeardMeatsFood" data-creator="BeardMeatsFood" data-channel="UCc9CjaAjsMMvaSghZB7-Kog" aria-pressed="false">BeardMeatsFood</button>
-    <!-- More creators: Cooking -->
-    <button class="ent-chip" type="button" data-topic="Joshua Weissman" data-creator="Joshua Weissman" data-channel="UChBEbMKI1eCcejTtmI32UEw" aria-pressed="false">Joshua Weissman</button>
-    <button class="ent-chip" type="button" data-topic="Binging with Babish" data-creator="Binging with Babish" data-channel="UCJHA_jMfCvEnv-3kRjTCQXw" aria-pressed="false">Binging with Babish</button>
-    <button class="ent-chip" type="button" data-topic="Gordon Ramsay" data-creator="Gordon Ramsay" data-channel="UCIEv3lZ_tNXHzL3ox-_uUGQ" aria-pressed="false">Gordon Ramsay</button>
-    <button class="ent-chip" type="button" data-topic="Adam Ragusea" data-creator="Adam Ragusea" data-channel="UC9_p50tH3WmMslWRWKnM7dQ" aria-pressed="false">Adam Ragusea</button>
-    <button class="ent-chip" type="button" data-topic="Ethan Chlebowski" data-creator="Ethan Chlebowski" data-channel="UCDq5v10l4wkV5-ZBIJJFbzQ" aria-pressed="false">Ethan Chlebowski</button>
-    <button class="ent-chip" type="button" data-topic="Jamie Oliver" data-creator="Jamie Oliver" data-channel="UCpSgg_ECBj25s9moCDfSTsA" aria-pressed="false">Jamie Oliver</button>
-    <button class="ent-chip" type="button" data-topic="Nigel Ng" data-creator="mrnigelng" data-channel="UCVjlpEjEY9GpksqbEesJnNA" aria-pressed="false">Nigel Ng</button>
-    <button class="ent-chip" type="button" data-topic="FutureCanoe" data-creator="FutureCanoe" data-channel="UCF3jMqkgvFRb6KBbSfsFFtQ" aria-pressed="false">FutureCanoe</button>
-    <button class="ent-chip" type="button" data-topic="French Guy Cooking" data-creator="Alex" data-channel="UCPzFLpOblZEaIx2lpym1l1A" aria-pressed="false">French Guy Cooking</button>
-    <button class="ent-chip" type="button" data-topic="Beryl Shereshewsky" data-creator="Beryl Shereshewsky" data-channel="UCbPHHOiOY_tA9BSytK0jDYw" aria-pressed="false">Beryl Shereshewsky</button>
-    <!-- More creators: Music -->
-    <button class="ent-chip" type="button" data-topic="Ed Sheeran" data-creator="Ed Sheeran" data-channel="UC0C-w0YjGpqDXGB8IHb662A" aria-pressed="false">Ed Sheeran</button>
-    <button class="ent-chip" type="button" data-topic="Taylor Swift" data-creator="Taylor Swift" data-channel="UCqECaJ8Gagnn7YCbPEzWH6g" aria-pressed="false">Taylor Swift</button>
-    <button class="ent-chip" type="button" data-topic="Billie Eilish" data-creator="Billie Eilish" data-channel="UCiGm_E4ZwYSHV3bcW1pnSeQ" aria-pressed="false">Billie Eilish</button>
-    <button class="ent-chip" type="button" data-topic="Post Malone" data-creator="Post Malone" data-channel="UCeLHszkByNZtPKcaVXOCOQQ" aria-pressed="false">Post Malone</button>
-    <button class="ent-chip" type="button" data-topic="The Weeknd" data-creator="The Weeknd" data-channel="UC0WP5P-ufpRfjbNrmOWwLBQ" aria-pressed="false">The Weeknd</button>
-    <button class="ent-chip" type="button" data-topic="Bruno Mars" data-creator="Bruno Mars" data-channel="UCoUM-UJ7rirJYP8CQ0EIaHA" aria-pressed="false">Bruno Mars</button>
-    <button class="ent-chip" type="button" data-topic="Katy Perry" data-creator="Katy Perry" data-channel="UCYvmuw-JtVrTZQ-7Y4kd63Q" aria-pressed="false">Katy Perry</button>
-    <button class="ent-chip" type="button" data-topic="Coldplay" data-creator="Coldplay" data-channel="UCDPM_n1atn2ijUwHd0NNRQw" aria-pressed="false">Coldplay</button>
-    <button class="ent-chip" type="button" data-topic="Imagine Dragons" data-creator="Imagine Dragons" data-channel="UCT9zcQNlyht7fRlcjmflRSA" aria-pressed="false">Imagine Dragons</button>
-    <button class="ent-chip" type="button" data-topic="Maroon 5" data-creator="Maroon 5" data-channel="UCBVjMGOIkavEAhyqpxJ73Dw" aria-pressed="false">Maroon 5</button>
-    <button class="ent-chip" type="button" data-topic="Linkin Park" data-creator="Linkin Park" data-channel="UCZU9T1ceaOgwfLRq7OKFU4Q" aria-pressed="false">Linkin Park</button>
-    <button class="ent-chip" type="button" data-topic="Alan Walker" data-creator="Alan Walker" data-channel="UCJrOtniJ0-NWz37R30urifQ" aria-pressed="false">Alan Walker</button>
-    <button class="ent-chip" type="button" data-topic="Marshmello" data-creator="Marshmello" data-channel="UCEdvpU2pFRCVqU6yIPyTpMQ" aria-pressed="false">Marshmello</button>
-    <button class="ent-chip" type="button" data-topic="Davie504" data-creator="Davie504" data-channel="UCgFvT6pUq9HLOvKBYERzXSQ" aria-pressed="false">Davie504</button>
-    <button class="ent-chip" type="button" data-topic="TwoSetViolin" data-creator="TwoSetViolin" data-channel="UCAzKFALPuF_EPe-AEI0WFFw" aria-pressed="false">TwoSetViolin</button>
-    <button class="ent-chip" type="button" data-topic="The Piano Guys" data-creator="The Piano Guys" data-channel="UCmKurapML4BF9Bjtj4RbvXw" aria-pressed="false">The Piano Guys</button>
-    <button class="ent-chip" type="button" data-topic="Lindsey Stirling" data-creator="Lindsey Stirling" data-channel="UCyC_4jvPzLiSkJkLIkA7B8g" aria-pressed="false">Lindsey Stirling</button>
-    <button class="ent-chip" type="button" data-topic="Eminem" data-creator="EminemMusic" data-channel="UCfM3zsQsOnfWNUppiycmBuw" aria-pressed="false">Eminem</button>
-    <button class="ent-chip" type="button" data-topic="Adele" data-creator="Adele" data-channel="UCsRM0YB_dabtEPGPTKo-gcw" aria-pressed="false">Adele</button>
-    <!-- More creators: Travel -->
-    <button class="ent-chip" type="button" data-topic="Drew Binsky" data-creator="Drew Binsky" data-channel="UC0Ize0RLIbGdH5x4wI45G-A" aria-pressed="false">Drew Binsky</button>
-    <button class="ent-chip" type="button" data-topic="Kara and Nate" data-creator="Kara and Nate" data-channel="UC4ijq8Cg-8zQKx8OH12dUSw" aria-pressed="false">Kara and Nate</button>
-    <button class="ent-chip" type="button" data-topic="Yes Theory" data-creator="Yes Theory" data-channel="UCvK4bOhULCpmLabd2pDMtnA" aria-pressed="false">Yes Theory</button>
-    <button class="ent-chip" type="button" data-topic="Mark Wiens" data-creator="Mark Wiens" data-channel="UCyEd6QBSgat5kkC6svyjudA" aria-pressed="false">Mark Wiens</button>
-    <button class="ent-chip" type="button" data-topic="Bald and Bankrupt" data-creator="bald and bankrupt" data-channel="UCxDZs_ltFFvn0FDHT6kmoXA" aria-pressed="false">Bald and Bankrupt</button>
-    <button class="ent-chip" type="button" data-topic="Sailing La Vagabonde" data-creator="Sailing La Vagabonde" data-channel="UCZdQjaSoLjIzFnWsDQOv4ww" aria-pressed="false">Sailing La Vagabonde</button>
-    <!-- More creators: Fitness -->
-    <button class="ent-chip" type="button" data-topic="Jeff Nippard" data-creator="Jeff Nippard" data-channel="UC68TLK0mAEzUyHx5x5k-S1Q" aria-pressed="false">Jeff Nippard</button>
-    <button class="ent-chip" type="button" data-topic="Athlean-X" data-creator="ATHLEAN-X" data-channel="UCe0TLA0EsQbE-MjuHXevj2A" aria-pressed="false">Athlean-X</button>
-    <button class="ent-chip" type="button" data-topic="Mike Thurston" data-creator="Mike Thurston" data-channel="UCzGLDaTu81nJDtWK10MniGg" aria-pressed="false">Mike Thurston</button>
-    <button class="ent-chip" type="button" data-topic="Sam Sulek" data-creator="Sam Sulek" data-channel="UCRCaJjRyTLnL78T7otBhduw" aria-pressed="false">Sam Sulek</button>
-    <button class="ent-chip" type="button" data-topic="LeanBeefPatty" data-creator="LeanBeefPatty" data-channel="UCLWchUTWn4IjEM0OgfclOig" aria-pressed="false">LeanBeefPatty</button>
-    <button class="ent-chip" type="button" data-topic="Noel Deyzel" data-creator="Noel Deyzel" data-channel="UCMp-0bU-PA7BNNR-zIvEydA" aria-pressed="false">Noel Deyzel</button>
-    <button class="ent-chip" type="button" data-topic="Dr. Mike Israetel" data-creator="Renaissance Periodization" data-channel="UCfQgsKhHjSyRLOp9mnffqVg" aria-pressed="false">Dr. Mike Israetel</button>
-    <!-- More creators: Money and business -->
-    <button class="ent-chip" type="button" data-topic="Graham Stephan" data-creator="Graham Stephan" data-channel="UCV6KDgJskWaEckne5aPA0aQ" aria-pressed="false">Graham Stephan</button>
-    <button class="ent-chip" type="button" data-topic="Andrei Jikh" data-creator="Andrei Jikh" data-channel="UCGy7SkBjcIAgTiwkXEtPnYg" aria-pressed="false">Andrei Jikh</button>
-    <button class="ent-chip" type="button" data-topic="Alex Hormozi" data-creator="Alex Hormozi" data-channel="UCUyDOdBWhC1MCxEjC46d-zw" aria-pressed="false">Alex Hormozi</button>
-    <button class="ent-chip" type="button" data-topic="The Plain Bagel" data-creator="The Plain Bagel" data-channel="UCFCEuCsyWP0YkP3CZ3Mr01Q" aria-pressed="false">The Plain Bagel</button>
-    <button class="ent-chip" type="button" data-topic="Minority Mindset" data-creator="Minority Mindset" data-channel="UCT3EznhW_CNFcfOlyDNTLLw" aria-pressed="false">Minority Mindset</button>
-    <button class="ent-chip" type="button" data-topic="Caleb Hammer" data-creator="Caleb Hammer" data-channel="UCLe_q9axMaeTbjN0hy1Z9xA" aria-pressed="false">Caleb Hammer</button>
-    <button class="ent-chip" type="button" data-topic="Manny Khoshbin" data-creator="Manny Khoshbin" data-channel="UCbn-3qmnl5Vt2qWnCP6x2WQ" aria-pressed="false">Manny Khoshbin</button>
-    <button class="ent-chip" type="button" data-topic="Patrick Boyle" data-creator="Patrick Boyle" data-channel="UCOIi9OLSpXRsX-wp2u26fsA" aria-pressed="false">Patrick Boyle</button>
-    <!-- More creators: Cars -->
-    <button class="ent-chip" type="button" data-topic="Doug DeMuro" data-creator="Doug DeMuro" data-channel="UCsqjHFMB_JYTaEnf_vmTNqg" aria-pressed="false">Doug DeMuro</button>
-    <button class="ent-chip" type="button" data-topic="TheStraightPipes" data-creator="TheStraightPipes" data-channel="UC86SBFIAgnYL3ll2ZDgmsuA" aria-pressed="false">TheStraightPipes</button>
-    <button class="ent-chip" type="button" data-topic="Supercar Blondie" data-creator="Supercar Blondie" data-channel="UCKSVUHI9rbbkXhvAXK-2uxA" aria-pressed="false">Supercar Blondie</button>
-    <button class="ent-chip" type="button" data-topic="Shmee150" data-creator="Shmee150" data-channel="UCIRgR4iANHI2taJdz8hjwLw" aria-pressed="false">Shmee150</button>
-    <button class="ent-chip" type="button" data-topic="carwow" data-creator="carwow" data-channel="UCUhFaUpnq31m6TNX2VKVSVA" aria-pressed="false">carwow</button>
-    <button class="ent-chip" type="button" data-topic="WhistlinDiesel" data-creator="WhistlinDiesel" data-channel="UCdqp0KK_Io7TwK5cJMBvB0Q" aria-pressed="false">WhistlinDiesel</button>
-    <button class="ent-chip" type="button" data-topic="Mighty Car Mods" data-creator="Mighty Car Mods" data-channel="UCgJRL30YS6XFxq9Ga8W2J3A" aria-pressed="false">Mighty Car Mods</button>
-    <button class="ent-chip" type="button" data-topic="Tavarish" data-creator="Tavarish" data-channel="UCvAhDxNNUDhi78tMXVGBUaQ" aria-pressed="false">Tavarish</button>
-    <button class="ent-chip" type="button" data-topic="Donut" data-creator="Donut" data-channel="UCL6JmiMXKoXS6bpP1D3bk8g" aria-pressed="false">Donut</button>
-    <button class="ent-chip" type="button" data-topic="VINwiki" data-creator="VINwiki" data-channel="UCefl-5pmhZmljwZTE2KrcdA" aria-pressed="false">VINwiki</button>
-    <!-- More creators: Kids and family -->
-    <button class="ent-chip" type="button" data-topic="Blippi" data-creator="Blippi - Educational Videos for Kids" data-channel="UC5PYHgAzJ1wLEidB58SK6Xw" aria-pressed="false">Blippi</button>
-    <button class="ent-chip" type="button" data-topic="Ms Rachel" data-creator="Ms Rachel - Toddler Learning Videos" data-channel="UCG2CL6EUjG8TVT1Tpl9nJdg" aria-pressed="false">Ms Rachel</button>
-    <button class="ent-chip" type="button" data-topic="Super Simple Songs" data-creator="Super Simple Songs - Kids Songs" data-channel="UCLsooMJoIpl_7ux2jvdPB-Q" aria-pressed="false">Super Simple Songs</button>
-    <button class="ent-chip" type="button" data-topic="Pinkfong" data-creator="Baby Shark - Pinkfong Kids’ Songs &amp; Stories" data-channel="UCcdwLMPsaU2ezNSJU1nFoBQ" aria-pressed="false">Pinkfong</button>
-    <button class="ent-chip" type="button" data-topic="A for Adley" data-creator="A for Adley - Learning &amp; Fun" data-channel="UCBJuxfqZuiibvcwSc8ViGsQ" aria-pressed="false">A for Adley</button>
-    <button class="ent-chip" type="button" data-topic="Dave and Ava" data-creator="Dave and Ava - Nursery Rhymes and Baby Songs" data-channel="UC6zhI71atP7YLoZyIyCIGNw" aria-pressed="false">Dave and Ava</button>
-    <button class="ent-chip" type="button" data-topic="ChuChu TV" data-creator="ChuChu TV Nursery Rhymes &amp; Kids Songs" data-channel="UCBnZ16ahKA2DZ_T5W0FPUXg" aria-pressed="false">ChuChu TV</button>
-    <button class="ent-chip" type="button" data-topic="Norris Nuts" data-creator="The Norris Nuts" data-channel="UCYd0us2OtW4d4-1cfpT2ktw" aria-pressed="false">Norris Nuts</button>
-    <button class="ent-chip" type="button" data-topic="Ninja Kidz" data-creator="Ninja Kidz TV" data-channel="UCpZ88DWlKW0H_AYDaUZptcw" aria-pressed="false">Ninja Kidz</button>
-    <button class="ent-chip" type="button" data-topic="Royalty Family" data-creator="royaltyfamily" data-channel="UCGvq3TOhgxfCLAumH-RVeqg" aria-pressed="false">Royalty Family</button>
-    <button class="ent-chip" type="button" data-topic="BriannaPlayz" data-creator="BriannaPlayz" data-channel="UCAtWPQw_rUROGGjEPSFboIA" aria-pressed="false">BriannaPlayz</button>
-    <button class="ent-chip" type="button" data-topic="CookieSwirlC" data-creator="CookieSwirlC" data-channel="UCelMeixAOTs2OQAAi9wU8-g" aria-pressed="false">CookieSwirlC</button>
-    <!-- More creators: Art and home DIY -->
-    <button class="ent-chip" type="button" data-topic="Art for Kids Hub" data-creator="Art for Kids Hub" data-channel="UC5XMF3Inoi8R9nSI8ChOsdQ" aria-pressed="false">Art for Kids Hub</button>
-    <button class="ent-chip" type="button" data-topic="Proko" data-creator="Proko" data-channel="UClM2LuQ1q5WEc23462tQzBg" aria-pressed="false">Proko</button>
-    <button class="ent-chip" type="button" data-topic="Bob Ross" data-creator="Bob Ross" data-channel="UCj-4HEigYQqGabEy9wNwL1Q" aria-pressed="false">Bob Ross</button>
-    <button class="ent-chip" type="button" data-topic="Dad, how do I?" data-creator="Dad, how do I?" data-channel="UCNepEAWZH0TBu7dkxIbluDw" aria-pressed="false">Dad, how do I?</button>
-    <button class="ent-chip" type="button" data-topic="I Like To Make Stuff" data-creator="I Like To Make Stuff" data-channel="UC6x7GwJxuoABSosgVXDYtTw" aria-pressed="false">I Like To Make Stuff</button>
-    <button class="ent-chip" type="button" data-topic="Blacktail Studio" data-creator="Blacktail Studio" data-channel="UC6I0KzAD7uFTL1qzxyunkvA" aria-pressed="false">Blacktail Studio</button>
-    <button class="ent-chip" type="button" data-topic="Home RenoVision DIY" data-creator="Home RenoVision DIY" data-channel="UCnorhjQR4zJkT7AVNhu395Q" aria-pressed="false">Home RenoVision DIY</button>
-    <!-- More creators (batch 2): Tech and phones -->
-    <button class="ent-chip" type="button" data-topic="MrMobile" data-creator="MrMobile [Michael Fisher]" data-channel="UCSOpcUkE-is7u7c4AkLgqTw" aria-pressed="false">MrMobile</button>
-    <button class="ent-chip" type="button" data-topic="JS Mastery" data-creator="JS Mastery" data-channel="UCmXmlB4-HJytD7wek0Uo97A" aria-pressed="false">JS Mastery</button>
-    <button class="ent-chip" type="button" data-topic="ExplainingComputers" data-creator="ExplainingComputers" data-channel="UCbiGcwDWZjz05njNPrJU7jA" aria-pressed="false">ExplainingComputers</button>
-    <button class="ent-chip" type="button" data-topic="Learn Linux TV" data-creator="Learn Linux TV" data-channel="UCxQKHvKbmSzGMvUrVtJYnUA" aria-pressed="false">Learn Linux TV</button>
-    <button class="ent-chip" type="button" data-topic="Jeff Geerling" data-creator="Jeff Geerling" data-channel="UCR-DXc1voovS8nhAvccRZhg" aria-pressed="false">Jeff Geerling</button>
-    <button class="ent-chip" type="button" data-topic="Dani" data-creator="Dani" data-channel="UCIabPXjvT5BVTxRDPCBBOOQ" aria-pressed="false">Dani</button>
-    <button class="ent-chip" type="button" data-topic="freeCodeCamp.org" data-creator="freeCodeCamp.org" data-channel="UC8butISFwT-Wl7EV0hUK0BQ" aria-pressed="false">freeCodeCamp.org</button>
-    <button class="ent-chip" type="button" data-topic="Programming with Mosh" data-creator="Programming with Mosh" data-channel="UCWv7vMbMWH4-V0ZXdmDpPBA" aria-pressed="false">Programming with Mosh</button>
-    <button class="ent-chip" type="button" data-topic="Bro Code" data-creator="Bro Code" data-channel="UC4SVo0Ue36XCfOyb5Lh1viQ" aria-pressed="false">Bro Code</button>
-    <button class="ent-chip" type="button" data-topic="John Hammond" data-creator="John Hammond" data-channel="UCVeW9qkBjo3zosnqUbG7CFw" aria-pressed="false">John Hammond</button>
-    <button class="ent-chip" type="button" data-topic="Brackeys" data-creator="Brackeys" data-channel="UCYbK_tjZ2OrIZFBvU6CCMiA" aria-pressed="false">Brackeys</button>
-    <button class="ent-chip" type="button" data-topic="The Coding Train" data-creator="The Coding Train" data-channel="UCvjgXvBlbQiydffZU7m1_aw" aria-pressed="false">The Coding Train</button>
-    <button class="ent-chip" type="button" data-topic="Corey Schafer" data-creator="Corey Schafer" data-channel="UCCezIgC97PvUuR4_gbFUs5g" aria-pressed="false">Corey Schafer</button>
-    <!-- More creators (batch 2): Science and learning -->
-    <button class="ent-chip" type="button" data-topic="The Organic Chemistry Tutor" data-creator="The Organic Chemistry Tutor" data-channel="UCEWpbFLzoYGPfuWUMFPSaoA" aria-pressed="false">The Organic Chemistry Tutor</button>
-    <button class="ent-chip" type="button" data-topic="Psych2Go" data-creator="Psych2Go" data-channel="UCkJEpR7JmS36tajD34Gp4VA" aria-pressed="false">Psych2Go</button>
-    <button class="ent-chip" type="button" data-topic="Institute of Human Anatomy" data-creator="Institute of Human Anatomy" data-channel="UCgBg0aacyJnw4qUnb1FlfEQ" aria-pressed="false">Institute of Human Anatomy</button>
-    <button class="ent-chip" type="button" data-topic="JCS - Criminal Psychology" data-creator="JCS - Criminal Psychology" data-channel="UCYwVxWpjeKFWwu8TML-Te9A" aria-pressed="false">JCS - Criminal Psychology</button>
-    <button class="ent-chip" type="button" data-topic="Casual Geographic" data-creator="Casual Geographic" data-channel="UC5Yo88QF-chdugJbAnB2tUw" aria-pressed="false">Casual Geographic</button>
-    <button class="ent-chip" type="button" data-topic="mathantics" data-creator="mathantics" data-channel="UCBuMwlP7kHkNxdPAqtFSJTw" aria-pressed="false">mathantics</button>
-    <button class="ent-chip" type="button" data-topic="Philosophy Tube" data-creator="Philosophy Tube" data-channel="UC2PA-AKmVpU6NKCGtZq_rKQ" aria-pressed="false">Philosophy Tube</button>
-    <button class="ent-chip" type="button" data-topic="Because Science" data-creator="Because Science" data-channel="UCvG04Y09q0HExnIjdgaqcDQ" aria-pressed="false">Because Science</button>
-    <button class="ent-chip" type="button" data-topic="Mystery Science" data-creator="Mystery Science" data-channel="UCPRCRM3JKm3sw55lB_427qg" aria-pressed="false">Mystery Science</button>
-    <button class="ent-chip" type="button" data-topic="Yorkshire Fossils" data-creator="Yorkshire Fossils" data-channel="UCKkx8fZ4a4bLdx-WLSDcBWA" aria-pressed="false">Yorkshire Fossils</button>
-    <button class="ent-chip" type="button" data-topic="Sick Science!" data-creator="Sick Science!" data-channel="UCDom90xOqP4avehFjSJO6NA" aria-pressed="false">Sick Science!</button>
-    <button class="ent-chip" type="button" data-topic="Practical Engineering" data-creator="Practical Engineering" data-channel="UCMOqf8ab-42UUQIdVoKwjlQ" aria-pressed="false">Practical Engineering</button>
-    <button class="ent-chip" type="button" data-topic="The Engineering Mindset" data-creator="The Engineering Mindset" data-channel="UCk0fGHsCEzGig-rSzkfCjMw" aria-pressed="false">The Engineering Mindset</button>
-    <button class="ent-chip" type="button" data-topic="Engineering Explained" data-creator="Engineering Explained" data-channel="UClqhvGmHcvWL9w3R48t9QXQ" aria-pressed="false">Engineering Explained</button>
-    <button class="ent-chip" type="button" data-topic="Geography Now" data-creator="Geography Now" data-channel="UCmmPgObSUPw1HL2lq6H4ffA" aria-pressed="false">Geography Now</button>
-    <button class="ent-chip" type="button" data-topic="Epic History" data-creator="Epic History" data-channel="UCvPXiKxH-eH9xq-80vpgmKQ" aria-pressed="false">Epic History</button>
-    <button class="ent-chip" type="button" data-topic="LegalEagle" data-creator="LegalEagle" data-channel="UCpa-Zb0ZcQjTCPP1Dx_1M8Q" aria-pressed="false">LegalEagle</button>
-    <button class="ent-chip" type="button" data-topic="Law By Mike" data-creator="Law By Mike" data-channel="UCKmmERguliWTynG9OIoDhDw" aria-pressed="false">Law By Mike</button>
-    <button class="ent-chip" type="button" data-topic="History Hit" data-creator="History Hit" data-channel="UCZwU2G-KVl-P-O-B35chZOQ" aria-pressed="false">History Hit</button>
-    <button class="ent-chip" type="button" data-topic="Butterfly Spanish" data-creator="Butterfly Spanish" data-channel="UC9yudInUYzMh9H4gJs4DrHg" aria-pressed="false">Butterfly Spanish</button>
-    <button class="ent-chip" type="button" data-topic="fayefilms" data-creator="fayefilms" data-channel="UCsJfDna-9xsG-NmM0kwgEkg" aria-pressed="false">fayefilms</button>
-    <button class="ent-chip" type="button" data-topic="Kazu Languages" data-creator="Kazu Languages" data-channel="UCQlOfsmvWrWDHdopzmoxi2A" aria-pressed="false">Kazu Languages</button>
-    <button class="ent-chip" type="button" data-topic="History Time" data-creator="History Time" data-channel="UCN9v4QG3AQEP3zuRvVs2dAg" aria-pressed="false">History Time</button>
-    <button class="ent-chip" type="button" data-topic="Geography By Geoff" data-creator="Geography By Geoff" data-channel="UC7-Z34pbJ0ZAOJRmUCEz0Cg" aria-pressed="false">Geography By Geoff</button>
-    <button class="ent-chip" type="button" data-topic="ElectroBOOM" data-creator="ElectroBOOM" data-channel="UCJ0-OtVpF0wOKEqT2Z1HEtA" aria-pressed="false">ElectroBOOM</button>
-    <button class="ent-chip" type="button" data-topic="English with Lucy" data-creator="English with Lucy" data-channel="UCz4tgANd4yy8Oe0iXCdSWfA" aria-pressed="false">English with Lucy</button>
-    <button class="ent-chip" type="button" data-topic="Learn English With TV Series" data-creator="Learn English With TV Series" data-channel="UCKgpamMlm872zkGDcBJHYDg" aria-pressed="false">Learn English With TV Series</button>
-    <button class="ent-chip" type="button" data-topic="Learn English with Bob the Canadian" data-creator="Learn English with Bob the Canadian" data-channel="UCZJJTxA36ZPNTJ1WFIByaeA" aria-pressed="false">Learn English with Bob the Canadian</button>
-    <button class="ent-chip" type="button" data-topic="Not Just Bikes" data-creator="Not Just Bikes" data-channel="UC0intLFzLaudFG-xAvUEO-A" aria-pressed="false">Not Just Bikes</button>
-    <button class="ent-chip" type="button" data-topic="Sam Webster" data-creator="Sam Webster" data-channel="UCMRHZcgwdSE_9wbwcP8aRJw" aria-pressed="false">Sam Webster</button>
-    <button class="ent-chip" type="button" data-topic="Doctor Eye Health" data-creator="Doctor Eye Health" data-channel="UCSs2CvlyOKLYY4SbfehnKNQ" aria-pressed="false">Doctor Eye Health</button>
-    <!-- More creators (batch 2): Building, making and engineering -->
-    <button class="ent-chip" type="button" data-topic="Devon Rodriguez" data-creator="Devon Rodriguez" data-channel="UCO-KlzrUGhZACLpcBWfQ-2g" aria-pressed="false">Devon Rodriguez</button>
-    <button class="ent-chip" type="button" data-topic="Jazza" data-creator="Jazza" data-channel="UCHu2KNu6TtJ0p4hpSW7Yv7Q" aria-pressed="false">Jazza</button>
-    <button class="ent-chip" type="button" data-topic="Cartooning Club How to Draw" data-creator="Cartooning Club How to Draw" data-channel="UC-biucJWhM8HwjsQ96uoIUw" aria-pressed="false">Cartooning Club How to Draw</button>
-    <button class="ent-chip" type="button" data-topic="Draw So Cute" data-creator="Draw So Cute" data-channel="UC3dEvA1is6-0_yuei9iCdEw" aria-pressed="false">Draw So Cute</button>
-    <button class="ent-chip" type="button" data-topic="Epic Gardening" data-creator="Epic Gardening" data-channel="UCSbyncU597LMwb3HhnAI_4w" aria-pressed="false">Epic Gardening</button>
-    <button class="ent-chip" type="button" data-topic="Alec Steele" data-creator="Alec Steele" data-channel="UCWizIdwZdmr43zfxlCktmNw" aria-pressed="false">Alec Steele</button>
-    <button class="ent-chip" type="button" data-topic="markcrilley" data-creator="markcrilley" data-channel="UCno-YPZ8BiLrN0Wbl8qICFA" aria-pressed="false">markcrilley</button>
-    <button class="ent-chip" type="button" data-topic="DrawingWiffWaffles" data-creator="DrawingWiffWaffles" data-channel="UCBARESDB1dvUXUHZwIVHUdw" aria-pressed="false">DrawingWiffWaffles</button>
-    <button class="ent-chip" type="button" data-topic="LavenderTowne" data-creator="LavenderTowne" data-channel="UCD4XIm3ZFhT72WjqhIXMN9w" aria-pressed="false">LavenderTowne</button>
-    <button class="ent-chip" type="button" data-topic="Origami with Jo Nakashima" data-creator="Origami with Jo Nakashima" data-channel="UC3ICcukYYeSn26KlCRnhOhA" aria-pressed="false">Origami with Jo Nakashima</button>
-    <button class="ent-chip" type="button" data-topic="SamDoesArts" data-creator="SamDoesArts" data-channel="UCNNOvB507MRfny7Jcv8MmOw" aria-pressed="false">SamDoesArts</button>
-    <button class="ent-chip" type="button" data-topic="Marc Brunet" data-creator="Marc Brunet" data-channel="UCKtu_JtQCY0yryIy6zK4ZCg" aria-pressed="false">Marc Brunet</button>
-    <button class="ent-chip" type="button" data-topic="Garden Answer" data-creator="Garden Answer" data-channel="UC_kg1A_YPAa66hZWq7VPg7Q" aria-pressed="false">Garden Answer</button>
-    <button class="ent-chip" type="button" data-topic="The Gardening Channel With James Prigioni" data-creator="The Gardening Channel With James Prigioni" data-channel="UC9V_-gqJsZNOy4v_HqbRz3w" aria-pressed="false">The Gardening Channel With James Prigioni</button>
-    <button class="ent-chip" type="button" data-topic="Foureyes Furniture" data-creator="Foureyes Furniture" data-channel="UC1V-DYqsaj764uBis9-UDug" aria-pressed="false">Foureyes Furniture</button>
-    <button class="ent-chip" type="button" data-topic="I Like Woodworking" data-creator="I Like Woodworking" data-channel="UCf4FdWfGUnV_kwIzOZY1rzQ" aria-pressed="false">I Like Woodworking</button>
-    <button class="ent-chip" type="button" data-topic="Bourbon Moth Woodworking" data-creator="Bourbon Moth Woodworking" data-channel="UCQ_bmgSrYsQS0LboA_tZpEw" aria-pressed="false">Bourbon Moth Woodworking</button>
-    <button class="ent-chip" type="button" data-topic="Art with Flo" data-creator="Art with Flo" data-channel="UCVJ5hHQMXBiRwNv394EOj_w" aria-pressed="false">Art with Flo</button>
-    <button class="ent-chip" type="button" data-topic="ColorByFeliks" data-creator="ColorByFeliks" data-channel="UCPRuDp5qn2_Q41sE-bfP4uA" aria-pressed="false">ColorByFeliks</button>
-    <button class="ent-chip" type="button" data-topic="The Honest Carpenter" data-creator="The Honest Carpenter" data-channel="UCDLxnaDQzo8YolFqsBAHVLQ" aria-pressed="false">The Honest Carpenter</button>
-    <button class="ent-chip" type="button" data-topic="Next Level Gardening" data-creator="Next Level Gardening" data-channel="UCcJceGUaevGlP7s2xzL9akA" aria-pressed="false">Next Level Gardening</button>
-    <button class="ent-chip" type="button" data-topic="The Home Improvements Channel UK" data-creator="The Home Improvements Channel UK" data-channel="UC31fP0RBm2CgkDWvyRyXvVA" aria-pressed="false">The Home Improvements Channel UK</button>
-    <button class="ent-chip" type="button" data-topic="Paul Sellers" data-creator="Paul Sellers" data-channel="UCc3EpWncNq5QL0QhwUNQb7w" aria-pressed="false">Paul Sellers</button>
-    <!-- More creators (batch 2): Entertainment, comedy and animation -->
-    <button class="ent-chip" type="button" data-topic="Gabriel Iglesias" data-creator="Gabriel Iglesias" data-channel="UCUxc0iEpV8wZV4WLOui0RwQ" aria-pressed="false">Gabriel Iglesias</button>
-    <button class="ent-chip" type="button" data-topic="Dry Bar Comedy" data-creator="Dry Bar Comedy" data-channel="UCvlVuntLjdURVD3b3Hx7kxw" aria-pressed="false">Dry Bar Comedy</button>
-    <button class="ent-chip" type="button" data-topic="Josh Johnson" data-creator="Josh Johnson" data-channel="UCLuYADJ6hESLHX87JnsGbjA" aria-pressed="false">Josh Johnson</button>
-    <button class="ent-chip" type="button" data-topic="Don&#x27;t Tell Comedy" data-creator="Don&#x27;t Tell Comedy" data-channel="UC7MgijK9WL_EqCo1juUERwg" aria-pressed="false">Don&#x27;t Tell Comedy</button>
-    <button class="ent-chip" type="button" data-topic="Improv Everywhere" data-creator="Improv Everywhere" data-channel="UCTrtA2LyW7gie0o8hY4efXw" aria-pressed="false">Improv Everywhere</button>
-    <button class="ent-chip" type="button" data-topic="Taylor Tomlinson" data-creator="Taylor Tomlinson" data-channel="UCYIEv9W7RmdpvFkHX7IEmyg" aria-pressed="false">Taylor Tomlinson</button>
-    <button class="ent-chip" type="button" data-topic="Jessica Kirson" data-creator="Jessica Kirson" data-channel="UC7GkPVpg45VICZ2mRMCgZyw" aria-pressed="false">Jessica Kirson</button>
-    <button class="ent-chip" type="button" data-topic="Max Amini" data-creator="Max Amini" data-channel="UCQTmZczX5kGRgaPIgpy6CyQ" aria-pressed="false">Max Amini</button>
-    <button class="ent-chip" type="button" data-topic="Shoot From The Hip" data-creator="Shoot From The Hip" data-channel="UC3JVlyuEqD9B7VaQp7FSkIQ" aria-pressed="false">Shoot From The Hip</button>
-    <button class="ent-chip" type="button" data-topic="Dan Rhodes" data-creator="Dan Rhodes" data-channel="UC6D1L2vxEAg_Vi0JSxMBDgA" aria-pressed="false">Dan Rhodes</button>
-    <button class="ent-chip" type="button" data-topic="The Film Theorists" data-creator="The Film Theorists" data-channel="UC3sznuotAs2ohg_U__Jzj_Q" aria-pressed="false">The Film Theorists</button>
-    <button class="ent-chip" type="button" data-topic="CinemaSins" data-creator="CinemaSins" data-channel="UCYUQQgogVeQY8cMQamhHJcg" aria-pressed="false">CinemaSins</button>
-    <button class="ent-chip" type="button" data-topic="CGMeetup" data-creator="CGMeetup" data-channel="UCrSvhrtUgpZT3EU0x1Zoy-w" aria-pressed="false">CGMeetup</button>
-    <button class="ent-chip" type="button" data-topic="Kevin Parry" data-creator="Kevin Parry" data-channel="UCzgkpehSWuFTQx9E8NkBqzw" aria-pressed="false">Kevin Parry</button>
-    <button class="ent-chip" type="button" data-topic="Jeremy Jahns" data-creator="Jeremy Jahns" data-channel="UC7v3-2K1N84V67IF-WTRG-Q" aria-pressed="false">Jeremy Jahns</button>
-    <button class="ent-chip" type="button" data-topic="Jason Maher" data-creator="Jason Maher" data-channel="UCPN6irtK3KIT2xUdQYQmh5Q" aria-pressed="false">Jason Maher</button>
-    <button class="ent-chip" type="button" data-topic="Cinema Therapy" data-creator="Cinema Therapy" data-channel="UCCYX4s1DCn51Hpf1peHS30Q" aria-pressed="false">Cinema Therapy</button>
-    <button class="ent-chip" type="button" data-topic="Thomas Flight" data-creator="Thomas Flight" data-channel="UCUyvQV2JsICeLZP4c_h40kA" aria-pressed="false">Thomas Flight</button>
-    <button class="ent-chip" type="button" data-topic="GrandLineReview" data-creator="GrandLineReview" data-channel="UC2msEzmNU3Um7KF2EnXJBFA" aria-pressed="false">GrandLineReview</button>
-    <button class="ent-chip" type="button" data-topic="Scamboli Reviews" data-creator="Scamboli Reviews" data-channel="UCt_oFAUph4_8P3N_Xs-FGHg" aria-pressed="false">Scamboli Reviews</button>
-    <button class="ent-chip" type="button" data-topic="Oscar Owen Magic" data-creator="Oscar Owen Magic" data-channel="UCeeHYKSxJPk0Hv2v-LLTdmg" aria-pressed="false">Oscar Owen Magic</button>
-    <button class="ent-chip" type="button" data-topic="52Kards" data-creator="52Kards" data-channel="UCIuScmttXWzLoXqs8kU3vWA" aria-pressed="false">52Kards</button>
-    <button class="ent-chip" type="button" data-topic="EvanEraTV" data-creator="EvanEraTV" data-channel="UCWZZowzfDwihJ8VbQ3H8ivw" aria-pressed="false">EvanEraTV</button>
-    <button class="ent-chip" type="button" data-topic="Element Animation" data-creator="Element Animation" data-channel="UC0AE_22J0kAo30yjasaeFqw" aria-pressed="false">Element Animation</button>
-    <button class="ent-chip" type="button" data-topic="Kotte Animation" data-creator="Kotte Animation" data-channel="UCahRghBkidF24RvCXLL4ezA" aria-pressed="false">Kotte Animation</button>
-    <button class="ent-chip" type="button" data-topic="The Take" data-creator="The Take" data-channel="UCVjsbqKtxkLt7bal4NWRjJQ" aria-pressed="false">The Take</button>
-    <button class="ent-chip" type="button" data-topic="Comics Explained" data-creator="Comics Explained" data-channel="UCKxQmKgrkUv4S7P5w0pLayw" aria-pressed="false">Comics Explained</button>
-    <button class="ent-chip" type="button" data-topic="Dropout" data-creator="Dropout" data-channel="UCPDXXXJj9nax0fr0Wfc048g" aria-pressed="false">Dropout</button>
-    <button class="ent-chip" type="button" data-topic="CboysTV" data-creator="CboysTV" data-channel="UCBNnILlexKYtJu-EGUvq_iA" aria-pressed="false">CboysTV</button>
-    <button class="ent-chip" type="button" data-topic="Ireland Boys Productions" data-creator="Ireland Boys Productions" data-channel="UCxgDfpB3rBRPozm3zzaRXTQ" aria-pressed="false">Ireland Boys Productions</button>
-    <button class="ent-chip" type="button" data-topic="Homeys" data-creator="Homeys" data-channel="UC-sCOiRQ_QyZK8XsSyiNCDw" aria-pressed="false">Homeys</button>
-    <button class="ent-chip" type="button" data-topic="4WD 24-7" data-creator="4WD 24-7" data-channel="UCs-vWZu3t2ky3oImX83S_2Q" aria-pressed="false">4WD 24-7</button>
-    <button class="ent-chip" type="button" data-topic="KidTimeStoryTime" data-creator="KidTimeStoryTime" data-channel="UCEPsNDUhUm-7yZhUjQQNqwQ" aria-pressed="false">KidTimeStoryTime</button>
-    <button class="ent-chip" type="button" data-topic="Chickie Story Time" data-creator="Chickie Story Time" data-channel="UCRZDBPl0rVHgZcDEb3jUlzw" aria-pressed="false">Chickie Story Time</button>
-    <button class="ent-chip" type="button" data-topic="Bailey Sarian" data-creator="Bailey Sarian" data-channel="UCtNdVINwfYFTQEEZgMiQ8FA" aria-pressed="false">Bailey Sarian</button>
-    <button class="ent-chip" type="button" data-topic="creative explained" data-creator="creative explained" data-channel="UC1gUkqb3oV__jVRY53lpZrg" aria-pressed="false">creative explained</button>
-    <button class="ent-chip" type="button" data-topic="Let Me Explain Studios" data-creator="Let Me Explain Studios" data-channel="UCu6v4AdYxVH5fhfq9mi5llA" aria-pressed="false">Let Me Explain Studios</button>
-    <button class="ent-chip" type="button" data-topic="Casually Explained" data-creator="Casually Explained" data-channel="UCr3cBLTYmIK9kY0F_OdFWFQ" aria-pressed="false">Casually Explained</button>
-    <button class="ent-chip" type="button" data-topic="PJ Explained" data-creator="PJ Explained" data-channel="UCWkHlUiYLeRSIMP8yM7rxxg" aria-pressed="false">PJ Explained</button>
-    <button class="ent-chip" type="button" data-topic="SCP Explained - Story &amp; Animation" data-creator="SCP Explained - Story &amp; Animation" data-channel="UC8JfkMtNAp44vmzdtnL4wow" aria-pressed="false">SCP Explained - Story &amp; Animation</button>
-    <button class="ent-chip" type="button" data-topic="Great Art Explained" data-creator="Great Art Explained" data-channel="UCePDFpCr78_qmVtpoB1Axaw" aria-pressed="false">Great Art Explained</button>
-    <button class="ent-chip" type="button" data-topic="Mythology &amp; Fiction Explained" data-creator="Mythology &amp; Fiction Explained" data-channel="UCH4Bz5Swatl5iHSuCT_Hlxg" aria-pressed="false">Mythology &amp; Fiction Explained</button>
-    <button class="ent-chip" type="button" data-topic="Lindsay Ellis" data-creator="Lindsay Ellis" data-channel="UCG1h-Wqjtwz7uUANw6gazRw" aria-pressed="false">Lindsay Ellis</button>
-    <button class="ent-chip" type="button" data-topic="F.D Signifier" data-creator="F.D Signifier" data-channel="UCgi2u-lGY-2i2ubLsUr6FbQ" aria-pressed="false">F.D Signifier</button>
-    <button class="ent-chip" type="button" data-topic="Danielle Kirsty" data-creator="Danielle Kirsty" data-channel="UC7QBeubzVIOqFjUjd_gNEBQ" aria-pressed="false">Danielle Kirsty</button>
-    <button class="ent-chip" type="button" data-topic="Salem Tovar" data-creator="Salem Tovar" data-channel="UCA6EOsjlr2CpUX3IOGkg8VQ" aria-pressed="false">Salem Tovar</button>
-    <!-- More creators (batch 2): Gaming and streaming -->
-    <button class="ent-chip" type="button" data-topic="Tfue" data-creator="Tfue" data-channel="UC9lSZSYpDDE18hoFA7YlBpw" aria-pressed="false">Tfue</button>
-    <button class="ent-chip" type="button" data-topic="Glitch" data-creator="Glitch" data-channel="UCicx_4RfqfiM07AXLv09Hww" aria-pressed="false">Glitch</button>
-    <button class="ent-chip" type="button" data-topic="Foltyn" data-creator="Foltyn" data-channel="UCRkuUgtDAL4XSU5jB40J_wA" aria-pressed="false">Foltyn</button>
-    <button class="ent-chip" type="button" data-topic="MoreSidemen" data-creator="MoreSidemen" data-channel="UCh5mLn90vUaB1PbRRx_AiaA" aria-pressed="false">MoreSidemen</button>
-    <button class="ent-chip" type="button" data-topic="Smosh Games" data-creator="Smosh Games" data-channel="UCJ2ZDzMRgSrxmwphstrm8Ww" aria-pressed="false">Smosh Games</button>
-    <button class="ent-chip" type="button" data-topic="SoupTimmy" data-creator="SoupTimmy" data-channel="UCpp1GoykvTBuPiZt3FiFHjg" aria-pressed="false">SoupTimmy</button>
-    <button class="ent-chip" type="button" data-topic="xNestorio" data-creator="xNestorio" data-channel="UCEuN0IauvXNTn6KhP9AVJVw" aria-pressed="false">xNestorio</button>
-    <button class="ent-chip" type="button" data-topic="Let&#x27;s Game It Out" data-creator="Let&#x27;s Game It Out" data-channel="UCto7D1L-MiRoOziCXK9uT5Q" aria-pressed="false">Let&#x27;s Game It Out</button>
-    <button class="ent-chip" type="button" data-topic="Poke" data-creator="Poke" data-channel="UC8qNcrcCOpYIsWWwkX9mDGQ" aria-pressed="false">Poke</button>
-    <button class="ent-chip" type="button" data-topic="FusionZGamer" data-creator="FusionZGamer" data-channel="UC5enhS5tdXhHNbj8s_kdBUw" aria-pressed="false">FusionZGamer</button>
-    <button class="ent-chip" type="button" data-topic="Carvs" data-creator="Carvs" data-channel="UCOVTTjN8BndrmcamYQ8MWxg" aria-pressed="false">Carvs</button>
-    <button class="ent-chip" type="button" data-topic="GMHikaru" data-creator="GMHikaru" data-channel="UCweCc7bSMX5J4jEH7HFImng" aria-pressed="false">GMHikaru</button>
-    <button class="ent-chip" type="button" data-topic="EazySpeezy" data-creator="EazySpeezy" data-channel="UCQSEAbOs6vsJfy7WN7iYaGQ" aria-pressed="false">EazySpeezy</button>
-    <button class="ent-chip" type="button" data-topic="Treyten" data-creator="Treyten" data-channel="UCk9xNdmgY8im4RDCops9YYw" aria-pressed="false">Treyten</button>
-    <button class="ent-chip" type="button" data-topic="Laughability" data-creator="Laughability" data-channel="UCn4RkjqDN4UE0Uy3y1-K6_w" aria-pressed="false">Laughability</button>
-    <button class="ent-chip" type="button" data-topic="Real Civil Engineer" data-creator="Real Civil Engineer" data-channel="UCeP4Yv3s4RvS0-6d9OInRMw" aria-pressed="false">Real Civil Engineer</button>
-    <button class="ent-chip" type="button" data-topic="TenZ" data-creator="TenZ" data-channel="UCckPYr9b_iVucz8ID1Q67sw" aria-pressed="false">TenZ</button>
-    <button class="ent-chip" type="button" data-topic="DarkViperAU" data-creator="DarkViperAU" data-channel="UCV6mNrW8CrmWtcxWfQXy11g" aria-pressed="false">DarkViperAU</button>
-    <button class="ent-chip" type="button" data-topic="SuperHorrorBro" data-creator="SuperHorrorBro" data-channel="UChL4WU9YLlxXXNSwlzM1-7g" aria-pressed="false">SuperHorrorBro</button>
-    <button class="ent-chip" type="button" data-topic="Neebs Gaming" data-creator="Neebs Gaming" data-channel="UCiufyZv8iRPTafTw0D4CvnQ" aria-pressed="false">Neebs Gaming</button>
-    <button class="ent-chip" type="button" data-topic="theScore esports" data-creator="theScore esports" data-channel="UCSCoziKHqjqbox3Fv3Pb4BA" aria-pressed="false">theScore esports</button>
-    <button class="ent-chip" type="button" data-topic="Summoning Salt" data-creator="Summoning Salt" data-channel="UCtUbO6rBht0daVIOGML3c8w" aria-pressed="false">Summoning Salt</button>
-    <button class="ent-chip" type="button" data-topic="Midmysticx" data-creator="Midmysticx" data-channel="UCqIAKkICjXadQ8ugo2Wm3Kw" aria-pressed="false">Midmysticx</button>
-    <button class="ent-chip" type="button" data-topic="POiiSED" data-creator="POiiSED" data-channel="UCoUddkWzlmw1cExDMphmFkg" aria-pressed="false">POiiSED</button>
-    <button class="ent-chip" type="button" data-topic="iplusd VR" data-creator="iplusd VR" data-channel="UCNdtVmqxTbuxDCcc_KPKYjQ" aria-pressed="false">iplusd VR</button>
-    <button class="ent-chip" type="button" data-topic="RkReddy" data-creator="RkReddy" data-channel="UCurtk6gwUZPnccBndhFPNMQ" aria-pressed="false">RkReddy</button>
-    <button class="ent-chip" type="button" data-topic="Legends of Avantris" data-creator="Legends of Avantris" data-channel="UCiER8p540j2SosO7OX7E0VA" aria-pressed="false">Legends of Avantris</button>
-    <button class="ent-chip" type="button" data-topic="Chica" data-creator="Chica" data-channel="UCKfFviyQkZMTOIJpxfbESUg" aria-pressed="false">Chica</button>
-    <!-- More creators (batch 2): Sports and food challenges -->
-    <button class="ent-chip" type="button" data-topic="Nick DiGiovanni" data-creator="Nick DiGiovanni" data-channel="UCMyOj6fhvKFMjxUCp3b_3gA" aria-pressed="false">Nick DiGiovanni</button>
-    <button class="ent-chip" type="button" data-topic="Amaury Guichon" data-creator="Amaury Guichon" data-channel="UC0fvGpDXi7sV2hbgD-O47yw" aria-pressed="false">Amaury Guichon</button>
-    <button class="ent-chip" type="button" data-topic="chefkoudy" data-creator="chefkoudy" data-channel="UCDQ2HViwQh37NhOENDRsWKw" aria-pressed="false">chefkoudy</button>
-    <button class="ent-chip" type="button" data-topic="Best Ever Food Review Show" data-creator="Best Ever Food Review Show" data-channel="UCcAd5Np7fO8SeejB1FVKcYw" aria-pressed="false">Best Ever Food Review Show</button>
-    <button class="ent-chip" type="button" data-topic="Sideserf Cake Studio" data-creator="Sideserf Cake Studio" data-channel="UChKQYI9z5rO_sdNjhwyyjSg" aria-pressed="false">Sideserf Cake Studio</button>
-    <button class="ent-chip" type="button" data-topic="The Icing Artist" data-creator="The Icing Artist" data-channel="UC500_29hTGKAj6GBmSoMiBw" aria-pressed="false">The Icing Artist</button>
-    <button class="ent-chip" type="button" data-topic="How To Cake It" data-creator="How To Cake It" data-channel="UCvM1hVcRJmVWDtATYarC0KA" aria-pressed="false">How To Cake It</button>
-    <button class="ent-chip" type="button" data-topic="Cowboy Kent Rollins" data-creator="Cowboy Kent Rollins" data-channel="UClrMJRlvoyoWsVlB-7c61PQ" aria-pressed="false">Cowboy Kent Rollins</button>
-    <button class="ent-chip" type="button" data-topic="TheReportOfTheWeek" data-creator="TheReportOfTheWeek" data-channel="UCeR0n8d3ShTn_yrMhpwyE1Q" aria-pressed="false">TheReportOfTheWeek</button>
-    <button class="ent-chip" type="button" data-topic="BBQ Pit Boys" data-creator="BBQ Pit Boys" data-channel="UCjrL1ugI6xGqQ7VEyV6aRAg" aria-pressed="false">BBQ Pit Boys</button>
-    <button class="ent-chip" type="button" data-topic="Souped Up Recipes" data-creator="Souped Up Recipes" data-channel="UC3HjB3X8jeENm46HCkI0Inw" aria-pressed="false">Souped Up Recipes</button>
-    <button class="ent-chip" type="button" data-topic="Gaz Oakley" data-creator="Gaz Oakley" data-channel="UCF-ACPYNN0oXD4ihS5mbbmw" aria-pressed="false">Gaz Oakley</button>
-    <button class="ent-chip" type="button" data-topic="fromscratchbaker" data-creator="fromscratchbaker" data-channel="UCempXys9JzA6dZuv5eW_gkg" aria-pressed="false">fromscratchbaker</button>
-    <button class="ent-chip" type="button" data-topic="Star Freestyle" data-creator="Star Freestyle" data-channel="UCwwgI0AzG5Y2lU-C8LiKP2A" aria-pressed="false">Star Freestyle</button>
-    <button class="ent-chip" type="button" data-topic="javifreestyle" data-creator="javifreestyle" data-channel="UCDH0QdbNAODoidTx502EDtg" aria-pressed="false">javifreestyle</button>
-    <button class="ent-chip" type="button" data-topic="Parkour Jay" data-creator="Parkour Jay" data-channel="UCUfSL117ACx3a23Urysd7nw" aria-pressed="false">Parkour Jay</button>
-    <button class="ent-chip" type="button" data-topic="Elizabeth Swims" data-creator="Elizabeth Swims" data-channel="UCGN_T2pzp_3rMBKvkfxEPxQ" aria-pressed="false">Elizabeth Swims</button>
-    <button class="ent-chip" type="button" data-topic="Grant Horvat Golf" data-creator="Grant Horvat Golf" data-channel="UCgUueMmSpcl-aCTt5CuCKQw" aria-pressed="false">Grant Horvat Golf</button>
-    <button class="ent-chip" type="button" data-topic="Adam Bobrow" data-creator="Adam Bobrow" data-channel="UCxccMOwsnVQEqmOU94MZi7g" aria-pressed="false">Adam Bobrow</button>
-    <button class="ent-chip" type="button" data-topic="Get Handles Basketball" data-creator="Get Handles Basketball" data-channel="UC5dQbtRQ0Wjux7JKtDjFJTw" aria-pressed="false">Get Handles Basketball</button>
-    <button class="ent-chip" type="button" data-topic="The Baseball Bat Bros" data-creator="The Baseball Bat Bros" data-channel="UCUC_sJGtV-oKdTw1s3oazwQ" aria-pressed="false">The Baseball Bat Bros</button>
-    <button class="ent-chip" type="button" data-topic="Ian Hietala" data-creator="Ian Hietala" data-channel="UC_bpH3zWmOwOg_kAjemBfoA" aria-pressed="false">Ian Hietala</button>
-    <button class="ent-chip" type="button" data-topic="Skills N&#x27; Talents" data-creator="Skills N&#x27; Talents (swimming)" data-channel="UC8wwEsUeTG9cpzvWT5Dsdqw" aria-pressed="false">Skills N&#x27; Talents</button>
-    <button class="ent-chip" type="button" data-topic="That&#x27;s why MMA!" data-creator="That&#x27;s why MMA!" data-channel="UC3MKthObYINWXgPuNbjpsmQ" aria-pressed="false">That&#x27;s why MMA!</button>
-    <button class="ent-chip" type="button" data-topic="v7skills" data-creator="v7skills" data-channel="UCAhmzTwC-8xoxL8-czI9pgw" aria-pressed="false">v7skills</button>
-    <button class="ent-chip" type="button" data-topic="Titans Volleyball" data-creator="Titans Volleyball" data-channel="UC9JRoxMP1Pu4-JthpKXAOjA" aria-pressed="false">Titans Volleyball</button>
-    <!-- More creators (batch 2): Travel -->
-    <button class="ent-chip" type="button" data-topic="DALLMYD" data-creator="DALLMYD" data-channel="UCI4fHQkguBNW3SwTqmehzjw" aria-pressed="false">DALLMYD</button>
-    <button class="ent-chip" type="button" data-topic="Dale Philip" data-creator="Dale Philip" data-channel="UCKygRpISlqs5TufcT3JtRng" aria-pressed="false">Dale Philip</button>
-    <button class="ent-chip" type="button" data-topic="Simon Wilson" data-creator="Simon Wilson" data-channel="UCQCrKxBj5Id79syQEsY2Qxg" aria-pressed="false">Simon Wilson</button>
-    <button class="ent-chip" type="button" data-topic="Rick Steves&#x27; Europe" data-creator="Rick Steves&#x27; Europe" data-channel="UCchgIh8Tc4sTmBfnMQ5pDdg" aria-pressed="false">Rick Steves&#x27; Europe</button>
-    <button class="ent-chip" type="button" data-topic="TPMvids" data-creator="TPMvids" data-channel="UCMddDi4iCT8Rz8L0JL-bH7Q" aria-pressed="false">TPMvids</button>
-    <button class="ent-chip" type="button" data-topic="JoJo&#x27;s World" data-creator="JoJo&#x27;s World" data-channel="UCkUZ2zbi-NvTM2fLKC8xeEA" aria-pressed="false">JoJo&#x27;s World</button>
-    <button class="ent-chip" type="button" data-topic="Trent The Traveler" data-creator="Trent The Traveler" data-channel="UCLGOiIudM7bGHXM652Pat7w" aria-pressed="false">Trent The Traveler</button>
-    <button class="ent-chip" type="button" data-topic="Nikki Delventhal" data-creator="Nikki Delventhal" data-channel="UC0Xuyhv0xzZVYqkd_2oEh9A" aria-pressed="false">Nikki Delventhal</button>
-    <button class="ent-chip" type="button" data-topic="Travel with Luke Damant" data-creator="Travel with Luke Damant" data-channel="UCWm__g4cPmX-umorqM8VfWw" aria-pressed="false">Travel with Luke Damant</button>
-    <button class="ent-chip" type="button" data-topic="The Coaster Scoop" data-creator="The Coaster Scoop" data-channel="UCkG0AoxB737SJBts60NHGTA" aria-pressed="false">The Coaster Scoop</button>
-    <button class="ent-chip" type="button" data-topic="Sam Pilgrim" data-creator="Sam Pilgrim" data-channel="UC-WMwOzgFdvvGVLB1EZ-n-w" aria-pressed="false">Sam Pilgrim</button>
-    <button class="ent-chip" type="button" data-topic="OlaBMX" data-creator="OlaBMX" data-channel="UCoG5VuowRwSJHGD-HBl4l6w" aria-pressed="false">OlaBMX</button>
-    <button class="ent-chip" type="button" data-topic="Billy Perry" data-creator="Billy Perry" data-channel="UCWhMeA7TdkaClRf2jlkcBgg" aria-pressed="false">Billy Perry</button>
-    <button class="ent-chip" type="button" data-topic="The Deegans" data-creator="The Deegans" data-channel="UCYkwcqwLUXZu3aJ7VO5VONg" aria-pressed="false">The Deegans</button>
-    <button class="ent-chip" type="button" data-topic="Ryan Purvis" data-creator="Ryan Purvis" data-channel="UCxuSSoI7CwHqCnP1h5cJXDw" aria-pressed="false">Ryan Purvis</button>
-    <button class="ent-chip" type="button" data-topic="Matt Jones" data-creator="Matt Jones" data-channel="UCXEuQ_O6BUWwhVhcMyXNHgg" aria-pressed="false">Matt Jones</button>
-    <button class="ent-chip" type="button" data-topic="Mark Matthews" data-creator="Mark Matthews" data-channel="UCExjRfRiJNyYaQ1UIK3yzLQ" aria-pressed="false">Mark Matthews</button>
-    <button class="ent-chip" type="button" data-topic="Adam Ondra" data-creator="Adam Ondra" data-channel="UC8eNyF9eYwgr_K-Nl4gSHWw" aria-pressed="false">Adam Ondra</button>
-    <!-- More creators (batch 2): Cars and transport -->
-    <button class="ent-chip" type="button" data-topic="Forrest&#x27;s Auto Reviews" data-creator="Forrest&#x27;s Auto Reviews" data-channel="UCJla13cU_l6Itg8yEtOiAqQ" aria-pressed="false">Forrest&#x27;s Auto Reviews</button>
-    <button class="ent-chip" type="button" data-topic="Mentour Pilot" data-creator="Mentour Pilot" data-channel="UCwpHKudUkP5tNgmMdexB3ow" aria-pressed="false">Mentour Pilot</button>
-    <button class="ent-chip" type="button" data-topic="74 Gear" data-creator="74 Gear" data-channel="UCovVc-qqwYp8oqwO3Sdzx7w" aria-pressed="false">74 Gear</button>
-    <button class="ent-chip" type="button" data-topic="PeterSripol" data-creator="PeterSripol" data-channel="UC7yF9tV4xWEMZkel7q8La_w" aria-pressed="false">PeterSripol</button>
-    <button class="ent-chip" type="button" data-topic="FliteTest" data-creator="FliteTest" data-channel="UC9zTuyWffK9ckEz1216noAw" aria-pressed="false">FliteTest</button>
-    <button class="ent-chip" type="button" data-topic="Ramy RC" data-creator="Ramy RC" data-channel="UCaLqj-d_p8iuUfda5398igA" aria-pressed="false">Ramy RC</button>
-    <button class="ent-chip" type="button" data-topic="CoasterFan2105" data-creator="CoasterFan2105" data-channel="UCXOPfBqPphU15a6mpW7hwVw" aria-pressed="false">CoasterFan2105</button>
-    <button class="ent-chip" type="button" data-topic="Jay Kujan" data-creator="Jay Kujan" data-channel="UC2s2wY09ZeSqc_w3R89KEnQ" aria-pressed="false">Jay Kujan</button>
-    <!-- More creators (batch 2): Fitness -->
-    <button class="ent-chip" type="button" data-topic="Chloe Ting" data-creator="Chloe Ting" data-channel="UCCgLoMYIyP0U56dEhEL1wXQ" aria-pressed="false">Chloe Ting</button>
-    <button class="ent-chip" type="button" data-topic="Pamela Reif" data-creator="Pamela Reif" data-channel="UChVRfsT_ASBZk10o0An7Ucg" aria-pressed="false">Pamela Reif</button>
-    <button class="ent-chip" type="button" data-topic="growwithjo" data-creator="growwithjo" data-channel="UCZUUZFex6AaIU4QTopFudYA" aria-pressed="false">growwithjo</button>
-    <button class="ent-chip" type="button" data-topic="The Fitness Marshall" data-creator="The Fitness Marshall" data-channel="UCyqR7WkL8i1b6xtSssDmW9w" aria-pressed="false">The Fitness Marshall</button>
-    <button class="ent-chip" type="button" data-topic="Lilly Sabri" data-creator="Lilly Sabri" data-channel="UCTsM1dSAiXqiV5oZjuNw_Bg" aria-pressed="false">Lilly Sabri</button>
-    <button class="ent-chip" type="button" data-topic="Move With Nicole" data-creator="Move With Nicole" data-channel="UCEbbyBuyQiHpKiOMj9GFhVw" aria-pressed="false">Move With Nicole</button>
-    <button class="ent-chip" type="button" data-topic="Hybrid Calisthenics" data-creator="Hybrid Calisthenics" data-channel="UCeJFgNahi--FKs0oJyeRDEw" aria-pressed="false">Hybrid Calisthenics</button>
-    <button class="ent-chip" type="button" data-topic="Calisthenicmovement" data-creator="Calisthenicmovement" data-channel="UCZIIRX8rkNjVpP-oLMHpeDw" aria-pressed="false">Calisthenicmovement</button>
-    <button class="ent-chip" type="button" data-topic="Yoga with Kassandra" data-creator="Yoga with Kassandra" data-channel="UCX32D3gKXENrhOXdZjWWtMA" aria-pressed="false">Yoga with Kassandra</button>
-    <button class="ent-chip" type="button" data-topic="Heather Robertson" data-creator="Heather Robertson" data-channel="UCOpsZxrmeDARilha1uq4slA" aria-pressed="false">Heather Robertson</button>
-    <button class="ent-chip" type="button" data-topic="Active Self Protection" data-creator="Active Self Protection" data-channel="UCsE_m2z1NrvF2ImeNWh84mw" aria-pressed="false">Active Self Protection</button>
-    <button class="ent-chip" type="button" data-topic="Jesse Enkamp" data-creator="Jesse Enkamp" data-channel="UCRIeMHsEdzA9RroG19kXdYg" aria-pressed="false">Jesse Enkamp</button>
-    <button class="ent-chip" type="button" data-topic="Tom Merrick" data-creator="Tom Merrick" data-channel="UCU0DZhN-8KFLYO6beSaYljg" aria-pressed="false">Tom Merrick</button>
-    <button class="ent-chip" type="button" data-topic="Yoga With Bird" data-creator="Yoga With Bird" data-channel="UCxYVPua6HC46HzgT8IIn3vg" aria-pressed="false">Yoga With Bird</button>
-    <button class="ent-chip" type="button" data-topic="HealthNut Nutrition" data-creator="HealthNut Nutrition" data-channel="UCZB32syI0FFtThd6xkPTRrg" aria-pressed="false">HealthNut Nutrition</button>
-    <!-- More creators (batch 2): Money and business -->
-    <button class="ent-chip" type="button" data-topic="Humphrey Yang" data-creator="Humphrey Yang" data-channel="UCFBpVaKCC0ajGps1vf0AgBg" aria-pressed="false">Humphrey Yang</button>
-    <button class="ent-chip" type="button" data-topic="Chris Sain" data-creator="Chris Sain" data-channel="UCrTFPf6rq5OUSWb7ILW9trg" aria-pressed="false">Chris Sain</button>
-    <button class="ent-chip" type="button" data-topic="New Money" data-creator="New Money" data-channel="UCvSXMi2LebwJEM1s4bz5IBA" aria-pressed="false">New Money</button>
-    <!-- More creators (batch 2): Animals and pets -->
-    <button class="ent-chip" type="button" data-topic="Simon&#x27;s Cat" data-creator="Simon&#x27;s Cat" data-channel="UCH6vXjt-BA7QHl0KnfL-7RQ" aria-pressed="false">Simon&#x27;s Cat</button>
-    <button class="ent-chip" type="button" data-topic="Rocky Kanaka" data-creator="Rocky Kanaka" data-channel="UCGisihUQxb3_gE7Qzffyp4g" aria-pressed="false">Rocky Kanaka</button>
-    <button class="ent-chip" type="button" data-topic="Odd Animal Specimens" data-creator="Odd Animal Specimens" data-channel="UCSz8X-JAmenxLH-uXlgVaCg" aria-pressed="false">Odd Animal Specimens</button>
-    <button class="ent-chip" type="button" data-topic="Girl With The Dogs" data-creator="Girl With The Dogs" data-channel="UCUFnGWHIQvybwmR7XDh7-9A" aria-pressed="false">Girl With The Dogs</button>
-    <button class="ent-chip" type="button" data-topic="Snake Discovery" data-creator="Snake Discovery" data-channel="UCnIrLy19cFV50Eai8Xj-ArA" aria-pressed="false">Snake Discovery</button>
-    <button class="ent-chip" type="button" data-topic="The Urban Rescue Ranch" data-creator="The Urban Rescue Ranch" data-channel="UCv3mh2P-q3UCtR9-2q8B-ZA" aria-pressed="false">The Urban Rescue Ranch</button>
-    <button class="ent-chip" type="button" data-topic="American Standard Dog Training" data-creator="American Standard Dog Training" data-channel="UCsNwY5081s0_yMizGdflaHQ" aria-pressed="false">American Standard Dog Training</button>
-    <button class="ent-chip" type="button" data-topic="Jacob Feder" data-creator="Jacob Feder" data-channel="UCmHktdcPGlSJ9KF2ANAwV2g" aria-pressed="false">Jacob Feder</button>
-    <button class="ent-chip" type="button" data-topic="The Reptile Zoo" data-creator="The Reptile Zoo" data-channel="UC9xKFanu1cSMDruKEHTPjhw" aria-pressed="false">The Reptile Zoo</button>
-    <button class="ent-chip" type="button" data-topic="Lindsay Nikole" data-creator="Lindsay Nikole" data-channel="UCrc2iv2-G1FZ3VscM3zu2jg" aria-pressed="false">Lindsay Nikole</button>
-    <button class="ent-chip" type="button" data-topic="Bondi Vet" data-creator="Bondi Vet" data-channel="UCRnSnAq44St3dzNdgPpfChA" aria-pressed="false">Bondi Vet</button>
-    <button class="ent-chip" type="button" data-topic="McCann Dog Training" data-creator="McCann Dog Training" data-channel="UC5QwYlOxcT1higtcJVGzCCg" aria-pressed="false">McCann Dog Training</button>
-    <button class="ent-chip" type="button" data-topic="WeRateDogs" data-creator="WeRateDogs" data-channel="UC5JWr3uyRSVcoUSk41-qkSw" aria-pressed="false">WeRateDogs</button>
-    <button class="ent-chip" type="button" data-topic="Clint&#x27;s Reptiles" data-creator="Clint&#x27;s Reptiles" data-channel="UCH18915fTE6yZzKrqdea8RQ" aria-pressed="false">Clint&#x27;s Reptiles</button>
-    <button class="ent-chip" type="button" data-topic="Paul Cuffaro" data-creator="Paul Cuffaro" data-channel="UCKFtfFitaK83yBc0rlg9m1A" aria-pressed="false">Paul Cuffaro</button>
-    <button class="ent-chip" type="button" data-topic="Will Atherton Canine Training" data-creator="Will Atherton Canine Training" data-channel="UC6z0E8nSfCvelwA3bon_phg" aria-pressed="false">Will Atherton Canine Training</button>
-    <button class="ent-chip" type="button" data-topic="Robert E Fuller" data-creator="Robert E Fuller" data-channel="UCU0LJ9et5Tb3m7COFzShgLg" aria-pressed="false">Robert E Fuller</button>
-    <!-- More creators (batch 2): Music -->
-    <button class="ent-chip" type="button" data-topic="Lofi Girl" data-creator="Lofi Girl" data-channel="UCSJ4gkVC6NrvII8umztf0Ow" aria-pressed="false">Lofi Girl</button>
-    <button class="ent-chip" type="button" data-topic="Cheryl Porter Vocal Coach" data-creator="Cheryl Porter Vocal Coach" data-channel="UCiuFR-m7cy1GW-JMMYBd1TQ" aria-pressed="false">Cheryl Porter Vocal Coach</button>
-    <button class="ent-chip" type="button" data-topic="Emilio Piano" data-creator="Emilio Piano" data-channel="UCUIYsJ5R7_1uGB7V8-qoT7g" aria-pressed="false">Emilio Piano</button>
-    <button class="ent-chip" type="button" data-topic="Karolina Protsenko - Violin Music" data-creator="Karolina Protsenko - Violin Music" data-channel="UC1KsyVFMu6Aq5x235IoalZQ" aria-pressed="false">Karolina Protsenko - Violin Music</button>
-    <button class="ent-chip" type="button" data-topic="One Voice Children&#x27;s Choir" data-creator="One Voice Children&#x27;s Choir" data-channel="UCRa07c47CSfHHC7DbXMgbuQ" aria-pressed="false">One Voice Children&#x27;s Choir</button>
-    <button class="ent-chip" type="button" data-topic="Marty Music" data-creator="Marty Music" data-channel="UCmnlTWVJysjWPFiZhQ5uudg" aria-pressed="false">Marty Music</button>
-    <button class="ent-chip" type="button" data-topic="Sheet Music Boss" data-creator="Sheet Music Boss" data-channel="UCzTR9iSH-TFC4-ocDS_ll4A" aria-pressed="false">Sheet Music Boss</button>
-    <button class="ent-chip" type="button" data-topic="Andy Guitar" data-creator="Andy Guitar" data-channel="UC9cvVvlvr-qBssphm1EdYGQ" aria-pressed="false">Andy Guitar</button>
-    <button class="ent-chip" type="button" data-topic="JustinGuitar" data-creator="JustinGuitar" data-channel="UCBNkm8o5LiEVLxO8w0p2sfQ" aria-pressed="false">JustinGuitar</button>
-    <button class="ent-chip" type="button" data-topic="The Charismatic Voice" data-creator="The Charismatic Voice" data-channel="UCK5G-rUDSKKUXeMkrL7Bs1w" aria-pressed="false">The Charismatic Voice</button>
-    <button class="ent-chip" type="button" data-topic="VoicePlay" data-creator="VoicePlay" data-channel="UCFA0Hqio3RdsQU-cQrrn9ag" aria-pressed="false">VoicePlay</button>
-    <button class="ent-chip" type="button" data-topic="David Bennett" data-creator="David Bennett" data-channel="UCz2iUx-Imr6HgDC3zAFpjOw" aria-pressed="false">David Bennett</button>
-    <button class="ent-chip" type="button" data-topic="Drum Beats Online" data-creator="Drum Beats Online" data-channel="UChPVoBpjfJngjoKjxrwGSTw" aria-pressed="false">Drum Beats Online</button>
-    <button class="ent-chip" type="button" data-topic="Beth Roars" data-creator="Beth Roars" data-channel="UCnuvocMQ6Tr31nIDiNX7qTw" aria-pressed="false">Beth Roars</button>
-    <button class="ent-chip" type="button" data-topic="Tristan Paredes" data-creator="Tristan Paredes" data-channel="UCi4_eFlo3rvZokGUXB_WoLQ" aria-pressed="false">Tristan Paredes</button>
-    <!-- More creators (batch 2): Art and beauty -->
-    <button class="ent-chip" type="button" data-topic="NikkieTutorials" data-creator="NikkieTutorials" data-channel="UCzTKskwIc_-a0cGvCXA848Q" aria-pressed="false">NikkieTutorials</button>
-    <button class="ent-chip" type="button" data-topic="Simply Nailogical" data-creator="Simply Nailogical" data-channel="UCGCVyTWogzQ4D170BLy2Arw" aria-pressed="false">Simply Nailogical</button>
-    <button class="ent-chip" type="button" data-topic="Pablo Cimadevila" data-creator="Pablo Cimadevila" data-channel="UCprE-A6kxxldJTDvkW1L0jg" aria-pressed="false">Pablo Cimadevila</button>
-    <button class="ent-chip" type="button" data-topic="Wayne Goss" data-creator="Wayne Goss" data-channel="UCCvoAe__WFYMNAEN-C-CtYA" aria-pressed="false">Wayne Goss</button>
-    <button class="ent-chip" type="button" data-topic="Nail Career Education" data-creator="Nail Career Education" data-channel="UCTldDNXS4GeChcmwm55mXYQ" aria-pressed="false">Nail Career Education</button>
-    <button class="ent-chip" type="button" data-topic="Steven Richter" data-creator="Steven Richter" data-channel="UCq67A47sBJLY-KtRjjExdfw" aria-pressed="false">Steven Richter</button>
-    <button class="ent-chip" type="button" data-topic="STEEZY" data-creator="STEEZY" data-channel="UCh9o08eUSNWTacXJqTTtbXA" aria-pressed="false">STEEZY</button>
-    <button class="ent-chip" type="button" data-topic="Florian Gadsby" data-creator="Florian Gadsby" data-channel="UCqZL_f4Jp8yHnv2KNvcsWeg" aria-pressed="false">Florian Gadsby</button>
-    <button class="ent-chip" type="button" data-topic="RESK 12" data-creator="RESK 12" data-channel="UC6AhVv_zAitFu9FacGt_zrw" aria-pressed="false">RESK 12</button>
-    <button class="ent-chip" type="button" data-topic="Alexandra Anele" data-creator="Alexandra Anele" data-channel="UCzlgsdcnqJq8BDWY7bqWUmA" aria-pressed="false">Alexandra Anele</button>
-    <button class="ent-chip" type="button" data-topic="2BGlass" data-creator="2BGlass" data-channel="UCzSjf9G86xDZY7Jq4fI1e5w" aria-pressed="false">2BGlass</button>
-    <button class="ent-chip" type="button" data-topic="Justine Leconte" data-creator="Justine Leconte officiel" data-channel="UChxkFSjTE7nLCHsDk8_pRhg" aria-pressed="false">Justine Leconte</button>
-    <button class="ent-chip" type="button" data-topic="Karcocha Street Art" data-creator="Karcocha Street Art" data-channel="UCRCGdzlwbHs3a1ShgUwRr7Q" aria-pressed="false">Karcocha Street Art</button>
-    <button class="ent-chip" type="button" data-topic="Erin Parsons Makeup" data-creator="Erin Parsons Makeup" data-channel="UCzViyYYoAyeH0O1zySGdJTg" aria-pressed="false">Erin Parsons Makeup</button>
-    <button class="ent-chip" type="button" data-topic="dear peachie" data-creator="dear peachie" data-channel="UC_z-ddsQOcGupaINaXOh54g" aria-pressed="false">dear peachie</button>
-    <button class="ent-chip" type="button" data-topic="Christen Dominique" data-creator="Christen Dominique" data-channel="UCXTAdFsBmxNK3_c8MUvSviQ" aria-pressed="false">Christen Dominique</button>
-    <!-- More creators (batch 2): Kids and family -->
-    <button class="ent-chip" type="button" data-topic="Toys and Colors" data-creator="Toys and Colors" data-channel="UCgFXm4TI8htWmCyJ6cVPG_A" aria-pressed="false">Toys and Colors</button>
-    <button class="ent-chip" type="button" data-topic="Genevieve&#x27;s Playhouse" data-creator="Genevieve&#x27;s Playhouse - Learning Videos for Kids" data-channel="UCK5Q72Uyo73uRPk8PmM2A3w" aria-pressed="false">Genevieve&#x27;s Playhouse</button>
-    <button class="ent-chip" type="button" data-topic="LooLoo Kids" data-creator="LooLoo Kids - Nursery Rhymes and Children&#x27;s Songs" data-channel="UC4NALVCmcmL5ntpV0thoH6w" aria-pressed="false">LooLoo Kids</button>
-    <button class="ent-chip" type="button" data-topic="Little Baby Bum" data-creator="Little Baby Bum - Nursery Rhymes &amp; Kids Songs" data-channel="UCKAqou7V9FAWXpZd9xtOg3Q" aria-pressed="false">Little Baby Bum</button>
-    <button class="ent-chip" type="button" data-topic="TD BRICKS" data-creator="TD BRICKS" data-channel="UCUU3GdGuQshZFRGnxAPBf_w" aria-pressed="false">TD BRICKS</button>
-    <button class="ent-chip" type="button" data-topic="Brick Experiment Channel" data-creator="Brick Experiment Channel" data-channel="UClsFdM0HzTdF1JYoraQ0aUw" aria-pressed="false">Brick Experiment Channel</button>
-    <button class="ent-chip" type="button" data-topic="Family Fun Pack" data-creator="Family Fun Pack" data-channel="UCvthuVsurPaVz2a7_4LepGg" aria-pressed="false">Family Fun Pack</button>
-    <button class="ent-chip" type="button" data-topic="KLT" data-creator="KLT" data-channel="UC7EFWpvc1wYuUwrtZ_BLi9A" aria-pressed="false">KLT</button>
-    <button class="ent-chip" type="button" data-topic="Meekah" data-creator="Meekah - Educational Videos for Kids" data-channel="UCx3RchaoRFpDpB60x7xRREw" aria-pressed="false">Meekah</button>
-    <button class="ent-chip" type="button" data-topic="Tic Tac Toy" data-creator="Tic Tac Toy" data-channel="UC8MR0wSTbzs5Yo7DgP04P-w" aria-pressed="false">Tic Tac Toy</button>
-    <button class="ent-chip" type="button" data-topic="Amelia, Avelina and Akim" data-creator="Amelia, Avelina &amp; Akim" data-channel="UCsB-1d8mS9zhHIje_sGTpXA" aria-pressed="false">Amelia, Avelina and Akim</button>
-    <button class="ent-chip" type="button" data-topic="MasterBuilders" data-creator="MasterBuilders" data-channel="UC6889KWo5GDEqcYaym1lq9g" aria-pressed="false">MasterBuilders</button>
-    <button class="ent-chip" type="button" data-topic="ellieV" data-creator="ellieV" data-channel="UCENdAUC6K56fiTORZBTqt8A" aria-pressed="false">ellieV</button>
-    <button class="ent-chip" type="button" data-topic="T-Rex Ranch" data-creator="T-Rex Ranch - Dinosaurs For Kids" data-channel="UCJykHJfN9FHtf79IgYE00zg" aria-pressed="false">T-Rex Ranch</button>
-    <!-- More creators (batch 2): Science and learning -->
-    <button class="ent-chip" type="button" data-topic="Sideprojects" data-creator="Sideprojects" data-channel="UC3Wn3dABlgESm8Bzn8Vamgg" aria-pressed="false">Sideprojects</button>
-    <button class="ent-chip" type="button" data-topic="Math with Mr. J" data-creator="Math with Mr. J" data-channel="UCY-ywrKyfsSFF1tILNH1pNA" aria-pressed="false">Math with Mr. J</button>
-    <!-- More creators (batch 2): Gaming and streaming -->
-    <button class="ent-chip" type="button" data-topic="TheWarOwl" data-creator="TheWarOwl" data-channel="UCpFcHE36IoySjYj1Rytxyog" aria-pressed="false">TheWarOwl</button>
-    <button class="ent-chip" type="button" data-topic="Lomby" data-creator="Lomby" data-channel="UC55hfbAmdm7dt-mzYhITmwQ" aria-pressed="false">Lomby</button>
-    <button class="ent-chip" type="button" data-topic="disruptive builds" data-creator="disruptive builds" data-channel="UCKtNUU-IsMgwU7QU2wOm8mA" aria-pressed="false">disruptive builds</button>
-    <button class="ent-chip" type="button" data-topic="BBlocks" data-creator="BBlocks" data-channel="UCN-IThhgJxrO07kNEqLnpRw" aria-pressed="false">BBlocks</button>
-    <button class="ent-chip" type="button" data-topic="Tomato - Fortnite" data-creator="Tomato - Fortnite" data-channel="UC3yHtryql8S7y2jukpFsZSg" aria-pressed="false">Tomato - Fortnite</button>
-    <!-- More creators (batch 2): Tech and phones -->
-    <button class="ent-chip" type="button" data-topic="Coding with Lewis" data-creator="Coding with Lewis" data-channel="UCWI-ohtRu8eEeDj93hmUsUQ" aria-pressed="false">Coding with Lewis</button>
-    <!-- More creators (batch 2): Cooking -->
-    <button class="ent-chip" type="button" data-topic="Rainbow Plant Life" data-creator="Rainbow Plant Life" data-channel="UCDbZvuDA_tZ6XP5wKKFuemQ" aria-pressed="false">Rainbow Plant Life</button>
-    <button class="ent-chip" type="button" data-topic="WILDERNESS COOKING" data-creator="WILDERNESS COOKING" data-channel="UCj4KP216972cPp2w_BAHy8g" aria-pressed="false">WILDERNESS COOKING</button>
-    <button class="ent-chip" type="button" data-topic="Cooking with Kian" data-creator="Cooking with Kian" data-channel="UCZnEb05GaAdBbMv4XjBZbaw" aria-pressed="false">Cooking with Kian</button>
-    <!-- More creators (batch 2): Travel -->
-    <button class="ent-chip" type="button" data-topic="Emil Abrahamsson" data-creator="Emil Abrahamsson" data-channel="UCqiKFGkSZwrbMSfkkd2CQGg" aria-pressed="false">Emil Abrahamsson</button>
-    <button class="ent-chip" type="button" data-topic="Primitive Survival Tool" data-creator="Primitive Survival Tool" data-channel="UC6vasuRFx3t3NTISG6iwUeA" aria-pressed="false">Primitive Survival Tool</button>
-    <!-- More creators (batch 2): Animals and pets -->
-    <button class="ent-chip" type="button" data-topic="Dodo Kids" data-creator="Dodo Kids" data-channel="UCofXFskZSRZV7ehHPhOlfiA" aria-pressed="false">Dodo Kids</button>
-    <!-- More creators (batch 2): Kids and family -->
-    <button class="ent-chip" type="button" data-topic="AustrianBrickFan" data-creator="AustrianBrickFan" data-channel="UCuk26DMu7ewAkC-ntx7esiA" aria-pressed="false">AustrianBrickFan</button>
-    <!-- More creators (batch 2): Entertainment, comedy and animation -->
-    <button class="ent-chip" type="button" data-topic="A Million Card Tricks" data-creator="A Million Card Tricks" data-channel="UC4pBD8lfNzOmAIK9vdaPEgw" aria-pressed="false">A Million Card Tricks</button>
-    <!-- More creators (batch 3): Tech and photo -->
-    <button class="ent-chip" type="button" data-topic="AppleTrack" data-creator="AppleTrack" data-channel="UC2VrA-oteANZQ07TquwBvAQ" aria-pressed="false">AppleTrack</button>
-    <button class="ent-chip" type="button" data-topic="Bitwit" data-creator="Bitwit" data-channel="UCftcLVz-jtPXoH3cWUUDwYw" aria-pressed="false">Bitwit</button>
-    <button class="ent-chip" type="button" data-topic="Brandon Butch" data-creator="Brandon Butch" data-channel="UCpZy-Hfqcxf-R7nQzlv9Bvw" aria-pressed="false">Brandon Butch</button>
-    <button class="ent-chip" type="button" data-topic="Daniel Schiffer" data-creator="Daniel Schiffer" data-channel="UCwjZLzqHYImv4oCJQcZ8Hig" aria-pressed="false">Daniel Schiffer</button>
-    <button class="ent-chip" type="button" data-topic="Danny Winget" data-creator="Danny Winget" data-channel="UCGq7ov9-Xk9fkeQjeeXElkQ" aria-pressed="false">Danny Winget</button>
-    <button class="ent-chip" type="button" data-topic="der8auer EN" data-creator="der8auer EN" data-channel="UCGsaijjOJshS2_ZmMNZgS-g" aria-pressed="false">der8auer EN</button>
-    <button class="ent-chip" type="button" data-topic="Film Riot" data-creator="Film Riot" data-channel="UC6P24bhhCmMPOcujA9PKPTA" aria-pressed="false">Film Riot</button>
-    <button class="ent-chip" type="button" data-topic="Flossy Carter" data-creator="Flossy Carter" data-channel="UCFfCqe7b9YiDk2ZiAG8UIGA" aria-pressed="false">Flossy Carter</button>
-    <button class="ent-chip" type="button" data-topic="Hardware Unboxed" data-creator="Hardware Unboxed" data-channel="UCI8iQa1hv7oV_Z8D35vVuSg" aria-pressed="false">Hardware Unboxed</button>
-    <button class="ent-chip" type="button" data-topic="Hugh Jeffreys" data-creator="Hugh Jeffreys" data-channel="UCQDhxkSxZA6lxdeXE19aoRA" aria-pressed="false">Hugh Jeffreys</button>
-    <button class="ent-chip" type="button" data-topic="iDeviceHelp" data-creator="iDeviceHelp" data-channel="UCgHj7p79mwLmlg01mgAGzVg" aria-pressed="false">iDeviceHelp</button>
-    <button class="ent-chip" type="button" data-topic="Irene Rudnyk" data-creator="Irene Rudnyk" data-channel="UCkuqaHz3WWM2oUgFh3H9q9w" aria-pressed="false">Irene Rudnyk</button>
-    <button class="ent-chip" type="button" data-topic="Jessica Kobeissi" data-creator="Jessica Kobeissi" data-channel="UCvs_Clo5c1u2hXwv0zEG6rw" aria-pressed="false">Jessica Kobeissi</button>
-    <button class="ent-chip" type="button" data-topic="Kraig Adams" data-creator="Kraig Adams" data-channel="UCpnuadQ_w3r6f4Q_NRlqd-w" aria-pressed="false">Kraig Adams</button>
-    <button class="ent-chip" type="button" data-topic="Luke Miani" data-creator="Luke Miani" data-channel="UC3c8H4Tlnm5M6pXsVMGnmNg" aria-pressed="false">Luke Miani</button>
-    <button class="ent-chip" type="button" data-topic="Mango Street" data-creator="Mango Street" data-channel="UC5bp5_6h-ZxkBz6S_33ZUVg" aria-pressed="false">Mango Street</button>
-    <button class="ent-chip" type="button" data-topic="Matti Haapoja" data-creator="Matti Haapoja" data-channel="UCuDG6RiiX7JN3uxnw_3NFaw" aria-pressed="false">Matti Haapoja</button>
-    <button class="ent-chip" type="button" data-topic="Michael MJD" data-creator="Michael MJD" data-channel="UCS-WzPVpAAli-1IfEG2lN8A" aria-pressed="false">Michael MJD</button>
-    <button class="ent-chip" type="button" data-topic="Paul Hardware" data-creator="Paul Hardware" data-channel="UC8jRYLIXhJX-4CfmlR_fHJQ" aria-pressed="false">Paul Hardware</button>
-    <button class="ent-chip" type="button" data-topic="PhoneBuff" data-creator="PhoneBuff" data-channel="UChYU73igK5wQhWAXPh3X8PA" aria-pressed="false">PhoneBuff</button>
-    <button class="ent-chip" type="button" data-topic="Potato Jet" data-creator="Potato Jet" data-channel="UCNJe8uQhM2G4jJFRWiM89Wg" aria-pressed="false">Potato Jet</button>
-    <button class="ent-chip" type="button" data-topic="RocketJump" data-creator="RocketJump" data-channel="UCDsO-0Yo5zpJk575nKXgMVA" aria-pressed="false">RocketJump</button>
-    <button class="ent-chip" type="button" data-topic="sakitech" data-creator="sakitech" data-channel="UCKlOmM_eB0nzTNiDFZibSSA" aria-pressed="false">sakitech</button>
-    <button class="ent-chip" type="button" data-topic="Techquickie" data-creator="Techquickie" data-channel="UC0vBXGSyV14uvJ4hECDOl0Q" aria-pressed="false">Techquickie</button>
-    <button class="ent-chip" type="button" data-topic="The Tech Chap" data-creator="The Tech Chap" data-channel="UCzlXf-yUIaOpOjEjPrOO9TA" aria-pressed="false">The Tech Chap</button>
-    <button class="ent-chip" type="button" data-topic="Tim Schofield" data-creator="Tim Schofield" data-channel="UCphsrHSuMmuqxam2EGlbJNw" aria-pressed="false">Tim Schofield</button>
-    <button class="ent-chip" type="button" data-topic="Tony &amp; Chelsea Northrup" data-creator="Tony &amp; Chelsea Northrup" data-channel="UCDkJEEIifDzR_2K2p9tnwYQ" aria-pressed="false">Tony &amp; Chelsea Northrup</button>
-    <button class="ent-chip" type="button" data-topic="Video Copilot" data-creator="Video Copilot" data-channel="UCWp2Kj8aD9XlCGiIZzwHciw" aria-pressed="false">Video Copilot</button>
-    <button class="ent-chip" type="button" data-topic="zollotech" data-creator="zollotech" data-channel="UCiQMYozSSTkJ2twtZM1bG9w" aria-pressed="false">zollotech</button>
-    <!-- More creators (batch 3): Tech and phones -->
-    <button class="ent-chip" type="button" data-topic="LGR" data-creator="LGR" data-channel="UCLx053rWZxCiYWsBETgdKrQ" aria-pressed="false">LGR</button>
-    <!-- More creators (batch 3): Gaming and streaming -->
-    <button class="ent-chip" type="button" data-topic="Ali-A" data-creator="Ali-A" data-channel="UCYVinkwSX7szARULgYpvhLw" aria-pressed="false">Ali-A</button>
-    <button class="ent-chip" type="button" data-topic="awesamdude" data-creator="awesamdude" data-channel="UCAJNRT2xIBYBsomYXo9u5LA" aria-pressed="false">awesamdude</button>
-    <button class="ent-chip" type="button" data-topic="BasicallyIDoWrk" data-creator="BasicallyIDoWrk" data-channel="UCbgtuRStKI_5ACSjubSTUPA" aria-pressed="false">BasicallyIDoWrk</button>
-    <button class="ent-chip" type="button" data-topic="CallMeCarson" data-creator="CallMeCarson" data-channel="UCQMjMW-9PhWoH6TWwmnVWvA" aria-pressed="false">CallMeCarson</button>
-    <button class="ent-chip" type="button" data-topic="Captain Puffy" data-creator="Captain Puffy" data-channel="UCIjeURQHxjzFcRP6031BSDg" aria-pressed="false">Captain Puffy</button>
-    <button class="ent-chip" type="button" data-topic="CaRtOoNz" data-creator="CaRtOoNz" data-channel="UCdQWs2nw6w77Rw0t-37a4OA" aria-pressed="false">CaRtOoNz</button>
-    <button class="ent-chip" type="button" data-topic="Drift0r" data-creator="Drift0r" data-channel="UCk8cNb10L5rmV9xB13ADCWA" aria-pressed="false">Drift0r</button>
-    <button class="ent-chip" type="button" data-topic="Hannahxxrose" data-creator="Hannahxxrose" data-channel="UCHebHqofQfTEtLKmDM-pbmA" aria-pressed="false">Hannahxxrose</button>
-    <button class="ent-chip" type="button" data-topic="jackfrags" data-creator="jackfrags" data-channel="UCw7FkXsC00lH2v2yB5LQoYA" aria-pressed="false">jackfrags</button>
-    <button class="ent-chip" type="button" data-topic="JoeHills" data-creator="joehills" data-channel="UC73dO-0f0MK0dXG3rY0cKrA" aria-pressed="false">JoeHills</button>
-    <button class="ent-chip" type="button" data-topic="jschlattLIVE" data-creator="jschlattLIVE" data-channel="UC2mP7il3YV7TxM_3m6U0bwA" aria-pressed="false">jschlattLIVE</button>
-    <button class="ent-chip" type="button" data-topic="Kryoz" data-creator="Kryoz" data-channel="UCi-QR0jFereBXjU9SBxcdeg" aria-pressed="false">Kryoz</button>
-    <button class="ent-chip" type="button" data-topic="LevelCap" data-creator="levelcap" data-channel="UCn-SFozm_DXite6AZEYex9Q" aria-pressed="false">LevelCap</button>
-    <button class="ent-chip" type="button" data-topic="Loserfruit" data-creator="Loserfruit" data-channel="UCIOrUVVyfoWnmcwG6IwCULQ" aria-pressed="false">Loserfruit</button>
-    <button class="ent-chip" type="button" data-topic="MythicalSausage" data-creator="MythicalSausage" data-channel="UCtBD7gVWIBeCN5V7bk1HKIA" aria-pressed="false">MythicalSausage</button>
-    <button class="ent-chip" type="button" data-topic="Ph1LzA" data-creator="Ph1LzA" data-channel="UCvsdQrg8SkOvS2WiVXA5S4A" aria-pressed="false">Ph1LzA</button>
-    <button class="ent-chip" type="button" data-topic="Punz" data-creator="Punz" data-channel="UCZ-wFxa9y1GNHrmnt4XaXwg" aria-pressed="false">Punz</button>
-    <button class="ent-chip" type="button" data-topic="Purple D" data-creator="Purple D" data-channel="UC3nWhQTbA_rkjyZmkOUZthg" aria-pressed="false">Purple D</button>
-    <button class="ent-chip" type="button" data-topic="Ranboo" data-creator="Ranboo" data-channel="UCKQ-wNdh0kO5qnpPfXa2hjQ" aria-pressed="false">Ranboo</button>
-    <button class="ent-chip" type="button" data-topic="SeaPeeKay" data-creator="SeaPeeKay" data-channel="UCc5h7Pz308KNjOunkmw0GOA" aria-pressed="false">SeaPeeKay</button>
-    <button class="ent-chip" type="button" data-topic="Stressmonster101" data-creator="Stressmonster101" data-channel="UC24lkOxZYna9nlXYBcJ9B8Q" aria-pressed="false">Stressmonster101</button>
-    <button class="ent-chip" type="button" data-topic="Tubbo" data-creator="Tubbo" data-channel="UCAz5JW1_oryewk0eR-eP7Bw" aria-pressed="false">Tubbo</button>
-    <button class="ent-chip" type="button" data-topic="Westie" data-creator="Westie" data-channel="UC1e6iW4ojbhn0gUCyvjawKg" aria-pressed="false">Westie</button>
-    <button class="ent-chip" type="button" data-topic="Wilbur" data-creator="Wilbur" data-channel="UC7aqMoMSMbmIaccx1eXAxvQ" aria-pressed="false">Wilbur</button>
-    <button class="ent-chip" type="button" data-topic="xBCrafted" data-creator="xBCrafted" data-channel="UC_MkjhQr_D_lGlO3uu-GxyA" aria-pressed="false">xBCrafted</button>
-    <button class="ent-chip" type="button" data-topic="XclusiveAce" data-creator="XclusiveAce" data-channel="UCLkTje5qPcs6WFPvNH2vSRA" aria-pressed="false">XclusiveAce</button>
-    <!-- More creators (batch 3): Chess and games -->
-    <button class="ent-chip" type="button" data-topic="agadmator" data-creator="agadmator&#x27;s Chess Channel" data-channel="UCL5YbN5WLFD8dLIegT5QAbA" aria-pressed="false">agadmator</button>
-    <button class="ent-chip" type="button" data-topic="Anna Cramling" data-creator="Anna Cramling" data-channel="UCOVfq3NNYjlYCz1iou69FwQ" aria-pressed="false">Anna Cramling</button>
-    <button class="ent-chip" type="button" data-topic="BotezLive" data-creator="BotezLive" data-channel="UCAn8NrZ-J4CRfwodajqFYoQ" aria-pressed="false">BotezLive</button>
-    <button class="ent-chip" type="button" data-topic="Eric Rosen" data-creator="Eric Rosen" data-channel="UCAM1MwY63aDinDWKVSfTs0g" aria-pressed="false">Eric Rosen</button>
-    <!-- More creators (batch 3): Science and learning -->
-    <button class="ent-chip" type="button" data-topic="Adam Something" data-creator="Adam Something" data-channel="UCcvfHa-GHSOHFAjU0-Ie57A" aria-pressed="false">Adam Something</button>
-    <button class="ent-chip" type="button" data-topic="Alphaphoenix" data-creator="Alphaphoenix" data-channel="UCDprHm6lgtPo9hrEmocZwwg" aria-pressed="false">Alphaphoenix</button>
-    <button class="ent-chip" type="button" data-topic="Applied Science" data-creator="Applied Science" data-channel="UCivA7_KLKWo43tFcCkFvydw" aria-pressed="false">Applied Science</button>
-    <button class="ent-chip" type="button" data-topic="Atun-Shei Films" data-creator="Atun-Shei Films" data-channel="UC0_CTubjGeDth7X0bxUTBTA" aria-pressed="false">Atun-Shei Films</button>
-    <button class="ent-chip" type="button" data-topic="Biographics" data-creator="Biographics" data-channel="UClnDI2sdehVm1zm_LmUHsjQ" aria-pressed="false">Biographics</button>
-    <button class="ent-chip" type="button" data-topic="CodeParade" data-creator="CodeParade" data-channel="UCrv269YwJzuZL3dH5PCgxUw" aria-pressed="false">CodeParade</button>
-    <button class="ent-chip" type="button" data-topic="ColdFusion" data-creator="ColdFusion" data-channel="UC4QZ_LsYcvcq7qOsOhpAX4A" aria-pressed="false">ColdFusion</button>
-    <button class="ent-chip" type="button" data-topic="Cool Worlds" data-creator="Cool Worlds" data-channel="UCGHZpIpAWJQ-Jy_CeCdXhMA" aria-pressed="false">Cool Worlds</button>
-    <button class="ent-chip" type="button" data-topic="Explosions&amp;Fire" data-creator="Explosions&amp;Fire" data-channel="UCVovvq34gd0ps5cVYNZrc7A" aria-pressed="false">Explosions&amp;Fire</button>
-    <button class="ent-chip" type="button" data-topic="Fermilab" data-creator="Fermilab" data-channel="UCD5B6VoXv41fJ-IW8Wrhz9A" aria-pressed="false">Fermilab</button>
-    <button class="ent-chip" type="button" data-topic="Fire of Learning" data-creator="Fire of Learning" data-channel="UCbyE5OvaP4GJhKvPCXxjWvw" aria-pressed="false">Fire of Learning</button>
-    <button class="ent-chip" type="button" data-topic="Geoff Marshall" data-creator="Geoff Marshall" data-channel="UCpCwWC9Rlvn-QAbxyL_d2zw" aria-pressed="false">Geoff Marshall</button>
-    <button class="ent-chip" type="button" data-topic="History Matters" data-creator="History Matters" data-channel="UC22BdTgxefuvUivrjesETjg" aria-pressed="false">History Matters</button>
-    <button class="ent-chip" type="button" data-topic="History Scope" data-creator="History Scope" data-channel="UCYb6v1AlX6prKl83DswM5iw" aria-pressed="false">History Scope</button>
-    <button class="ent-chip" type="button" data-topic="Jago Hazzard" data-creator="Jago Hazzard" data-channel="UCcHuNKYzVMc06FXqsBEAV3A" aria-pressed="false">Jago Hazzard</button>
-    <button class="ent-chip" type="button" data-topic="Johnny Harris" data-creator="Johnny Harris" data-channel="UCmGSJVG3mCRXVOP4yZrU1Dw" aria-pressed="false">Johnny Harris</button>
-    <button class="ent-chip" type="button" data-topic="Kento Bento" data-creator="Kento Bento" data-channel="UCLOwKVD0bYHxaDZxXkK4piw" aria-pressed="false">Kento Bento</button>
-    <button class="ent-chip" type="button" data-topic="Knowing Better" data-creator="Knowing Better" data-channel="UC8XjmAEDVZSCQjI150cb4QA" aria-pressed="false">Knowing Better</button>
-    <button class="ent-chip" type="button" data-topic="megaprojects" data-creator="megaprojects" data-channel="UCfAz00PExVrPfapl_W-MYOQ" aria-pressed="false">megaprojects</button>
-    <button class="ent-chip" type="button" data-topic="MrBeat" data-creator="MrBeat" data-channel="UCGmsOf4ZPr9pRzb9m4ij0cg" aria-pressed="false">MrBeat</button>
-    <button class="ent-chip" type="button" data-topic="NileBlue" data-creator="NileBlue" data-channel="UC1D3yD4wlPMico0dss264XA" aria-pressed="false">NileBlue</button>
-    <button class="ent-chip" type="button" data-topic="PBS Eons" data-creator="PBS Eons" data-channel="UCzR-rom72PHN9Zg7RML9EbA" aria-pressed="false">PBS Eons</button>
-    <button class="ent-chip" type="button" data-topic="PBS Idea Channel" data-creator="PBS Idea Channel" data-channel="UC3LqW4ijMoENQ2Wv17ZrFJA" aria-pressed="false">PBS Idea Channel</button>
-    <button class="ent-chip" type="button" data-topic="PBS Space Time" data-creator="PBS Space Time" data-channel="UC7_gcs09iThXybpVgjHZ_7g" aria-pressed="false">PBS Space Time</button>
-    <button class="ent-chip" type="button" data-topic="CityNerd" data-creator="Ray Delahanty | CityNerd" data-channel="UCfgtNfWCtsLKutY-BHzIb9Q" aria-pressed="false">CityNerd</button>
-    <button class="ent-chip" type="button" data-topic="Sam O&#x27;Nella Academy" data-creator="Sam O&#x27;Nella Academy" data-channel="UC1DTYW241WD64ah5BFWn4JA" aria-pressed="false">Sam O&#x27;Nella Academy</button>
-    <button class="ent-chip" type="button" data-topic="Scott Manley" data-creator="Scott Manley" data-channel="UCxzC4EngIsMrPmbm6Nxvb-A" aria-pressed="false">Scott Manley</button>
-    <button class="ent-chip" type="button" data-topic="Stand-up Maths" data-creator="Stand-up Maths" data-channel="UCSju5G2aFaWMqn-_0YBtq5A" aria-pressed="false">Stand-up Maths</button>
-    <button class="ent-chip" type="button" data-topic="Suibhne" data-creator="Suibhne" data-channel="UCQD-0MjUbDBwm2UTVYr0Dag" aria-pressed="false">Suibhne</button>
-    <button class="ent-chip" type="button" data-topic="The B1M" data-creator="The B1M" data-channel="UC6n8I1UDTKP1IWjQMg6_TwA" aria-pressed="false">The B1M</button>
-    <button class="ent-chip" type="button" data-topic="Thoughty2" data-creator="Thoughty2" data-channel="UCRlICXvO4XR4HMeEB9JjDlA" aria-pressed="false">Thoughty2</button>
-    <button class="ent-chip" type="button" data-topic="Today I Found Out" data-creator="Today I Found Out" data-channel="UC64UiPJwM_e9AqAd7RiD7JA" aria-pressed="false">Today I Found Out</button>
-    <!-- More creators (batch 3): Cooking and food -->
-    <button class="ent-chip" type="button" data-topic="Bon Appétit" data-creator="Bon Appétit" data-channel="UCbpMy0Fg74eXXkvxJrtEn3w" aria-pressed="false">Bon Appétit</button>
-    <button class="ent-chip" type="button" data-topic="Brian Lagerstrom" data-creator="Brian Lagerstrom" data-channel="UCn5fhcGRrCvrmFibPbT6q1A" aria-pressed="false">Brian Lagerstrom</button>
-    <button class="ent-chip" type="button" data-topic="ChainBaker" data-creator="ChainBaker" data-channel="UCzSKbqj9Z042HuJTQI9V8ug" aria-pressed="false">ChainBaker</button>
-    <button class="ent-chip" type="button" data-topic="Chef Rush" data-creator="Chef Rush" data-channel="UCOrCugMRzX49mVUjM2jEu9w" aria-pressed="false">Chef Rush</button>
-    <button class="ent-chip" type="button" data-topic="Cooking With Lynja" data-creator="Cooking With Lynja" data-channel="UCjvGPQTRr2eIEhthL5y31VQ" aria-pressed="false">Cooking With Lynja</button>
-    <button class="ent-chip" type="button" data-topic="CupcakeJemma" data-creator="CupcakeJemma" data-channel="UCoMum0pwewO8_WtTlUQxGHw" aria-pressed="false">CupcakeJemma</button>
-    <button class="ent-chip" type="button" data-topic="Daym Drops" data-creator="Daym Drops" data-channel="UCJNtkDAqZBwJF4GKVD-5QKw" aria-pressed="false">Daym Drops</button>
-    <button class="ent-chip" type="button" data-topic="ErikTheElectric" data-creator="ErikTheElectric" data-channel="UC6huXz0F6-7KA7-mW0jdejA" aria-pressed="false">ErikTheElectric</button>
-    <button class="ent-chip" type="button" data-topic="Food Wishes" data-creator="Food Wishes" data-channel="UCRIZtPl9nb9RiXc9btSTQNw" aria-pressed="false">Food Wishes</button>
-    <button class="ent-chip" type="button" data-topic="Furious Pete" data-creator="Furious Pete" data-channel="UCspJ-h5Mw9_zeEhJDzMpkkA" aria-pressed="false">Furious Pete</button>
-    <button class="ent-chip" type="button" data-topic="J. Kenji López-Alt" data-creator="J. Kenji López-Alt" data-channel="UCqqJQ_cXSat0KIAVfIfKkVA" aria-pressed="false">J. Kenji López-Alt</button>
-    <button class="ent-chip" type="button" data-topic="Joel Hansen" data-creator="Joel Hansen" data-channel="UC_9I8ulL_v4SvsXwiVKlzqw" aria-pressed="false">Joel Hansen</button>
-    <button class="ent-chip" type="button" data-topic="JunsKitchen" data-creator="JunsKitchen" data-channel="UCRxAgfYexGLlu1WHGIMUDqw" aria-pressed="false">JunsKitchen</button>
-    <button class="ent-chip" type="button" data-topic="Leah Shutkever" data-creator="Leah Shutkever" data-channel="UC0dlQ2xYj2kw7BiE1HAygLw" aria-pressed="false">Leah Shutkever</button>
-    <button class="ent-chip" type="button" data-topic="Mike Chen" data-creator="Mike Chen" data-channel="UCbqZsserFV_YjPk0subGEmA" aria-pressed="false">Mike Chen</button>
-    <button class="ent-chip" type="button" data-topic="One Bite Pizza Reviews" data-creator="One Bite Pizza Reviews" data-channel="UC5PrkGgI_cIaSStOyRmLAKA" aria-pressed="false">One Bite Pizza Reviews</button>
-    <button class="ent-chip" type="button" data-topic="Peaceful Cuisine" data-creator="Peaceful Cuisine" data-channel="UCQBG3PzyQKY8ieMG2gDAyOQ" aria-pressed="false">Peaceful Cuisine</button>
-    <button class="ent-chip" type="button" data-topic="Preppy Kitchen" data-creator="Preppy Kitchen" data-channel="UCTvYEid8tmg0jqGPDkehc_Q" aria-pressed="false">Preppy Kitchen</button>
-    <button class="ent-chip" type="button" data-topic="Raina Huang" data-creator="Raina Huang" data-channel="UCFahBOND03FOwD3FXNLeaBg" aria-pressed="false">Raina Huang</button>
-    <button class="ent-chip" type="button" data-topic="Randy Santel" data-creator="Randy Santel" data-channel="UCMJlGrPk73l9U6qahc8D_gA" aria-pressed="false">Randy Santel</button>
-    <button class="ent-chip" type="button" data-topic="Rosanna Pansino" data-creator="Rosanna Pansino" data-channel="UCjwmbv6NE4mOh8Z8VhPUx1Q" aria-pressed="false">Rosanna Pansino</button>
-    <button class="ent-chip" type="button" data-topic="Strictly Dumpling" data-creator="Strictly Dumpling" data-channel="UCXOKEdfOFxsHO_-Su3K8SHg" aria-pressed="false">Strictly Dumpling</button>
-    <button class="ent-chip" type="button" data-topic="Tati" data-creator="Tati" data-channel="UC4qk9TtGhBKCkoWz5qGJcGg" aria-pressed="false">Tati</button>
-    <!-- More creators (batch 3): Travel -->
-    <button class="ent-chip" type="button" data-topic="Kinging-It" data-creator="Craig and Aimee | Kinging-It" data-channel="UCEJM4kRM01cY-2NeJ4-3nbw" aria-pressed="false">Kinging-It</button>
-    <button class="ent-chip" type="button" data-topic="Eamon &amp; Bec" data-creator="Eamon &amp; Bec" data-channel="UC4laAHbk8VSgmvB47tsd2XQ" aria-pressed="false">Eamon &amp; Bec</button>
-    <button class="ent-chip" type="button" data-topic="Eva zu Beck" data-creator="Eva zu Beck" data-channel="UCDTINI9skkeZNY2ZXnBqIkQ" aria-pressed="false">Eva zu Beck</button>
-    <button class="ent-chip" type="button" data-topic="Kurt Caz" data-creator="Kurt Caz" data-channel="UC29vLPlafHcsqZu3L-Rk_pA" aria-pressed="false">Kurt Caz</button>
-    <button class="ent-chip" type="button" data-topic="Lost LeBlanc" data-creator="Lost LeBlanc" data-channel="UCt_NLJ4McJlCyYM-dSPRo7Q" aria-pressed="false">Lost LeBlanc</button>
-    <button class="ent-chip" type="button" data-topic="Sailing SV Delos" data-creator="Sailing SV Delos" data-channel="UCvLc83k5o11EIF1lEo0VmuQ" aria-pressed="false">Sailing SV Delos</button>
-    <button class="ent-chip" type="button" data-topic="Sailing Zatara" data-creator="Sailing Zatara" data-channel="UCNYlvlreZiRRHo_v5Nmrfow" aria-pressed="false">Sailing Zatara</button>
-    <button class="ent-chip" type="button" data-topic="vagabrothers" data-creator="vagabrothers" data-channel="UCa1WbVCkTqd5ecG6G2adIow" aria-pressed="false">vagabrothers</button>
-    <button class="ent-chip" type="button" data-topic="Wolters World" data-creator="Wolters World" data-channel="UCFr3sz2t3bDp6Cux08B93KQ" aria-pressed="false">Wolters World</button>
-    <!-- More creators (batch 3): Fitness and health -->
-    <button class="ent-chip" type="button" data-topic="Andrew Huberman" data-creator="Andrew Huberman" data-channel="UC2D2CMWXMOVWx7giW1n3LIg" aria-pressed="false">Andrew Huberman</button>
-    <button class="ent-chip" type="button" data-topic="Bob &amp; Brad" data-creator="Bob &amp; Brad" data-channel="UCmTe0LsfEbpkDpgrxKAWbRA" aria-pressed="false">Bob &amp; Brad</button>
-    <button class="ent-chip" type="button" data-topic="Caroline Girvan" data-creator="Caroline Girvan" data-channel="UCpis3RcTw6t47XO0R_KY4WQ" aria-pressed="false">Caroline Girvan</button>
-    <button class="ent-chip" type="button" data-topic="Emi Wong" data-creator="emi wong" data-channel="UCvGEK5_U-kLgO6-AMDPeTUQ" aria-pressed="false">Emi Wong</button>
-    <button class="ent-chip" type="button" data-topic="FitnessFAQs" data-creator="FitnessFAQs" data-channel="UC1CVzH-XVr3E-kTT6D8hhfg" aria-pressed="false">FitnessFAQs</button>
-    <button class="ent-chip" type="button" data-topic="Greg Doucette" data-creator="Greg Doucette" data-channel="UCLqH-U2TXzj1h7lyYQZLNQQ" aria-pressed="false">Greg Doucette</button>
-    <button class="ent-chip" type="button" data-topic="growingannanas" data-creator="growingannanas" data-channel="UCsLF0qPTpkYKq81HsjgzhwQ" aria-pressed="false">growingannanas</button>
-    <button class="ent-chip" type="button" data-topic="Jeremy Ethier" data-creator="Jeremy Ethier" data-channel="UCERm5yFZ1SptUEU4wZ2vJvw" aria-pressed="false">Jeremy Ethier</button>
-    <button class="ent-chip" type="button" data-topic="MadFit" data-creator="MadFit" data-channel="UCpQ34afVgk8cRQBjSJ1xuJQ" aria-pressed="false">MadFit</button>
-    <button class="ent-chip" type="button" data-topic="More Plates More Dates" data-creator="More Plates More Dates" data-channel="UCoR7CHkMETs3ByOv74OAbFw" aria-pressed="false">More Plates More Dates</button>
-    <button class="ent-chip" type="button" data-topic="Squat University" data-creator="Squat University" data-channel="UCyPYQTT20IgzVw92LDvtClw" aria-pressed="false">Squat University</button>
-    <button class="ent-chip" type="button" data-topic="The Body Coach TV" data-creator="The Body Coach TV by Joe Wicks" data-channel="UCAxW1XT0iEJo0TYlRfn6rYQ" aria-pressed="false">The Body Coach TV</button>
-    <button class="ent-chip" type="button" data-topic="The Kneesovertoesguy" data-creator="The Kneesovertoesguy" data-channel="UCGybO-bWZ3W6URh42sdMQiw" aria-pressed="false">The Kneesovertoesguy</button>
-    <button class="ent-chip" type="button" data-topic="Yoga With Adriene" data-creator="Yoga With Adriene" data-channel="UCFKE7WVJfvaHW5q283SxchA" aria-pressed="false">Yoga With Adriene</button>
-    <!-- More creators (batch 3): Building, making and art -->
-    <button class="ent-chip" type="button" data-topic="3D Printing Nerd" data-creator="3D Printing Nerd" data-channel="UC_7aK9PpYTqt08ERh1MewlQ" aria-pressed="false">3D Printing Nerd</button>
-    <button class="ent-chip" type="button" data-topic="April Wilkerson" data-creator="April Wilkerson" data-channel="UC4v2tQ8GqP0RbmAzhp4IFkQ" aria-pressed="false">April Wilkerson</button>
-    <button class="ent-chip" type="button" data-topic="bigclivedotcom" data-creator="bigclivedotcom" data-channel="UCtM5z2gkrGRuWd0JQMx76qA" aria-pressed="false">bigclivedotcom</button>
-    <button class="ent-chip" type="button" data-topic="BPS.space" data-creator="BPS.space" data-channel="UCILl8ozWuxnFYXIe2svjHhg" aria-pressed="false">BPS.space</button>
-    <button class="ent-chip" type="button" data-topic="EEVblog" data-creator="EEVblog" data-channel="UC2DjFE7Xf11URZqWBigcVOQ" aria-pressed="false">EEVblog</button>
-    <button class="ent-chip" type="button" data-topic="GreatScott" data-creator="GreatScott" data-channel="UCXPkzOrPhMAbBjLJ7hOQXoA" aria-pressed="false">GreatScott</button>
-    <button class="ent-chip" type="button" data-topic="JLaservideo" data-creator="JLaservideo" data-channel="UC89AgkG34oooZubVt23wzFw" aria-pressed="false">JLaservideo</button>
-    <button class="ent-chip" type="button" data-topic="Kady 3D Printing" data-creator="Kady 3D Printing" data-channel="UC50gnFXNgEDQPIr90Hzl7HA" aria-pressed="false">Kady 3D Printing</button>
-    <button class="ent-chip" type="button" data-topic="KamuiCosplay" data-creator="KamuiCosplay" data-channel="UC79qFuymkVas5dCScbLF9fw" aria-pressed="false">KamuiCosplay</button>
-    <button class="ent-chip" type="button" data-topic="Laura Kampf" data-creator="Laura Kampf" data-channel="UCRix1GJvSBNDpEFY561eSzw" aria-pressed="false">Laura Kampf</button>
-    <button class="ent-chip" type="button" data-topic="Make Something" data-creator="Make Something" data-channel="UCtaykeSsGhtn2o2BsPm-rsw" aria-pressed="false">Make Something</button>
-    <button class="ent-chip" type="button" data-topic="MatthiasWandel" data-creator="MatthiasWandel" data-channel="UCckETVOT59aYw80B36aP9vw" aria-pressed="false">MatthiasWandel</button>
-    <button class="ent-chip" type="button" data-topic="Moriah Elizabeth" data-creator="Moriah Elizabeth" data-channel="UCYAB7hh1ohA8-iX54EpMdeA" aria-pressed="false">Moriah Elizabeth</button>
-    <button class="ent-chip" type="button" data-topic="Nerdforge" data-creator="Nerdforge" data-channel="UCggHsHce2n3vvbJf_8YKrMA" aria-pressed="false">Nerdforge</button>
-    <button class="ent-chip" type="button" data-topic="North of the Border" data-creator="North of the Border" data-channel="UCM15YNy8g-CaJ15YZCbq0Iw" aria-pressed="false">North of the Border</button>
-    <button class="ent-chip" type="button" data-topic="paulsellers" data-creator="paulsellers" data-channel="UCYbjn9TevtAZTDVWmku9akQ" aria-pressed="false">paulsellers</button>
-    <button class="ent-chip" type="button" data-topic="ProjectAir" data-creator="ProjectAir" data-channel="UCfG1Kb2UNQNYAPccG7wgfwQ" aria-pressed="false">ProjectAir</button>
-    <button class="ent-chip" type="button" data-topic="Punished Props Academy" data-creator="Punished Props Academy" data-channel="UC27YZdcPTZM24PgjztxanEQ" aria-pressed="false">Punished Props Academy</button>
-    <button class="ent-chip" type="button" data-topic="rctestflight" data-creator="rctestflight" data-channel="UCq2rNse2XX4Rjzmldv9GqrQ" aria-pressed="false">rctestflight</button>
-    <button class="ent-chip" type="button" data-topic="Rex Krueger" data-creator="Rex Krueger" data-channel="UCj4SLNED1DiNPHComZTCbzw" aria-pressed="false">Rex Krueger</button>
-    <button class="ent-chip" type="button" data-topic="Steve Ramsey" data-creator="Steve Ramsey - Woodworking for Mere Mortals" data-channel="UCBB7sYb14uBtk8UqSQYc9-w" aria-pressed="false">Steve Ramsey</button>
-    <button class="ent-chip" type="button" data-topic="Studson Studio" data-creator="Studson Studio" data-channel="UC6u6uY4VbvuNtU0BU7F9olw" aria-pressed="false">Studson Studio</button>
-    <button class="ent-chip" type="button" data-topic="Tom Stanton" data-creator="Tom Stanton" data-channel="UCAjiOnu9gMJ-oz7eqeqfWjA" aria-pressed="false">Tom Stanton</button>
-    <button class="ent-chip" type="button" data-topic="Vexx" data-creator="Vexx" data-channel="UC6FrNJRbr-32LUTmYw1nHFw" aria-pressed="false">Vexx</button>
-    <button class="ent-chip" type="button" data-topic="Zach Freedman" data-creator="Zach Freedman" data-channel="UCDXryJkz0MuXubhH7QrTCjQ" aria-pressed="false">Zach Freedman</button>
-    <!-- More creators (batch 3): Music -->
-    <button class="ent-chip" type="button" data-topic="12tone" data-creator="12tone" data-channel="UCTUtqcDkzw7bisadh6AOx5w" aria-pressed="false">12tone</button>
-    <button class="ent-chip" type="button" data-topic="Adam Neely" data-creator="Adam Neely" data-channel="UCnkp4xDOwqqJD7sSM3xdUiQ" aria-pressed="false">Adam Neely</button>
-    <button class="ent-chip" type="button" data-topic="ANDREW HUANG" data-creator="ANDREW HUANG" data-channel="UCdcemy56JtVTrsFIOoqvV8g" aria-pressed="false">ANDREW HUANG</button>
-    <button class="ent-chip" type="button" data-topic="Boyce Avenue" data-creator="Boyce Avenue" data-channel="UCgc00bfF_PvO_2AvqJZHXFg" aria-pressed="false">Boyce Avenue</button>
-    <button class="ent-chip" type="button" data-topic="corywong" data-creator="corywong" data-channel="UCYAaisNDjUfm3EkiHFe-gcQ" aria-pressed="false">corywong</button>
-    <button class="ent-chip" type="button" data-topic="GuitarZero2Hero" data-creator="GuitarZero2Hero" data-channel="UCasFZzbM8JJ6dqSVEgL9VVg" aria-pressed="false">GuitarZero2Hero</button>
-    <button class="ent-chip" type="button" data-topic="JustinJohnson" data-creator="JustinJohnson" data-channel="UCHwEITLUSawhlBLl3_Y3iHA" aria-pressed="false">JustinJohnson</button>
-    <button class="ent-chip" type="button" data-topic="Kurt Hugo Schneider" data-creator="Kurt Hugo Schneider" data-channel="UCplkk3J5wrEl0TNrthHjq4Q" aria-pressed="false">Kurt Hugo Schneider</button>
-    <button class="ent-chip" type="button" data-topic="Mary Spender" data-creator="Mary Spender" data-channel="UCpV5A65O3mvaJmlc669cI1A" aria-pressed="false">Mary Spender</button>
-    <button class="ent-chip" type="button" data-topic="Middle 8" data-creator="Middle 8" data-channel="UCfeppgcy70ERp4gQrsYijsg" aria-pressed="false">Middle 8</button>
-    <button class="ent-chip" type="button" data-topic="Paul Davids" data-creator="Paul Davids" data-channel="UC_Oa7Ph3v94om5OyxY1nPKg" aria-pressed="false">Paul Davids</button>
-    <button class="ent-chip" type="button" data-topic="Peter Hollens" data-creator="Peter Hollens" data-channel="UCgITW_70LNZFkNna7VsXbuQ" aria-pressed="false">Peter Hollens</button>
-    <button class="ent-chip" type="button" data-topic="Polyphonic" data-creator="Polyphonic" data-channel="UCXkNod_JcH7PleOjwK_8rYQ" aria-pressed="false">Polyphonic</button>
-    <button class="ent-chip" type="button" data-topic="PostmodernJukebox" data-creator="PostmodernJukebox" data-channel="UCORIeT1hk6tYBuntEXsguLg" aria-pressed="false">PostmodernJukebox</button>
-    <button class="ent-chip" type="button" data-topic="Rhett Shull" data-creator="Rhett Shull" data-channel="UCCJ56k8nBeqWLoxNa6DToAQ" aria-pressed="false">Rhett Shull</button>
-    <button class="ent-chip" type="button" data-topic="Rick Beato" data-creator="Rick Beato" data-channel="UCJquYOG5EL82sKTfH9aMA9Q" aria-pressed="false">Rick Beato</button>
-    <button class="ent-chip" type="button" data-topic="Rob Landes" data-creator="Rob Landes" data-channel="UCKnBNM0_8P87KomLAAqVxNw" aria-pressed="false">Rob Landes</button>
-    <button class="ent-chip" type="button" data-topic="Rousseau" data-creator="Rousseau" data-channel="UCPZUQqtVDmcjm4NY5FkzqLA" aria-pressed="false">Rousseau</button>
-    <button class="ent-chip" type="button" data-topic="Scary Pockets" data-creator="Scary Pockets" data-channel="UC-2JUs_G21BrJ0efehwGkUw" aria-pressed="false">Scary Pockets</button>
-    <button class="ent-chip" type="button" data-topic="Steve Stine" data-creator="Steve Stine" data-channel="UCpc_bhEE3M9imkIwc8J7SwA" aria-pressed="false">Steve Stine</button>
-    <button class="ent-chip" type="button" data-topic="TheDooo" data-creator="TheDooo" data-channel="UCPKgIhTC3BdkAwMw6s-GEug" aria-pressed="false">TheDooo</button>
-    <button class="ent-chip" type="button" data-topic="TheSamTsui" data-creator="TheSamTsui" data-channel="UCWrtsravWX0ANhHiJXNlyXw" aria-pressed="false">TheSamTsui</button>
-    <button class="ent-chip" type="button" data-topic="Trash Theory" data-creator="Trash Theory" data-channel="UCxHcoI9ndIdAihEB7ODTOfQ" aria-pressed="false">Trash Theory</button>
-    <!-- More creators (batch 3): Comedy and entertainment -->
-    <button class="ent-chip" type="button" data-topic="Brandon Rogers" data-creator="Brandon Rogers" data-channel="UCywhnhPP3dAw7huG_y0hdEg" aria-pressed="false">Brandon Rogers</button>
-    <button class="ent-chip" type="button" data-topic="Good Mythical Morning" data-creator="Good Mythical Morning" data-channel="UC4PooiX37Pld1T8J5SYT-SQ" aria-pressed="false">Good Mythical Morning</button>
-    <button class="ent-chip" type="button" data-topic="Rhett &amp; Link" data-creator="Rhett &amp; Link" data-channel="UCbochVIwBCzJb9I2lLGXGjQ" aria-pressed="false">Rhett &amp; Link</button>
-    <button class="ent-chip" type="button" data-topic="Ryan George" data-creator="Ryan George" data-channel="UCh9IfI45mmk59eDvSWtuuhQ" aria-pressed="false">Ryan George</button>
-    <button class="ent-chip" type="button" data-topic="SethEverman" data-creator="SethEverman" data-channel="UCoNRSwYHJdy-yV1b82ZdHfQ" aria-pressed="false">SethEverman</button>
-    <!-- More creators (batch 3): Sports -->
-    <button class="ent-chip" type="button" data-topic="BBALLBREAKDOWN" data-creator="BBALLBREAKDOWN" data-channel="UCSpvjDk06HLxBaw8sZw7SkA" aria-pressed="false">BBALLBREAKDOWN</button>
-    <button class="ent-chip" type="button" data-topic="Brett Kollmann" data-creator="Brett Kollmann" data-channel="UCYzfVBuCfGz-oF3aOCGgO5g" aria-pressed="false">Brett Kollmann</button>
-    <button class="ent-chip" type="button" data-topic="COPA90" data-creator="COPA90" data-channel="UCEPKlFeUjRY_1mpZP8GnkVg" aria-pressed="false">COPA90</button>
-    <button class="ent-chip" type="button" data-topic="Dom" data-creator="Dom" data-channel="UC9n4AYHWiR_O2nsJ5-mslmA" aria-pressed="false">Dom</button>
-    <button class="ent-chip" type="button" data-topic="HITC Sevens" data-creator="HITC Sevens" data-channel="UCi9SqUCnW_flgsrl6_PRJFQ" aria-pressed="false">HITC Sevens</button>
-    <button class="ent-chip" type="button" data-topic="Jon Bois" data-creator="Jon Bois" data-channel="UCUNoEsSfUcyNlaJbieYkMvg" aria-pressed="false">Jon Bois</button>
-    <button class="ent-chip" type="button" data-topic="JxmyHighroller" data-creator="JxmyHighroller" data-channel="UC3L9XPe0_FGfRG-CMGtBvFg" aria-pressed="false">JxmyHighroller</button>
-    <button class="ent-chip" type="button" data-topic="Mike Korzemba" data-creator="Mike Korzemba" data-channel="UCp3dgMf1OUP2XqOpyOY2bzQ" aria-pressed="false">Mike Korzemba</button>
-    <button class="ent-chip" type="button" data-topic="Secret Base" data-creator="Secret Base" data-channel="UCw_LnTX4iYwMic7q20I4uRQ" aria-pressed="false">Secret Base</button>
-    <button class="ent-chip" type="button" data-topic="That Franchise Guy" data-creator="That Franchise Guy" data-channel="UCSoIGvMuBF7uELCzLoZMklQ" aria-pressed="false">That Franchise Guy</button>
-    <button class="ent-chip" type="button" data-topic="Thinking Basketball" data-creator="Thinking Basketball" data-channel="UC3HPbvB6f58X_7SMIp6OPYw" aria-pressed="false">Thinking Basketball</button>
-    <button class="ent-chip" type="button" data-topic="Tom Grossi" data-creator="Tom Grossi" data-channel="UC-7RXQc00-pJ-O2nHOFp7uQ" aria-pressed="false">Tom Grossi</button>
-    <button class="ent-chip" type="button" data-topic="UrinatingTree" data-creator="UrinatingTree" data-channel="UC8a87KN4-w-ExcGufTeX9KQ" aria-pressed="false">UrinatingTree</button>
-    <!-- More creators (batch 3): Cars and transport -->
-    <button class="ent-chip" type="button" data-topic="1320video" data-creator="1320video" data-channel="UC0PXqiud6dbwOAk8RvslgpQ" aria-pressed="false">1320video</button>
-    <button class="ent-chip" type="button" data-topic="Aging Wheels" data-creator="Aging Wheels" data-channel="UC1lIHn3KlcJimyxsVugP4uw" aria-pressed="false">Aging Wheels</button>
-    <button class="ent-chip" type="button" data-topic="AutoTopNL" data-creator="AutoTopNL" data-channel="UC9DXAsBD4-ITVuvpd68401Q" aria-pressed="false">AutoTopNL</button>
-    <button class="ent-chip" type="button" data-topic="B is for Build" data-creator="B is for Build" data-channel="UCl4-WBRqWA2MlxmZorKOV7w" aria-pressed="false">B is for Build</button>
-    <button class="ent-chip" type="button" data-topic="Cleetus McFarland" data-creator="Cleetus McFarland" data-channel="UCWIwjSEvAHMBCanNf6dlseQ" aria-pressed="false">Cleetus McFarland</button>
-    <button class="ent-chip" type="button" data-topic="DailyDrivenExotics" data-creator="DailyDrivenExotics" data-channel="UCj_ARBxhCoF5JxUItcEUs7Q" aria-pressed="false">DailyDrivenExotics</button>
-    <button class="ent-chip" type="button" data-topic="Diesel Creek" data-creator="Diesel Creek" data-channel="UCBB0oz7Yo_35gnbPYGKGJTA" aria-pressed="false">Diesel Creek</button>
-    <button class="ent-chip" type="button" data-topic="effspot" data-creator="effspot" data-channel="UCimeNaqaRtai6VwYhbQdqbQ" aria-pressed="false">effspot</button>
-    <button class="ent-chip" type="button" data-topic="HeavyDSparks" data-creator="HeavyDSparks" data-channel="UCGTKwjs1ctvgwCRa67RNO-Q" aria-pressed="false">HeavyDSparks</button>
-    <button class="ent-chip" type="button" data-topic="Hoovies Garage" data-creator="Hoovies Garage" data-channel="UCdEczn3MVkx_4PnMZ10MVFA" aria-pressed="false">Hoovies Garage</button>
-    <button class="ent-chip" type="button" data-topic="Regular Car Reviews" data-creator="Regular Car Reviews" data-channel="UC4rVmXhhGRlq04bY8wiVKjg" aria-pressed="false">Regular Car Reviews</button>
-    <button class="ent-chip" type="button" data-topic="Rich Rebuilds" data-creator="Rich Rebuilds" data-channel="UCfV0_wbjG8KJADuZT2ct4SA" aria-pressed="false">Rich Rebuilds</button>
-    <button class="ent-chip" type="button" data-topic="Rob Dahm" data-creator="Rob Dahm" data-channel="UChg9P8du8Ykqy6MbMK5jpzQ" aria-pressed="false">Rob Dahm</button>
-    <button class="ent-chip" type="button" data-topic="Salomondrin" data-creator="Salomondrin" data-channel="UCiGMIk8oeayv91jjTgm-CIw" aria-pressed="false">Salomondrin</button>
-    <button class="ent-chip" type="button" data-topic="Samcrac" data-creator="Samcrac" data-channel="UCtn2hU9HKYQAgDtwrhux7Sw" aria-pressed="false">Samcrac</button>
-    <button class="ent-chip" type="button" data-topic="Street Speed 717" data-creator="Street Speed 717" data-channel="UCa9MHqAoA-8KeNm8pgShRaw" aria-pressed="false">Street Speed 717</button>
-    <button class="ent-chip" type="button" data-topic="TheSmokingTire" data-creator="TheSmokingTire" data-channel="UCgeGealT0QYcrnoYRMltDZg" aria-pressed="false">TheSmokingTire</button>
-    <button class="ent-chip" type="button" data-topic="Throttle House" data-creator="Throttle House" data-channel="UCyXiDU5qjfOPxgOPeFWGwKw" aria-pressed="false">Throttle House</button>
-    <button class="ent-chip" type="button" data-topic="Vehicle Virgins" data-creator="Vehicle Virgins" data-channel="UCtS0JcoBgAIEjmifiip8IJg" aria-pressed="false">Vehicle Virgins</button>
-    <button class="ent-chip" type="button" data-topic="Westen Champlin" data-creator="Westen Champlin" data-channel="UChRlaISXbl2gECFAmDzxgzg" aria-pressed="false">Westen Champlin</button>
-    <!-- More creators (batch 4): Tech and photo -->
-    <button class="ent-chip" type="button" data-topic="Action Retro" data-creator="Action Retro" data-channel="UCoL8olX-259lS1N6QPyP4IQ" aria-pressed="false">Action Retro</button>
-    <button class="ent-chip" type="button" data-topic="Aidin Robbins" data-creator="Aidin Robbins" data-channel="UCcOTVI8YJJud1A6aRYrV4sg" aria-pressed="false">Aidin Robbins</button>
-    <button class="ent-chip" type="button" data-topic="Andrew Marc David" data-creator="Andrew Marc David" data-channel="UCqh8w-GY6v0vgwIn_iWt87A" aria-pressed="false">Andrew Marc David</button>
-    <button class="ent-chip" type="button" data-topic="Ashens" data-creator="ashens" data-channel="UCxt9Pvye-9x_AIcb1UtmF1Q" aria-pressed="false">Ashens</button>
-    <button class="ent-chip" type="button" data-topic="Cathode Ray Dude" data-creator="Cathode Ray Dude - CRD" data-channel="UCXnNibvR_YIdyPs8PZIBoEw" aria-pressed="false">Cathode Ray Dude</button>
-    <button class="ent-chip" type="button" data-topic="Coding with John" data-creator="Coding with John" data-channel="UC42pOSNg804f1wCcj7qL0mA" aria-pressed="false">Coding with John</button>
-    <button class="ent-chip" type="button" data-topic="Computer Clan" data-creator="Computer Clan" data-channel="UCQ6fPy9wr7qnMxAbFOGBaLw" aria-pressed="false">Computer Clan</button>
-    <button class="ent-chip" type="button" data-topic="Created Tech" data-creator="Created Tech" data-channel="UCUq3Rn72jfQ-86CaCxj7XzA" aria-pressed="false">Created Tech</button>
-    <button class="ent-chip" type="button" data-topic="Curtis Judd" data-creator="Curtis Judd" data-channel="UC9Tyxi96fEu0ho4mlxOEdOQ" aria-pressed="false">Curtis Judd</button>
-    <button class="ent-chip" type="button" data-topic="Dunna Did It" data-creator="Dunna Did It" data-channel="UCggNA4H83bsC3NAmqczZCGg" aria-pressed="false">Dunna Did It</button>
-    <button class="ent-chip" type="button" data-topic="Electronics Repair School" data-creator="Electronics Repair School" data-channel="UCooKQlg-HZ0PFAPc4Ymg3RA" aria-pressed="false">Electronics Repair School</button>
-    <button class="ent-chip" type="button" data-topic="Game Sack" data-creator="Game Sack" data-channel="UCT6LaAC9VckZYJUzutUW3PQ" aria-pressed="false">Game Sack</button>
-    <button class="ent-chip" type="button" data-topic="Gerald Undone" data-creator="Gerald Undone" data-channel="UC09qASY4ixFS-KXIH6Nw0rg" aria-pressed="false">Gerald Undone</button>
-    <button class="ent-chip" type="button" data-topic="Hayls World" data-creator="Hayls World" data-channel="UCIxLxlan8q9WA7sjuq6LdTQ" aria-pressed="false">Hayls World</button>
-    <button class="ent-chip" type="button" data-topic="JKFilms" data-creator="jkfilms" data-channel="UCuDj8px7Bjj4XlxB0CZNeFQ" aria-pressed="false">JKFilms</button>
-    <button class="ent-chip" type="button" data-topic="Joshua Bardwell" data-creator="Joshua Bardwell" data-channel="UCX3eufnI7A2I7IkKHZn8KSQ" aria-pressed="false">Joshua Bardwell</button>
-    <button class="ent-chip" type="button" data-topic="Learn Electronics Repair" data-creator="Learn Electronics Repair" data-channel="UCFX1Z9N6aPWuCN_KR8UZ2vg" aria-pressed="false">Learn Electronics Repair</button>
-    <button class="ent-chip" type="button" data-topic="Mark Ellis Reviews" data-creator="Mark Ellis Reviews" data-channel="UCwwuSBYcErVlOpveYubHv4g" aria-pressed="false">Mark Ellis Reviews</button>
-    <button class="ent-chip" type="button" data-topic="MetalJesusRocks" data-creator="MetalJesusRocks" data-channel="UCEFymXY4eFCo_AchSpxwyrg" aria-pressed="false">MetalJesusRocks</button>
-    <button class="ent-chip" type="button" data-topic="My Mate VINCE" data-creator="My Mate VINCE" data-channel="UChY9Cgv-iyPDvf1Bkyx20OQ" aria-pressed="false">My Mate VINCE</button>
-    <button class="ent-chip" type="button" data-topic="Nick Ackerman" data-creator="Nick Ackerman" data-channel="UCWsEZ9v1KC8b5VYjYbEewJA" aria-pressed="false">Nick Ackerman</button>
-    <button class="ent-chip" type="button" data-topic="NorthridgeFix" data-creator="NorthridgeFix" data-channel="UCLaXgfNlVxY149shiA1pykQ" aria-pressed="false">NorthridgeFix</button>
-    <button class="ent-chip" type="button" data-topic="Paul McWhorter" data-creator="Paul McWhorter" data-channel="UCfYfK0tzHZTpNFrc_NDKfTA" aria-pressed="false">Paul McWhorter</button>
-    <button class="ent-chip" type="button" data-topic="PhilsComputerLab" data-creator="PhilsComputerLab" data-channel="UCj9IJ2QvygoBJKSOnUgXIRA" aria-pressed="false">PhilsComputerLab</button>
-    <button class="ent-chip" type="button" data-topic="Rene Ritchie" data-creator="Rene Ritchie" data-channel="UCLBHPoY3NugnZYURxln3fKQ" aria-pressed="false">Rene Ritchie</button>
-    <button class="ent-chip" type="button" data-topic="Sam Beckman" data-creator="Sam Beckman" data-channel="UC_1awbvccFZOnVRjAIkCG7Q" aria-pressed="false">Sam Beckman</button>
-    <button class="ent-chip" type="button" data-topic="StezStix Fix" data-creator="StezStix Fix?" data-channel="UCTjmLCEVb9r1OpFDJMMWyIw" aria-pressed="false">StezStix Fix</button>
-    <button class="ent-chip" type="button" data-topic="Tailosive Tech" data-creator="Tailosive Tech" data-channel="UCa962e5dqRMO1nUldwaaRMw" aria-pressed="false">Tailosive Tech</button>
-    <button class="ent-chip" type="button" data-topic="Tech Spurt" data-creator="Tech Spurt" data-channel="UCVLN0tY51ewH44wUtx3YZTA" aria-pressed="false">Tech Spurt</button>
-    <button class="ent-chip" type="button" data-topic="TechOdyssey" data-creator="TechOdyssey" data-channel="UClXdQLTwoi_hOP_36EtdF1g" aria-pressed="false">TechOdyssey</button>
-    <button class="ent-chip" type="button" data-topic="The 8-Bit Guy" data-creator="The 8-Bit Guy" data-channel="UC8uT9cgJorJPWu7ITLGo9Ww" aria-pressed="false">The 8-Bit Guy</button>
-    <button class="ent-chip" type="button" data-topic="The Linux Experiment" data-creator="The Linux Experiment" data-channel="UC5UAwBUum7CPN5buc-_N1Fw" aria-pressed="false">The Linux Experiment</button>
-    <button class="ent-chip" type="button" data-topic="TheBuffNerds" data-creator="TheBuffNerds" data-channel="UChctOfCfk0EW6hKiblbI-3w" aria-pressed="false">TheBuffNerds</button>
-    <button class="ent-chip" type="button" data-topic="TheUnlockr" data-creator="TheUnlockr" data-channel="UCaDBRJTQhIg_QhCkW7SxWGQ" aria-pressed="false">TheUnlockr</button>
-    <button class="ent-chip" type="button" data-topic="Think Media" data-creator="thinkmedia" data-channel="UCjN5T8kmUBHcmLnO3Tobshg" aria-pressed="false">Think Media</button>
-    <button class="ent-chip" type="button" data-topic="This Does Not Compute" data-creator="This Does Not Compute" data-channel="UCEp20NgOZHmgWdbQdHSxgjw" aria-pressed="false">This Does Not Compute</button>
-    <button class="ent-chip" type="button" data-topic="TronicsFix" data-creator="TronicsFix" data-channel="UCfOrKQtC1tDfGf_fFVb8pYw" aria-pressed="false">TronicsFix</button>
-    <!-- More creators (batch 4): Gaming and streaming -->
-    <button class="ent-chip" type="button" data-topic="Call Me Kevin" data-creator="Call Me Kevin" data-channel="UCdoPCztTOW7BJUPk2h5ttXA" aria-pressed="false">Call Me Kevin</button>
-    <button class="ent-chip" type="button" data-topic="ChessNetwork" data-creator="ChessNetwork" data-channel="UCCDOQrpqLqKVcTCKzqarxLg" aria-pressed="false">ChessNetwork</button>
-    <button class="ent-chip" type="button" data-topic="DangerouslyFunny" data-creator="DangerouslyFunny" data-channel="UCudlnfkmb1LgK4tSgctPNOQ" aria-pressed="false">DangerouslyFunny</button>
-    <button class="ent-chip" type="button" data-topic="Eddy Burback" data-creator="Eddy Burback" data-channel="UCuo9VyowIT-ljA5G2ZuC6Yw" aria-pressed="false">Eddy Burback</button>
-    <button class="ent-chip" type="button" data-topic="Fundy" data-creator="Fundy" data-channel="UCCE5NVlm0FhbunMMBT48WAw" aria-pressed="false">Fundy</button>
-    <button class="ent-chip" type="button" data-topic="GrayStillPlays" data-creator="GrayStillPlays" data-channel="UCzEy7pi3B7TIS9cn_sdKK9A" aria-pressed="false">GrayStillPlays</button>
-    <button class="ent-chip" type="button" data-topic="jessetc" data-creator="jessetc" data-channel="UCoM6RHJ7ljHemLzkf3hBPOQ" aria-pressed="false">jessetc</button>
-    <button class="ent-chip" type="button" data-topic="KayKayEs" data-creator="KayKayEs" data-channel="UCTJ9UdxgviahZsedT98GOOQ" aria-pressed="false">KayKayEs</button>
-    <button class="ent-chip" type="button" data-topic="Lethamyr" data-creator="Lethamyr" data-channel="UCkNYoWK1LqjFhxYI6BM_kOA" aria-pressed="false">Lethamyr</button>
-    <button class="ent-chip" type="button" data-topic="LordMinion777" data-creator="LordMinion777" data-channel="UCOTiOsMISuYcYV7aV-4z-Rw" aria-pressed="false">LordMinion777</button>
-    <button class="ent-chip" type="button" data-topic="Macie Jay" data-creator="Macie Jay" data-channel="UC4Z78mWMtyeHN8EjBbgufNw" aria-pressed="false">Macie Jay</button>
-    <button class="ent-chip" type="button" data-topic="Magic The Noah" data-creator="Magic The Noah" data-channel="UCYqsJbDDngvxb_rbHzHpYGA" aria-pressed="false">Magic The Noah</button>
-    <button class="ent-chip" type="button" data-topic="martincitopants" data-creator="martincitopants" data-channel="UCcnci5vbpLJ-rh_V9yXwawg" aria-pressed="false">martincitopants</button>
-    <button class="ent-chip" type="button" data-topic="Matt Lowne" data-creator="Matt Lowne" data-channel="UCiW7-IEQCTqS9l7223whHZA" aria-pressed="false">Matt Lowne</button>
-    <button class="ent-chip" type="button" data-topic="Muyskerm" data-creator="muyskerm" data-channel="UC-bHiUvc7-Ru9R8CMkIUlpg" aria-pressed="false">Muyskerm</button>
-    <button class="ent-chip" type="button" data-topic="NICKMERCS" data-creator="NICKMERCS" data-channel="UCDvm7YoLE5r3ZZ6MWyD2vGQ" aria-pressed="false">NICKMERCS</button>
-    <button class="ent-chip" type="button" data-topic="No Rolls Barred" data-creator="No Rolls Barred" data-channel="UC5UQPZe-8v4_UP1uxi4Mv6A" aria-pressed="false">No Rolls Barred</button>
-    <button class="ent-chip" type="button" data-topic="PaymoneyWubby" data-creator="PaymoneyWubby" data-channel="UC4P1wf7gNZ1A19xNw863KwQ" aria-pressed="false">PaymoneyWubby</button>
-    <button class="ent-chip" type="button" data-topic="Putther" data-creator="Putther" data-channel="UCHWAE_BskZzmlq7KYhbO7xA" aria-pressed="false">Putther</button>
-    <button class="ent-chip" type="button" data-topic="rSlash" data-creator="rSlash" data-channel="UC0-swBG9Ne0Vh4OuoJ2bjbA" aria-pressed="false">rSlash</button>
-    <button class="ent-chip" type="button" data-topic="RTGame" data-creator="RTGame" data-channel="UCRC6cNamj9tYAO6h_RXd5xA" aria-pressed="false">RTGame</button>
-    <button class="ent-chip" type="button" data-topic="Shut Up &amp; Sit Down" data-creator="Shut Up &amp; Sit Down" data-channel="UCyRhIGDUKdIOw07Pd8pHxCw" aria-pressed="false">Shut Up &amp; Sit Down</button>
-    <button class="ent-chip" type="button" data-topic="SomeOrdinaryGamers" data-creator="SomeOrdinaryGamers" data-channel="UCtMVHI3AJD4Qk4hcbZnI9ZQ" aria-pressed="false">SomeOrdinaryGamers</button>
-    <button class="ent-chip" type="button" data-topic="Ted Nivison" data-creator="Ted Nivison" data-channel="UCJGgP4txIUr_7JTDvOGVQrA" aria-pressed="false">Ted Nivison</button>
-    <button class="ent-chip" type="button" data-topic="The Spiffing Brit" data-creator="The Spiffing Brit" data-channel="UCRHXUZ0BxbkU2MYZgsuFgkQ" aria-pressed="false">The Spiffing Brit</button>
-    <!-- More creators (batch 4): Chess and games -->
-    <button class="ent-chip" type="button" data-topic="Magnus Carlsen" data-creator="Magnus Carlsen" data-channel="UCbdcpQ5uPPymv7Ea0nnFfOw" aria-pressed="false">Magnus Carlsen</button>
-    <!-- More creators (batch 4): Science and learning -->
-    <button class="ent-chip" type="button" data-topic="Animagraffs" data-creator="Animagraffs" data-channel="UCnZeeKO8qVdtkrA4-uKhtTw" aria-pressed="false">Animagraffs</button>
-    <button class="ent-chip" type="button" data-topic="Atlas Pro" data-creator="atlaspro" data-channel="UC5xjDrmnS9CAOxSdRtSkVig" aria-pressed="false">Atlas Pro</button>
-    <button class="ent-chip" type="button" data-topic="Ben G Thomas" data-creator="Ben G Thomas" data-channel="UCDSzwZqgtJEnUzacq3ddoOQ" aria-pressed="false">Ben G Thomas</button>
-    <button class="ent-chip" type="button" data-topic="blackpenredpen" data-creator="blackpenredpen" data-channel="UC_SvYP0k05UKiJ_2ndB02IA" aria-pressed="false">blackpenredpen</button>
-    <button class="ent-chip" type="button" data-topic="Branch Education" data-creator="Branch Education" data-channel="UCdp4_l1vPmpN-gDbUwhaRUQ" aria-pressed="false">Branch Education</button>
-    <button class="ent-chip" type="button" data-topic="Dreaming Spanish" data-creator="Dreaming Spanish" data-channel="UCouyFdE9-Lrjo3M_2idKq1A" aria-pressed="false">Dreaming Spanish</button>
-    <button class="ent-chip" type="button" data-topic="Fall of Civilizations" data-creator="Fall of Civilizations" data-channel="UCT6Y5JJPKe_JDMivpKgVXew" aria-pressed="false">Fall of Civilizations</button>
-    <button class="ent-chip" type="button" data-topic="Freya Holmér" data-creator="Freya Holmér" data-channel="UC7M-Wz4zK8oikt6ATcoTwBA" aria-pressed="false">Freya Holmér</button>
-    <button class="ent-chip" type="button" data-topic="Invicta" data-creator="Invicta" data-channel="UC7GpiX9uHDyoKMka_Z8cq1A" aria-pressed="false">Invicta</button>
-    <button class="ent-chip" type="button" data-topic="Japanese Ammo with Misa" data-creator="Japanese Ammo with Misa" data-channel="UCBSyd8tXJoEJKIXfrwkPdbA" aria-pressed="false">Japanese Ammo with Misa</button>
-    <button class="ent-chip" type="button" data-topic="Jared Owen" data-creator="Jared Owen" data-channel="UCbsfyGlrjrKQC0gbzK0-EiA" aria-pressed="false">Jared Owen</button>
-    <button class="ent-chip" type="button" data-topic="Leios" data-creator="Leios" data-channel="UCd0dc7kQA1FUpJ76o1EjLqQ" aria-pressed="false">Leios</button>
-    <button class="ent-chip" type="button" data-topic="Mathologer" data-creator="Mathologer" data-channel="UC1_uAIS3r8Vu6JjXWvastJg" aria-pressed="false">Mathologer</button>
-    <button class="ent-chip" type="button" data-topic="Moth Light Media" data-creator="mothlightmedia" data-channel="UCK7wbuWvYmJhSUPtfjEEYOw" aria-pressed="false">Moth Light Media</button>
-    <button class="ent-chip" type="button" data-topic="NancyPi" data-creator="NancyPi" data-channel="UCRGXV1QlxZ8aucmE45tRx8w" aria-pressed="false">NancyPi</button>
-    <button class="ent-chip" type="button" data-topic="Paleo Analysis" data-creator="Paleo Analysis" data-channel="UCQoaCXh2vU2_qeUDt25LY-Q" aria-pressed="false">Paleo Analysis</button>
-    <button class="ent-chip" type="button" data-topic="PBS Origins" data-creator="PBS Origins" data-channel="UCiB8h9jD2Mlxx96ZFnGDSJw" aria-pressed="false">PBS Origins</button>
-    <button class="ent-chip" type="button" data-topic="Eugene Khutoryansky" data-creator="Physics Videos by Eugene Khutoryansky" data-channel="UCJ0yBou72Lz9fqeMXh9mkog" aria-pressed="false">Eugene Khutoryansky</button>
-    <button class="ent-chip" type="button" data-topic="Professor Dave Explains" data-creator="Professor Dave Explains" data-channel="UC0cd_-e49hZpWLH3UIwoWRA" aria-pressed="false">Professor Dave Explains</button>
-    <button class="ent-chip" type="button" data-topic="SciShow Space" data-creator="SciShow Space" data-channel="UCrMePiHCWG4Vwqv3t7W9EFg" aria-pressed="false">SciShow Space</button>
-    <button class="ent-chip" type="button" data-topic="Seeker" data-creator="Seeker" data-channel="UCzWQYUVCpZqtN93H8RR44Qw" aria-pressed="false">Seeker</button>
-    <button class="ent-chip" type="button" data-topic="Shadiversity" data-creator="Shadiversity" data-channel="UCkmMACUKpQeIxN9D9ARli1Q" aria-pressed="false">Shadiversity</button>
-    <button class="ent-chip" type="button" data-topic="The Histocrat" data-creator="The Histocrat" data-channel="UCSwFnHpDt-lZgR_7Sqisi6A" aria-pressed="false">The Histocrat</button>
-    <button class="ent-chip" type="button" data-topic="The Math Sorcerer" data-creator="The Math Sorcerer" data-channel="UCr7lmzIk63PZnBw3bezl-Mg" aria-pressed="false">The Math Sorcerer</button>
-    <button class="ent-chip" type="button" data-topic="TierZoo" data-creator="TierZoo" data-channel="UCHsRtomD4twRf5WVHHk-cMw" aria-pressed="false">TierZoo</button>
-    <button class="ent-chip" type="button" data-topic="Two Cents" data-creator="Two Cents" data-channel="UCL8w_A8p8P1HWI3k6PR5Z6w" aria-pressed="false">Two Cents</button>
-    <button class="ent-chip" type="button" data-topic="udiprod" data-creator="udiprod" data-channel="UCcf4LQogGFtYzPhq05uHE4g" aria-pressed="false">udiprod</button>
-    <button class="ent-chip" type="button" data-topic="Voices of the Past" data-creator="Voices of the Past" data-channel="UCqoGR_EedlhKDVuWNwYWRbg" aria-pressed="false">Voices of the Past</button>
-    <button class="ent-chip" type="button" data-topic="Welch Labs" data-creator="Welch Labs" data-channel="UConVfxXodg78Tzh5nNu85Ew" aria-pressed="false">Welch Labs</button>
-    <button class="ent-chip" type="button" data-topic="Zoe.languages" data-creator="Zoe.languages" data-channel="UCRAltBg8Fp5c1-RbAXzk4LQ" aria-pressed="false">Zoe.languages</button>
-    <!-- More creators (batch 4): Cooking and food -->
-    <button class="ent-chip" type="button" data-topic="Andrew Zimmern" data-creator="Andrew Zimmern" data-channel="UCkVH5ptWb6zcPT3zxeupWxA" aria-pressed="false">Andrew Zimmern</button>
-    <button class="ent-chip" type="button" data-topic="Benjamin the Baker" data-creator="benjaminthebaker" data-channel="UCGN9HEkvzwThiev64LFaLXg" aria-pressed="false">Benjamin the Baker</button>
-    <button class="ent-chip" type="button" data-topic="Bobby Flay" data-creator="bobbyflay" data-channel="UCPa7bgzC7--bnVj1kXlFGDQ" aria-pressed="false">Bobby Flay</button>
-    <button class="ent-chip" type="button" data-topic="Brennen Taylor" data-creator="Brennen Taylor" data-channel="UCj0lRqUVkLgTpHZxzyionQw" aria-pressed="false">Brennen Taylor</button>
-    <button class="ent-chip" type="button" data-topic="Carl is cooking" data-creator="Carl is cooking" data-channel="UCC4alo9gA8is4zXfAImf45Q" aria-pressed="false">Carl is cooking</button>
-    <button class="ent-chip" type="button" data-topic="Carleigh Bodrug" data-creator="Carleigh Bodrug" data-channel="UCiE57zg8KxrZpV_eWMjluVA" aria-pressed="false">Carleigh Bodrug</button>
-    <button class="ent-chip" type="button" data-topic="Chef Ivan" data-creator="Chef Ivan" data-channel="UCTIZDoUS7576-KxyxgLPoFw" aria-pressed="false">Chef Ivan</button>
-    <button class="ent-chip" type="button" data-topic="Chef Jean-Pierre" data-creator="Chef Jean-Pierre" data-channel="UCLGNeElk4sNgzUrZr0c9krA" aria-pressed="false">Chef Jean-Pierre</button>
-    <button class="ent-chip" type="button" data-topic="Cooking Con Claudia" data-creator="Cooking Con Claudia" data-channel="UC0tVWRw4aNoVqXaobA8E_Ig" aria-pressed="false">Cooking Con Claudia</button>
-    <button class="ent-chip" type="button" data-topic="Cooking With Morgane" data-creator="Cooking With Morgane" data-channel="UCNEc_HZcuANLciHMUcosKnA" aria-pressed="false">Cooking With Morgane</button>
-    <button class="ent-chip" type="button" data-topic="Elisa&#x27;s Cooking Recipes" data-creator="Elisa&#x27;s Cooking Recipes" data-channel="UChlkZNS76JcV5zYxsENucxg" aria-pressed="false">Elisa&#x27;s Cooking Recipes</button>
-    <button class="ent-chip" type="button" data-topic="Giada De Laurentiis" data-creator="giadadelaurentiis" data-channel="UC4E1dWJidMkpxNqv310CJfg" aria-pressed="false">Giada De Laurentiis</button>
-    <button class="ent-chip" type="button" data-topic="Hercules Candy" data-creator="Hercules Candy" data-channel="UCFV5pMEsfMP8duOumA8klmA" aria-pressed="false">Hercules Candy</button>
-    <button class="ent-chip" type="button" data-topic="Julius Fiedler" data-creator="Julius Fiedler" data-channel="UCD25pu-XyVbiuQNGLvctHDw" aria-pressed="false">Julius Fiedler</button>
-    <button class="ent-chip" type="button" data-topic="Lidia Bastianich" data-creator="Lidia Bastianich" data-channel="UCaKGzfu_hg7NcRxjbZStTFg" aria-pressed="false">Lidia Bastianich</button>
-    <button class="ent-chip" type="button" data-topic="Liezl Jayne Strydom" data-creator="Liezl Jayne Strydom" data-channel="UCK2d_KfjVPwh9gqoczQ9sSw" aria-pressed="false">Liezl Jayne Strydom</button>
-    <button class="ent-chip" type="button" data-topic="Logan&#x27;s Candies" data-creator="Logan&#x27;s Candies" data-channel="UC0-MDaMDe7luPK1ryp7MLRQ" aria-pressed="false">Logan&#x27;s Candies</button>
-    <button class="ent-chip" type="button" data-topic="Make Sushi 1" data-creator="Make Sushi 1" data-channel="UCosny7dI3LVZE-GWR1RKxsg" aria-pressed="false">Make Sushi 1</button>
-    <button class="ent-chip" type="button" data-topic="Rachael Ray" data-creator="Rachael Ray" data-channel="UCmdcdcka_ZQXfoy3X1thrsQ" aria-pressed="false">Rachael Ray</button>
-    <button class="ent-chip" type="button" data-topic="SweetAmbsCookies" data-creator="SweetAmbsCookies" data-channel="UC3I0VtPUgUkhLpggtt7iIpw" aria-pressed="false">SweetAmbsCookies</button>
-    <button class="ent-chip" type="button" data-topic="The Doctor&#x27;s Kitchen" data-creator="The Doctor&#x27;s Kitchen" data-channel="UCDHTLhQbYlFnPBv-iLgFsQQ" aria-pressed="false">The Doctor&#x27;s Kitchen</button>
-    <button class="ent-chip" type="button" data-topic="The Pioneer Woman" data-creator="The Pioneer Woman" data-channel="UCjtC-rfkJHdTUITycd604jA" aria-pressed="false">The Pioneer Woman</button>
-    <button class="ent-chip" type="button" data-topic="Tim Laielli" data-creator="Tim Laielli" data-channel="UC_BoFBeorNkJnNdbtV7R5GA" aria-pressed="false">Tim Laielli</button>
-    <button class="ent-chip" type="button" data-topic="Yeung Man Cooking" data-creator="Yeung Man Cooking" data-channel="UC5PH7ZmLciZZS5vX5HPusUw" aria-pressed="false">Yeung Man Cooking</button>
-    <!-- More creators (batch 4): Travel -->
-    <button class="ent-chip" type="button" data-topic="Fearless &amp; Far" data-creator="Fearless &amp; Far" data-channel="UC_DmOS_FBvO4H27U7X0OtRg" aria-pressed="false">Fearless &amp; Far</button>
-    <button class="ent-chip" type="button" data-topic="Sailing Millennial Falcon" data-creator="Sailing Millennial Falcon" data-channel="UC-e4fYEUg2tVQ0NGL9oD1RQ" aria-pressed="false">Sailing Millennial Falcon</button>
-    <!-- More creators (batch 4): Fitness and health -->
-    <button class="ent-chip" type="button" data-topic="Alan Thrall" data-creator="Alan Thrall (Untamed Strength)" data-channel="UCRLOLGZl3-QTaJfLmAKgoAw" aria-pressed="false">Alan Thrall</button>
-    <button class="ent-chip" type="button" data-topic="Anna McNulty" data-creator="Anna McNulty Stretches" data-channel="UC7W5j5Q96LTScaZSyuLFX8A" aria-pressed="false">Anna McNulty</button>
-    <button class="ent-chip" type="button" data-topic="Buff Dudes" data-creator="Buff Dudes" data-channel="UCKf0UqBiCQI4Ol0To9V0pKQ" aria-pressed="false">Buff Dudes</button>
-    <button class="ent-chip" type="button" data-topic="E3 Rehab" data-creator="E3 Rehab" data-channel="UCkb9jgRxR2D5bc1fSDofwtA" aria-pressed="false">E3 Rehab</button>
-    <button class="ent-chip" type="button" data-topic="OmarIsuf" data-creator="OmarIsuf" data-channel="UCaHx0T1LWrVKWF1XfWWLSuw" aria-pressed="false">OmarIsuf</button>
-    <button class="ent-chip" type="button" data-topic="PictureFit" data-creator="PictureFit" data-channel="UCadiU6WTKl65HUwEih1XLYg" aria-pressed="false">PictureFit</button>
-    <button class="ent-chip" type="button" data-topic="ScottHermanFitness" data-creator="ScottHermanFitness" data-channel="UCEtMRF1ywKMc4sf3EXYyDzw" aria-pressed="false">ScottHermanFitness</button>
-    <button class="ent-chip" type="button" data-topic="SeanNalewanyj" data-creator="SeanNalewanyj" data-channel="UC3nHsBfXNXSXRFWt_zt7l6A" aria-pressed="false">SeanNalewanyj</button>
-    <button class="ent-chip" type="button" data-topic="VitruvianPhysique" data-creator="VitruvianPhysique" data-channel="UCAcQW_4qZ12wNt3T0M9b-Vw" aria-pressed="false">VitruvianPhysique</button>
-    <!-- More creators (batch 4): Building, making and art -->
-    <button class="ent-chip" type="button" data-topic="Ahmed Aldoori" data-creator="Ahmed Aldoori" data-channel="UCDyqxplQ3PQcCJhEW-GLgXg" aria-pressed="false">Ahmed Aldoori</button>
-    <button class="ent-chip" type="button" data-topic="Bobby Chiu" data-creator="Bobby Chiu" data-channel="UCKfG25IfoxX8AT0JjmG2H0Q" aria-pressed="false">Bobby Chiu</button>
-    <button class="ent-chip" type="button" data-topic="Eric Blows Glass" data-creator="Eric Blows Glass" data-channel="UC3dr1OM5SuoLint_-Q32POA" aria-pressed="false">Eric Blows Glass</button>
-    <button class="ent-chip" type="button" data-topic="Garden Up" data-creator="Garden Up" data-channel="UC0nChSOqQbA6tAi8_K7pD_A" aria-pressed="false">Garden Up</button>
-    <button class="ent-chip" type="button" data-topic="Hess Woodwork" data-creator="Hess Woodwork" data-channel="UC8VnXgg8hD4FXCJ1NZGkgwQ" aria-pressed="false">Hess Woodwork</button>
-    <button class="ent-chip" type="button" data-topic="Japanese natural beekeeping" data-creator="Japanese natural beekeeping" data-channel="UCz-fe00ivfRUO9lP5e4bZsg" aria-pressed="false">Japanese natural beekeeping</button>
-    <button class="ent-chip" type="button" data-topic="Kings Fine Woodworking" data-creator="Kings Fine Woodworking" data-channel="UCm8CRHDTfYNd1MemitETdbA" aria-pressed="false">Kings Fine Woodworking</button>
-    <button class="ent-chip" type="button" data-topic="Marco Bucci" data-creator="Marco Bucci" data-channel="UCsDxB-CSMQ0Vu_hTag7-2UQ" aria-pressed="false">Marco Bucci</button>
-    <button class="ent-chip" type="button" data-topic="Mr. Mrs. Bee Rescue" data-creator="Mr. Mrs. Bee Rescue" data-channel="UC_Z4iQnnTphiuypqe_qY4_Q" aria-pressed="false">Mr. Mrs. Bee Rescue</button>
-    <button class="ent-chip" type="button" data-topic="Nerdwriter1" data-creator="Nerdwriter1" data-channel="UCJkMlOu7faDgqh4PfzbpLdg" aria-pressed="false">Nerdwriter1</button>
-    <button class="ent-chip" type="button" data-topic="Sinix Design" data-creator="Sinix Design" data-channel="UCUQTqWAaSzhAKRanOpes1nA" aria-pressed="false">Sinix Design</button>
-    <button class="ent-chip" type="button" data-topic="Terrace &amp; Gardening" data-creator="Terrace &amp; Gardening" data-channel="UCX58RgTIbu7_kfip8V09MoA" aria-pressed="false">Terrace &amp; Gardening</button>
-    <button class="ent-chip" type="button" data-topic="The Art Assignment" data-creator="The Art Assignment" data-channel="UCmQThz1OLYt8mb2PU540LOA" aria-pressed="false">The Art Assignment</button>
-    <!-- More creators (batch 4): Art, beauty and style -->
-    <button class="ent-chip" type="button" data-topic="Ali Andreea" data-creator="Ali Andreea" data-channel="UCcng5aBy0ZmX7g2PfHf4gJA" aria-pressed="false">Ali Andreea</button>
-    <button class="ent-chip" type="button" data-topic="Hindash" data-creator="Hindash" data-channel="UCs7hbbgJFer2AcKtwAV5Bwg" aria-pressed="false">Hindash</button>
-    <button class="ent-chip" type="button" data-topic="Marlena Stell" data-creator="Marlena Stell" data-channel="UCE1BqH-72EBs-siTbDAjOGQ" aria-pressed="false">Marlena Stell</button>
-    <button class="ent-chip" type="button" data-topic="Milabu" data-creator="Milabu" data-channel="UC6-wCxc9nHUEB9srfgUslNg" aria-pressed="false">Milabu</button>
-    <button class="ent-chip" type="button" data-topic="Shaaanxo" data-creator="Shaaanxo" data-channel="UCMpOz2KEfkSdd5JeIJh_fxw" aria-pressed="false">Shaaanxo</button>
-    <button class="ent-chip" type="button" data-topic="sophdoeslife" data-creator="sophdoeslife" data-channel="UC4X_adKmAQoBItCF0JWj_Hg" aria-pressed="false">sophdoeslife</button>
-    <!-- More creators (batch 4): Music -->
-    <button class="ent-chip" type="button" data-topic="331Erock" data-creator="331Erock" data-channel="UCtJVZjY6xsZUV-sYdcIFpZw" aria-pressed="false">331Erock</button>
-    <button class="ent-chip" type="button" data-topic="BassBuzz" data-creator="BassBuzz" data-channel="UCeD9_tDVA1wvqv1IF9QyP-A" aria-pressed="false">BassBuzz</button>
-    <button class="ent-chip" type="button" data-topic="CharlesBerthoud" data-creator="CharlesBerthoud" data-channel="UCAi_uNeDWRXj8C8yw358gWw" aria-pressed="false">CharlesBerthoud</button>
-    <button class="ent-chip" type="button" data-topic="DØVYDAS" data-creator="DØVYDAS" data-channel="UCMuMtNL3bLLEJ__u0kuEb-A" aria-pressed="false">DØVYDAS</button>
-    <button class="ent-chip" type="button" data-topic="FamilyJules" data-creator="FamilyJules" data-channel="UCuHqzxSxw1nzoVvDRI8bCBw" aria-pressed="false">FamilyJules</button>
-    <button class="ent-chip" type="button" data-topic="Fluff" data-creator="Fluff" data-channel="UCOv2b9llP2M3fJYaHJIh0iA" aria-pressed="false">Fluff</button>
-    <button class="ent-chip" type="button" data-topic="kylelandry" data-creator="kylelandry" data-channel="UCk0UErv9b4Hn5ucNNjqD1UQ" aria-pressed="false">kylelandry</button>
-    <button class="ent-chip" type="button" data-topic="LittleVMills" data-creator="LittleVMills" data-channel="UCkRByFN6eWfRjUH0MajJhBw" aria-pressed="false">LittleVMills</button>
-    <button class="ent-chip" type="button" data-topic="Nahre Sol" data-creator="Nahre Sol" data-channel="UC8R8FRt1KcPiR-rtAflXmeg" aria-pressed="false">Nahre Sol</button>
-    <button class="ent-chip" type="button" data-topic="Nik Nocturnal" data-creator="Nik Nocturnal" data-channel="UCLhcQ0bBZTLipRJ7D42Riow" aria-pressed="false">Nik Nocturnal</button>
-    <button class="ent-chip" type="button" data-topic="Ola Englund" data-creator="Ola Englund" data-channel="UCfWdGyZaZODBPQc9Lu0y6aw" aria-pressed="false">Ola Englund</button>
-    <button class="ent-chip" type="button" data-topic="Rabea Massaad" data-creator="Rabea Massaad" data-channel="UCuVDigtKhrCVwNDc76KnPUA" aria-pressed="false">Rabea Massaad</button>
-    <button class="ent-chip" type="button" data-topic="RichaadEB" data-creator="RichaadEB" data-channel="UCPM1bCbT-dVAHAEIpUUpVLQ" aria-pressed="false">RichaadEB</button>
-    <button class="ent-chip" type="button" data-topic="Steve Terreberry" data-creator="Steve Terreberry" data-channel="UCl16xaNY2arX3OzZBvTlsPQ" aria-pressed="false">Steve Terreberry</button>
-    <button class="ent-chip" type="button" data-topic="Toms Mucenieks" data-creator="Toms Mucenieks" data-channel="UCfWXf5EvbPUxrN7vFDspDQQ" aria-pressed="false">Toms Mucenieks</button>
-    <!-- More creators (batch 4): Comedy and entertainment -->
-    <button class="ent-chip" type="button" data-topic="Horrible Histories" data-creator="Horrible Histories" data-channel="UCUNYSwNARexFwxXp3oPAtvg" aria-pressed="false">Horrible Histories</button>
-    <button class="ent-chip" type="button" data-topic="Tabbes" data-creator="Tabbes" data-channel="UCDQBZcjYKP1J1Nu-Y0_D37Q" aria-pressed="false">Tabbes</button>
-    <button class="ent-chip" type="button" data-topic="Terrible Writing Advice" data-creator="Terrible Writing Advice" data-channel="UC3ogrx6d9oohf6D42G44j1A" aria-pressed="false">Terrible Writing Advice</button>
-    <button class="ent-chip" type="button" data-topic="The Book Leo" data-creator="The Book Leo" data-channel="UCkSMDOtrKr43OGSSmKnx6tQ" aria-pressed="false">The Book Leo</button>
-    <button class="ent-chip" type="button" data-topic="Totally Not Mark" data-creator="Totally Not Mark" data-channel="UCv3LuuW8auzYw1SdLmiLRAw" aria-pressed="false">Totally Not Mark</button>
-    <!-- More creators (batch 4): Sports -->
-    <button class="ent-chip" type="button" data-topic="The Modern Martial Artist" data-creator="The Modern Martial Artist" data-channel="UC1MHbPo9A_TcNH0fZ7ezARw" aria-pressed="false">The Modern Martial Artist</button>
-    <!-- More creators (batch 4): Cars and transport -->
-    <button class="ent-chip" type="button" data-topic="coldwarmotors" data-creator="coldwarmotors" data-channel="UCoculxk4_H8XzjPS_zbYUpQ" aria-pressed="false">coldwarmotors</button>
-    <button class="ent-chip" type="button" data-topic="Finnegan&#x27;s Garage" data-creator="Finnegan&#x27;s Garage" data-channel="UC1IdPylqngGiuHFLJqHbG_g" aria-pressed="false">Finnegan&#x27;s Garage</button>
-    <button class="ent-chip" type="button" data-topic="Junkyard Digs" data-creator="Junkyard Digs" data-channel="UCS87-wYrvmexsLkBj0jhrnQ" aria-pressed="false">Junkyard Digs</button>
-    <button class="ent-chip" type="button" data-topic="Pole Barn Garage" data-creator="Pole Barn Garage" data-channel="UCAGExNmJq8PGxhGSAHqursA" aria-pressed="false">Pole Barn Garage</button>
-    <button class="ent-chip" type="button" data-topic="ThatDudeinBlue" data-creator="ThatDudeinBlue" data-channel="UCvLaRcvwQq4RCX-ER_zEG5w" aria-pressed="false">ThatDudeinBlue</button>
-    <button class="ent-chip" type="button" data-topic="The Fast Lane Truck" data-creator="The Fast Lane Truck" data-channel="UCO-85LYfB61OP4SRAgpfncw" aria-pressed="false">The Fast Lane Truck</button>
-    <button class="ent-chip" type="button" data-topic="ThunderHead289" data-creator="ThunderHead289" data-channel="UC7ssYyYxo88laKkU0tW9j9A" aria-pressed="false">ThunderHead289</button>
-    <button class="ent-chip" type="button" data-topic="Uncle Tony&#x27;s Garage" data-creator="Uncle Tony&#x27;s Garage" data-channel="UC9SzQNYLqsPQGY_nbHogDDw" aria-pressed="false">Uncle Tony&#x27;s Garage</button>
-    <button class="ent-chip" type="button" data-topic="Vice Grip Garage" data-creator="Vice Grip Garage" data-channel="UCsfu-jdkX2_v2t3_igVQebg" aria-pressed="false">Vice Grip Garage</button>
-    <!-- More creators (batch 4): Animals and pets -->
-    <button class="ent-chip" type="button" data-topic="Girl With The Dogs 2" data-creator="Girl With The Dogs 2" data-channel="UC94iuT0ABFJYZD1L20wvY7w" aria-pressed="false">Girl With The Dogs 2</button>
-    <button class="ent-chip" type="button" data-topic="Tom Davis Dog Training" data-creator="Tom Davis Dog Training" data-channel="UC-TFajjG5CMAmUrJG1ONtKQ" aria-pressed="false">Tom Davis Dog Training</button>
-    <button class="ent-chip" type="button" data-topic="Veterinary Secrets" data-creator="Veterinary Secrets" data-channel="UCSmxWfvW7XE7lX7YeJ5LBZw" aria-pressed="false">Veterinary Secrets</button>
-    <!-- More creators (batch 4): Money and business -->
-    <button class="ent-chip" type="button" data-topic="All-In Podcast" data-creator="All-In Podcast" data-channel="UCESLZhusAkFfsNsApnjF_Cg" aria-pressed="false">All-In Podcast</button>
-    <!-- More creators (batch 5): Tech and photo -->
-    <button class="ent-chip" type="button" data-topic="51 Drones" data-creator="51 Drones" data-channel="UCTFq5NuT2iFZ1ROe7lpr8eg" aria-pressed="false">51 Drones</button>
-    <button class="ent-chip" type="button" data-topic="Allen Pan" data-creator="Allen Pan" data-channel="UCVS89U86PwqzNkK2qYNbk5A" aria-pressed="false">Allen Pan</button>
-    <button class="ent-chip" type="button" data-topic="Articulated Robotics" data-creator="Articulated Robotics" data-channel="UCx9vSJTSZGFrErfPtut5GNQ" aria-pressed="false">Articulated Robotics</button>
-    <button class="ent-chip" type="button" data-topic="Ask Your Computer Guy" data-creator="Ask Your Computer Guy" data-channel="UCes1l5f4ss6eQEl9oM3qRbg" aria-pressed="false">Ask Your Computer Guy</button>
-    <button class="ent-chip" type="button" data-topic="Beyond Coding" data-creator="Beyond Coding" data-channel="UCdMz6KKEDW_1Qqas-ya7S6w" aria-pressed="false">Beyond Coding</button>
-    <button class="ent-chip" type="button" data-topic="Drone My Life" data-creator="Drone My Life" data-channel="UCh6STjEd1d2mu8ufiC9USfw" aria-pressed="false">Drone My Life</button>
-    <button class="ent-chip" type="button" data-topic="Kenny Yip Coding" data-creator="Kenny Yip Coding" data-channel="UCdZQlE28wAgm6SKX_u9_L-Q" aria-pressed="false">Kenny Yip Coding</button>
-    <button class="ent-chip" type="button" data-topic="NickFPV" data-creator="NickFPV" data-channel="UCSLpjTdwmAM701Dz9semGuA" aria-pressed="false">NickFPV</button>
-    <button class="ent-chip" type="button" data-topic="Photography Online" data-creator="Photography Online" data-channel="UCPGVcUjuoNmZopQcMsoo1Ww" aria-pressed="false">Photography Online</button>
-    <button class="ent-chip" type="button" data-topic="Switched to Linux" data-creator="Switched to Linux" data-channel="UCoryWpk4QVYKFCJul9KBdyw" aria-pressed="false">Switched to Linux</button>
-    <button class="ent-chip" type="button" data-topic="Tech Ingredients" data-creator="Tech Ingredients" data-channel="UCVSHXNNBitaPd5lYz48--yg" aria-pressed="false">Tech Ingredients</button>
-    <button class="ent-chip" type="button" data-topic="The Linux Cast" data-creator="The Linux Cast" data-channel="UCylGUf9BvQooEFjgdNudoQg" aria-pressed="false">The Linux Cast</button>
-    <button class="ent-chip" type="button" data-topic="The Thought Emporium" data-creator="The Thought Emporium" data-channel="UCV5vCi3jPJdURZwAOO_FNfQ" aria-pressed="false">The Thought Emporium</button>
-    <button class="ent-chip" type="button" data-topic="Thomas Brush" data-creator="Thomas Brush" data-channel="UCuHVjteDW9tCb8QqMrtGvwQ" aria-pressed="false">Thomas Brush</button>
-    <!-- More creators (batch 5): Gaming and streaming -->
-    <button class="ent-chip" type="button" data-topic="Ant Dude" data-creator="Ant Dude" data-channel="UCI5t2eg-GXunn24Pmpas5OQ" aria-pressed="false">Ant Dude</button>
-    <button class="ent-chip" type="button" data-topic="Arlo" data-creator="arlo" data-channel="UCOeO8mvwhgbnHo1yArSd8FQ" aria-pressed="false">Arlo</button>
-    <button class="ent-chip" type="button" data-topic="Brutalmoose" data-creator="brutalmoose" data-channel="UC18ju52OET36bdewLRHzPdQ" aria-pressed="false">Brutalmoose</button>
-    <button class="ent-chip" type="button" data-topic="Caddicarus" data-creator="Caddicarus" data-channel="UCOkL7q2SeGZeZuj22njMYEA" aria-pressed="false">Caddicarus</button>
-    <button class="ent-chip" type="button" data-topic="Civvie 11" data-creator="Civvie 11" data-channel="UC21uZkfXpT8rPY-gPgMiCwA" aria-pressed="false">Civvie 11</button>
-    <button class="ent-chip" type="button" data-topic="MandaloreGaming" data-creator="MandaloreGaming" data-channel="UClOGLGPOqlAiLmOvXW5lKbw" aria-pressed="false">MandaloreGaming</button>
-    <button class="ent-chip" type="button" data-topic="MTGGoldfish" data-creator="MTGGoldfish" data-channel="UCZAZTSd0xnor7hJFmINIBIw" aria-pressed="false">MTGGoldfish</button>
-    <button class="ent-chip" type="button" data-topic="NakeyJakey" data-creator="NakeyJakey" data-channel="UCSdma21fnJzgmPodhC9SJ3g" aria-pressed="false">NakeyJakey</button>
-    <button class="ent-chip" type="button" data-topic="Nitro Rad" data-creator="Nitro Rad" data-channel="UC-3J5xNrAbTLbU1gN8mMpOA" aria-pressed="false">Nitro Rad</button>
-    <button class="ent-chip" type="button" data-topic="PeanutButterGamer" data-creator="PeanutButterGamer" data-channel="UCRBkeMoYX02w-0qVIKNkruw" aria-pressed="false">PeanutButterGamer</button>
-    <button class="ent-chip" type="button" data-topic="RagnarRox" data-creator="RagnarRox" data-channel="UCnYzN6Xwo1lF732weGt4nGg" aria-pressed="false">RagnarRox</button>
-    <button class="ent-chip" type="button" data-topic="Raycevick" data-creator="Raycevick" data-channel="UC1JTQBa5QxZCpXrFSkMxmPw" aria-pressed="false">Raycevick</button>
-    <button class="ent-chip" type="button" data-topic="Scott The Woz" data-creator="Scott The Woz" data-channel="UC4rqhyiTs7XyuODcECvuiiQ" aria-pressed="false">Scott The Woz</button>
-    <button class="ent-chip" type="button" data-topic="SomecallmeJohnny" data-creator="SomecallmeJohnny" data-channel="UCg83RGdRpwfvoFEuE2zWKZA" aria-pressed="false">SomecallmeJohnny</button>
-    <button class="ent-chip" type="button" data-topic="SsethTzeentach" data-creator="SsethTzeentach" data-channel="UCD6VugMZKRhSyzWEWA9W2fg" aria-pressed="false">SsethTzeentach</button>
-    <button class="ent-chip" type="button" data-topic="The Salt Factory" data-creator="The Salt Factory" data-channel="UCQrDV_RiKJ-cNyyMdTjzREQ" aria-pressed="false">The Salt Factory</button>
-    <!-- More creators (batch 5): Science and learning -->
-    <button class="ent-chip" type="button" data-topic="Angela Collier" data-creator="Angela Collier" data-channel="UCAE6gJNX-cDNANNfHVuhUhw" aria-pressed="false">Angela Collier</button>
-    <button class="ent-chip" type="button" data-topic="BBC Earth" data-creator="BBC Earth" data-channel="UCwmZiChSryoWQCZMIQezgTg" aria-pressed="false">BBC Earth</button>
-    <button class="ent-chip" type="button" data-topic="BBC Learning English" data-creator="BBC Learning English" data-channel="UCHaHD477h-FeBbVh9Sh7syA" aria-pressed="false">BBC Learning English</button>
-    <button class="ent-chip" type="button" data-topic="BrainCraft" data-creator="BrainCraft" data-channel="UCt_t6FwNsqr3WWoL6dFqG9w" aria-pressed="false">BrainCraft</button>
-    <button class="ent-chip" type="button" data-topic="Chemiolis" data-creator="Chemiolis" data-channel="UCoDmZirW1o9XSKSRM6YJ1rQ" aria-pressed="false">Chemiolis</button>
-    <button class="ent-chip" type="button" data-topic="Cosmoknowledge" data-creator="Cosmoknowledge" data-channel="UCdgpfQ5snGKcP-eqoVXI0pw" aria-pressed="false">Cosmoknowledge</button>
-    <button class="ent-chip" type="button" data-topic="Deep Look" data-creator="Deep Look" data-channel="UC8VEJ_f_lbw8XfGPiQZ5kQg" aria-pressed="false">Deep Look</button>
-    <button class="ent-chip" type="button" data-topic="Digital Hammurabi" data-creator="Digital Hammurabi" data-channel="UCBQo27DbqeB-xG17-kekrdQ" aria-pressed="false">Digital Hammurabi</button>
-    <button class="ent-chip" type="button" data-topic="DW Documentary" data-creator="DW Documentary" data-channel="UCW39zufHfsuGgpLviKh297Q" aria-pressed="false">DW Documentary</button>
-    <button class="ent-chip" type="button" data-topic="EmperorTigerstar" data-creator="EmperorTigerstar" data-channel="UCUXqYwTCR6R3Wr-FkLTD4AQ" aria-pressed="false">EmperorTigerstar</button>
-    <button class="ent-chip" type="button" data-topic="Epimetheus" data-creator="Epimetheus" data-channel="UCoEm8MWaaXpnN5HGQATbJcA" aria-pressed="false">Epimetheus</button>
-    <button class="ent-chip" type="button" data-topic="Everyday Astronaut" data-creator="Everyday Astronaut" data-channel="UC6uKrU_WqJ1R2HMTY3LIx5Q" aria-pressed="false">Everyday Astronaut</button>
-    <button class="ent-chip" type="button" data-topic="Extractions&amp;Ire" data-creator="Extractions&amp;Ire" data-channel="UCvFApMFo_AafXbHRyEJefjA" aria-pressed="false">Extractions&amp;Ire</button>
-    <button class="ent-chip" type="button" data-topic="Fraser Cain" data-creator="Fraser Cain" data-channel="UCogrSQkBJn1KF0N9I4oM7eQ" aria-pressed="false">Fraser Cain</button>
-    <button class="ent-chip" type="button" data-topic="Free Documentary" data-creator="Free Documentary" data-channel="UCijcd0GR0fkxCAZwkiuWqtQ" aria-pressed="false">Free Documentary</button>
-    <button class="ent-chip" type="button" data-topic="GeologyHub" data-creator="GeologyHub" data-channel="UCYeGh5VML5XPr5jYnzh3J6g" aria-pressed="false">GeologyHub</button>
-    <button class="ent-chip" type="button" data-topic="Gresham College" data-creator="Gresham College" data-channel="UC1t6kKXoBvjdr8m9KJ2Fx7A" aria-pressed="false">Gresham College</button>
-    <button class="ent-chip" type="button" data-topic="Historia Civilis" data-creator="Historia Civilis" data-channel="UCv_vLHiWVBh_FR9vbeuiY-A" aria-pressed="false">Historia Civilis</button>
-    <button class="ent-chip" type="button" data-topic="Insane Curiosity" data-creator="Insane Curiosity" data-channel="UCNYaxPiba3oxmeL_3jKxnYA" aria-pressed="false">Insane Curiosity</button>
-    <button class="ent-chip" type="button" data-topic="J.W.Astronomy" data-creator="J.W.Astronomy" data-channel="UC4LFmDVPdiNQmXUJKptAxXA" aria-pressed="false">J.W.Astronomy</button>
-    <button class="ent-chip" type="button" data-topic="Japanese with Shun" data-creator="Japanese with Shun" data-channel="UCu6sZrHyl4hSS2PvlUo2XZA" aria-pressed="false">Japanese with Shun</button>
-    <button class="ent-chip" type="button" data-topic="Kendra&#x27;s Spanish" data-creator="Kendra&#x27;s Spanish" data-channel="UCmfwjLHbuZEDYdHV0XZu4Jg" aria-pressed="false">Kendra&#x27;s Spanish</button>
-    <button class="ent-chip" type="button" data-topic="Late Night Astronomy" data-creator="Late Night Astronomy" data-channel="UCeQ2J1XeKwOe1_y58ixr07w" aria-pressed="false">Late Night Astronomy</button>
-    <button class="ent-chip" type="button" data-topic="Launch Pad Astronomy" data-creator="Launch Pad Astronomy" data-channel="UCNqNkZ7kKfqimqHkgbWMNYA" aria-pressed="false">Launch Pad Astronomy</button>
-    <button class="ent-chip" type="button" data-topic="EnglishClass101" data-creator="Learn English with EnglishClass101.com" data-channel="UCeTVoczn9NOZA9blls3YgUg" aria-pressed="false">EnglishClass101</button>
-    <button class="ent-chip" type="button" data-topic="mapsinanutshell" data-creator="mapsinanutshell" data-channel="UCVt9cQsDsjjaVPeEms3tvTQ" aria-pressed="false">mapsinanutshell</button>
-    <button class="ent-chip" type="button" data-topic="Marcus House" data-creator="Marcus House" data-channel="UCBNHHEoiSF8pcLgqLKVugOw" aria-pressed="false">Marcus House</button>
-    <button class="ent-chip" type="button" data-topic="Michael New" data-creator="Michael New" data-channel="UCNBiLBQrKrnvwcVRD5fS8aA" aria-pressed="false">Michael New</button>
-    <button class="ent-chip" type="button" data-topic="NASASpaceflight" data-creator="NASASpaceflight" data-channel="UCSUu1lih2RifWkKtDOJdsBA" aria-pressed="false">NASASpaceflight</button>
-    <button class="ent-chip" type="button" data-topic="Nat Geo Animals" data-creator="Nat Geo Animals" data-channel="UCDPk9MG2RexnOMGTD-YnSnA" aria-pressed="false">Nat Geo Animals</button>
-    <button class="ent-chip" type="button" data-topic="National Geographic" data-creator="National Geographic" data-channel="UCpVm7bg6pXKo1Pr6k5kxG9A" aria-pressed="false">National Geographic</button>
-    <button class="ent-chip" type="button" data-topic="NightHawkInLight" data-creator="NightHawkInLight" data-channel="UCFtc3XdXgLFwhlDajMGK69w" aria-pressed="false">NightHawkInLight</button>
-    <button class="ent-chip" type="button" data-topic="Ollie Bye" data-creator="Ollie Bye" data-channel="UC6gNjP1W4FXWExT5QpYkmhQ" aria-pressed="false">Ollie Bye</button>
-    <button class="ent-chip" type="button" data-topic="Osmosis" data-creator="Osmosis from Elsevier" data-channel="UCNI0qOojpkhsUtaQ4_2NUhQ" aria-pressed="false">Osmosis</button>
-    <button class="ent-chip" type="button" data-topic="PBS Digital Studios" data-creator="PBS Digital Studios" data-channel="UCd8Fy98IB7WcI4r7qDbJi7A" aria-pressed="false">PBS Digital Studios</button>
-    <button class="ent-chip" type="button" data-topic="PBS Infinite Series" data-creator="PBS Infinite Series" data-channel="UCs4aHmggTfFrpkPcWSaBN9g" aria-pressed="false">PBS Infinite Series</button>
-    <button class="ent-chip" type="button" data-topic="PhilosophyToons" data-creator="PhilosophyToons" data-channel="UCFajoqBZqL2xrCDN_bBnyRA" aria-pressed="false">PhilosophyToons</button>
-    <button class="ent-chip" type="button" data-topic="Physics Explained" data-creator="Physics Explained" data-channel="UCIZ5ZOeiXYbmKTl_85ghNPw" aria-pressed="false">Physics Explained</button>
-    <button class="ent-chip" type="button" data-topic="Primal Space" data-creator="Primal Space" data-channel="UClZbmi9JzfnB2CEb0fG8iew" aria-pressed="false">Primal Space</button>
-    <button class="ent-chip" type="button" data-topic="Psychology In Seattle" data-creator="Psychology In Seattle" data-channel="UCOUZWV1DRtHtpP2H48S7iiw" aria-pressed="false">Psychology In Seattle</button>
-    <button class="ent-chip" type="button" data-topic="Real World Spanish Lessons" data-creator="Real World Spanish Lessons" data-channel="UC4xouAB7u2_Ym0LxJtZ3xfw" aria-pressed="false">Real World Spanish Lessons</button>
-    <button class="ent-chip" type="button" data-topic="RyanHansenSpace" data-creator="RyanHansenSpace" data-channel="UCNxwUG0Vq8TztWdxL83FLHQ" aria-pressed="false">RyanHansenSpace</button>
-    <button class="ent-chip" type="button" data-topic="Science Channel" data-creator="Science Channel" data-channel="UCvJiYiBUbw4tmpRSZT2r1Hw" aria-pressed="false">Science Channel</button>
-    <button class="ent-chip" type="button" data-topic="Science Mom" data-creator="Science Mom" data-channel="UC-QcZISbFb9EiIEQ41cVhxw" aria-pressed="false">Science Mom</button>
-    <button class="ent-chip" type="button" data-topic="SciShow Kids" data-creator="SciShow Kids" data-channel="UCRFIPG2u1DxKLNuE3y2SjHA" aria-pressed="false">SciShow Kids</button>
-    <button class="ent-chip" type="button" data-topic="SciShow Psych" data-creator="SciShow Psych" data-channel="UCUdettijNYvLAm4AixZv4RA" aria-pressed="false">SciShow Psych</button>
-    <button class="ent-chip" type="button" data-topic="Space Matters" data-creator="spacematters" data-channel="UCthwgZdiEGiiYYO-9Nnxazw" aria-pressed="false">Space Matters</button>
-    <button class="ent-chip" type="button" data-topic="SpaceRip" data-creator="SpaceRip" data-channel="UC1znqKFL3jeR0eoA0pHpzvw" aria-pressed="false">SpaceRip</button>
-    <button class="ent-chip" type="button" data-topic="Spanish with Liz" data-creator="Spanish with Liz" data-channel="UCgz7uYxliPIq0LhCPfEIZtw" aria-pressed="false">Spanish with Liz</button>
-    <button class="ent-chip" type="button" data-topic="Spanish With Qroo Paul" data-creator="Spanish With Qroo Paul" data-channel="UCPb5icVxZvFpmORSjDKrrnw" aria-pressed="false">Spanish With Qroo Paul</button>
-    <button class="ent-chip" type="button" data-topic="Spanish with Wes!" data-creator="Spanish with Wes!" data-channel="UCTebWgswPfix9QVeeXKA8NA" aria-pressed="false">Spanish with Wes!</button>
-    <button class="ent-chip" type="button" data-topic="Speak Spanish Faster" data-creator="Speak Spanish Faster" data-channel="UC0Oq6ZwNKq8eJuQdiRdMxcA" aria-pressed="false">Speak Spanish Faster</button>
-    <button class="ent-chip" type="button" data-topic="The Chemistry Cat" data-creator="The Chemistry Cat" data-channel="UCXxXTzB2NDNUmQE3J8r9Ntg" aria-pressed="false">The Chemistry Cat</button>
-    <button class="ent-chip" type="button" data-topic="The Chemistry Tutor" data-creator="The Chemistry Tutor" data-channel="UCueu8TZNRIO5dVIAyUgOKNg" aria-pressed="false">The Chemistry Tutor</button>
-    <button class="ent-chip" type="button" data-topic="The Science Asylum" data-creator="The Science Asylum" data-channel="UCXgNowiGxwwnLeQ7DXTwXPg" aria-pressed="false">The Science Asylum</button>
-    <button class="ent-chip" type="button" data-topic="Timeline World History" data-creator="Timeline World History" data-channel="UCGNl_cm8c_-dr1-6OzetLqQ" aria-pressed="false">Timeline World History</button>
-    <button class="ent-chip" type="button" data-topic="Told in Stone" data-creator="toldinstone" data-channel="UCqBiWcuTF8IaLH7wBqnihsQ" aria-pressed="false">Told in Stone</button>
-    <button class="ent-chip" type="button" data-topic="UsefulCharts" data-creator="UsefulCharts" data-channel="UC7o-UFkoAPCoKxpKOfrs4zQ" aria-pressed="false">UsefulCharts</button>
-    <!-- More creators (batch 5): Cooking and food -->
-    <button class="ent-chip" type="button" data-topic="Amy Bakes Bread" data-creator="Amy Bakes Bread" data-channel="UC9Z_elkBLzUF78K4kIZb9iQ" aria-pressed="false">Amy Bakes Bread</button>
-    <button class="ent-chip" type="button" data-topic="BakeWithCharlie" data-creator="BakeWithCharlie" data-channel="UCY0OvTu81aukHBEg25rQ2NA" aria-pressed="false">BakeWithCharlie</button>
-    <button class="ent-chip" type="button" data-topic="Cooking by Nissou" data-creator="Cooking by Nissou" data-channel="UCjRZfoO3ttA9jq_kE-1ZwNw" aria-pressed="false">Cooking by Nissou</button>
-    <button class="ent-chip" type="button" data-topic="Dassana&#x27;s Veg Recipes" data-creator="Dassana&#x27;s Veg Recipes" data-channel="UCCZYoHdqAOXf8WK9oawMCPg" aria-pressed="false">Dassana&#x27;s Veg Recipes</button>
-    <button class="ent-chip" type="button" data-topic="Dimitra&#x27;s Dishes" data-creator="Dimitra&#x27;s Dishes" data-channel="UCkGxxHdqlH3snkPaelh7VMg" aria-pressed="false">Dimitra&#x27;s Dishes</button>
-    <button class="ent-chip" type="button" data-topic="European Coffee Trip" data-creator="European Coffee Trip" data-channel="UC3KGOt3IfrVxDNtz5o7H-5A" aria-pressed="false">European Coffee Trip</button>
-    <!-- More creators (batch 5): Travel -->
-    <button class="ent-chip" type="button" data-topic="Alan Fisher" data-creator="Alan Fisher" data-channel="UC0F_osfA18ZdAqSxAVnKoxQ" aria-pressed="false">Alan Fisher</button>
-    <button class="ent-chip" type="button" data-topic="Bushcraft Living" data-creator="Bushcraft Living" data-channel="UC8-Rrh888RF26JdKjWxroxw" aria-pressed="false">Bushcraft Living</button>
-    <button class="ent-chip" type="button" data-topic="Emma Cruises" data-creator="Emma Cruises" data-channel="UCu4C8c3h9SKdkxnOwIAiHeA" aria-pressed="false">Emma Cruises</button>
-    <button class="ent-chip" type="button" data-topic="Flow Mountain Bike" data-creator="Flow Mountain Bike" data-channel="UCsSYVCy-U4xtGrR61LX2CUg" aria-pressed="false">Flow Mountain Bike</button>
-    <button class="ent-chip" type="button" data-topic="Homemade Wanderlust" data-creator="Homemade Wanderlust" data-channel="UCQhqmV26773qZhzqJz4VFcw" aria-pressed="false">Homemade Wanderlust</button>
-    <button class="ent-chip" type="button" data-topic="Miles in Transit" data-creator="Miles in Transit" data-channel="UC7XFPdPYXws3y2uuFShZL2w" aria-pressed="false">Miles in Transit</button>
-    <button class="ent-chip" type="button" data-topic="Nonstop Eurotrip" data-creator="Nonstop Eurotrip" data-channel="UCBqWe9KKYUavknEaaZLk7cQ" aria-pressed="false">Nonstop Eurotrip</button>
-    <button class="ent-chip" type="button" data-topic="Oscar Hikes" data-creator="Oscar Hikes" data-channel="UCGQNEhX3SQw3jkcQoHTipvQ" aria-pressed="false">Oscar Hikes</button>
-    <button class="ent-chip" type="button" data-topic="RMTransit" data-creator="RMTransit" data-channel="UCf4iKXL_SJQ5d0qsKkboRRQ" aria-pressed="false">RMTransit</button>
-    <button class="ent-chip" type="button" data-topic="Robin Greenfield" data-creator="Robin Greenfield" data-channel="UCKirXBZV7hE4Fws3VSdYkRQ" aria-pressed="false">Robin Greenfield</button>
-    <button class="ent-chip" type="button" data-topic="Sailing Catalpa" data-creator="Sailing Catalpa" data-channel="UCXEjpiYKr-hCbtqwC8RXwtg" aria-pressed="false">Sailing Catalpa</button>
-    <button class="ent-chip" type="button" data-topic="Simply Railway" data-creator="Simply Railway" data-channel="UCSs7KkoAH1hZ08mUIndnRZQ" aria-pressed="false">Simply Railway</button>
-    <button class="ent-chip" type="button" data-topic="The Tim Traveller" data-creator="The Tim Traveller" data-channel="UC2LVhJH_9cT2XKp0VAfsKOQ" aria-pressed="false">The Tim Traveller</button>
-    <!-- More creators (batch 5): Fitness and health -->
-    <button class="ent-chip" type="button" data-topic="Ilana Muhlstein MS, RDN" data-creator="Ilana Muhlstein MS, RDN" data-channel="UCwhqOIDIhLP_zV_Za71Bztg" aria-pressed="false">Ilana Muhlstein MS, RDN</button>
-    <button class="ent-chip" type="button" data-topic="Nutrition Made Simple!" data-creator="Nutrition Made Simple!" data-channel="UCosmc75v-B2Dk7GWyEyFFMw" aria-pressed="false">Nutrition Made Simple!</button>
-    <button class="ent-chip" type="button" data-topic="Pilates by Cat" data-creator="Pilates by Cat" data-channel="UCjPjBPMCRYwNLZY8rFbIWiA" aria-pressed="false">Pilates by Cat</button>
-    <!-- More creators (batch 5): Building, making and art -->
-    <button class="ent-chip" type="button" data-topic="Anne of All Trades" data-creator="Anne of All Trades" data-channel="UCCkFJmUgzrZdkeHl_qPItsA" aria-pressed="false">Anne of All Trades</button>
-    <button class="ent-chip" type="button" data-topic="Aquarium Co-Op" data-creator="Aquarium Co-Op" data-channel="UCNJuJfXCKNWu4-VifYixs8A" aria-pressed="false">Aquarium Co-Op</button>
-    <button class="ent-chip" type="button" data-topic="Chris Keel Carpentry" data-creator="Chris Keel Carpentry" data-channel="UCq-X-_itGwodWSEvbJBufIw" aria-pressed="false">Chris Keel Carpentry</button>
-    <button class="ent-chip" type="button" data-topic="Club Crochet" data-creator="Club Crochet" data-channel="UCf_meZSKBp1qyPV7Et_I2QQ" aria-pressed="false">Club Crochet</button>
-    <button class="ent-chip" type="button" data-topic="Danmade Woodworking" data-creator="Danmade Woodworking" data-channel="UC7SjkehWserutNziTBn4zeg" aria-pressed="false">Danmade Woodworking</button>
-    <button class="ent-chip" type="button" data-topic="DIY Huntress" data-creator="DIY Huntress" data-channel="UCwXWauSl267JDrp8BDcRqSA" aria-pressed="false">DIY Huntress</button>
-    <button class="ent-chip" type="button" data-topic="Gardening at Douentza" data-creator="Gardening at Douentza" data-channel="UCU1w33lQmxW2satXeX4X-sQ" aria-pressed="false">Gardening at Douentza</button>
-    <button class="ent-chip" type="button" data-topic="Hoffman Blacksmithing" data-creator="Hoffman Blacksmithing" data-channel="UClzpfdFWmTPCCY_6oxcfheg" aria-pressed="false">Hoffman Blacksmithing</button>
-    <button class="ent-chip" type="button" data-topic="HomeMadeModern" data-creator="HomeMadeModern" data-channel="UC6pdMJwtkbCNoQRwbaNt77A" aria-pressed="false">HomeMadeModern</button>
-    <button class="ent-chip" type="button" data-topic="Kiat Carpentry" data-creator="Kiat Carpentry" data-channel="UCr29SKV_3OeL3o6ADXXegEw" aria-pressed="false">Kiat Carpentry</button>
-    <button class="ent-chip" type="button" data-topic="Kirsty Partridge Art" data-creator="Kirsty Partridge Art" data-channel="UCSl51TSNCxLQJqLTQp0B6Cg" aria-pressed="false">Kirsty Partridge Art</button>
-    <button class="ent-chip" type="button" data-topic="LTW Carpentry" data-creator="LTW Carpentry" data-channel="UCB2sI9gFviY9vKuGI_h2cbQ" aria-pressed="false">LTW Carpentry</button>
-    <button class="ent-chip" type="button" data-topic="MD Fish Tanks" data-creator="MD Fish Tanks" data-channel="UC3uQXzXSPspf2LoGdtYGiHw" aria-pressed="false">MD Fish Tanks</button>
-    <button class="ent-chip" type="button" data-topic="Modern Builds" data-creator="Modern Builds" data-channel="UCIxAaCJ84uefATKmazDyIjw" aria-pressed="false">Modern Builds</button>
-    <button class="ent-chip" type="button" data-topic="Next Level Carpentry" data-creator="Next Level Carpentry" data-channel="UCXRNHTVpEdhz9BIvomETGiQ" aria-pressed="false">Next Level Carpentry</button>
-    <button class="ent-chip" type="button" data-topic="Pedulla Studio" data-creator="Pedulla Studio" data-channel="UCY-TqIvCTgI2Rxcb7g4AtOg" aria-pressed="false">Pedulla Studio</button>
-    <button class="ent-chip" type="button" data-topic="Rick Surowicz Watercolor" data-creator="Rick Surowicz Watercolor" data-channel="UC_RHSK_GEIoVTF-QNKDRvgA" aria-pressed="false">Rick Surowicz Watercolor</button>
-    <button class="ent-chip" type="button" data-topic="Scott Brown Carpentry" data-creator="Scott Brown Carpentry" data-channel="UC_JILA9Hg517dKdMb3n2OrQ" aria-pressed="false">Scott Brown Carpentry</button>
-    <button class="ent-chip" type="button" data-topic="SerpaDesign" data-creator="SerpaDesign" data-channel="UCGzXtNdhjPxvCNWFme1bG0g" aria-pressed="false">SerpaDesign</button>
-    <button class="ent-chip" type="button" data-topic="Stumpy Nubs" data-creator="Stumpy Nubs (James Hamilton)" data-channel="UCstwpLSByklww1YojZN-KiQ" aria-pressed="false">Stumpy Nubs</button>
-    <button class="ent-chip" type="button" data-topic="The Carpentry Life" data-creator="The Carpentry Life" data-channel="UCnhT60X6pCSORCtztMNsmTg" aria-pressed="false">The Carpentry Life</button>
-    <button class="ent-chip" type="button" data-topic="Tom Fell - Blacksmith" data-creator="Tom Fell - Blacksmith" data-channel="UCKiUJSE0PVFrBJ7rfShHM7Q" aria-pressed="false">Tom Fell - Blacksmith</button>
-    <button class="ent-chip" type="button" data-topic="TerraGreen" data-creator="Tree of Life" data-channel="UCnYBlT-VsrVYvq37bhKpbxA" aria-pressed="false">TerraGreen</button>
-    <button class="ent-chip" type="button" data-topic="Watercolor with Tim Wilmot" data-creator="Watercolor with Tim Wilmot" data-channel="UCwwLKJsBX9OfXyLPRFzM8xA" aria-pressed="false">Watercolor with Tim Wilmot</button>
-    <button class="ent-chip" type="button" data-topic="WoodWorkWeb" data-creator="woodworkweb" data-channel="UCEdsCtkS7K1rqJIYLMCp7dw" aria-pressed="false">WoodWorkWeb</button>
-    <!-- More creators (batch 5): Music -->
-    <button class="ent-chip" type="button" data-topic="8-bit Music Theory" data-creator="8-bit Music Theory" data-channel="UCeZLO2VgbZHeDcongKzzfOw" aria-pressed="false">8-bit Music Theory</button>
-    <button class="ent-chip" type="button" data-topic="Friedemann Findeisen" data-creator="Friedemann Findeisen" data-channel="UCLtD67ljlaeXQMV4sb-YzNA" aria-pressed="false">Friedemann Findeisen</button>
-    <button class="ent-chip" type="button" data-topic="Sideways" data-creator="sideways" data-channel="UC1DIq_tt0ggpen_HM67R_XQ" aria-pressed="false">Sideways</button>
-    <!-- More creators (batch 5): Comedy and entertainment -->
-    <button class="ent-chip" type="button" data-topic="Chris Stuckmann" data-creator="Chris Stuckmann" data-channel="UCCqEeDAUf4Mg0GgEN658tkA" aria-pressed="false">Chris Stuckmann</button>
-    <button class="ent-chip" type="button" data-topic="CinemaTyler" data-creator="CinemaTyler" data-channel="UC7GV-3hrA9kDKrren0QMKMg" aria-pressed="false">CinemaTyler</button>
-    <button class="ent-chip" type="button" data-topic="Coaster Studios" data-creator="Coaster Studios" data-channel="UCCnG72NjB4Kr0NDAiz-ksaQ" aria-pressed="false">Coaster Studios</button>
-    <button class="ent-chip" type="button" data-topic="Every Frame a Painting" data-creator="Every Frame a Painting" data-channel="UCjFqcJQXGZ6T6sxyFB-5i6A" aria-pressed="false">Every Frame a Painting</button>
-    <button class="ent-chip" type="button" data-topic="Jenny Nicholson" data-creator="Jenny Nicholson" data-channel="UC7-E5xhZBZdW-8d7V80mzfg" aria-pressed="false">Jenny Nicholson</button>
-    <button class="ent-chip" type="button" data-topic="Karsten Runquist" data-creator="Karsten Runquist" data-channel="UCS85PXHRkizrbGHBCe4tV3g" aria-pressed="false">Karsten Runquist</button>
-    <button class="ent-chip" type="button" data-topic="Spikima Movies" data-creator="Spikima Movies" data-channel="UCa8VCGFAY0yjDrexYFeVoYg" aria-pressed="false">Spikima Movies</button>
-    <button class="ent-chip" type="button" data-topic="The Cosmonaut Variety Hour" data-creator="The Cosmonaut Variety Hour" data-channel="UCqTYHSnBUXZamsVcOlQf-fg" aria-pressed="false">The Cosmonaut Variety Hour</button>
-    <!-- More creators (batch 5): Sports -->
-    <button class="ent-chip" type="button" data-topic="Mountain Bike Academy" data-creator="Mountain Bike Academy" data-channel="UCKzJWhQRkj9TszVaNMGgTEg" aria-pressed="false">Mountain Bike Academy</button>
-    <!-- More creators (batch 5): Cars and transport -->
-    <button class="ent-chip" type="button" data-topic="Chadwick Model Railway" data-creator="Chadwick Model Railway" data-channel="UCMjSsrcmA4BNeAnh2NxYp0Q" aria-pressed="false">Chadwick Model Railway</button>
-    <button class="ent-chip" type="button" data-topic="Josh Revell" data-creator="Josh Revell" data-channel="UCSawmZ2PP6R7EURKRMNYXMw" aria-pressed="false">Josh Revell</button>
-    <button class="ent-chip" type="button" data-topic="RBP Trains" data-creator="RBP Trains" data-channel="UCzZ3Aga4kq7ONnKFWqkBMNA" aria-pressed="false">RBP Trains</button>
-    <button class="ent-chip" type="button" data-topic="That Model Railway Guy" data-creator="That Model Railway Guy" data-channel="UCx7OfzRi8-nPLyYuuU74l4Q" aria-pressed="false">That Model Railway Guy</button>
-    <!-- More creators (batch 5): Animals and pets -->
-    <button class="ent-chip" type="button" data-topic="Dogs Behaving Very Badly" data-creator="Dogs Behaving Very Badly" data-channel="UCgT0OZ6eOqaAaFKUZQOo26w" aria-pressed="false">Dogs Behaving Very Badly</button>
-    <button class="ent-chip" type="button" data-topic="Happy parrots" data-creator="Happy parrots" data-channel="UCBz7jTdAPfjRlIb1Jy2cFLg" aria-pressed="false">Happy parrots</button>
-    <button class="ent-chip" type="button" data-topic="Hope For Paws" data-creator="Hope For Paws - Official Rescue Channel" data-channel="UCdu8QrpJd6rdHU9fHl8J01A" aria-pressed="false">Hope For Paws</button>
-    <button class="ent-chip" type="button" data-topic="Jason&#x27;s Exotic Reptiles" data-creator="Jason&#x27;s Exotic Reptiles" data-channel="UCYISfRiK_60t82rby5qziKw" aria-pressed="false">Jason&#x27;s Exotic Reptiles</button>
-    <button class="ent-chip" type="button" data-topic="Kitten Lady" data-creator="Kitten Lady" data-channel="UC5VvB6tmC4lu_WCx7hE0PZA" aria-pressed="false">Kitten Lady</button>
-    <button class="ent-chip" type="button" data-topic="Sheldrick Trust" data-creator="Sheldrick Trust" data-channel="UCrgRQupv3gyUVN7JjPDco7w" aria-pressed="false">Sheldrick Trust</button>
-    <button class="ent-chip" type="button" data-topic="Simpawtico Dog Training" data-creator="Simpawtico Dog Training" data-channel="UCMgKNPC0O91FgvS94YMgIag" aria-pressed="false">Simpawtico Dog Training</button>
-    <button class="ent-chip" type="button" data-topic="The Asher House" data-creator="THEASHER HOUSE" data-channel="UC_yUL2Ct2z_8H76QK0bHPaQ" aria-pressed="false">The Asher House</button>
-    <button class="ent-chip" type="button" data-topic="Wickens Wicked Reptiles" data-creator="Wickens Wicked Reptiles" data-channel="UC19hUEoB8Txu5E28tkg4PQA" aria-pressed="false">Wickens Wicked Reptiles</button>
-    <!-- More creators (batch 5): Money and business -->
-    <button class="ent-chip" type="button" data-topic="Ben Felix" data-creator="Ben Felix" data-channel="UC3UUrdMxUgqv5XITas-qfDg" aria-pressed="false">Ben Felix</button>
-    <button class="ent-chip" type="button" data-topic="David Perell" data-creator="David Perell" data-channel="UC0a_pO439rhcyHBZq3AKdrw" aria-pressed="false">David Perell</button>
-    <button class="ent-chip" type="button" data-topic="EconplusDal" data-creator="EconplusDal" data-channel="UCQbBh9Jn2IjcSPZOiNKJu0g" aria-pressed="false">EconplusDal</button>
-    <button class="ent-chip" type="button" data-topic="Investing Uncomplicated" data-creator="Investing Uncomplicated" data-channel="UCp9okfQXIf4Ttr-ZIa4IlXw" aria-pressed="false">Investing Uncomplicated</button>
-    <button class="ent-chip" type="button" data-topic="Mark Tilbury" data-creator="Mark Tilbury" data-channel="UCxgAuX3XZROujMmGphN_scA" aria-pressed="false">Mark Tilbury</button>
-    <button class="ent-chip" type="button" data-topic="WhiteBoard Finance" data-creator="Marko - WhiteBoard Finance" data-channel="UCL_v4tC26PvOFytV1_eEVSg" aria-pressed="false">WhiteBoard Finance</button>
-    <button class="ent-chip" type="button" data-topic="Meet Kevin" data-creator="Meet Kevin" data-channel="UCUvvj5lwue7PspotMDjk5UA" aria-pressed="false">Meet Kevin</button>
-    <button class="ent-chip" type="button" data-topic="Nischa" data-creator="Nischa" data-channel="UCQpPo9BNwezg54N9hMFQp6Q" aria-pressed="false">Nischa</button>
-    <button class="ent-chip" type="button" data-topic="The Financial Diet" data-creator="The Financial Diet" data-channel="UCSPYNpQ2fHv9HJ-q6MIMaPw" aria-pressed="false">The Financial Diet</button>
-    <button class="ent-chip" type="button" data-topic="The Swedish Investor" data-creator="The Swedish Investor" data-channel="UCAeAB8ABXGoGMbXuYPmiu2A" aria-pressed="false">The Swedish Investor</button>
-    <!-- More creators (batch 6): Minecraft and Roblox -->
-    <button class="ent-chip" type="button" data-topic="AsianHalfSquat" data-creator="AsianHalfSquat" data-channel="UC0E_vIe1e1lVeojYOgVg_5Q" aria-pressed="false">AsianHalfSquat</button>
-    <button class="ent-chip" type="button" data-topic="Aust" data-creator="Aust" data-channel="UCxtYnffBaPxPicDDu5EoYcA" aria-pressed="false">Aust</button>
-    <button class="ent-chip" type="button" data-topic="Azpect" data-creator="Azpect" data-channel="UCluRKlWgAS_eD3FOfoKmWfQ" aria-pressed="false">Azpect</button>
-    <button class="ent-chip" type="button" data-topic="Baablu" data-creator="Baablu" data-channel="UCOxAZ3wFgF6MJpPK1J6RoeA" aria-pressed="false">Baablu</button>
-    <button class="ent-chip" type="button" data-topic="Bandites" data-creator="Bandites" data-channel="UCzjncYsUc4PZpVaCJpnVysg" aria-pressed="false">Bandites</button>
-    <button class="ent-chip" type="button" data-topic="BasicRedstone" data-creator="BasicRedstone" data-channel="UCU8I2YChqqJRNA5mhQYdFxQ" aria-pressed="false">BasicRedstone</button>
-    <button class="ent-chip" type="button" data-topic="Bevid Builds" data-creator="Bevid Builds" data-channel="UC6oq9sszzd27CNFxyKNepZA" aria-pressed="false">Bevid Builds</button>
-    <button class="ent-chip" type="button" data-topic="Blockical" data-creator="Blockical" data-channel="UCDcTMqejXColQz4bRgxokrw" aria-pressed="false">Blockical</button>
-    <button class="ent-chip" type="button" data-topic="Build It" data-creator="Build It" data-channel="UC1zasaFhTVO4mAyq2-_AUWg" aria-pressed="false">Build It</button>
-    <button class="ent-chip" type="button" data-topic="Centi and Viti" data-creator="Centi and Viti" data-channel="UCA-zVNO0xUXXH3X_ZKeKETw" aria-pressed="false">Centi and Viti</button>
-    <button class="ent-chip" type="button" data-topic="Chad Wild Clay" data-creator="Chad Wild Clay" data-channel="UCwaNuezahYT3BOjfXsne2mg" aria-pressed="false">Chad Wild Clay</button>
-    <button class="ent-chip" type="button" data-topic="Charli roblox" data-creator="Charli roblox" data-channel="UCftOJjmesgmrz1k3DlK3gtA" aria-pressed="false">Charli roblox</button>
-    <button class="ent-chip" type="button" data-topic="Chesca_YT" data-creator="Chesca_YT" data-channel="UCYF_A8p0j3qbFnClkMsGy9g" aria-pressed="false">Chesca_YT</button>
-    <button class="ent-chip" type="button" data-topic="ClownPierce" data-creator="ClownPierce" data-channel="UCs3bpV2sr9P9csJVAyogArQ" aria-pressed="false">ClownPierce</button>
-    <button class="ent-chip" type="button" data-topic="MrCrayfish" data-creator="Danny Crawford" data-channel="UCUSUQgKjaVtOLWSwtbzCp6A" aria-pressed="false">MrCrayfish</button>
-    <button class="ent-chip" type="button" data-topic="gnembon" data-creator="gnembon" data-channel="UCRtyLX-ej-H1PSiaw8g9aIA" aria-pressed="false">gnembon</button>
-    <button class="ent-chip" type="button" data-topic="Hypnotizd" data-creator="Hypnotizd" data-channel="UChi5MyXJLQuPni3dM19Ar3g" aria-pressed="false">Hypnotizd</button>
-    <button class="ent-chip" type="button" data-topic="ilmango" data-creator="ilmango" data-channel="UCHSI8erNrN6hs3sUK6oONLA" aria-pressed="false">ilmango</button>
-    <button class="ent-chip" type="button" data-topic="Jayingee" data-creator="Jayingee" data-channel="UCESiRVMacmdsijiOtKvOeKQ" aria-pressed="false">Jayingee</button>
-    <button class="ent-chip" type="button" data-topic="Kaden Fumblebottom" data-creator="Kaden Fumblebottom" data-channel="UCqzDGKtN9dw7YlVrsWnz-rA" aria-pressed="false">Kaden Fumblebottom</button>
-    <button class="ent-chip" type="button" data-topic="Kin Tin Plays" data-creator="Kin Tin Plays - Roblox and More" data-channel="UCQEjUMa3F-Em5o_JLx4PFqg" aria-pressed="false">Kin Tin Plays</button>
-    <button class="ent-chip" type="button" data-topic="Kipper" data-creator="Kipper" data-channel="UCoRDf_M8ljQq5V_rR8CSzww" aria-pressed="false">Kipper</button>
-    <button class="ent-chip" type="button" data-topic="KoalaBuilds" data-creator="KoalaBuilds" data-channel="UCTZYVN2vITF71Po-RF1DR_Q" aria-pressed="false">KoalaBuilds</button>
-    <button class="ent-chip" type="button" data-topic="Laylo" data-creator="Laylo" data-channel="UCGAP0T7txz4kPw8VRgWaJ8A" aria-pressed="false">Laylo</button>
-    <button class="ent-chip" type="button" data-topic="LogicalGeekBoy" data-creator="LogicalGeekBoy" data-channel="UCJx74HaacAjDZk8LPdOfUFQ" aria-pressed="false">LogicalGeekBoy</button>
-    <button class="ent-chip" type="button" data-topic="MeganPlays" data-creator="MeganPlays" data-channel="UCwwSHAjJb3E0GqMucvUU-FQ" aria-pressed="false">MeganPlays</button>
-    <button class="ent-chip" type="button" data-topic="Mikey &amp; JJ - Minecraft" data-creator="Mikey &amp; JJ - Minecraft" data-channel="UC_alpWYj6C5A4HDe22u1QNg" aria-pressed="false">Mikey &amp; JJ - Minecraft</button>
-    <button class="ent-chip" type="button" data-topic="Redstone Live" data-creator="Redstone Live" data-channel="UCIUk4m5KQ-u9igtZYpGSzjg" aria-pressed="false">Redstone Live</button>
-    <button class="ent-chip" type="button" data-topic="SethBling" data-creator="SethBling" data-channel="UC8aG3LDTDwNR1UQhSn9uVrw" aria-pressed="false">SethBling</button>
-    <button class="ent-chip" type="button" data-topic="Sluda Builds" data-creator="Sluda Builds" data-channel="UCVb8JXAznL2asigbDnrP6jA" aria-pressed="false">Sluda Builds</button>
-    <button class="ent-chip" type="button" data-topic="Socksfor1" data-creator="Socksfor1" data-channel="UCsEgeyBfOnGGBpjIvkDJbWg" aria-pressed="false">Socksfor1</button>
-    <button class="ent-chip" type="button" data-topic="SystemCollapse" data-creator="SystemCollapse" data-channel="UCTWT9LtF8tXmd3qXNEoqYvA" aria-pressed="false">SystemCollapse</button>
-    <button class="ent-chip" type="button" data-topic="TheCheeseNaan Roblox" data-creator="TheCheeseNaan Roblox" data-channel="UCYmt16sMoEkG-FeWpj3avog" aria-pressed="false">TheCheeseNaan Roblox</button>
-    <button class="ent-chip" type="button" data-topic="TheMisterEpic" data-creator="TheMisterEpic" data-channel="UCJiFgnnYpwlnadzTzhMnX_Q" aria-pressed="false">TheMisterEpic</button>
-    <button class="ent-chip" type="button" data-topic="Toiu" data-creator="Toiu" data-channel="UC2aX5pHwNv9FxFg9Rnp-U0Q" aria-pressed="false">Toiu</button>
-    <button class="ent-chip" type="button" data-topic="VINTAGE ROBLOX" data-creator="VINTAGE ROBLOX" data-channel="UCCCQWFHwE6SQUowPXVdldUA" aria-pressed="false">VINTAGE ROBLOX</button>
-    <button class="ent-chip" type="button" data-topic="Vy Qwaint" data-creator="Vy Qwaint" data-channel="UCmRY4NSGK52lP_Lz11CjdYw" aria-pressed="false">Vy Qwaint</button>
-    <!-- More creators (batch 6): Short-form -->
-    <button class="ent-chip" type="button" data-topic="1mCactus Shorts" data-creator="1mCactus Shorts" data-channel="UCfPmb0GNJIzt4aYCeVAJ6_A" aria-pressed="false">1mCactus Shorts</button>
-    <button class="ent-chip" type="button" data-topic="Daily Dose of Gaming" data-creator="Daily Dose of Gaming" data-channel="UCmdmZp1K_kjXYBKgyqg_5LA" aria-pressed="false">Daily Dose of Gaming</button>
-    <button class="ent-chip" type="button" data-topic="iOS Gaming Shorts" data-creator="iOS Gaming Shorts" data-channel="UCM_sKlzrqfUI-JmQIw1AMbA" aria-pressed="false">iOS Gaming Shorts</button>
-    <button class="ent-chip" type="button" data-topic="Natural Habitat Shorts" data-creator="Natural Habitat Shorts" data-channel="UCSb_Sui6FBxVS4_ROsrU_Iw" aria-pressed="false">Natural Habitat Shorts</button>
-    <button class="ent-chip" type="button" data-topic="The Slappable Jerk" data-creator="The Slappable Jerk" data-channel="UCrmmNapCiVvBuCkHNJcAgbQ" aria-pressed="false">The Slappable Jerk</button>
-    <button class="ent-chip" type="button" data-topic="Wyful Shorts" data-creator="Wyful Shorts" data-channel="UC6ejXV1LENJP7Glx7RqF5Jw" aria-pressed="false">Wyful Shorts</button>
-    <!-- More creators (batch 6): Science experiments -->
-    <button class="ent-chip" type="button" data-topic="ChemSurvival" data-creator="ChemSurvival" data-channel="UCunr-10Cibvv4CKUBeI_Hkw" aria-pressed="false">ChemSurvival</button>
-    <button class="ent-chip" type="button" data-topic="Fun Science" data-creator="Fun Science" data-channel="UCTn0kzSoLyz6r6H-psXmgjA" aria-pressed="false">Fun Science</button>
-    <button class="ent-chip" type="button" data-topic="Interactive Biology" data-creator="Interactive Biology" data-channel="UCLBohbbgb9b138zWn-9maEQ" aria-pressed="false">Interactive Biology</button>
-    <button class="ent-chip" type="button" data-topic="Little Science Experiments" data-creator="Little Science Experiments" data-channel="UCJf6yVTjxVzioiga89liMuQ" aria-pressed="false">Little Science Experiments</button>
-    <button class="ent-chip" type="button" data-topic="Nucleus Biology" data-creator="Nucleus Biology" data-channel="UCi9I-zP_yEegqy28NpMh-Mg" aria-pressed="false">Nucleus Biology</button>
-    <button class="ent-chip" type="button" data-topic="NurdRage" data-creator="NurdRage" data-channel="UCIgKGGJkt1MrNmhq3vRibYA" aria-pressed="false">NurdRage</button>
-    <button class="ent-chip" type="button" data-topic="Periodic Videos" data-creator="Periodic Videos" data-channel="UCtESv1e7ntJaLJYKIO1FoYw" aria-pressed="false">Periodic Videos</button>
-    <button class="ent-chip" type="button" data-topic="Science Buddies" data-creator="Science Buddies" data-channel="UCPrbh_9pghzmzkI1wJJRv7Q" aria-pressed="false">Science Buddies</button>
-    <button class="ent-chip" type="button" data-topic="Sixty Symbols" data-creator="Sixty Symbols" data-channel="UCvBqzzvUBLCs8Y7Axb-jZew" aria-pressed="false">Sixty Symbols</button>
-    <button class="ent-chip" type="button" data-topic="Tommy Technetium" data-creator="Tommy Technetium" data-channel="UC6rrBCCDvrDFcOJHifruL5A" aria-pressed="false">Tommy Technetium</button>
-    <!-- More creators (batch 6): History -->
-    <button class="ent-chip" type="button" data-topic="Chronicle Medieval History" data-creator="Chronicle - Medieval History Documentaries" data-channel="UCOk2CgtW_euf-9w34fnYQnA" aria-pressed="false">Chronicle Medieval History</button>
-    <button class="ent-chip" type="button" data-topic="Dig It With Raven" data-creator="Dig It With Raven" data-channel="UC6P0a1_YLM0i2LoLmP9jCRw" aria-pressed="false">Dig It With Raven</button>
-    <button class="ent-chip" type="button" data-topic="Odyssey Ancient History" data-creator="Odyssey - Ancient History Documentaries" data-channel="UCV-yCAXMS-nWrHtORuDfSuQ" aria-pressed="false">Odyssey Ancient History</button>
-    <button class="ent-chip" type="button" data-topic="Real Time History" data-creator="Real Time History" data-channel="UCB1eDEd1AYG3YrRIJSZzMOQ" aria-pressed="false">Real Time History</button>
-    <button class="ent-chip" type="button" data-topic="See U in History" data-creator="See U in History / Mythology" data-channel="UC9u3UqkoikJ9Nr8t4wvyNRQ" aria-pressed="false">See U in History</button>
-    <button class="ent-chip" type="button" data-topic="Stefan Milo" data-creator="Stefan Milo" data-channel="UCZ9jWH_8tJ-Nmaj8dSQdEYA" aria-pressed="false">Stefan Milo</button>
-    <button class="ent-chip" type="button" data-topic="Tasting History" data-creator="Tasting History with Max Miller" data-channel="UCsaGKqPZnGp_7N80hcHySGQ" aria-pressed="false">Tasting History</button>
-    <button class="ent-chip" type="button" data-topic="The Rest Is History" data-creator="The Rest Is History" data-channel="UCUYK0BJZF3yNb2fw1EdAXUQ" aria-pressed="false">The Rest Is History</button>
-    <button class="ent-chip" type="button" data-topic="TimeGhost History" data-creator="TimeGhost History" data-channel="UCLfMmOriSyPbd5JhHpnj4Ng" aria-pressed="false">TimeGhost History</button>
-    <button class="ent-chip" type="button" data-topic="Townsends" data-creator="Townsends" data-channel="UCxr2d4As312LulcajAkKJYw" aria-pressed="false">Townsends</button>
-    <button class="ent-chip" type="button" data-topic="World of Antiquity" data-creator="World of Antiquity" data-channel="UC64TYItcUS940vNWhQRnJWg" aria-pressed="false">World of Antiquity</button>
-    <!-- More creators (batch 6): Aviation and space -->
-    <button class="ent-chip" type="button" data-topic="310 Pilot" data-creator="310 Pilot" data-channel="UCcBTQfcjYcSkYvO4kXM5-Bg" aria-pressed="false">310 Pilot</button>
-    <button class="ent-chip" type="button" data-topic="Air Safety Institute" data-creator="Air Safety Institute" data-channel="UCq4urPJHPbzOsQsgxYKGd2A" aria-pressed="false">Air Safety Institute</button>
-    <button class="ent-chip" type="button" data-topic="Aldo Sterone" data-creator="Aldo Sterone - Aviation" data-channel="UCTHDyCC_q8q_8rn9mfuA8pA" aria-pressed="false">Aldo Sterone</button>
-    <button class="ent-chip" type="button" data-topic="AstroKobi" data-creator="AstroKobi" data-channel="UCdl3ece6ZfQwsiLbMnh2bCw" aria-pressed="false">AstroKobi</button>
-    <button class="ent-chip" type="button" data-topic="Astrum" data-creator="Astrum" data-channel="UC-9b7aDP6ZN0coj9-xFnrtw" aria-pressed="false">Astrum</button>
-    <button class="ent-chip" type="button" data-topic="blancolirio" data-creator="blancolirio" data-channel="UCphqjYZxxzjNbONVmY-0J7Q" aria-pressed="false">blancolirio</button>
-    <button class="ent-chip" type="button" data-topic="The Space Race" data-creator="Brad Lantz" data-channel="UC7b7ySinP4myt5_V7RBfmhg" aria-pressed="false">The Space Race</button>
-    <button class="ent-chip" type="button" data-topic="C.W. Lemoine" data-creator="C.W. Lemoine" data-channel="UCEodFwnfPXdkzVPJZmuzAIg" aria-pressed="false">C.W. Lemoine</button>
-    <button class="ent-chip" type="button" data-topic="CitationMax" data-creator="CitationMax" data-channel="UCnwxBsijr0eaDd18MJIAt4Q" aria-pressed="false">CitationMax</button>
-    <button class="ent-chip" type="button" data-topic="Deep Astronomy" data-creator="Deep Astronomy" data-channel="UCQkLvACGWo8IlY1-WKfPp6g" aria-pressed="false">Deep Astronomy</button>
-    <button class="ent-chip" type="button" data-topic="Dwaynes Aviation" data-creator="Dwaynes Aviation" data-channel="UCpCIZsJKPz4kZM2uQFpY2Tg" aria-pressed="false">Dwaynes Aviation</button>
-    <button class="ent-chip" type="button" data-topic="FlightChops" data-creator="FlightChops" data-channel="UCPOMdL9KIwcFMG9Bxppk4Mw" aria-pressed="false">FlightChops</button>
-    <button class="ent-chip" type="button" data-topic="Free Pilot Training" data-creator="Free Pilot Training" data-channel="UCRgBfZ1wb8K7vX949qtWIlQ" aria-pressed="false">Free Pilot Training</button>
-    <button class="ent-chip" type="button" data-topic="Growling Sidewinder" data-creator="Growling Sidewinder" data-channel="UCh2rDh7vXGeoh1LlzL3QEwg" aria-pressed="false">Growling Sidewinder</button>
-    <button class="ent-chip" type="button" data-topic="High Pressure Aviation Films" data-creator="High Pressure Aviation Films" data-channel="UCopOnltjd_os9EhR0nE_tSA" aria-pressed="false">High Pressure Aviation Films</button>
-    <button class="ent-chip" type="button" data-topic="Joyplanes" data-creator="Joyplanes" data-channel="UCMcdwq_cRfNyQZExxXLqfgw" aria-pressed="false">Joyplanes</button>
-    <button class="ent-chip" type="button" data-topic="RCScaleAirplanes" data-creator="RCScaleAirplanes" data-channel="UC1QF2Z_FyZTRpr9GSWRoxrA" aria-pressed="false">RCScaleAirplanes</button>
-    <button class="ent-chip" type="button" data-topic="steveo1kinevo" data-creator="steveo1kinevo" data-channel="UCT4l4ov0PGeZ7Hrk_1i-5Ug" aria-pressed="false">steveo1kinevo</button>
-    <button class="ent-chip" type="button" data-topic="Swiss001" data-creator="Swiss001" data-channel="UCYiaHzwtsww6phfxwUtZv8w" aria-pressed="false">Swiss001</button>
-    <button class="ent-chip" type="button" data-topic="Travel Pilots" data-creator="Travel Pilots" data-channel="UCQ8xvVjPcV0On5R5NcoFweg" aria-pressed="false">Travel Pilots</button>
-    <button class="ent-chip" type="button" data-topic="V101 SPACE" data-creator="V101 SPACE" data-channel="UC_MTPqgFSm_8WUWaCHIfUgQ" aria-pressed="false">V101 SPACE</button>
-    <button class="ent-chip" type="button" data-topic="VASAviation" data-creator="VASAviation -" data-channel="UCuedf_fJVrOppky5gl3U6QQ" aria-pressed="false">VASAviation</button>
-    <!-- More creators (batch 6): 3D printing and making -->
-    <button class="ent-chip" type="button" data-topic="Andrew Camarata" data-creator="Andrew Camarata" data-channel="UCUujfNBK9uv3cIW-P5PX7vA" aria-pressed="false">Andrew Camarata</button>
-    <button class="ent-chip" type="button" data-topic="Filament Friday" data-creator="CHEP" data-channel="UCsdc_0ZTXikARFEn2dRDJhg" aria-pressed="false">Filament Friday</button>
-    <button class="ent-chip" type="button" data-topic="CNC Kitchen" data-creator="CNC Kitchen" data-channel="UCiczXOhGpvoQGhOL16EZiTg" aria-pressed="false">CNC Kitchen</button>
-    <button class="ent-chip" type="button" data-topic="Jimmy DiResta" data-creator="jimmydiresta" data-channel="UCiEk4xHBbz0hZNIBBpowdYQ" aria-pressed="false">Jimmy DiResta</button>
-    <button class="ent-chip" type="button" data-topic="Maker&#x27;s Muse" data-creator="Maker&#x27;s Muse" data-channel="UCxQbYGpbdrh-b2ND-AfIybg" aria-pressed="false">Maker&#x27;s Muse</button>
-    <button class="ent-chip" type="button" data-topic="Nikodem Bartnik" data-creator="Nikodem Bartnik" data-channel="UChrCgXmIW1toX2B7viP6S7Q" aria-pressed="false">Nikodem Bartnik</button>
-    <button class="ent-chip" type="button" data-topic="Proper Printing" data-creator="Proper Printing" data-channel="UCqfMW0tMZEciSXQym8x0EoQ" aria-pressed="false">Proper Printing</button>
-    <button class="ent-chip" type="button" data-topic="RCLifeOn" data-creator="RCLifeOn" data-channel="UC873OURVczg_utAk8dXx_Uw" aria-pressed="false">RCLifeOn</button>
-    <button class="ent-chip" type="button" data-topic="Teaching Tech" data-creator="Teaching Tech" data-channel="UCbgBDBrwsikmtoLqtpc59Bw" aria-pressed="false">Teaching Tech</button>
-    <!-- More creators (batch 6): Home improvement and woodworking -->
-    <button class="ent-chip" type="button" data-topic="CR Carpentry &amp; Remodeling" data-creator="CR Carpentry &amp; Remodeling" data-channel="UC8vqWUEeewyja5B-Im_VcQw" aria-pressed="false">CR Carpentry &amp; Remodeling</button>
-    <button class="ent-chip" type="button" data-topic="Everyday Home Repairs" data-creator="Everyday Home Repairs" data-channel="UCw1V3VC3xAzL66X4VwqaKlg" aria-pressed="false">Everyday Home Repairs</button>
-    <button class="ent-chip" type="button" data-topic="Gosforth Handyman" data-creator="Gosforth Handyman" data-channel="UC8HX5CxoGOt2q1uT7uQxLOw" aria-pressed="false">Gosforth Handyman</button>
-    <button class="ent-chip" type="button" data-topic="HouseImprovements" data-creator="HouseImprovements" data-channel="UCpJ1vJPFqImom-NN2fkBS0A" aria-pressed="false">HouseImprovements</button>
-    <button class="ent-chip" type="button" data-topic="Katz Moses" data-creator="katzmoses" data-channel="UCrCyP9kcxAd_smnUSDv5-KA" aria-pressed="false">Katz Moses</button>
-    <button class="ent-chip" type="button" data-topic="Pask Makes" data-creator="Pask Makes" data-channel="UCNyGbxoEo6CQvaRVEvItxkA" aria-pressed="false">Pask Makes</button>
-    <button class="ent-chip" type="button" data-topic="Rob Cosman" data-creator="RobCosman.com" data-channel="UCqp8oXLR84eiryfhNXK-nTA" aria-pressed="false">Rob Cosman</button>
-    <button class="ent-chip" type="button" data-topic="The Samurai Carpenter" data-creator="The Samurai Carpenter" data-channel="UC06fO6LNH_AUgjbmqaZRV5Q" aria-pressed="false">The Samurai Carpenter</button>
-    <button class="ent-chip" type="button" data-topic="This Old House" data-creator="This Old House" data-channel="UCUtWNBWbFL9We-cdXkiAuJA" aria-pressed="false">This Old House</button>
-    <button class="ent-chip" type="button" data-topic="Vancouver Carpenter" data-creator="Vancouver Carpenter" data-channel="UCbZdXox6mKHdcT2QdVT-goQ" aria-pressed="false">Vancouver Carpenter</button>
-    <button class="ent-chip" type="button" data-topic="Workshop Companion" data-creator="Workshop Companion" data-channel="UCk480B1pofOjThMfkBjhDpQ" aria-pressed="false">Workshop Companion</button>
-    <!-- More creators (batch 6): Photography -->
-    <button class="ent-chip" type="button" data-topic="Brandon Woelfel" data-creator="Brandon Woelfel" data-channel="UCkD-9tfURAMfqyf-8U5dSxw" aria-pressed="false">Brandon Woelfel</button>
-    <button class="ent-chip" type="button" data-topic="First Man Photography" data-creator="First Man Photography" data-channel="UCwwjvMqaCoIderEkSuw6pjQ" aria-pressed="false">First Man Photography</button>
-    <button class="ent-chip" type="button" data-topic="Gavin Hoey" data-creator="Gavin Hoey" data-channel="UCB9r-KZLgvgtfQl3TvAgNJQ" aria-pressed="false">Gavin Hoey</button>
-    <button class="ent-chip" type="button" data-topic="FroKnowsPhoto" data-creator="Jared Polin" data-channel="UCZG-C5esGZyVfxO2qXa1Zmw" aria-pressed="false">FroKnowsPhoto</button>
-    <button class="ent-chip" type="button" data-topic="Julia Trotti" data-creator="Julia Trotti" data-channel="UCxbCDVe8TuzLbPFnxlC55Nw" aria-pressed="false">Julia Trotti</button>
-    <button class="ent-chip" type="button" data-topic="Mads Peter Iversen" data-creator="Mads Peter Iversen" data-channel="UCrWU2BpF6zvRFnkYHDDYHDg" aria-pressed="false">Mads Peter Iversen</button>
-    <button class="ent-chip" type="button" data-topic="Micael Widell" data-creator="Micael Widell" data-channel="UCJ9XPzyAZ4JP1HqxAN71dMQ" aria-pressed="false">Micael Widell</button>
-    <button class="ent-chip" type="button" data-topic="Nigel Danson" data-creator="Nigel Danson" data-channel="UCkJld-AoXurbT2jDnfM8qiA" aria-pressed="false">Nigel Danson</button>
-    <button class="ent-chip" type="button" data-topic="Pierre T. Lambert" data-creator="Pierre T. Lambert" data-channel="UChuxvFyBYM3VtnLDz8l6vNA" aria-pressed="false">Pierre T. Lambert</button>
-    <button class="ent-chip" type="button" data-topic="Sean Tucker" data-creator="Sean Tucker-Loves-a-Vid" data-channel="UCpnxVX81-qPyCdJ8NY0cTRg" aria-pressed="false">Sean Tucker</button>
-    <button class="ent-chip" type="button" data-topic="SLR Lounge" data-creator="SLR Lounge | Photography Tutorials" data-channel="UCTSgfO_OkfRX8dm4YhCg3fg" aria-pressed="false">SLR Lounge</button>
-    <button class="ent-chip" type="button" data-topic="The Art of Photography" data-creator="The Art of Photography" data-channel="UC7T8roVtC_3afWKTOGtLlBA" aria-pressed="false">The Art of Photography</button>
-    <button class="ent-chip" type="button" data-topic="Thomas Heaton" data-creator="Thomas Heaton" data-channel="UCfhW84xfA6gEc4hDK90rR1Q" aria-pressed="false">Thomas Heaton</button>
-    <!-- More creators (batch 6): Cooking and baking -->
-    <button class="ent-chip" type="button" data-topic="Butternut Bakery" data-creator="Butternut Bakery" data-channel="UCX4_OImJthw8ciEepFSXRXw" aria-pressed="false">Butternut Bakery</button>
-    <button class="ent-chip" type="button" data-topic="Cakes By Marian" data-creator="Cakes By Marian" data-channel="UCrMZdg4rbH-tXYJGl4HdWuQ" aria-pressed="false">Cakes By Marian</button>
-    <button class="ent-chip" type="button" data-topic="ChefSteps" data-creator="ChefSteps" data-channel="UCxD2E-bVoUbaVFL0Q3PvJTg" aria-pressed="false">ChefSteps</button>
-    <button class="ent-chip" type="button" data-topic="Claire Saffitz" data-creator="Claire Saffitz x Dessert Person" data-channel="UCvw6Y1kr_8bp6B5m1dqNyiw" aria-pressed="false">Claire Saffitz</button>
-    <button class="ent-chip" type="button" data-topic="Cocoa Butter" data-creator="Cocoa Butter" data-channel="UCcOWHZl_mlhs2Yjo9Lyhb7g" aria-pressed="false">Cocoa Butter</button>
-    <button class="ent-chip" type="button" data-topic="Helly&#x27;s Simple Recipe" data-creator="Helly&#x27;s Simple Recipe" data-channel="UCY8J23P_GQHPoGh2XetHGdQ" aria-pressed="false">Helly&#x27;s Simple Recipe</button>
-    <button class="ent-chip" type="button" data-topic="JonnyCakes" data-creator="JonnyCakes" data-channel="UCp9hJSTr4zj4bDoGAusKpWQ" aria-pressed="false">JonnyCakes</button>
-    <button class="ent-chip" type="button" data-topic="Recipe30" data-creator="Recipe30" data-channel="UCy_iF2lqOucgmK1BLCl-6vQ" aria-pressed="false">Recipe30</button>
-    <button class="ent-chip" type="button" data-topic="Sugar Spun Run" data-creator="Sugar Spun Run" data-channel="UCaRak5TaHSILxHvwxWcLzkw" aria-pressed="false">Sugar Spun Run</button>
-    <button class="ent-chip" type="button" data-topic="The Everyday Recipe" data-creator="The Everyday Recipe" data-channel="UCUONIFHXBE76RKFUtuzBebA" aria-pressed="false">The Everyday Recipe</button>
-    <!-- More creators (batch 7): Esports and competitive play -->
-    <button class="ent-chip" type="button" data-topic="3kliksphilip" data-creator="3kliksphilip" data-channel="UCmu9PVIZBk-ZCi-Sk2F2utA" aria-pressed="false">3kliksphilip</button>
-    <button class="ent-chip" type="button" data-topic="Anomaly" data-creator="Anomaly" data-channel="UCcqsx0NjdN3Ng9Nd8VSOlXg" aria-pressed="false">Anomaly</button>
-    <button class="ent-chip" type="button" data-topic="Core-A Gaming" data-creator="Core-A Gaming" data-channel="UCT7njg__VOy3n-SvXemDHvg" aria-pressed="false">Core-A Gaming</button>
-    <button class="ent-chip" type="button" data-topic="CybertronVGC" data-creator="CybertronVGC" data-channel="UCYoTO-akZCsiusTe4rBxfhA" aria-pressed="false">CybertronVGC</button>
-    <button class="ent-chip" type="button" data-topic="Elmapuddy" data-creator="Elmapuddy" data-channel="UCBKXQ-XSihIdD5Xh82F8MpA" aria-pressed="false">Elmapuddy</button>
-    <button class="ent-chip" type="button" data-topic="NadeKing" data-creator="NadeKing" data-channel="UC5_YHkJ1i5E7E5J5wuU7oyw" aria-pressed="false">NadeKing</button>
-    <button class="ent-chip" type="button" data-topic="Rooflemonger" data-creator="rooflemonger" data-channel="UC-zoo0r7MUN8qD34J8s3Pqw" aria-pressed="false">Rooflemonger</button>
-    <button class="ent-chip" type="button" data-topic="Ryscu" data-creator="Ryscu" data-channel="UC_kXrYB-00uPaJvpRVrMilg" aria-pressed="false">Ryscu</button>
-    <button class="ent-chip" type="button" data-topic="SunlessKhan" data-creator="SunlessKhan" data-channel="UCocHtA1ADT6kTObipYzJoww" aria-pressed="false">SunlessKhan</button>
-    <button class="ent-chip" type="button" data-topic="TheoryFighter" data-creator="TheoryFighter" data-channel="UCmSXm8C4D_jq0nKMCzTTyLg" aria-pressed="false">TheoryFighter</button>
-    <button class="ent-chip" type="button" data-topic="Vandiril" data-creator="Vandiril" data-channel="UCZ-oWkpMnHjTJpeOOlD80OA" aria-pressed="false">Vandiril</button>
-    <button class="ent-chip" type="button" data-topic="vooCSGO" data-creator="voocsgo" data-channel="UC2vjGuOTH-KcRCLSm5F3oUA" aria-pressed="false">vooCSGO</button>
-    <button class="ent-chip" type="button" data-topic="Wayton Pilkin" data-creator="Wayton Pilkin" data-channel="UCeg2dFpnarFPI14hbN_5rKg" aria-pressed="false">Wayton Pilkin</button>
-    <button class="ent-chip" type="button" data-topic="WolfeyVGC" data-creator="WolfeyVGC" data-channel="UC9OZkS1Mhl5UvKSiPrYqsxg" aria-pressed="false">WolfeyVGC</button>
-    <!-- More creators (batch 7): Speedruns -->
-    <button class="ent-chip" type="button" data-topic="Simply" data-creator="Blox simply" data-channel="UCqkY7p08Puea8sm_uCL3dZw" aria-pressed="false">Simply</button>
-    <button class="ent-chip" type="button" data-topic="Cheese05" data-creator="cheese05" data-channel="UC9wsfrHpww4lZq9KxM80_PA" aria-pressed="false">Cheese05</button>
-    <button class="ent-chip" type="button" data-topic="Clint Stevens" data-creator="Clint Stevens" data-channel="UCYsGgfAcQ91Fpda3_O-h0LA" aria-pressed="false">Clint Stevens</button>
-    <button class="ent-chip" type="button" data-topic="ESA Speedrunning" data-creator="ESA Speedrunning" data-channel="UC3Oe-jfrIqEGygxYBYyN6jQ" aria-pressed="false">ESA Speedrunning</button>
-    <button class="ent-chip" type="button" data-topic="Gymnast86" data-creator="gymnast86" data-channel="UCJxsAjbKGzdq9__bqTEf_fQ" aria-pressed="false">Gymnast86</button>
-    <button class="ent-chip" type="button" data-topic="Karl Jobst" data-creator="Karl Jobst" data-channel="UC3ltptWa0xfrDweghW94Acg" aria-pressed="false">Karl Jobst</button>
-    <button class="ent-chip" type="button" data-topic="LD Speedruns" data-creator="LD Speedruns" data-channel="UCbXPrdGItlejMAK2KLzm4pA" aria-pressed="false">LD Speedruns</button>
-    <button class="ent-chip" type="button" data-topic="Linkus7" data-creator="Linkus7" data-channel="UCAnzaHhB0ONtwDkYdc3MFCw" aria-pressed="false">Linkus7</button>
-    <button class="ent-chip" type="button" data-topic="Mitten Squad" data-creator="Mitten Squad" data-channel="UC7FldPQ7aT7Slikg7tZc30g" aria-pressed="false">Mitten Squad</button>
-    <button class="ent-chip" type="button" data-topic="Niftski" data-creator="Niftski" data-channel="UCWdQCuLMf45n-_PHWu4sJNw" aria-pressed="false">Niftski</button>
-    <button class="ent-chip" type="button" data-topic="PointCrow" data-creator="PointCrow" data-channel="UCG6zBb8GZKo1XZW4eHdg-0Q" aria-pressed="false">PointCrow</button>
-    <button class="ent-chip" type="button" data-topic="SmallAnt" data-creator="SmallAnt" data-channel="UC0VVYtw21rg2cokUystu2Dw" aria-pressed="false">SmallAnt</button>
-    <button class="ent-chip" type="button" data-topic="Sockfolder" data-creator="sockfolder" data-channel="UCTOi27Bbxjj-e28s_HOcAwQ" aria-pressed="false">Sockfolder</button>
-    <button class="ent-chip" type="button" data-topic="tomatoanus" data-creator="tomatoanus" data-channel="UCm6GSA5OROHcIBNkXkH53zQ" aria-pressed="false">tomatoanus</button>
-    <button class="ent-chip" type="button" data-topic="Ymfah" data-creator="ymfah" data-channel="UC17vsYVoIwch5UzPar1LDmQ" aria-pressed="false">Ymfah</button>
-    <button class="ent-chip" type="button" data-topic="ZFG" data-creator="ZFG" data-channel="UCk9RA3G-aVQXvp7-Q4Ac9kQ" aria-pressed="false">ZFG</button>
-    <!-- More creators (batch 7): Retro and emulation -->
-    <button class="ent-chip" type="button" data-topic="Adrian&#x27;s Digital Basement" data-creator="Adrian&#x27;s Digital Basement" data-channel="UCE5dIscvDxrb7CD5uiJJOiw" aria-pressed="false">Adrian&#x27;s Digital Basement</button>
-    <button class="ent-chip" type="button" data-topic="Digital Foundry" data-creator="Digital Foundry" data-channel="UC9PBzalIcEQCsiIkq36PyUA" aria-pressed="false">Digital Foundry</button>
-    <button class="ent-chip" type="button" data-topic="ETA PRIME" data-creator="ETA PRIME" data-channel="UC_0CVCfC_3iuHqmyClu59Uw" aria-pressed="false">ETA PRIME</button>
-    <button class="ent-chip" type="button" data-topic="Kim Justice" data-creator="kimjustice" data-channel="UCp4lNBY8KO3Xs5780Qfsz2Q" aria-pressed="false">Kim Justice</button>
-    <button class="ent-chip" type="button" data-topic="Modern Vintage Gamer" data-creator="Modern Vintage Gamer" data-channel="UCjFaPUcJU1vwk193mnW_w1w" aria-pressed="false">Modern Vintage Gamer</button>
-    <button class="ent-chip" type="button" data-topic="phawx" data-creator="phawx" data-channel="UChaY4cXTY1aw02HGYcG3O5A" aria-pressed="false">phawx</button>
-    <button class="ent-chip" type="button" data-topic="Retro Game Corps" data-creator="Retro Game Corps" data-channel="UCoZQiN0o7f36H7PaW4fVhFw" aria-pressed="false">Retro Game Corps</button>
-    <button class="ent-chip" type="button" data-topic="strafefox" data-creator="strafefox" data-channel="UCtt_NEKZ4MoH4O7BT3SbXTA" aria-pressed="false">strafefox</button>
-    <button class="ent-chip" type="button" data-topic="Techmoan" data-creator="Techmoan" data-channel="UC5I2hjZYiW9gZPVkvzM8_Cw" aria-pressed="false">Techmoan</button>
-    <!-- More creators (batch 7): Minecraft SMP and survival -->
-    <button class="ent-chip" type="button" data-topic="Ashswag" data-creator="ashswag" data-channel="UCCA0tdsd4tZc6j8HHtmprHw" aria-pressed="false">Ashswag</button>
-    <button class="ent-chip" type="button" data-topic="FlameFrags" data-creator="flamefrags" data-channel="UCkvg04omHN08nuKdvKZoNuA" aria-pressed="false">FlameFrags</button>
-    <button class="ent-chip" type="button" data-topic="Rekrap2" data-creator="rekrap2" data-channel="UCvt0HYxX34vUvqu66HLXeUw" aria-pressed="false">Rekrap2</button>
-    <button class="ent-chip" type="button" data-topic="TSMC - Minecraft" data-creator="TSMC - Minecraft" data-channel="UCIui-Mt1PmcJYpoBATftj7g" aria-pressed="false">TSMC - Minecraft</button>
-    <!-- More creators (batch 7): Modded Minecraft showcases -->
-    <button class="ent-chip" type="button" data-topic="Boodlyneck" data-creator="Boodlyneck" data-channel="UC5YgDdWRK9bZSvvMoGvlU3Q" aria-pressed="false">Boodlyneck</button>
-    <button class="ent-chip" type="button" data-topic="doctor4t" data-creator="doctor4t" data-channel="UCROkFwHWMk5QeZK_LHJPu5g" aria-pressed="false">doctor4t</button>
-    <button class="ent-chip" type="button" data-topic="Mysticat" data-creator="mysticat" data-channel="UC9mvRrl9o7rG65ABsGVvDBw" aria-pressed="false">Mysticat</button>
-    <!-- More creators (batch 7): Roblox games and obbies -->
-    <button class="ent-chip" type="button" data-topic="Diabolo Roblox" data-creator="Diabolo Roblox" data-channel="UCpEcfi1RhRXpR_agOvixiig" aria-pressed="false">Diabolo Roblox</button>
-    <button class="ent-chip" type="button" data-topic="GEMI ROBLOX" data-creator="GEMI ROBLOX" data-channel="UCiRd_9DUd9T1XHoc17H4KjQ" aria-pressed="false">GEMI ROBLOX</button>
-    <button class="ent-chip" type="button" data-topic="Litsu Roblox" data-creator="Litsu Roblox" data-channel="UC8BxpZRLbK7gbi8QOkXH-vw" aria-pressed="false">Litsu Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Miss Darkito Roblox" data-creator="Miss Darkito Roblox" data-channel="UCQuqWdCDYpG55p-iYN5yMpA" aria-pressed="false">Miss Darkito Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Roplex" data-creator="Roplex" data-channel="UCwWs5sI_BpaSiFeLkW-KTbg" aria-pressed="false">Roplex</button>
-    <button class="ent-chip" type="button" data-topic="Shado Roblox" data-creator="Shado Roblox" data-channel="UCcxuqPErMtJbqpP6ObGc0kA" aria-pressed="false">Shado Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Tactique Roblox" data-creator="Tactique Roblox" data-channel="UCPUVnmchynqFx8qRSotgkBQ" aria-pressed="false">Tactique Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Talcado Roblox" data-creator="Talcado Roblox" data-channel="UC6T_o0jUVzMhHillc17VDkg" aria-pressed="false">Talcado Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Ysto Roblox" data-creator="Ysto Roblox" data-channel="UCmxfLuhMouaQc-GQWtyMtwA" aria-pressed="false">Ysto Roblox</button>
-    <!-- More creators (batch 7): Game design and devlogs -->
-    <button class="ent-chip" type="button" data-topic="Acerola" data-creator="ACEROLA_TV" data-channel="UCCv-mMtLEWSqIgKcJna6CuA" aria-pressed="false">Acerola</button>
-    <button class="ent-chip" type="button" data-topic="Best Indie Games" data-creator="Best Indie Games" data-channel="UCCd3jyJmOFzkJEMj5Bp89rw" aria-pressed="false">Best Indie Games</button>
-    <button class="ent-chip" type="button" data-topic="BiteMe Games" data-creator="BiteMe Games" data-channel="UCHUgO0pyXWkGnQUYp5JgoUg" aria-pressed="false">BiteMe Games</button>
-    <button class="ent-chip" type="button" data-topic="Blackthornprod" data-creator="Blackthornprod" data-channel="UC9Z1XWw1kmnvOOFsj6Bzy2g" aria-pressed="false">Blackthornprod</button>
-    <button class="ent-chip" type="button" data-topic="Design Doc" data-creator="Design Doc" data-channel="UCNOVwMpD-5A1xzcQGbIHNeA" aria-pressed="false">Design Doc</button>
-    <button class="ent-chip" type="button" data-topic="Goodgis" data-creator="Goodgis" data-channel="UCdXUwmzmhitTRqtPLazyetg" aria-pressed="false">Goodgis</button>
-    <button class="ent-chip" type="button" data-topic="Miziziziz" data-creator="Miziziziz" data-channel="UCaoqVlqPTH78_xjTjTOMcmQ" aria-pressed="false">Miziziziz</button>
-    <button class="ent-chip" type="button" data-topic="Pezzza&#x27;s Work" data-creator="Pezzza&#x27;s Work" data-channel="UCFR-QlAx0qFHN9-QmcrpHnQ" aria-pressed="false">Pezzza&#x27;s Work</button>
-    <button class="ent-chip" type="button" data-topic="ThinMatrix" data-creator="ThinMatrix" data-channel="UCUkRj4qoT1bsWpE_C8lZYoQ" aria-pressed="false">ThinMatrix</button>
-    <!-- More creators (batch 7): Horror games -->
-    <button class="ent-chip" type="button" data-topic="Alpha Beta Gamer" data-creator="Alpha Beta Gamer" data-channel="UCXKNiazqmuUi9CeX_kyDpjw" aria-pressed="false">Alpha Beta Gamer</button>
-    <button class="ent-chip" type="button" data-topic="Berleezy" data-creator="berleezy" data-channel="UCp1VWSTrt2cUBInkn4dUmDA" aria-pressed="false">Berleezy</button>
-    <button class="ent-chip" type="button" data-topic="CJUGames" data-creator="CJUGames" data-channel="UCeAXVwwurpvQVJozU1GipTg" aria-pressed="false">CJUGames</button>
-    <button class="ent-chip" type="button" data-topic="DashieGames" data-creator="DashieGames" data-channel="UCERUmrDh9hmqEXBsnYFNTIA" aria-pressed="false">DashieGames</button>
-    <button class="ent-chip" type="button" data-topic="Jacob Geller" data-creator="Jacob Geller" data-channel="UCeTfBygNb1TahcNpZyELO8g" aria-pressed="false">Jacob Geller</button>
-    <button class="ent-chip" type="button" data-topic="John Wolfe" data-creator="John Wolfe" data-channel="UCSjXXHwfaDq1w9oQ0xgOFNg" aria-pressed="false">John Wolfe</button>
-    <button class="ent-chip" type="button" data-topic="ManlyBadassHero" data-creator="ManlyBadassHero" data-channel="UCKv8Rrrdc9oxLJmdHItafLA" aria-pressed="false">ManlyBadassHero</button>
-    <button class="ent-chip" type="button" data-topic="SHN Survival Horror Network" data-creator="SHN Survival Horror Network" data-channel="UC4jOVIDDfiSo_8Ywrdqb95w" aria-pressed="false">SHN Survival Horror Network</button>
-    <!-- More creators (batch 7): Sim racing and flight sims -->
-    <button class="ent-chip" type="button" data-topic="Airforceproud95" data-creator="Airforceproud95" data-channel="UCfoK9LI9vmQQ36zqsFZtNJQ" aria-pressed="false">Airforceproud95</button>
-    <button class="ent-chip" type="button" data-topic="Aus Flight Simmer" data-creator="Aus Flight Simmer" data-channel="UC1s_8hYVql2DuDmwuBt9yJA" aria-pressed="false">Aus Flight Simmer</button>
-    <button class="ent-chip" type="button" data-topic="British Avgeek" data-creator="British Avgeek" data-channel="UCiRbrJu4xfX7uRtZpXdFEdg" aria-pressed="false">British Avgeek</button>
-    <button class="ent-chip" type="button" data-topic="Drawyah" data-creator="Drawyah" data-channel="UCFESEwS4dHmBPNJYhrTdu_Q" aria-pressed="false">Drawyah</button>
-    <button class="ent-chip" type="button" data-topic="FilbertFlies" data-creator="FilbertFlies" data-channel="UCmiXdxpQlbpFLCA-Mb_diww" aria-pressed="false">FilbertFlies</button>
-    <button class="ent-chip" type="button" data-topic="Jimmy Broadbent" data-creator="James Broadbent" data-channel="UCOYYthlXkedT_BYFC6Xyc-A" aria-pressed="false">Jimmy Broadbent</button>
-    <button class="ent-chip" type="button" data-topic="Jardier" data-creator="Jardier" data-channel="UCQyjqyKpJfD7BmJb37ABLyw" aria-pressed="false">Jardier</button>
-    <button class="ent-chip" type="button" data-topic="OverKill Simulations" data-creator="OverKillSimulations" data-channel="UC3VY4ObSBiPjHJ9Z5NJ1sAw" aria-pressed="false">OverKill Simulations</button>
-    <button class="ent-chip" type="button" data-topic="Super GT" data-creator="Super GT" data-channel="UC-sJ8u8eu_ivfzekwkue38g" aria-pressed="false">Super GT</button>
-    <button class="ent-chip" type="button" data-topic="TheFlightDoc" data-creator="TheFlightDoc" data-channel="UCkMfoTWmop9-TYN-T5Y5Tbw" aria-pressed="false">TheFlightDoc</button>
-    <!-- More creators (batch 7): Football and basketball analysis -->
-    <button class="ent-chip" type="button" data-topic="Breakthrough Basketball" data-creator="BreakthroughBBall" data-channel="UCzJCrbhgN4ahgRq0BnI9g6w" aria-pressed="false">Breakthrough Basketball</button>
-    <button class="ent-chip" type="button" data-topic="By Any Means Basketball" data-creator="By Any Means Basketball" data-channel="UC6K-_cvzQldsxdHUvVnX9ug" aria-pressed="false">By Any Means Basketball</button>
-    <button class="ent-chip" type="button" data-topic="Football Meta" data-creator="Football Meta" data-channel="UCOdR79CQSet6tQrKVbfIaQg" aria-pressed="false">Football Meta</button>
-    <button class="ent-chip" type="button" data-topic="Half Court Hoops" data-creator="Half Court Hoops" data-channel="UCTZ-4YHnFJWq1se1xl84Bcg" aria-pressed="false">Half Court Hoops</button>
-    <button class="ent-chip" type="button" data-topic="Hoop Vision" data-creator="hoopvision68" data-channel="UCWjDw4A6654SyA3ryTy00Uw" aria-pressed="false">Hoop Vision</button>
-    <button class="ent-chip" type="button" data-topic="Hugh Wizzy" data-creator="hughwizzy" data-channel="UCXLpJzlNE0tZfdXjHhGHN5Q" aria-pressed="false">Hugh Wizzy</button>
-    <button class="ent-chip" type="button" data-topic="James Allcott" data-creator="James Lawrence Allcott" data-channel="UCBo6GODq8tM6iuIEvxFUEqw" aria-pressed="false">James Allcott</button>
-    <button class="ent-chip" type="button" data-topic="Phil Handy" data-creator="Phil Handy" data-channel="UC4UEDK2mADDF550xXq01YpA" aria-pressed="false">Phil Handy</button>
-    <button class="ent-chip" type="button" data-topic="Pure Sweat Basketball" data-creator="Pure Sweat Basketball" data-channel="UCENoE4SyCBqzMDxtfJv7T1Q" aria-pressed="false">Pure Sweat Basketball</button>
-    <button class="ent-chip" type="button" data-topic="Statman Dave" data-creator="Statman Dave" data-channel="UCXzrxvm0Jqq1OpSZQhT6lEQ" aria-pressed="false">Statman Dave</button>
-    <button class="ent-chip" type="button" data-topic="THINCPRO Basketball" data-creator="THINCPRO Basketball" data-channel="UCObxiqutmqd6DKK5jsLfmdw" aria-pressed="false">THINCPRO Basketball</button>
-    <!-- More creators (batch 7): Boxing and MMA -->
-    <button class="ent-chip" type="button" data-topic="Boxing Legends" data-creator="BOXING LEGENDS" data-channel="UChq3LlzEkeAdXQOy9JjQjXw" aria-pressed="false">Boxing Legends</button>
-    <button class="ent-chip" type="button" data-topic="Lawrence Kenshin" data-creator="Lawrence Kenshin" data-channel="UC9tDOUA6AnQ7LNe3b70QwKA" aria-pressed="false">Lawrence Kenshin</button>
-    <button class="ent-chip" type="button" data-topic="Skillr Boxing" data-creator="Skillr Boxing" data-channel="UCczcxCUOJu9agXPKQcTa2RQ" aria-pressed="false">Skillr Boxing</button>
-    <button class="ent-chip" type="button" data-topic="The Heart of Boxing!" data-creator="The Heart of Boxing!" data-channel="UCnZY7IazmG3Bm2BSquQnTHA" aria-pressed="false">The Heart of Boxing!</button>
-    <button class="ent-chip" type="button" data-topic="The MMA Guru" data-creator="THE MMA GURU" data-channel="UCIhQvpinmS8Eq6PrQ021DKQ" aria-pressed="false">The MMA Guru</button>
-    <button class="ent-chip" type="button" data-topic="The Weasle" data-creator="theweasle" data-channel="UCSRkvX_1zAckKvWDBNLH99Q" aria-pressed="false">The Weasle</button>
-    <!-- More creators (batch 7): Skate and BMX -->
-    <button class="ent-chip" type="button" data-topic="Adam LZ" data-creator="Adam LZ" data-channel="UCXIYLgIp6DYZHjmUUUXErmg" aria-pressed="false">Adam LZ</button>
-    <button class="ent-chip" type="button" data-topic="Braille Skateboarding" data-creator="Braille Skateboarding" data-channel="UC9PgszLOAWhQC6orYejcJlw" aria-pressed="false">Braille Skateboarding</button>
-    <button class="ent-chip" type="button" data-topic="Cult Crew" data-creator="Cult Crew" data-channel="UCUXFXlTfxxykngI4m_LmYWg" aria-pressed="false">Cult Crew</button>
-    <button class="ent-chip" type="button" data-topic="FTL BMX" data-creator="FTL BMX" data-channel="UCmJ8nZ_rURw7cQPByQjK59A" aria-pressed="false">FTL BMX</button>
-    <button class="ent-chip" type="button" data-topic="John Hill" data-creator="John Hill" data-channel="UCEvzv3C8BR8d6r2VRqqsA_A" aria-pressed="false">John Hill</button>
-    <button class="ent-chip" type="button" data-topic="Jonny Giger" data-creator="Jonny Giger" data-channel="UCVooVnzQxPSTXTMzSi1s6uw" aria-pressed="false">Jonny Giger</button>
-    <button class="ent-chip" type="button" data-topic="Scotty Cranmer" data-creator="Scotty Cranmer" data-channel="UCxS2lX7728bTnmK1t21bYlA" aria-pressed="false">Scotty Cranmer</button>
-    <button class="ent-chip" type="button" data-topic="Skate IQ" data-creator="Skate IQ" data-channel="UC-Pk-TTaSrDOjkPKQ7C8HXQ" aria-pressed="false">Skate IQ</button>
-    <button class="ent-chip" type="button" data-topic="Spencer Foresman" data-creator="Spencer Foresman" data-channel="UCQsNNWoGmf0tN2mi04c7hnA" aria-pressed="false">Spencer Foresman</button>
-    <button class="ent-chip" type="button" data-topic="T77 BMX" data-creator="T77 BMX" data-channel="UCOjwzSdkWx8qh42ggbF5dBQ" aria-pressed="false">T77 BMX</button>
-    <!-- More creators (batch 7): Fishing and outdoors -->
-    <button class="ent-chip" type="button" data-topic="Aminiakk Fishing" data-creator="Aminiakk Fishing" data-channel="UC2MXJJeaUQXuktvltA_jWNQ" aria-pressed="false">Aminiakk Fishing</button>
-    <button class="ent-chip" type="button" data-topic="Bama Saltwater" data-creator="Bama Saltwater" data-channel="UCucMuDjhxzDQ6bDOR1eHv0Q" aria-pressed="false">Bama Saltwater</button>
-    <button class="ent-chip" type="button" data-topic="Dryfly Outdoors" data-creator="Dryfly Outdoors" data-channel="UCfn1mOyO4v5GL4jWEWfC8sg" aria-pressed="false">Dryfly Outdoors</button>
-    <button class="ent-chip" type="button" data-topic="Fisherman&#x27;s Life" data-creator="Fisherman&#x27;s Life" data-channel="UCC7WFw42VnywQRvewSq29eg" aria-pressed="false">Fisherman&#x27;s Life</button>
-    <button class="ent-chip" type="button" data-topic="Fishing with Rod" data-creator="Fishing with Rod" data-channel="UCArTRQlRblS8XSRxs73_FGQ" aria-pressed="false">Fishing with Rod</button>
-    <button class="ent-chip" type="button" data-topic="Scarna Fishing" data-creator="Scarna Fishing" data-channel="UCrdH-v7wr6nYBl38G2xcR-A" aria-pressed="false">Scarna Fishing</button>
-    <button class="ent-chip" type="button" data-topic="The Fish Locker" data-creator="The Fish Locker" data-channel="UCnfvGJ1TY-BG6-vzoLU1fSw" aria-pressed="false">The Fish Locker</button>
-    <!-- More creators (batch 7): Aquariums and reptiles -->
-    <button class="ent-chip" type="button" data-topic="AquariumDomain" data-creator="AquariumDomain" data-channel="UCrTODZHL0usXr1Y6l_VK9Kw" aria-pressed="false">AquariumDomain</button>
-    <button class="ent-chip" type="button" data-topic="Australian Reptile Park" data-creator="Australian Reptile Park" data-channel="UCXEA-bmkdoOnx-YnzjNLDSQ" aria-pressed="false">Australian Reptile Park</button>
-    <button class="ent-chip" type="button" data-topic="Bentley Pascoe" data-creator="Bentley Pascoe" data-channel="UCKH-Tp3vlWIq4_XiD_6n3NA" aria-pressed="false">Bentley Pascoe</button>
-    <button class="ent-chip" type="button" data-topic="King of DIY" data-creator="Christopher Walker" data-channel="UCzmR-zGD3sXj6BB9ZOeyyyQ" aria-pressed="false">King of DIY</button>
-    <button class="ent-chip" type="button" data-topic="Danny&#x27;s Aquariums" data-creator="Danny&#x27;s Aquariums" data-channel="UCXemjF1MZJhjshBeFdlU4ug" aria-pressed="false">Danny&#x27;s Aquariums</button>
-    <button class="ent-chip" type="button" data-topic="Elle&#x27;s Reptiles" data-creator="Elle&#x27;s Reptiles" data-channel="UCKDHM8V5bGutbLvPyGpRtfw" aria-pressed="false">Elle&#x27;s Reptiles</button>
-    <button class="ent-chip" type="button" data-topic="Fish For Thought" data-creator="Fish For Thought" data-channel="UC7FGRFoYxaTk5CTQ4WTtJOg" aria-pressed="false">Fish For Thought</button>
-    <button class="ent-chip" type="button" data-topic="GoHerping" data-creator="GoHerping" data-channel="UCxZQfGBeFsz6J_wfFKw-kvA" aria-pressed="false">GoHerping</button>
-    <button class="ent-chip" type="button" data-topic="Leopard Gecko" data-creator="leopardgecko" data-channel="UCTe26n7quVp2IPD8oDiI0PQ" aria-pressed="false">Leopard Gecko</button>
-    <button class="ent-chip" type="button" data-topic="MJ Aquascaping" data-creator="MJ Aquascaping" data-channel="UCZt0DA238-CmgriSgjeTjUA" aria-pressed="false">MJ Aquascaping</button>
-    <button class="ent-chip" type="button" data-topic="New England Reptile" data-creator="New England Reptile Distributors" data-channel="UCNE12Avqho69UIse-RonCVQ" aria-pressed="false">New England Reptile</button>
-    <!-- More creators (batch 7): Model kits and dioramas -->
-    <button class="ent-chip" type="button" data-topic="International Scale Modeller" data-creator="International Scale Modeller" data-channel="UCERZRnW_I0acIiDsORviL-Q" aria-pressed="false">International Scale Modeller</button>
-    <button class="ent-chip" type="button" data-topic="Mecha Gaikotsu" data-creator="Mecha Gaikotsu" data-channel="UCowMgqWFV83mFHLKo32_O4w" aria-pressed="false">Mecha Gaikotsu</button>
-    <button class="ent-chip" type="button" data-topic="PLASMO" data-creator="plasmo" data-channel="UC6i3jZ4hU-l1n_v_edGcMzg" aria-pressed="false">PLASMO</button>
-    <button class="ent-chip" type="button" data-topic="Quick Kits" data-creator="Quick Kits" data-channel="UCWPk2gm6bRIouyW4pyEw7CQ" aria-pressed="false">Quick Kits</button>
-    <button class="ent-chip" type="button" data-topic="Real Terrain Hobbies" data-creator="Real Terrain Hobbies" data-channel="UCJ0ihYQ-HOCbDL69LWnDx3w" aria-pressed="false">Real Terrain Hobbies</button>
-    <button class="ent-chip" type="button" data-topic="Scale Model Medic" data-creator="Scalemodelmedic" data-channel="UCNFwUnVfLwM8THyohoQXBAQ" aria-pressed="false">Scale Model Medic</button>
-    <button class="ent-chip" type="button" data-topic="Zaku Aurelius" data-creator="ZakuAurelius" data-channel="UCAgGBehH9xUCSuGvbatgVzg" aria-pressed="false">Zaku Aurelius</button>
-    <!-- More creators (batch 7): LEGO -->
-    <button class="ent-chip" type="button" data-topic="All New Bricks" data-creator="All New Bricks" data-channel="UCSMV8NLkBvRpCCVI4OInB0Q" aria-pressed="false">All New Bricks</button>
-    <button class="ent-chip" type="button" data-topic="Brick Machines" data-creator="Brick Machines" data-channel="UCly-ZW4hcXU5MPLGpuQBFdA" aria-pressed="false">Brick Machines</button>
-    <button class="ent-chip" type="button" data-topic="Brick Science" data-creator="Brick Science" data-channel="UCpQB577lHFyWTyvrS73Ldlg" aria-pressed="false">Brick Science</button>
-    <button class="ent-chip" type="button" data-topic="Brick Technology" data-creator="Brick Technology" data-channel="UCUuvZ0skL2WYZ3rhPMZbfdA" aria-pressed="false">Brick Technology</button>
-    <button class="ent-chip" type="button" data-topic="Brickcrafts" data-creator="Brickcrafts" data-channel="UCTGHqw41qk_WyK3wJK7nweg" aria-pressed="false">Brickcrafts</button>
-    <button class="ent-chip" type="button" data-topic="Brickitect" data-creator="brickitect" data-channel="UC-LJgOHir8UyxoboIe-cQZA" aria-pressed="false">Brickitect</button>
-    <button class="ent-chip" type="button" data-topic="Bricksie" data-creator="Bricksie" data-channel="UC8tsuj8_Is8-_eUCMWHfShA" aria-pressed="false">Bricksie</button>
-    <button class="ent-chip" type="button" data-topic="JANGBRiCKS" data-creator="JANGBRiCKS" data-channel="UCH09uL3dLqsVsOh0XmapzLQ" aria-pressed="false">JANGBRiCKS</button>
-    <button class="ent-chip" type="button" data-topic="just2good" data-creator="just2good" data-channel="UCp_mZttcKNIcUBVdi0wTdIA" aria-pressed="false">just2good</button>
-    <button class="ent-chip" type="button" data-topic="MandR Productions" data-creator="MandRproductions" data-channel="UCLnr9MzQ_v_a_OPmJkye5lA" aria-pressed="false">MandR Productions</button>
-    <button class="ent-chip" type="button" data-topic="MiniSuperHeroesToday" data-creator="MiniSuperHeroesToday" data-channel="UCKCl5WS3xfJ9mU7bdBeGa2Q" aria-pressed="false">MiniSuperHeroesToday</button>
-    <button class="ent-chip" type="button" data-topic="RJBricks" data-creator="rjbricks 1810" data-channel="UCNNkLLwjeX2n5f87US8LeaQ" aria-pressed="false">RJBricks</button>
-    <button class="ent-chip" type="button" data-topic="Solid Brix Studios" data-creator="Solid Brix Studios" data-channel="UC_EahESpmOsO_5hAmsNSqlw" aria-pressed="false">Solid Brix Studios</button>
-    <button class="ent-chip" type="button" data-topic="Z3Cubing" data-creator="Z3Cubing" data-channel="UCfdLRU02ubhIpmDIh7j9kHA" aria-pressed="false">Z3Cubing</button>
-    <!-- More creators (batch 7): Puzzles and maths -->
-    <button class="ent-chip" type="button" data-topic="Andy Math" data-creator="Andy Math" data-channel="UC6KhU3AMLHC-qv7tj0ZJduw" aria-pressed="false">Andy Math</button>
-    <button class="ent-chip" type="button" data-topic="Combo Class" data-creator="Combo Class" data-channel="UC_3urRDzQbfOh2eh1fYfnLQ" aria-pressed="false">Combo Class</button>
-    <button class="ent-chip" type="button" data-topic="Cracking The Cryptic" data-creator="Cracking The Cryptic" data-channel="UCC-UOdK8-mIjxBQm_ot1T-Q" aria-pressed="false">Cracking The Cryptic</button>
-    <button class="ent-chip" type="button" data-topic="Cube For Speed" data-creator="Cube For Speed" data-channel="UCAcLx67GTdR0-nkS8ZhC3OA" aria-pressed="false">Cube For Speed</button>
-    <button class="ent-chip" type="button" data-topic="CubeHead" data-creator="CubeHead" data-channel="UC9wvQsn9VGQsX9uFWEuQW4A" aria-pressed="false">CubeHead</button>
-    <button class="ent-chip" type="button" data-topic="Cubeorithms" data-creator="Cubeorithms" data-channel="UCvfwnt0El9Rd-aFdQWGzvug" aria-pressed="false">Cubeorithms</button>
-    <button class="ent-chip" type="button" data-topic="EasiestSolve" data-creator="EasiestSolve" data-channel="UCYprNW-8iBa4e4_3lyg5_sw" aria-pressed="false">EasiestSolve</button>
-    <button class="ent-chip" type="button" data-topic="J Perm" data-creator="J Perm" data-channel="UCqTVfT9JQqhA6_Hi_h_h97Q" aria-pressed="false">J Perm</button>
-    <button class="ent-chip" type="button" data-topic="Math Queen" data-creator="Math Queen" data-channel="UCJG3WmULyY_bZftxF00mXsA" aria-pressed="false">Math Queen</button>
-    <button class="ent-chip" type="button" data-topic="Mathematical Visual Proofs" data-creator="Mathematical Visual Proofs" data-channel="UCT9Fyqn0izh-wX-wDzKBwAA" aria-pressed="false">Mathematical Visual Proofs</button>
-    <button class="ent-chip" type="button" data-topic="MindYourDecisions" data-creator="MindYourDecisions" data-channel="UCHnj59g7jezwTy5GeL8EA_g" aria-pressed="false">MindYourDecisions</button>
-    <button class="ent-chip" type="button" data-topic="PreMath" data-creator="PreMath" data-channel="UCXGlEEb1ULN6EGBlk3g1n1w" aria-pressed="false">PreMath</button>
-    <button class="ent-chip" type="button" data-topic="SyberMath" data-creator="SyberMath" data-channel="UCW4czokv40JYR-w7u6aXZ3g" aria-pressed="false">SyberMath</button>
-    <button class="ent-chip" type="button" data-topic="TabletClass Math" data-creator="TabletClass Math" data-channel="UCglNXzBo6bmKc9otKf-OuGQ" aria-pressed="false">TabletClass Math</button>
-    <button class="ent-chip" type="button" data-topic="The Bright Side of Mathematics" data-creator="The Bright Side of Mathematics" data-channel="UCdwo4k1RQHTcq_-WS7Cazqg" aria-pressed="false">The Bright Side of Mathematics</button>
-    <button class="ent-chip" type="button" data-topic="Wrath of Math" data-creator="Wrath of Math" data-channel="UCyEKvaxi8mt9FMc62MHcliw" aria-pressed="false">Wrath of Math</button>
-    <!-- More creators (batch 7): Comedy podcasts and sketch -->
-    <button class="ent-chip" type="button" data-topic="Bad Friends" data-creator="Bad Friends" data-channel="UCRBpynZV0b7ww2XMCfC17qg" aria-pressed="false">Bad Friends</button>
-    <button class="ent-chip" type="button" data-topic="H3 Podcast" data-creator="H3 Podcast" data-channel="UCLtREJY21xRfCuEKvdki1Kw" aria-pressed="false">H3 Podcast</button>
-    <button class="ent-chip" type="button" data-topic="LongBeachGriffy" data-creator="LongBeachGriffy" data-channel="UCWiY6fYdxuEe78r-0uFCnhA" aria-pressed="false">LongBeachGriffy</button>
-    <button class="ent-chip" type="button" data-topic="RDCworld1" data-creator="RDCworld1" data-channel="UC4G10tk3AHFuyMIuD3rHOBA" aria-pressed="false">RDCworld1</button>
-    <button class="ent-chip" type="button" data-topic="This Is Important" data-creator="This Is Important" data-channel="UCVGicrR651osTLV_cd2_NxQ" aria-pressed="false">This Is Important</button>
-    <button class="ent-chip" type="button" data-topic="TigerBelly" data-creator="TigerBelly" data-channel="UCIyIoM_Nd8HtY19fuR_ov2A" aria-pressed="false">TigerBelly</button>
-    <button class="ent-chip" type="button" data-topic="Trash Taste" data-creator="Trash Taste" data-channel="UCcmxOGYGF51T1XsqQLewGtQ" aria-pressed="false">Trash Taste</button>
-    <button class="ent-chip" type="button" data-topic="Unsubscribe Podcast" data-creator="Unsubscribe Podcast" data-channel="UCEk2RXhmy1ocxgGK-zNU-sQ" aria-pressed="false">Unsubscribe Podcast</button>
-    <button class="ent-chip" type="button" data-topic="Wizards With Guns" data-creator="WizardsWithGuns" data-channel="UC7c-FDQ1-CsHlWJe9iJpE2Q" aria-pressed="false">Wizards With Guns</button>
-    <!-- More creators (batch 8): Science and engineering deep dives -->
-    <button class="ent-chip" type="button" data-topic="Tested" data-creator="Adam Savage’s Tested" data-channel="UCiDJtJKMICpb9B1qf7qjEOA" aria-pressed="false">Tested</button>
-    <button class="ent-chip" type="button" data-topic="Amateur Chemistry" data-creator="Amateur Chemistry" data-channel="UCfCpaK7yb4g1Mih4jC262sQ" aria-pressed="false">Amateur Chemistry</button>
-    <button class="ent-chip" type="button" data-topic="Breaking Taps" data-creator="Breaking Taps" data-channel="UC06HVrkOL33D5lLnCPjr6NQ" aria-pressed="false">Breaking Taps</button>
-    <button class="ent-chip" type="button" data-topic="byte sized engineering" data-creator="byte sized engineering" data-channel="UCtVgFluK-MmGpQoE7VCxa6w" aria-pressed="false">byte sized engineering</button>
-    <button class="ent-chip" type="button" data-topic="ChemicalForce" data-creator="ChemicalForce" data-channel="UCqONNjBkukcc2yXbmHL8niQ" aria-pressed="false">ChemicalForce</button>
-    <button class="ent-chip" type="button" data-topic="Chronova Engineering" data-creator="Chronova Engineering" data-channel="UC6DhSUKasPbBLCSdPcGBxww" aria-pressed="false">Chronova Engineering</button>
-    <button class="ent-chip" type="button" data-topic="Cutting Edge Engineering Australia" data-creator="Cutting Edge Engineering Australia" data-channel="UC2wdo5vU7bPBNzyC2nnwmNQ" aria-pressed="false">Cutting Edge Engineering Australia</button>
-    <button class="ent-chip" type="button" data-topic="Practical Engineering Australia" data-creator="Practical Engineering Australia" data-channel="UCAK3X_yAuxrQo_6q_mzPK8w" aria-pressed="false">Practical Engineering Australia</button>
-    <button class="ent-chip" type="button" data-topic="Thoisoi2" data-creator="Thoisoi2 - Chemical Experiments!" data-channel="UC3j3w-oUtIAm_KI857ydvUA" aria-pressed="false">Thoisoi2</button>
-    <!-- More creators (batch 8): Maths and physics explainers -->
-    <button class="ent-chip" type="button" data-topic="1st Class Maths" data-creator="1st Class Maths" data-channel="UCxfkOonfIpu6XCba7W0LbcQ" aria-pressed="false">1st Class Maths</button>
-    <button class="ent-chip" type="button" data-topic="Flipping Physics" data-creator="Flipping Physics" data-channel="UCYqACVYl0c0BhlVN6X2HIMg" aria-pressed="false">Flipping Physics</button>
-    <button class="ent-chip" type="button" data-topic="Insights into Mathematics" data-creator="Insights into Mathematics" data-channel="UCXl0Zbk8_rvjyLwAR-Xh9pQ" aria-pressed="false">Insights into Mathematics</button>
-    <button class="ent-chip" type="button" data-topic="Let&#x27;s Do Math" data-creator="Let&#x27;s Do Math" data-channel="UCW5diHfMyIPW3XNFzh4-1SA" aria-pressed="false">Let&#x27;s Do Math</button>
-    <button class="ent-chip" type="button" data-topic="Oxford Mathematics" data-creator="Oxford Mathematics" data-channel="UCLnGGRG__uGSPLBLzyhg8dQ" aria-pressed="false">Oxford Mathematics</button>
-    <button class="ent-chip" type="button" data-topic="Parth G" data-creator="Parth G" data-channel="UC8cEtsL9hBCSqDzzGK1JvkQ" aria-pressed="false">Parth G</button>
-    <button class="ent-chip" type="button" data-topic="Physics High" data-creator="PhysicsHigh" data-channel="UCFtAsDXpzJVpvgTxnlhHbQA" aria-pressed="false">Physics High</button>
-    <!-- More creators (batch 8): Medicine and biology -->
-    <button class="ent-chip" type="button" data-topic="Amoeba Sisters" data-creator="Amoeba Sisters" data-channel="UCb2GCoLSBXjmI_Qj1vk-44g" aria-pressed="false">Amoeba Sisters</button>
-    <button class="ent-chip" type="button" data-topic="Armando Hasudungan" data-creator="Armando Hasudungan" data-channel="UCesNt4_Z-Pm41RzpAClfVcg" aria-pressed="false">Armando Hasudungan</button>
-    <button class="ent-chip" type="button" data-topic="Med School Insiders" data-creator="Med School Insiders" data-channel="UC3VWbWk8qDBiF0741izgpQg" aria-pressed="false">Med School Insiders</button>
-    <button class="ent-chip" type="button" data-topic="MedCram" data-creator="MedCram - Medical Lectures Explained CLEARLY" data-channel="UCG-iSMVtWbbwDDXgXXypARQ" aria-pressed="false">MedCram</button>
-    <button class="ent-chip" type="button" data-topic="Microbehunter" data-creator="Microbehunter" data-channel="UCDpKY8-oz5PWlBPNzNsbLug" aria-pressed="false">Microbehunter</button>
-    <button class="ent-chip" type="button" data-topic="Stated Clearly" data-creator="Stated Clearly" data-channel="UC_cznB5YZZmvAmeq7Y3EriQ" aria-pressed="false">Stated Clearly</button>
-    <button class="ent-chip" type="button" data-topic="Zero To Finals" data-creator="Zero To Finals" data-channel="UCwZEjeak8ychtv2Unng5W2A" aria-pressed="false">Zero To Finals</button>
-    <!-- More creators (batch 8): Psychology -->
-    <button class="ent-chip" type="button" data-topic="Dr. Tracey Marks" data-creator="Dr. Tracey Marks" data-channel="UCL2QpphEeZFYwk6-WXD6hpA" aria-pressed="false">Dr. Tracey Marks</button>
-    <button class="ent-chip" type="button" data-topic="Kati Morton" data-creator="Kati Morton" data-channel="UCzBYOHyEEzlkRdDOSobbpvw" aria-pressed="false">Kati Morton</button>
-    <button class="ent-chip" type="button" data-topic="Dr. Ramani" data-creator="Ramani Narasimhan" data-channel="UCOn9NZ6fb6rXMcLR3Co491A" aria-pressed="false">Dr. Ramani</button>
-    <button class="ent-chip" type="button" data-topic="Sprouts" data-creator="Sprouts" data-channel="UC-RKpEc4eE9PwJaupN91xYQ" aria-pressed="false">Sprouts</button>
-    <button class="ent-chip" type="button" data-topic="Therapy in a Nutshell" data-creator="Therapy in a Nutshell" data-channel="UCpuqYFKLkcEryEieomiAv3Q" aria-pressed="false">Therapy in a Nutshell</button>
-    <!-- More creators (batch 8): Economics and money -->
-    <button class="ent-chip" type="button" data-topic="Garys Economics" data-creator="Garys Economics" data-channel="UC5Ghe5TBQGYIOANuiNW4hDQ" aria-pressed="false">Garys Economics</button>
-    <button class="ent-chip" type="button" data-topic="How Money Works" data-creator="How Money Works" data-channel="UCkCGANrihzExmu9QiqZpPlQ" aria-pressed="false">How Money Works</button>
-    <button class="ent-chip" type="button" data-topic="Money &amp; Macro" data-creator="Money &amp; Macro" data-channel="UCCKpicnIwBP3VPxBAZWDeNA" aria-pressed="false">Money &amp; Macro</button>
-    <button class="ent-chip" type="button" data-topic="Rule #1 Investing" data-creator="Rule #1 Investing" data-channel="UCA8P3Rgfjn0IFZL4bmrKbrg" aria-pressed="false">Rule #1 Investing</button>
-    <button class="ent-chip" type="button" data-topic="The Money Guy Show" data-creator="The Money Guy Show" data-channel="UC9vUu4vlIlMC0dHQCTvQPbg" aria-pressed="false">The Money Guy Show</button>
-    <!-- More creators (batch 8): Law and true crime -->
-    <button class="ent-chip" type="button" data-topic="Coffeehouse Crime" data-creator="Coffeehouse Crime" data-channel="UCcUf33cEPky2GiWBgOP-jQA" aria-pressed="false">Coffeehouse Crime</button>
-    <button class="ent-chip" type="button" data-topic="Explore With Us" data-creator="EXPLORE WITH US" data-channel="UCJWKjrrUh2KL1d3zXQW79cQ" aria-pressed="false">Explore With Us</button>
-    <button class="ent-chip" type="button" data-topic="Kendall Rae" data-creator="Kendall Rae" data-channel="UCKBaL17hXLGJvi2KZKpja5w" aria-pressed="false">Kendall Rae</button>
-    <button class="ent-chip" type="button" data-topic="Leonard French" data-creator="Leonard French" data-channel="UCdfj2UoSOP7dlRwe0jawDjQ" aria-pressed="false">Leonard French</button>
-    <button class="ent-chip" type="button" data-topic="Eleanor Neale" data-creator="OUTLORE with Eleanor Neale" data-channel="UCFMbX7frWZfuWdjAML0babA" aria-pressed="false">Eleanor Neale</button>
-    <button class="ent-chip" type="button" data-topic="Stephanie Soo" data-creator="Stephanie Soo" data-channel="UCo9ZZ04kIhN_8xGxvnjaduQ" aria-pressed="false">Stephanie Soo</button>
-    <button class="ent-chip" type="button" data-topic="Steve Lehto" data-creator="Steve Lehto" data-channel="UCMljRGC0eBJrxbUorWEnasg" aria-pressed="false">Steve Lehto</button>
-    <button class="ent-chip" type="button" data-topic="That Chapter" data-creator="That Chapter" data-channel="UCL44k-cLrlsdr7PYuMU4yIw" aria-pressed="false">That Chapter</button>
-    <!-- More creators (batch 8): Geography and maps -->
-    <button class="ent-chip" type="button" data-topic="Chart Maps" data-creator="Chart Maps" data-channel="UCuJNAH8Jn2S1WP_TRc0QL3g" aria-pressed="false">Chart Maps</button>
-    <button class="ent-chip" type="button" data-topic="Geography and Space" data-creator="Geography and Space" data-channel="UCmjvfHgVn6h6j9gWqiVEAVg" aria-pressed="false">Geography and Space</button>
-    <button class="ent-chip" type="button" data-topic="Geography Geek" data-creator="Geography Geek" data-channel="UCFaSR7gUU39qJe-eDSiGY0A" aria-pressed="false">Geography Geek</button>
-    <button class="ent-chip" type="button" data-topic="Geography King" data-creator="Geography King" data-channel="UCZ6Qas2nqiX98L0NwqfVT7A" aria-pressed="false">Geography King</button>
-    <button class="ent-chip" type="button" data-topic="KhAnubis" data-creator="KhAnubis" data-channel="UCs_bV79AmugXVvjaASibPnw" aria-pressed="false">KhAnubis</button>
-    <button class="ent-chip" type="button" data-topic="The Geography Bible" data-creator="The Geography Bible" data-channel="UC4lnpEse_SnqheLmcbbumig" aria-pressed="false">The Geography Bible</button>
-    <!-- More creators (batch 8): Urban planning and trains -->
-    <button class="ent-chip" type="button" data-topic="City Beautiful" data-creator="City Beautiful" data-channel="UCGc8ZVCsrR3dAuhvUbkbToQ" aria-pressed="false">City Beautiful</button>
-    <button class="ent-chip" type="button" data-topic="Distant Signal" data-creator="Distant Signal" data-channel="UCW3ztjFA4AoU4pXCTKb4rMQ" aria-pressed="false">Distant Signal</button>
-    <button class="ent-chip" type="button" data-topic="Oh The Urbanity" data-creator="Oh The Urbanity!" data-channel="UCN5CBM1NkqDYAHgS-AbgGHA" aria-pressed="false">Oh The Urbanity</button>
-    <!-- More creators (batch 8): Shipping and logistics -->
-    <button class="ent-chip" type="button" data-topic="Big Old Boats" data-creator="Big Old Boats" data-channel="UCUM0WOtnJVCmNUFkNGd-rGA" aria-pressed="false">Big Old Boats</button>
-    <button class="ent-chip" type="button" data-topic="Casual Navigation" data-creator="Casual Navigation" data-channel="UC5_HIscbiDZM0dMX-nCksuA" aria-pressed="false">Casual Navigation</button>
-    <button class="ent-chip" type="button" data-topic="Oceanliner Designs" data-creator="Oceanliner Designs" data-channel="UCsE8PTncfn2Vga48jH46HnQ" aria-pressed="false">Oceanliner Designs</button>
-    <!-- More creators (batch 8): Farming and gardening -->
-    <button class="ent-chip" type="button" data-topic="10th Generation Dairyman" data-creator="10th Generation Dairyman" data-channel="UCNgolUwyOgZZDUoIeSyojpw" aria-pressed="false">10th Generation Dairyman</button>
-    <button class="ent-chip" type="button" data-topic="Gardener Scott" data-creator="Gardener Scott" data-channel="UCWsI0LmiDyezbnN2JCL4P9w" aria-pressed="false">Gardener Scott</button>
-    <button class="ent-chip" type="button" data-topic="Gold Shaw Farm" data-creator="Gold Shaw Farm" data-channel="UCjl3zDun9SazYI0UWWu6_1A" aria-pressed="false">Gold Shaw Farm</button>
-    <button class="ent-chip" type="button" data-topic="GrowVeg" data-creator="GrowVeg" data-channel="UC9r61qohBg1qgGty4_WzojA" aria-pressed="false">GrowVeg</button>
-    <button class="ent-chip" type="button" data-topic="Huw Richards" data-creator="Huw Richards" data-channel="UCeaKRrrpWiQFJJmiuon2WoQ" aria-pressed="false">Huw Richards</button>
-    <button class="ent-chip" type="button" data-topic="MIgardener" data-creator="MIgardener" data-channel="UCVGVbOl6F5rGF4wSYS6Y5yQ" aria-pressed="false">MIgardener</button>
-    <button class="ent-chip" type="button" data-topic="Millennial Farmer" data-creator="Millennial Farmer" data-channel="UCp0rRUsMDlJ1meYAQ6_37Dw" aria-pressed="false">Millennial Farmer</button>
-    <button class="ent-chip" type="button" data-topic="SaskDutch Kid" data-creator="SaskDutch Kid" data-channel="UC0iNuhadNDm2nIqLTao85YQ" aria-pressed="false">SaskDutch Kid</button>
-    <button class="ent-chip" type="button" data-topic="Self Sufficient Me" data-creator="Self Sufficient Me" data-channel="UCJZTjBlrnDHYmf0F-eYXA3Q" aria-pressed="false">Self Sufficient Me</button>
-    <!-- More creators (batch 8): Beekeeping -->
-    <button class="ent-chip" type="button" data-topic="Beekeeping Made Simple" data-creator="Beekeeping Made Simple" data-channel="UCoYVlnLz2TjO1bz93Gn9uig" aria-pressed="false">Beekeeping Made Simple</button>
-    <button class="ent-chip" type="button" data-topic="David Burns" data-creator="David Burns" data-channel="UCcilAnkcu67nJwNlgqVKdXw" aria-pressed="false">David Burns</button>
-    <button class="ent-chip" type="button" data-topic="Frederick Dunn" data-creator="Frederick Dunn" data-channel="UCVmPauAlOLKR9QZzFKn-uFw" aria-pressed="false">Frederick Dunn</button>
-    <button class="ent-chip" type="button" data-topic="Justin &amp; Bee" data-creator="Justin &amp; Bee" data-channel="UCmpTPByKBhoj3mtcWEg5yMA" aria-pressed="false">Justin &amp; Bee</button>
-    <button class="ent-chip" type="button" data-topic="Kamon Reynolds" data-creator="Kamon Reynolds Beekeeping" data-channel="UCkoAuqRakc1TtvXxL4Kr76Q" aria-pressed="false">Kamon Reynolds</button>
-    <button class="ent-chip" type="button" data-topic="The Bush Bee Man" data-creator="The Bush Bee Man" data-channel="UCC0xzN4rrvqvNdZRGFPn-rg" aria-pressed="false">The Bush Bee Man</button>
-    <button class="ent-chip" type="button" data-topic="Guelph Honey Bee Centre" data-creator="University of Guelph Honey Bee Research Centre" data-channel="UC3mjpM6Av4bxbxps_Gh5YPw" aria-pressed="false">Guelph Honey Bee Centre</button>
-    <button class="ent-chip" type="button" data-topic="Vino Farm" data-creator="Vino Farm" data-channel="UC-xczyljpDKuM00-45OUrvg" aria-pressed="false">Vino Farm</button>
-    <!-- More creators (batch 8): Birdwatching -->
-    <button class="ent-chip" type="button" data-topic="Badgerland Birding" data-creator="Badgerland Birding" data-channel="UCPOxZjoHULhsO95SRN4ScPg" aria-pressed="false">Badgerland Birding</button>
-    <button class="ent-chip" type="button" data-topic="Bird Nuggets" data-creator="Bird Nuggets" data-channel="UCO4yGJQP1HwMgBvV7riQnlA" aria-pressed="false">Bird Nuggets</button>
-    <button class="ent-chip" type="button" data-topic="Lesley the Bird Nerd" data-creator="Lesley the Bird Nerd" data-channel="UCDjdXwT-KrFPsqOSg4KL8Nw" aria-pressed="false">Lesley the Bird Nerd</button>
-    <!-- More creators (batch 8): Camping and van life -->
-    <button class="ent-chip" type="button" data-topic="Christian Schaffer" data-creator="Christian Schaffer" data-channel="UCcEH1uSjWiKpYp4B2lShqlA" aria-pressed="false">Christian Schaffer</button>
-    <button class="ent-chip" type="button" data-topic="Joe Robinet" data-creator="joerobinet" data-channel="UCJ_UjZ4VNXJVOkDRXtUynSw" aria-pressed="false">Joe Robinet</button>
-    <button class="ent-chip" type="button" data-topic="Keep Your Daydream" data-creator="Keep Your Daydream" data-channel="UCEhJLsShZt8McryMf_DHLZQ" aria-pressed="false">Keep Your Daydream</button>
-    <button class="ent-chip" type="button" data-topic="Living The Van Life" data-creator="Living The Van Life" data-channel="UCwc-4z3oQd7SNM2r_WFzrSQ" aria-pressed="false">Living The Van Life</button>
-    <button class="ent-chip" type="button" data-topic="Nate Murphy" data-creator="Nate Murphy" data-channel="UCQUpY4R-0N_pHmbCX2I4WPA" aria-pressed="false">Nate Murphy</button>
-    <button class="ent-chip" type="button" data-topic="Camping with Steve" data-creator="Steve Wallis" data-channel="UCSnqXeK94-iNmwqGO__eJ5g" aria-pressed="false">Camping with Steve</button>
-    <button class="ent-chip" type="button" data-topic="Wild RV Life" data-creator="Wild RV Life" data-channel="UC54BGutpqXAFs-KVkiSlqrA" aria-pressed="false">Wild RV Life</button>
-    <button class="ent-chip" type="button" data-topic="Xander Budnick" data-creator="Xander Budnick" data-channel="UCDoJIpPvtEwFvfNXsZvCqKw" aria-pressed="false">Xander Budnick</button>
-    <!-- More creators (batch 8): Surf and snow sports -->
-    <button class="ent-chip" type="button" data-topic="HOA SURF" data-creator="HOA SURF" data-channel="UCVwMJFYbGfl-t1g42KuHZRg" aria-pressed="false">HOA SURF</button>
-    <button class="ent-chip" type="button" data-topic="Johnathan Buckhouse" data-creator="Johnathan Buckhouse" data-channel="UC_i8SQjQOrPUpD3tpjMEuAw" aria-pressed="false">Johnathan Buckhouse</button>
-    <button class="ent-chip" type="button" data-topic="Nikolai Schirmer" data-creator="Nikolai Schirmer" data-channel="UCy1a9TTEuEgfH9Py9sTVqdQ" aria-pressed="false">Nikolai Schirmer</button>
-    <button class="ent-chip" type="button" data-topic="Rise &amp; Alpine" data-creator="Rise &amp; Alpine" data-channel="UCXc5nJEq7dG8psQi9rIVX8A" aria-pressed="false">Rise &amp; Alpine</button>
-    <button class="ent-chip" type="button" data-topic="Ryan Knapton" data-creator="Ryan Knapton" data-channel="UCSf2blWn3fKJmjtZQOMfsGw" aria-pressed="false">Ryan Knapton</button>
-    <button class="ent-chip" type="button" data-topic="Search of Snowboarding" data-creator="Search of Snowboarding" data-channel="UCaeWo4uteXQJNTMJbyl6tjA" aria-pressed="false">Search of Snowboarding</button>
-    <button class="ent-chip" type="button" data-topic="SnowboardProCamp" data-creator="SnowboardProCamp" data-channel="UCtDdB-mu47GeMOroAQOb0Sg" aria-pressed="false">SnowboardProCamp</button>
-    <button class="ent-chip" type="button" data-topic="Stab: We like to surf" data-creator="Stab: We like to surf" data-channel="UCsG5dkqFUHZO6eY9uOzQqow" aria-pressed="false">Stab: We like to surf</button>
-    <button class="ent-chip" type="button" data-topic="Surf Simply" data-creator="Surf Simply" data-channel="UC8bEqBo6HUYBETZZS2AsMlg" aria-pressed="false">Surf Simply</button>
-    <button class="ent-chip" type="button" data-topic="Surfing With Noz" data-creator="Surfing With Noz" data-channel="UCoicMEw3njXscfwHlaAJVcQ" aria-pressed="false">Surfing With Noz</button>
-    <!-- More creators (batch 8): Climbing -->
-    <button class="ent-chip" type="button" data-topic="Anna Hazelnutt" data-creator="Anna Hazelnutt" data-channel="UCyGqObd717uKwGWf_KdNbXw" aria-pressed="false">Anna Hazelnutt</button>
-    <button class="ent-chip" type="button" data-topic="Bouldering Bobat" data-creator="Bouldering Bobat" data-channel="UCIRjdHLsHq6xdtAHAmoueqg" aria-pressed="false">Bouldering Bobat</button>
-    <button class="ent-chip" type="button" data-topic="Dave MacLeod" data-creator="davemacleod" data-channel="UCRa1axD7ZoOKytHD2jeIe7g" aria-pressed="false">Dave MacLeod</button>
-    <button class="ent-chip" type="button" data-topic="Eric Karlsson" data-creator="Eric Karlsson" data-channel="UCgtOMaHBiYvsRYZ77utf8FQ" aria-pressed="false">Eric Karlsson</button>
-    <button class="ent-chip" type="button" data-topic="Hannah Morris Bouldering" data-creator="Hannah Morris Bouldering" data-channel="UCd41X9UCCXAgruATzShEl4w" aria-pressed="false">Hannah Morris Bouldering</button>
-    <button class="ent-chip" type="button" data-topic="Hooper&#x27;s Beta" data-creator="Hooper&#x27;s Beta" data-channel="UCsqZk5V2d44TNLRFSI5aVfg" aria-pressed="false">Hooper&#x27;s Beta</button>
-    <button class="ent-chip" type="button" data-topic="Lattice Training" data-creator="Lattice Training" data-channel="UCMQzIsi7kwz1_xZjqNhz9kw" aria-pressed="false">Lattice Training</button>
-    <button class="ent-chip" type="button" data-topic="Mike Boyd Climbs" data-creator="Mike Boyd Climbs" data-channel="UCcUQgjlYTq0T01mYq4n9USQ" aria-pressed="false">Mike Boyd Climbs</button>
-    <button class="ent-chip" type="button" data-topic="Movement for Climbers" data-creator="Movement for Climbers" data-channel="UC6-rliFvsdCUTZndrZTQjMA" aria-pressed="false">Movement for Climbers</button>
-    <button class="ent-chip" type="button" data-topic="rockentry" data-creator="rockentry" data-channel="UC_Vh9oXcLZs6YRaAEC9zhIw" aria-pressed="false">rockentry</button>
-    <!-- More creators (batch 8): Martial arts teaching -->
-    <button class="ent-chip" type="button" data-topic="Bernardo Faria BJJ Fanatics" data-creator="Bernardo Faria BJJ Fanatics" data-channel="UCtXtqlLdZYZm3060qVExXkA" aria-pressed="false">Bernardo Faria BJJ Fanatics</button>
-    <button class="ent-chip" type="button" data-topic="Chewjitsu" data-creator="Chewjitsu" data-channel="UCGCZBBvu7ZnqHYHuScODbAQ" aria-pressed="false">Chewjitsu</button>
-    <button class="ent-chip" type="button" data-topic="DadBod Judo" data-creator="DadBod Judo" data-channel="UC70x0We6E16ouimsmTKijyA" aria-pressed="false">DadBod Judo</button>
-    <button class="ent-chip" type="button" data-topic="Efficient Judo" data-creator="Efficient Judo" data-channel="UC1CsWk5MTssfFt6rb7CXKKA" aria-pressed="false">Efficient Judo</button>
-    <button class="ent-chip" type="button" data-topic="Jordan Teaches Jiujitsu" data-creator="Jordan Teaches Jiujitsu" data-channel="UCexKjyhZ5EvBTWyg6U6e5Og" aria-pressed="false">Jordan Teaches Jiujitsu</button>
-    <button class="ent-chip" type="button" data-topic="Judo On Line" data-creator="Judo On Line" data-channel="UCr5AAA3lc9ikG5IUs8pAxUQ" aria-pressed="false">Judo On Line</button>
-    <button class="ent-chip" type="button" data-topic="Karate Culture" data-creator="Karate Culture" data-channel="UCayr5nz5sJRrOPT55CzOFxw" aria-pressed="false">Karate Culture</button>
-    <button class="ent-chip" type="button" data-topic="Knight Jiu-Jitsu" data-creator="Knight Jiu-Jitsu" data-channel="UCDaSNu2fM3JL4VdlSwcFtOw" aria-pressed="false">Knight Jiu-Jitsu</button>
-    <button class="ent-chip" type="button" data-topic="Let&#x27;s Do Taekwondo" data-creator="Let&#x27;s Do Taekwondo" data-channel="UCSFd6ZDA-pBw6VGBl99Bs7A" aria-pressed="false">Let&#x27;s Do Taekwondo</button>
-    <button class="ent-chip" type="button" data-topic="Matt Arroyo Jiu Jitsu" data-creator="Matt Arroyo Jiu Jitsu" data-channel="UC_qwyBcWFKqCotbrDqkjXPQ" aria-pressed="false">Matt Arroyo Jiu Jitsu</button>
-    <button class="ent-chip" type="button" data-topic="Stephan Kesting" data-creator="Stephan Kesting" data-channel="UCXpu025o8edxR9b4NMbH11A" aria-pressed="false">Stephan Kesting</button>
-    <!-- More creators (batch 8): Chess and board games -->
-    <button class="ent-chip" type="button" data-topic="Actualol" data-creator="Actualol" data-channel="UCO-hn9MJOu7pOUdGSabKGvA" aria-pressed="false">Actualol</button>
-    <button class="ent-chip" type="button" data-topic="BoardGameBollocks" data-creator="BoardGameBollocks" data-channel="UCJpdYc5lit139dzwIqyf3Mg" aria-pressed="false">BoardGameBollocks</button>
-    <button class="ent-chip" type="button" data-topic="BoardGameCo" data-creator="BoardGameCo" data-channel="UCUKEGjiSoFnemBsCLKrdeJA" aria-pressed="false">BoardGameCo</button>
-    <button class="ent-chip" type="button" data-topic="House Rules Games" data-creator="House Rules Games" data-channel="UC0sKkI9QbAsONwWfM0A7Saw" aria-pressed="false">House Rules Games</button>
-    <button class="ent-chip" type="button" data-topic="Rahdo" data-creator="Rahdo Runs Through" data-channel="UCoLvU6o3JnE341uPAQ9KCUQ" aria-pressed="false">Rahdo</button>
-    <button class="ent-chip" type="button" data-topic="Tabletop Turtle" data-creator="Tabletop Turtle" data-channel="UCtSceS-m9i8WU7zNJJJu_0Q" aria-pressed="false">Tabletop Turtle</button>
-    <button class="ent-chip" type="button" data-topic="The Dice Tower" data-creator="The Dice Tower" data-channel="UCiwBbXQlljGjKtKhcdMliRA" aria-pressed="false">The Dice Tower</button>
-    <button class="ent-chip" type="button" data-topic="Watch It Played" data-creator="Watch It Played" data-channel="UCGK9n7svoIjuaQfRIBJXkqQ" aria-pressed="false">Watch It Played</button>
-    <!-- More creators (batch 8): D&amp;D and tabletop -->
-    <button class="ent-chip" type="button" data-topic="Critical Role" data-creator="Critical Role" data-channel="UCpXBGqwsBkpvcYjsJBQ7LEQ" aria-pressed="false">Critical Role</button>
-    <button class="ent-chip" type="button" data-topic="Dungeon Dad" data-creator="Dungeon Dad" data-channel="UCLtPX8KiXi_hyMNTFxlHNAQ" aria-pressed="false">Dungeon Dad</button>
-    <button class="ent-chip" type="button" data-topic="Dungeon Dudes" data-creator="Dungeon Dudes" data-channel="UCQDKouT6G_6P1eBIfkTkC-w" aria-pressed="false">Dungeon Dudes</button>
-    <button class="ent-chip" type="button" data-topic="Dungeon Soup" data-creator="Dungeon Soup" data-channel="UCKTwTio3tOv713CnIcxyLhA" aria-pressed="false">Dungeon Soup</button>
-    <button class="ent-chip" type="button" data-topic="Ginny Di" data-creator="Ginny Di" data-channel="UCe5KNXqT7970K8vkHb5BQ5Q" aria-pressed="false">Ginny Di</button>
-    <button class="ent-chip" type="button" data-topic="KamSandwich" data-creator="KamSandwich" data-channel="UC2buJRIGgvkpMpaaCyaIqGA" aria-pressed="false">KamSandwich</button>
-    <button class="ent-chip" type="button" data-topic="Matt Colville" data-creator="Matt Colville" data-channel="UCTCCHTP8J2de10D0uxLhzaQ" aria-pressed="false">Matt Colville</button>
-    <button class="ent-chip" type="button" data-topic="Puffin Forest" data-creator="Puffin Forest" data-channel="UCUpkp-6fXuG9dqfoJ99XTmw" aria-pressed="false">Puffin Forest</button>
-    <button class="ent-chip" type="button" data-topic="Runesmith" data-creator="Runesmith" data-channel="UCweFJojRAFuxyYxe4KHL8vw" aria-pressed="false">Runesmith</button>
-    <button class="ent-chip" type="button" data-topic="Taking20" data-creator="Taking20" data-channel="UCly0Thn_yZouwdJtg7Am62A" aria-pressed="false">Taking20</button>
-    <button class="ent-chip" type="button" data-topic="XP to Level 3" data-creator="XP to Level 3" data-channel="UC1YDVwTL5M_TVivEdTbfKrA" aria-pressed="false">XP to Level 3</button>
-    <button class="ent-chip" type="button" data-topic="Zee Bashew" data-creator="Zee Bashew" data-channel="UCCXR2kCo7Lcw_BKwWxo09kw" aria-pressed="false">Zee Bashew</button>
-    <!-- More creators (batch 8): Animation and drawing -->
-    <button class="ent-chip" type="button" data-topic="Alfonso Dunn" data-creator="Alfonso Dunn" data-channel="UCvHUKx_s_WXUctnXm4i-uvQ" aria-pressed="false">Alfonso Dunn</button>
-    <button class="ent-chip" type="button" data-topic="Drawfee" data-creator="Drawfee Show" data-channel="UCoal_hpPIPAnWlG-kWHLheA" aria-pressed="false">Drawfee</button>
-    <button class="ent-chip" type="button" data-topic="Flashgitz" data-creator="Flashgitz" data-channel="UCNnKprAG-MWLsk-GsbsC2BA" aria-pressed="false">Flashgitz</button>
-    <button class="ent-chip" type="button" data-topic="MeatCanyon" data-creator="MeatCanyon" data-channel="UC91V6D3nkhP89wUb9f_h17g" aria-pressed="false">MeatCanyon</button>
-    <button class="ent-chip" type="button" data-topic="Mikey Mega Mega" data-creator="mikeymegamega" data-channel="UCOvvFK_EhrX9exQ-jkLPg8w" aria-pressed="false">Mikey Mega Mega</button>
-    <button class="ent-chip" type="button" data-topic="OneyPlays" data-creator="OneyPlays" data-channel="UCO1ITICo8MLHGAXR1uzFwjA" aria-pressed="false">OneyPlays</button>
-    <button class="ent-chip" type="button" data-topic="RubberRoss" data-creator="RubberRoss" data-channel="UCUpi4-7EkY1JPWl6e7MGUtQ" aria-pressed="false">RubberRoss</button>
-    <button class="ent-chip" type="button" data-topic="Sycra" data-creator="Sycra" data-channel="UC5dyu9y0EV0cSvGtbBtHw_w" aria-pressed="false">Sycra</button>
-    <!-- More creators (batch 8): Music production -->
-    <button class="ent-chip" type="button" data-topic="Busy Works Beats" data-creator="Busy Works Beats" data-channel="UCHzcS9Hm5dieyRWDMY-earw" aria-pressed="false">Busy Works Beats</button>
-    <button class="ent-chip" type="button" data-topic="Home Studio Simplified" data-creator="Home Studio Simplified" data-channel="UCsnKIsNrvYP4gU92qx22M3g" aria-pressed="false">Home Studio Simplified</button>
-    <button class="ent-chip" type="button" data-topic="In The Mix" data-creator="In The Mix" data-channel="UCIcCXe3iWo6lq-iWKV40Oug" aria-pressed="false">In The Mix</button>
-    <button class="ent-chip" type="button" data-topic="Make Pop Music" data-creator="Make Pop Music" data-channel="UCvARrwO4x0VInVZr4pQRB2A" aria-pressed="false">Make Pop Music</button>
-    <button class="ent-chip" type="button" data-topic="MusicianOnAMission" data-creator="MusicianOnAMission" data-channel="UCkauYKCiPDU83vfO0ncXFyA" aria-pressed="false">MusicianOnAMission</button>
-    <button class="ent-chip" type="button" data-topic="SadowickProduction" data-creator="SadowickProduction" data-channel="UCj0-W75RL3AS_psDlWBqu1w" aria-pressed="false">SadowickProduction</button>
-    <button class="ent-chip" type="button" data-topic="Sonic Academy" data-creator="Sonic Academy" data-channel="UCS972vXt4jnzkMlvHngalEg" aria-pressed="false">Sonic Academy</button>
-    <!-- More creators (batch 8): Guitar and drums -->
-    <button class="ent-chip" type="button" data-topic="Adit&#x27;s Guitar Lessons" data-creator="Adit&#x27;s Guitar Lessons" data-channel="UCfJXSlrIE0K4oPVcKDrnR6g" aria-pressed="false">Adit&#x27;s Guitar Lessons</button>
-    <button class="ent-chip" type="button" data-topic="Cobus" data-creator="Cobus" data-channel="UCH2soKsl68P0muhdsd1MDCg" aria-pressed="false">Cobus</button>
-    <button class="ent-chip" type="button" data-topic="GuitarLessons365" data-creator="GuitarLessons365" data-channel="UCvnfBBzEizi1T5unOXNCxdQ" aria-pressed="false">GuitarLessons365</button>
-    <button class="ent-chip" type="button" data-topic="Helena Drummer" data-creator="Helena Drummer" data-channel="UCAZjXNtQ3rLvGIhG7tpIJXw" aria-pressed="false">Helena Drummer</button>
-    <button class="ent-chip" type="button" data-topic="Jared Falk" data-creator="jaredfalk" data-channel="UC1BbL8FTCZ3oVCR2NaGxv2A" aria-pressed="false">Jared Falk</button>
-    <button class="ent-chip" type="button" data-topic="Jens Larsen" data-creator="Jens Larsen" data-channel="UCqepSCHTyWj4BzHxEEUNvlg" aria-pressed="false">Jens Larsen</button>
-    <button class="ent-chip" type="button" data-topic="Kevin Paradis Drummer" data-creator="Kevin Paradis Drummer" data-channel="UC0EDRIQCc3tNuysn7-LCBFA" aria-pressed="false">Kevin Paradis Drummer</button>
-    <button class="ent-chip" type="button" data-topic="Music is Win" data-creator="Music is Win" data-channel="UCshiNtfJ7Dj3nlh41a6M-kg" aria-pressed="false">Music is Win</button>
-    <button class="ent-chip" type="button" data-topic="MusicTheoryForGuitar" data-creator="MusicTheoryForGuitar" data-channel="UCRwIF4NhKQf6tQpnYDcSC5A" aria-pressed="false">MusicTheoryForGuitar</button>
-    <button class="ent-chip" type="button" data-topic="rdavidr" data-creator="rdavidr" data-channel="UCNQQY5Ro8Lk6gssOQSSDcfw" aria-pressed="false">rdavidr</button>
-    <button class="ent-chip" type="button" data-topic="Ry Naylor Guitar" data-creator="Ry Naylor Guitar" data-channel="UCExU0en4fG-zkFnY1nwzVhw" aria-pressed="false">Ry Naylor Guitar</button>
-    <button class="ent-chip" type="button" data-topic="Scott Paul Johnson" data-creator="Scott Paul Johnson | Guitar Lessons" data-channel="UCM7inNEZgbA3_ZPp2D6IAlw" aria-pressed="false">Scott Paul Johnson</button>
-    <button class="ent-chip" type="button" data-topic="Steve Stine Guitar Lessons" data-creator="Steve Stine Guitar Lessons" data-channel="UC3mdd4zMNosEVKQic4g7_JQ" aria-pressed="false">Steve Stine Guitar Lessons</button>
-    <button class="ent-chip" type="button" data-topic="Tomo Fujita" data-creator="Tomoyuki Fujita" data-channel="UCbm_EWCcvnoPsQMxHQa1rcQ" aria-pressed="false">Tomo Fujita</button>
-    <!-- More creators (batch 8): Singing and vocal coaches -->
-    <button class="ent-chip" type="button" data-topic="Ceci Dover" data-creator="CECI DOVER vocal coach .Online singing school" data-channel="UCf-GWfVtbdHNNdhdYw1t3iw" aria-pressed="false">Ceci Dover</button>
-    <button class="ent-chip" type="button" data-topic="Hannah Bayles" data-creator="Hannah Bayles" data-channel="UCPLilbt5ar2oxyGuvxxYnSg" aria-pressed="false">Hannah Bayles</button>
-    <button class="ent-chip" type="button" data-topic="Honest Vocal Coach" data-creator="Honest Vocal Coach" data-channel="UCYerstciIftuRh5dCzK6dsA" aria-pressed="false">Honest Vocal Coach</button>
-    <button class="ent-chip" type="button" data-topic="New York Vocal Coaching" data-creator="New York Vocal Coaching" data-channel="UCcxo5COqhVc84JYS_bRdLyg" aria-pressed="false">New York Vocal Coaching</button>
-    <button class="ent-chip" type="button" data-topic="Rebecca Vocal Athlete" data-creator="Rebecca Vocal Athlete" data-channel="UClLLgUzJ-blYmmxLvv-hkGw" aria-pressed="false">Rebecca Vocal Athlete</button>
-    <button class="ent-chip" type="button" data-topic="Tara Simon Studios" data-creator="Tara Simon Studios" data-channel="UC6ZUvKkpzxy10Vz89nEE6FQ" aria-pressed="false">Tara Simon Studios</button>
-    <button class="ent-chip" type="button" data-topic="The Fairy Voice Mother" data-creator="The Fairy Voice Mother" data-channel="UCHckp_IDDJozvL4nKaV1Gug" aria-pressed="false">The Fairy Voice Mother</button>
-    <button class="ent-chip" type="button" data-topic="Throga" data-creator="Throga - Vocal Gym" data-channel="UC01j-4Q2TUyppuhNJ7pnWdA" aria-pressed="false">Throga</button>
-    <!-- More creators (batch 8): Cooking from other countries -->
-    <button class="ent-chip" type="button" data-topic="De mi Rancho a Tu Cocina" data-creator="De mi Rancho a Tu Cocina" data-channel="UCJjyyWFwUIOfKhb35WgCqVg" aria-pressed="false">De mi Rancho a Tu Cocina</button>
-    <button class="ent-chip" type="button" data-topic="Jauja Cocina Mexicana" data-creator="Jauja Cocina Mexicana" data-channel="UCVZsY1CF9VwLTKgs9YLQkXw" aria-pressed="false">Jauja Cocina Mexicana</button>
-    <button class="ent-chip" type="button" data-topic="Maangchi" data-creator="Maangchi" data-channel="UC8gFadPgK2r1ndqLI04Xvvw" aria-pressed="false">Maangchi</button>
-    <button class="ent-chip" type="button" data-topic="Marion&#x27;s Kitchen" data-creator="Marion&#x27;s Kitchen Food" data-channel="UCaVq7guf-Ad5lE-fke3nftA" aria-pressed="false">Marion&#x27;s Kitchen</button>
-    <button class="ent-chip" type="button" data-topic="Middle Eats" data-creator="Middle Eats" data-channel="UCWj_rUMGYCP0DjffybE2nbg" aria-pressed="false">Middle Eats</button>
-    <button class="ent-chip" type="button" data-topic="NOT ANOTHER COOKING SHOW" data-creator="NOT ANOTHER COOKING SHOW" data-channel="UCuL-5ytBmu6KG0BwjSFaD0g" aria-pressed="false">NOT ANOTHER COOKING SHOW</button>
-    <button class="ent-chip" type="button" data-topic="Pailin&#x27;s Kitchen" data-creator="Pailin&#x27;s Kitchen" data-channel="UC27C_HWo-UmKkdWGsRJZ8EA" aria-pressed="false">Pailin&#x27;s Kitchen</button>
-    <button class="ent-chip" type="button" data-topic="Seonkyoung Longest" data-creator="Seonkyoung Longest" data-channel="UCIvA9ZGeoR6CH2e0DZtvxzw" aria-pressed="false">Seonkyoung Longest</button>
-    <button class="ent-chip" type="button" data-topic="The Mediterranean Dish" data-creator="The Mediterranean Dish" data-channel="UCVn4warYFHUopwaO4uR--jw" aria-pressed="false">The Mediterranean Dish</button>
-    <button class="ent-chip" type="button" data-topic="Vincenzo&#x27;s Plate" data-creator="Vincenzo&#x27;s Plate" data-channel="UCcsSowAamCLJv-xeF9geXoA" aria-pressed="false">Vincenzo&#x27;s Plate</button>
-    <!-- More creators (batch 8): Street food -->
-    <button class="ent-chip" type="button" data-topic="La Brigade - Street Food" data-creator="La Brigade - Street Food" data-channel="UCng1vc76Vb8rxGc3znCwVrQ" aria-pressed="false">La Brigade - Street Food</button>
-    <button class="ent-chip" type="button" data-topic="Moroccan Street Food" data-creator="Moroccan Street Food" data-channel="UCoGHx46Zn7VIQL-PVfUAvMA" aria-pressed="false">Moroccan Street Food</button>
-    <button class="ent-chip" type="button" data-topic="Street Food Hunter" data-creator="STREET FOOD HUNTER" data-channel="UCPur_DD1jxzHLF8FxYa4wNg" aria-pressed="false">Street Food Hunter</button>
-    <button class="ent-chip" type="button" data-topic="Street Food Journey" data-creator="STREET FOOD JOURNEY" data-channel="UCc10FHcTr3QnIVw2BRf2BZg" aria-pressed="false">Street Food Journey</button>
-    <button class="ent-chip" type="button" data-topic="The Food Ranger" data-creator="The Food Ranger" data-channel="UCiAq_SU0ED1C6vWFMnw8Ekg" aria-pressed="false">The Food Ranger</button>
-    <button class="ent-chip" type="button" data-topic="Travel Thirsty" data-creator="travelthirsty" data-channel="UCoNXJ7A73HapSpJUaUgfofw" aria-pressed="false">Travel Thirsty</button>
-    <!-- More creators (batch 8): Calm and slow -->
-    <button class="ent-chip" type="button" data-topic="Choki" data-creator="Choki" data-channel="UCoOJhQHVjtRM1ObXX7xiXHA" aria-pressed="false">Choki</button>
-    <button class="ent-chip" type="button" data-topic="Dianxi Xiaoge" data-creator="Dianxi Xiaoge" data-channel="UCQG_fzADCunBTV1KwjkfAQQ" aria-pressed="false">Dianxi Xiaoge</button>
-    <button class="ent-chip" type="button" data-topic="The Cottage Fairy" data-creator="TheCottageFairy" data-channel="UCKx5lHJ6Fr5mbT4TYVLh6ng" aria-pressed="false">The Cottage Fairy</button>
-    <!-- More creators (batch 9): Minecraft technical and servers -->
-    <button class="ent-chip" type="button" data-topic="cubicmetre" data-creator="cubicmetre" data-channel="UCsrxrOtjmWnH5FJhJnkTRBg" aria-pressed="false">cubicmetre</button>
-    <button class="ent-chip" type="button" data-topic="Earthcomputer" data-creator="Earthcomputer" data-channel="UCs-KtaAonMPJwn2zgR37Bmw" aria-pressed="false">Earthcomputer</button>
-    <button class="ent-chip" type="button" data-topic="Fallen Breath" data-creator="Fallen_Breath" data-channel="UCOzX6x_9dyosDBdjcBMdN0A" aria-pressed="false">Fallen Breath</button>
-    <button class="ent-chip" type="button" data-topic="Pallapalla" data-creator="pallapalla" data-channel="UC9Nfk6H4VxJTBnYnUu3Jc6g" aria-pressed="false">Pallapalla</button>
-    <button class="ent-chip" type="button" data-topic="RaysWorks" data-creator="Rays Works" data-channel="UCDi2s0xQrfFwivdmsPiuU_w" aria-pressed="false">RaysWorks</button>
-    <button class="ent-chip" type="button" data-topic="Skizzleman" data-creator="Skizzleman 9000" data-channel="UCB83ZILTXSKX6rGSRrggSqQ" aria-pressed="false">Skizzleman</button>
-    <button class="ent-chip" type="button" data-topic="Slicedlime" data-creator="slicedlime" data-channel="UCXoqL7S2DjbrJe5ewfmlDvw" aria-pressed="false">Slicedlime</button>
-    <button class="ent-chip" type="button" data-topic="Stressmonster" data-creator="Stressmonster" data-channel="UCLVbXcXsdh8pAfNuPIxfV5g" aria-pressed="false">Stressmonster</button>
-    <button class="ent-chip" type="button" data-topic="ZombieCleo" data-creator="ZombieCleo" data-channel="UCjI5qxhtyv3srhWr60HemRw" aria-pressed="false">ZombieCleo</button>
-    <!-- More creators (batch 9): Minecraft builders and cinematic -->
-    <button class="ent-chip" type="button" data-topic="Black Plasma Studio" data-creator="BLACK PLASMA STUDIO" data-channel="UCOCB1uPP-5TtWb4nTJIRbOA" aria-pressed="false">Black Plasma Studio</button>
-    <button class="ent-chip" type="button" data-topic="Rainimator" data-creator="Rainimator" data-channel="UCIGl_6GmKR7fPRBBDDRcR0Q" aria-pressed="false">Rainimator</button>
-    <button class="ent-chip" type="button" data-topic="Rizzial" data-creator="Rizzial" data-channel="UCNC1PQJvhIMVyZ0GI_Neoyg" aria-pressed="false">Rizzial</button>
-    <button class="ent-chip" type="button" data-topic="Slamacow" data-creator="slamacow" data-channel="UC2v6_BCurOZ7I7u6SZyAUYw" aria-pressed="false">Slamacow</button>
-    <!-- More creators (batch 9): Minecraft mod reviews and modpacks -->
-    <button class="ent-chip" type="button" data-topic="Kharax82" data-creator="Kharax82" data-channel="UCapAxx_bMPdOEl2SQxg2HAw" aria-pressed="false">Kharax82</button>
-    <button class="ent-chip" type="button" data-topic="Lashmak" data-creator="Lashmak" data-channel="UCE7HSqVe0-fTumbJJn3S5hg" aria-pressed="false">Lashmak</button>
-    <button class="ent-chip" type="button" data-topic="McJty" data-creator="Mcj Ty" data-channel="UC3Jp4pIzWTaY02CklbVXwLg" aria-pressed="false">McJty</button>
-    <button class="ent-chip" type="button" data-topic="PwrDown" data-creator="PwrDown" data-channel="UCYyRRWyMLSMCfKiIvfWYvkw" aria-pressed="false">PwrDown</button>
-    <button class="ent-chip" type="button" data-topic="Sbeev" data-creator="Sbeev" data-channel="UC2TiXlAJMU_QI2XQnYypdtQ" aria-pressed="false">Sbeev</button>
-    <button class="ent-chip" type="button" data-topic="The Recursive" data-creator="The Recursive" data-channel="UC0t-WA2tlHRjOI9Pb6OTTmQ" aria-pressed="false">The Recursive</button>
-    <button class="ent-chip" type="button" data-topic="Vazkii" data-creator="vazkii" data-channel="UCBsJxJIBK6WGEKSYuE9SuPQ" aria-pressed="false">Vazkii</button>
-    <!-- More creators (batch 9): Roblox tycoon and simulator -->
-    <button class="ent-chip" type="button" data-topic="Azpaz Roblox" data-creator="Azpaz Roblox" data-channel="UCYvBLRoaY2gN-DgaKfYK6EQ" aria-pressed="false">Azpaz Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Cutie The Bunny" data-creator="Cutie The Bunny" data-channel="UCAy3SbSn9988JS8KCQreF9A" aria-pressed="false">Cutie The Bunny</button>
-    <button class="ent-chip" type="button" data-topic="HyperCookiie" data-creator="HyperCookiie" data-channel="UC6A96C6lMKBwn1kzUs3meHg" aria-pressed="false">HyperCookiie</button>
-    <button class="ent-chip" type="button" data-topic="Kawaii Kunicorn" data-creator="Kawaii Kunicorn" data-channel="UC58otONbfRjWcYjlJvHaYfw" aria-pressed="false">Kawaii Kunicorn</button>
-    <button class="ent-chip" type="button" data-topic="LilyGumdrop" data-creator="LilyGumdrop" data-channel="UCDHjnXk5eODYhB1_uOX9Y5g" aria-pressed="false">LilyGumdrop</button>
-    <button class="ent-chip" type="button" data-topic="Moody Unicorn Twin - Roblox" data-creator="Moody Unicorn Twin - Roblox" data-channel="UCw8kOfFI6F8CspoeHhDdOaA" aria-pressed="false">Moody Unicorn Twin - Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Myamberr" data-creator="Myamberr" data-channel="UCu7d9DIn_MITN8_PjvVfWDw" aria-pressed="false">Myamberr</button>
-    <button class="ent-chip" type="button" data-topic="Nocta Roblox" data-creator="Nocta Roblox" data-channel="UCfDvTQvlpvLb94Z5pjSXe4g" aria-pressed="false">Nocta Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Payleey" data-creator="Payleey" data-channel="UCoL07yB3j2ByGuT8Btpxf3A" aria-pressed="false">Payleey</button>
-    <button class="ent-chip" type="button" data-topic="RealRosa" data-creator="RealRosa" data-channel="UCcBp619T2m6kTlfqBP6UyLw" aria-pressed="false">RealRosa</button>
-    <!-- More creators (batch 9): Indie game hidden gems -->
-    <button class="ent-chip" type="button" data-topic="Get Indie Gaming" data-creator="Get Indie Gaming" data-channel="UCylVqS5Hk_i175AyCeYKT2w" aria-pressed="false">Get Indie Gaming</button>
-    <button class="ent-chip" type="button" data-topic="Iron Pineapple" data-creator="Iron Pineapple" data-channel="UC477Kvszl9JivqOxN1dFgPQ" aria-pressed="false">Iron Pineapple</button>
-    <button class="ent-chip" type="button" data-topic="Nookrium" data-creator="Nookrium" data-channel="UCwX8RD5ivBjTm1QHIv7fm_Q" aria-pressed="false">Nookrium</button>
-    <button class="ent-chip" type="button" data-topic="Retromation" data-creator="Retromation" data-channel="UC4Xj6emHTXnKHUq8btUuN6A" aria-pressed="false">Retromation</button>
-    <button class="ent-chip" type="button" data-topic="Splattercat" data-creator="Splattercatgaming" data-channel="UC8nZUXCwCTffxthKLtOp6ng" aria-pressed="false">Splattercat</button>
-    <button class="ent-chip" type="button" data-topic="Wanderbots" data-creator="Wanderbots" data-channel="UC2wac-sRkNMPSFEnaOHCL3g" aria-pressed="false">Wanderbots</button>
-    <button class="ent-chip" type="button" data-topic="Welonz" data-creator="Welonz" data-channel="UC_FfTzJh1Y4cIyjCj1xlUeQ" aria-pressed="false">Welonz</button>
-    <!-- More creators (batch 9): Game collecting and retro repair -->
-    <button class="ent-chip" type="button" data-topic="My Life in Gaming" data-creator="My Life in Gaming" data-channel="UCpvtp7mH0Cdq8FQUxcjDq0Q" aria-pressed="false">My Life in Gaming</button>
-    <button class="ent-chip" type="button" data-topic="Odd Tinkering" data-creator="Odd Tinkering" data-channel="UCf_suVrG2dA5BTjJhNLwthQ" aria-pressed="false">Odd Tinkering</button>
-    <button class="ent-chip" type="button" data-topic="RetroRGB" data-creator="RetroRGB" data-channel="UCLPIbBCKVH2uKGm5C4sOkew" aria-pressed="false">RetroRGB</button>
-    <button class="ent-chip" type="button" data-topic="The Game Chasers" data-creator="The Game Chasers" data-channel="UC78PzEVn5zWK4No0dPQHVQw" aria-pressed="false">The Game Chasers</button>
-    <button class="ent-chip" type="button" data-topic="The Retro Future" data-creator="The Retro Future" data-channel="UCefAbzsWZE4uXU-mqQMrr4Q" aria-pressed="false">The Retro Future</button>
-    <button class="ent-chip" type="button" data-topic="TheCod3r" data-creator="TheCod3r" data-channel="UCeHILuUwWmHDQqbocxUvVoA" aria-pressed="false">TheCod3r</button>
-    <button class="ent-chip" type="button" data-topic="Voultar" data-creator="Voultar" data-channel="UCiUAFHtzv_2xJHEjWIk1fOw" aria-pressed="false">Voultar</button>
-    <!-- More creators (batch 9): Arcade and pinball -->
-    <button class="ent-chip" type="button" data-topic="Buffalo Pinball" data-creator="Buffalo Pinball" data-channel="UCIHXNgmql6U2CHahFwlArow" aria-pressed="false">Buffalo Pinball</button>
-    <button class="ent-chip" type="button" data-topic="Dead Flip" data-creator="DEAD FLIP" data-channel="UC2r-cdMGgmKrVkQ-xjOBfnA" aria-pressed="false">Dead Flip</button>
-    <button class="ent-chip" type="button" data-topic="IE Pinball" data-creator="IE Pinball" data-channel="UCznpufaRmCg2w-QE5rO2hRQ" aria-pressed="false">IE Pinball</button>
-    <button class="ent-chip" type="button" data-topic="John&#x27;s Arcade" data-creator="John&#x27;s Arcade Game Reviews &amp; Tech" data-channel="UC0zwTpEMt8IsETC7mv9Tt3g" aria-pressed="false">John&#x27;s Arcade</button>
-    <button class="ent-chip" type="button" data-topic="Pinball Network" data-creator="Pinball" data-channel="UCzq-Eqv-Pb1EFq7xj6RXX6A" aria-pressed="false">Pinball Network</button>
-    <!-- More creators (batch 9): Metal detecting and mudlarking -->
-    <button class="ent-chip" type="button" data-topic="Aquachigger" data-creator="Aquachigger" data-channel="UCv61IAZLDELwk2Kk5hfX0mg" aria-pressed="false">Aquachigger</button>
-    <button class="ent-chip" type="button" data-topic="DirtFishing" data-creator="DirtFishing" data-channel="UCMDvKM43RgKLu71i-D24AAg" aria-pressed="false">DirtFishing</button>
-    <button class="ent-chip" type="button" data-topic="Nicola White Mudlark" data-creator="nicola white mudlark - Tideline Art" data-channel="UC2K7yEwPIcPaQT5FM78dpyw" aria-pressed="false">Nicola White Mudlark</button>
-    <button class="ent-chip" type="button" data-topic="Relic Recoverist" data-creator="Relic Recoverist" data-channel="UC9D3lVCpT6kljc61gm6h_Yg" aria-pressed="false">Relic Recoverist</button>
-    <button class="ent-chip" type="button" data-topic="Mudlarking" data-creator="Ronny A Asirie" data-channel="UCHLNZEhsmoeVTTdl2fv724g" aria-pressed="false">Mudlarking</button>
-    <!-- More creators (batch 9): Geocaching and hiking -->
-    <button class="ent-chip" type="button" data-topic="Geocaching" data-creator="Geocaching" data-channel="UC6NY68EiT1430CkWZJ7Yg7Q" aria-pressed="false">Geocaching</button>
-    <button class="ent-chip" type="button" data-topic="HikingGuy" data-creator="HikingGuy.com" data-channel="UCeR8sH3N4MMnYKiSC1gcV5w" aria-pressed="false">HikingGuy</button>
-    <button class="ent-chip" type="button" data-topic="MyLifeOutdoors" data-creator="MyLifeOutdoors" data-channel="UCmor-2SRB1E9dHMbcr397_Q" aria-pressed="false">MyLifeOutdoors</button>
-    <!-- More creators (batch 9): Rockhounding and fossils -->
-    <button class="ent-chip" type="button" data-topic="Fossil Hunter" data-creator="Fossil Hunter" data-channel="UCvZjKQW-VsBw0FhhKSVJZ_Q" aria-pressed="false">Fossil Hunter</button>
-    <button class="ent-chip" type="button" data-topic="Gneiss Name" data-creator="Gneiss Name" data-channel="UCCk6atPf8zBPd-5C7rgEkRg" aria-pressed="false">Gneiss Name</button>
-    <button class="ent-chip" type="button" data-topic="Myron Cook Geology" data-creator="Myron Cook Geology" data-channel="UC4gs8rXqG5G15QYhtNeM0EQ" aria-pressed="false">Myron Cook Geology</button>
-    <button class="ent-chip" type="button" data-topic="Nick Zentner" data-creator="Nick Zentner" data-channel="UC4szl4Ra1ZD3m80wJP40UBA" aria-pressed="false">Nick Zentner</button>
-    <button class="ent-chip" type="button" data-topic="Paleontology Rocks" data-creator="Paleontology Rocks" data-channel="UCD_0EK0o_RM19UkOy6P4ujw" aria-pressed="false">Paleontology Rocks</button>
-    <button class="ent-chip" type="button" data-topic="Rockhounding" data-creator="Rocks" data-channel="UC6y8ZLF-xw4Eo7TeSonDI8Q" aria-pressed="false">Rockhounding</button>
-    <button class="ent-chip" type="button" data-topic="Shawn Willsey: Geology Explained" data-creator="Shawn Willsey: Geology Explained" data-channel="UCB1t-8MBhxyDVabeUcTj0Zw" aria-pressed="false">Shawn Willsey: Geology Explained</button>
-    <!-- More creators (batch 9): Astronomy and telescopes -->
-    <button class="ent-chip" type="button" data-topic="AstroBackyard" data-creator="AstroBackyard" data-channel="UCn3npsPixgoi_xLdCg9J-LQ" aria-pressed="false">AstroBackyard</button>
-    <button class="ent-chip" type="button" data-topic="Astrobiscuit" data-creator="Astrobiscuit" data-channel="UCxXlxVmarXu3n340ah5xwqA" aria-pressed="false">Astrobiscuit</button>
-    <button class="ent-chip" type="button" data-topic="Cuiv The Lazy Geek" data-creator="Cuiv, The Lazy Geek" data-channel="UC65vvpQDX5rymeqrYt-Bb1g" aria-pressed="false">Cuiv The Lazy Geek</button>
-    <button class="ent-chip" type="button" data-topic="Lukomatico" data-creator="lukomatico" data-channel="UCoSH-fZpPSP8sGCnylNCNRQ" aria-pressed="false">Lukomatico</button>
-    <button class="ent-chip" type="button" data-topic="Nebula Photos" data-creator="Nebula Photos" data-channel="UCO_gBdHekc74feh0bWqKJ1Q" aria-pressed="false">Nebula Photos</button>
-    <!-- More creators (batch 9): Weather and storms -->
-    <button class="ent-chip" type="button" data-topic="Max Velocity" data-creator="Max Velocity - Severe Weather Center" data-channel="UCvBVK2ymNzPLRJrgip2GeQQ" aria-pressed="false">Max Velocity</button>
-    <button class="ent-chip" type="button" data-topic="Pecos Hank" data-creator="Pecos Hank" data-channel="UCAQpSHsgUcNt6uCOjpgD8kw" aria-pressed="false">Pecos Hank</button>
-    <button class="ent-chip" type="button" data-topic="Reed Timmer" data-creator="Reed Timmer" data-channel="UCV6hWxB0-u_IX7e-h4fEBAw" aria-pressed="false">Reed Timmer</button>
-    <button class="ent-chip" type="button" data-topic="Ryan Hall, Y&#x27;all" data-creator="Ryan Hall, Y&#x27;all" data-channel="UCJHAT3Uvv-g3I8H3GhHWV7w" aria-pressed="false">Ryan Hall, Y&#x27;all</button>
-    <!-- More creators (batch 9): Trains and planes spotting -->
-    <button class="ent-chip" type="button" data-topic="Airline Videos" data-creator="AIRLINE VIDEOS" data-channel="UCZpB0MKAHs4k_TTpHllCLSQ" aria-pressed="false">Airline Videos</button>
-    <button class="ent-chip" type="button" data-topic="Big Jet TV" data-creator="BIG JET TV" data-channel="UCkQef3Fidr7tm3gNuXgGKPw" aria-pressed="false">Big Jet TV</button>
-    <button class="ent-chip" type="button" data-topic="Just Planes" data-creator="Just Planes" data-channel="UCr8T9rFNMB3tLAW2TSFZc2A" aria-pressed="false">Just Planes</button>
-    <button class="ent-chip" type="button" data-topic="PlanesTV" data-creator="PlanesTV" data-channel="UCt15-P7HWMVXImmysnse6HQ" aria-pressed="false">PlanesTV</button>
-    <!-- More creators (batch 9): Classic cars and restoration -->
-    <button class="ent-chip" type="button" data-topic="Car Wizard" data-creator="Car Wizard" data-channel="UC2TTf3i4wwsRW8ex1zRXH8A" aria-pressed="false">Car Wizard</button>
-    <button class="ent-chip" type="button" data-topic="Hand Tool Rescue" data-creator="Hand Tool Rescue" data-channel="UCasG9kJWi1eVxM0QkyqKVJQ" aria-pressed="false">Hand Tool Rescue</button>
-    <button class="ent-chip" type="button" data-topic="LegitStreetCars" data-creator="LegitStreetCars" data-channel="UCT-2OPZT6P8j4nEKW3DXpOA" aria-pressed="false">LegitStreetCars</button>
-    <button class="ent-chip" type="button" data-topic="my mechanics" data-creator="my mechanics" data-channel="UCMrMVIBtqFW6O0-MWq26gqw" aria-pressed="false">my mechanics</button>
-    <button class="ent-chip" type="button" data-topic="WatchJRGo" data-creator="WatchJRGo" data-channel="UCvv2vYEtk7VSR5iE30WsNbQ" aria-pressed="false">WatchJRGo</button>
-    <!-- More creators (batch 9): Motorbikes -->
-    <button class="ent-chip" type="button" data-topic="Doodle On A Motorcycle" data-creator="Doodle On A Motorcycle" data-channel="UCRFJclFblUdyXGdKLuWsfGQ" aria-pressed="false">Doodle On A Motorcycle</button>
-    <button class="ent-chip" type="button" data-topic="FortNine" data-creator="FortNine" data-channel="UCNSMdQtn1SuFzCZjfK2C7dQ" aria-pressed="false">FortNine</button>
-    <button class="ent-chip" type="button" data-topic="Itchy Boots" data-creator="Itchy Boots" data-channel="UCEIs9nkveW9WmYtsOcJBwTg" aria-pressed="false">Itchy Boots</button>
-    <button class="ent-chip" type="button" data-topic="MCrider" data-creator="MCrider - Motorcycle Training" data-channel="UCC4gEs8RahtTYiBqsiziudQ" aria-pressed="false">MCrider</button>
-    <button class="ent-chip" type="button" data-topic="Spicy110" data-creator="Spicy110" data-channel="UCYvISrDIb0csPaKaY2x9UVA" aria-pressed="false">Spicy110</button>
-    <button class="ent-chip" type="button" data-topic="Yammie Noob" data-creator="Yammie Noob" data-channel="UCkegEsZItEPQNItECCZA_pw" aria-pressed="false">Yammie Noob</button>
-    <!-- More creators (batch 9): RC cars and drones -->
-    <button class="ent-chip" type="button" data-topic="ItsJackFPV" data-creator="ItsJackFPV" data-channel="UCpjUH1fu11g5qh6y6lR8Z_A" aria-pressed="false">ItsJackFPV</button>
-    <button class="ent-chip" type="button" data-topic="Johnny FPV" data-creator="Johnny FPV" data-channel="UC7O8KgJdsE_e9op3vG-p2dg" aria-pressed="false">Johnny FPV</button>
-    <button class="ent-chip" type="button" data-topic="Kevin Talbot" data-creator="Kevin Talbot (Valentine)" data-channel="UCG-23g3uliF4lWTIF_tFtgA" aria-pressed="false">Kevin Talbot</button>
-    <button class="ent-chip" type="button" data-topic="Mr. Steele" data-creator="Mr. Steele" data-channel="UC1dsqW1yjjKcM09rwP9YoEw" aria-pressed="false">Mr. Steele</button>
-    <button class="ent-chip" type="button" data-topic="Rotor Riot" data-creator="Rotor Riot" data-channel="UCemG3VoNCmjP8ucHR2YY7hw" aria-pressed="false">Rotor Riot</button>
-    <button class="ent-chip" type="button" data-topic="Scarce FPV" data-creator="Scarce FPV" data-channel="UC1EN7_RuqBMUDBDs0dXUraQ" aria-pressed="false">Scarce FPV</button>
-    <button class="ent-chip" type="button" data-topic="Le Drib" data-creator="SuperDrib" data-channel="UCY7wvYxb60b3ZROTHmqdQug" aria-pressed="false">Le Drib</button>
-    <button class="ent-chip" type="button" data-topic="Tomley RC" data-creator="Tomley RC" data-channel="UCSgcnNUXj1466tP-bm2ZdGA" aria-pressed="false">Tomley RC</button>
-    <!-- More creators (batch 9): Model trains -->
-    <button class="ent-chip" type="button" data-topic="Boulder Creek Railroad" data-creator="Boulder Creek Railroad" data-channel="UCjRkUtHQ774mTg1vrQ6uA5A" aria-pressed="false">Boulder Creek Railroad</button>
-    <button class="ent-chip" type="button" data-topic="Everard Junction" data-creator="EverardJunction" data-channel="UCpOcgNqc3JFMhR2L3hHd4ww" aria-pressed="false">Everard Junction</button>
-    <button class="ent-chip" type="button" data-topic="Model Railroad Academy" data-creator="Model Railroad Academy" data-channel="UCDGvkl-xHjhDT005ewxwaGw" aria-pressed="false">Model Railroad Academy</button>
-    <button class="ent-chip" type="button" data-topic="Model Railroad Hobbyist" data-creator="Model Railroad Hobbyist (MRH Media)" data-channel="UCSqUkqVT9Vh-4Sy5wRtZqwg" aria-pressed="false">Model Railroad Hobbyist</button>
-    <!-- More creators (batch 9): Kite and free flight -->
-    <button class="ent-chip" type="button" data-topic="Fly With Greg" data-creator="Fly With Greg" data-channel="UCqcTRjUGEiAumD-K9_Nw05A" aria-pressed="false">Fly With Greg</button>
-    <button class="ent-chip" type="button" data-topic="Flybubble Paragliding" data-creator="Flybubble Paragliding" data-channel="UCEXbbmFPL2pPWVsWwBXGflQ" aria-pressed="false">Flybubble Paragliding</button>
-    <button class="ent-chip" type="button" data-topic="KiteLife" data-creator="KiteLife.com" data-channel="UCtv795TNS1YWqKBZgFKzuUA" aria-pressed="false">KiteLife</button>
-    <button class="ent-chip" type="button" data-topic="Paragliding Addiction" data-creator="Paragliding Addiction" data-channel="UCTaIJ3Y4ANBwzz5umkennsQ" aria-pressed="false">Paragliding Addiction</button>
-    <button class="ent-chip" type="button" data-topic="Passion Paragliding" data-creator="Passion Paragliding" data-channel="UCCL7-FFT8rjzG9lMXGEtwXQ" aria-pressed="false">Passion Paragliding</button>
-    <!-- More creators (batch 9): Board game design -->
-    <button class="ent-chip" type="button" data-topic="Board Game Design Lab" data-creator="Board Game Design Lab" data-channel="UCE086xjvG2NNVaoUfuMw7dA" aria-pressed="false">Board Game Design Lab</button>
-    <button class="ent-chip" type="button" data-topic="Stonemaier Games" data-creator="Stonemaier Games" data-channel="UCowWjmYzhSTC4YZ--ZnaYNw" aria-pressed="false">Stonemaier Games</button>
-    <!-- More creators (batch 9): Language learning -->
-    <button class="ent-chip" type="button" data-topic="Dogen" data-creator="Dogen" data-channel="UCSX0NhNdBA-ZnEFkYFzdw4A" aria-pressed="false">Dogen</button>
-    <button class="ent-chip" type="button" data-topic="Grace Mandarin Chinese" data-creator="Grace Mandarin Chinese" data-channel="UCC_fdR7zZ_5SU--xuOrEdKw" aria-pressed="false">Grace Mandarin Chinese</button>
-    <button class="ent-chip" type="button" data-topic="Japarrot!" data-creator="Japarrot!- Let&#x27;s Learn Japanese" data-channel="UCOk9XUAOmj1HCxgNXkouUEQ" aria-pressed="false">Japarrot!</button>
-    <button class="ent-chip" type="button" data-topic="Language Simp" data-creator="Language Simp" data-channel="UCYNyKRHBzd7UPRUtDhofUKg" aria-pressed="false">Language Simp</button>
-    <button class="ent-chip" type="button" data-topic="Learn Japanese with Tanaka san" data-creator="Learn Japanese with Tanaka san" data-channel="UCvryaJCRHcTVjOC_DcuYxGg" aria-pressed="false">Learn Japanese with Tanaka san</button>
-    <button class="ent-chip" type="button" data-topic="Learn Spanish with Asmae" data-creator="learn spanish with asmae" data-channel="UCkIebF1pf2iRSX3e1JtQYvQ" aria-pressed="false">Learn Spanish with Asmae</button>
-    <button class="ent-chip" type="button" data-topic="Mochi Real Japanese" data-creator="Mochi Real Japanese" data-channel="UC6osmdwI3-oh_XKzkW-i8SA" aria-pressed="false">Mochi Real Japanese</button>
-    <button class="ent-chip" type="button" data-topic="Spanish After Hours" data-creator="Spanish After Hours" data-channel="UCfG2VhlQgy5bHGmkpeKcjVA" aria-pressed="false">Spanish After Hours</button>
-    <button class="ent-chip" type="button" data-topic="Speak Japanese Naturally" data-creator="Speak Japanese Naturally" data-channel="UCSbH_BPR_AoARW6RDYLlLog" aria-pressed="false">Speak Japanese Naturally</button>
-    <button class="ent-chip" type="button" data-topic="Spring Spanish" data-creator="Spring Spanish - Learn Spanish with Chunks" data-channel="UCjnIhuq24374DetprE-6dQg" aria-pressed="false">Spring Spanish</button>
-    <button class="ent-chip" type="button" data-topic="The Language Tutor - Spanish" data-creator="The Language Tutor - Spanish" data-channel="UC_GFwrcNlXh92xA8iKFT2WA" aria-pressed="false">The Language Tutor - Spanish</button>
-    <button class="ent-chip" type="button" data-topic="Xiaoma" data-creator="xiaoma" data-channel="UCSzKJW5owSMOWOmSYFA-9Mw" aria-pressed="false">Xiaoma</button>
-    <button class="ent-chip" type="button" data-topic="Yoyo Chinese" data-creator="Yoyo Chinese" data-channel="UCSJyGe2H0C9q6QH0-hH04zw" aria-pressed="false">Yoyo Chinese</button>
-    <button class="ent-chip" type="button" data-topic="Laoma Chris" data-creator="口语老炮儿马思瑞 Laoma Chris" data-channel="UC8FnQA_ZSeHwxAX9igzyeCg" aria-pressed="false">Laoma Chris</button>
-    <!-- More creators (batch 9): Home cooking basics and meal prep -->
-    <button class="ent-chip" type="button" data-topic="Chef Billy Parisi" data-creator="Chef Billy Parisi" data-channel="UCH1kIzuOiRii_OwMet-DBZg" aria-pressed="false">Chef Billy Parisi</button>
-    <button class="ent-chip" type="button" data-topic="Chef Jack Ovens" data-creator="Chef Jack Ovens" data-channel="UCqRdvREgI2qLnKtiMfswzZQ" aria-pressed="false">Chef Jack Ovens</button>
-    <button class="ent-chip" type="button" data-topic="Downshiftology" data-creator="Downshiftology" data-channel="UCYidQwKhM3WTDKpT8pwfJzw" aria-pressed="false">Downshiftology</button>
-    <button class="ent-chip" type="button" data-topic="Helen Rennie" data-creator="Helen Rennie" data-channel="UCdTLhjAGVI_XDAuXrobtI6Q" aria-pressed="false">Helen Rennie</button>
-    <button class="ent-chip" type="button" data-topic="Josh Cortis" data-creator="Josh Cortis" data-channel="UCT0tsC9JF5pLZX4dXqe1_ag" aria-pressed="false">Josh Cortis</button>
-    <button class="ent-chip" type="button" data-topic="Sarah Hart Meal Prep" data-creator="Sarah Hart | Freezer Meal Prep" data-channel="UCy00eYxM4iCY9mQGzxWeALw" aria-pressed="false">Sarah Hart Meal Prep</button>
-    <button class="ent-chip" type="button" data-topic="Struggle Meals" data-creator="Struggle Meals" data-channel="UCEYPpXizLO3a5rLBMlIMsFQ" aria-pressed="false">Struggle Meals</button>
-    <!-- More creators (batch 9): Bread and pastry -->
-    <button class="ent-chip" type="button" data-topic="Artisan Bread with Steve" data-creator="artisanbreadwithstev" data-channel="UCZdfub88-4D0Jc_V4T_yNrA" aria-pressed="false">Artisan Bread with Steve</button>
-    <button class="ent-chip" type="button" data-topic="Bake with Jack" data-creator="Bake with Jack" data-channel="UCTVR5DSxWPpAVI8TzaaXRqQ" aria-pressed="false">Bake with Jack</button>
-    <button class="ent-chip" type="button" data-topic="Baker Bettie" data-creator="Baker Bettie" data-channel="UCzAVICRgB_fWgDHXYkUmIfw" aria-pressed="false">Baker Bettie</button>
-    <button class="ent-chip" type="button" data-topic="Foodgeek" data-creator="Foodgeek" data-channel="UC7eLtGAzNECUqurqMdiNYJg" aria-pressed="false">Foodgeek</button>
-    <button class="ent-chip" type="button" data-topic="Kitty Tait" data-creator="kittytaitbaker" data-channel="UCbMfP2sWn7WFGnwq5JyNKww" aria-pressed="false">Kitty Tait</button>
-    <button class="ent-chip" type="button" data-topic="Proof Bread" data-creator="Proof Bread" data-channel="UCPYHRKEqMycep7r5kO-1org" aria-pressed="false">Proof Bread</button>
-    <button class="ent-chip" type="button" data-topic="Sally&#x27;s Baking" data-creator="Sally&#x27;s Baking Recipes" data-channel="UCXSCbnLpg23d7WU5bIOAsBg" aria-pressed="false">Sally&#x27;s Baking</button>
-    <button class="ent-chip" type="button" data-topic="The Perfect Loaf" data-creator="The Perfect Loaf" data-channel="UC5vka_cSdWFBKFyJU_jMvrQ" aria-pressed="false">The Perfect Loaf</button>
-    <!-- More creators (batch 9): Cheese and charcuterie -->
-    <button class="ent-chip" type="button" data-topic="2 Guys &amp; A Cooler" data-creator="2 Guys &amp; A Cooler" data-channel="UCdnBWzYQfkql-o460NTL1Tw" aria-pressed="false">2 Guys &amp; A Cooler</button>
-    <button class="ent-chip" type="button" data-topic="Gavin Webber" data-creator="Gavin Webber" data-channel="UCE31MqUy6nIMJ_f8y4R3_AA" aria-pressed="false">Gavin Webber</button>
-    <!-- More creators (batch 9): Coffee and tea -->
-    <button class="ent-chip" type="button" data-topic="Alternative Brewing" data-creator="Alternative Brewing" data-channel="UCNCg231F4jeJ6DjjcYv0MGg" aria-pressed="false">Alternative Brewing</button>
-    <button class="ent-chip" type="button" data-topic="Daddy Got Coffee" data-creator="Daddy Got Coffee" data-channel="UCu7x43fFlwbBykF1r04T_wQ" aria-pressed="false">Daddy Got Coffee</button>
-    <button class="ent-chip" type="button" data-topic="James Hoffmann" data-creator="James Hoffmann" data-channel="UCMb0O2CdPBNi-QqPk5T3gsQ" aria-pressed="false">James Hoffmann</button>
-    <button class="ent-chip" type="button" data-topic="Lance Hedrick" data-creator="Lance Hedrick" data-channel="UCR2_8uHyWcTSV6iIw6BN4rg" aria-pressed="false">Lance Hedrick</button>
-    <button class="ent-chip" type="button" data-topic="Mei Leaf" data-creator="Mei Leaf" data-channel="UCaHBABJFMRAtnKhQp2Cu5BQ" aria-pressed="false">Mei Leaf</button>
-    <button class="ent-chip" type="button" data-topic="Morgan Eckroth" data-creator="Morgan Eckroth" data-channel="UCEkuogE57xac9EPZ3EZwWIg" aria-pressed="false">Morgan Eckroth</button>
-    <button class="ent-chip" type="button" data-topic="The Coffee Chronicler" data-creator="The Coffee Chronicler" data-channel="UCRX8EMfveYR35Z8PGmlYnpw" aria-pressed="false">The Coffee Chronicler</button>
-    <!-- More creators (batch 9): Cocktails -->
-    <button class="ent-chip" type="button" data-topic="Anders Erickson" data-creator="Anders Erickson" data-channel="UCEK-PgJHg4Jupi7k7re0qGg" aria-pressed="false">Anders Erickson</button>
-    <button class="ent-chip" type="button" data-topic="Cocktail Chemistry" data-creator="Cocktail Chemistry" data-channel="UC-o0CfpOyFJOfyWKtqS1hZQ" aria-pressed="false">Cocktail Chemistry</button>
-    <button class="ent-chip" type="button" data-topic="How To Drink" data-creator="How To Drink" data-channel="UCioZY1p0bZ4Xt-yodw8_cBQ" aria-pressed="false">How To Drink</button>
-    <button class="ent-chip" type="button" data-topic="The Educated Barfly" data-creator="The Educated Barfly" data-channel="UCu9ArHUJZadlhwt3Jt0tqgA" aria-pressed="false">The Educated Barfly</button>
-    <button class="ent-chip" type="button" data-topic="Tipsy Bartender" data-creator="Tipsy Bartender" data-channel="UCaDY8WjYWy36bnt0RVzSklw" aria-pressed="false">Tipsy Bartender</button>
-    <!-- More creators (batch 9): Camping cooking -->
-    <button class="ent-chip" type="button" data-topic="Camp Cooking" data-creator="Camp Cooking" data-channel="UC07USE5weW-7k4TVIyYxPQA" aria-pressed="false">Camp Cooking</button>
-    <!-- More creators (batch 9): Educational channels for kids -->
-    <button class="ent-chip" type="button" data-topic="Blippi Wonders" data-creator="Blippi Wonders - Educational Cartoons for Kids" data-channel="UC_dpB5SImaseMZpLu8s-r7w" aria-pressed="false">Blippi Wonders</button>
-    <button class="ent-chip" type="button" data-topic="Canticos" data-creator="Canticos - Bilingual Nursery Rhymes &amp; Kids Songs" data-channel="UCFJJziTVsiIVSyRKvXHX37g" aria-pressed="false">Canticos</button>
-    <button class="ent-chip" type="button" data-topic="Crash Course Kids" data-creator="Crash Course Kids" data-channel="UCONtPx56PSebXJOxbFv-2jQ" aria-pressed="false">Crash Course Kids</button>
-    <button class="ent-chip" type="button" data-topic="Homeschool Pop" data-creator="Homeschool Pop" data-channel="UCfPyVJEBD7Di1YYjTdS2v8g" aria-pressed="false">Homeschool Pop</button>
-    <button class="ent-chip" type="button" data-topic="Jack Hartmann" data-creator="Jack Hartmann Kids Music Channel" data-channel="UCVcQH8A634mauPrGbWs7QlQ" aria-pressed="false">Jack Hartmann</button>
-    <button class="ent-chip" type="button" data-topic="Learn Bright" data-creator="Learn Bright" data-channel="UCKCsVSA5THlkHbnkZTPm6-g" aria-pressed="false">Learn Bright</button>
-    <button class="ent-chip" type="button" data-topic="Nat Geo Kids" data-creator="Nat Geo Kids" data-channel="UCXVCgDuD_QCkI7gTKU7-tpg" aria-pressed="false">Nat Geo Kids</button>
-    <button class="ent-chip" type="button" data-topic="Numberblocks" data-creator="Numberblocks" data-channel="UCPlwvN0w4qFSP1FllALB92w" aria-pressed="false">Numberblocks</button>
-    <button class="ent-chip" type="button" data-topic="Peekaboo Kidz" data-creator="Peekaboo Kidz" data-channel="UCB7u3w8o8Tu8ve1LBfIvtkA" aria-pressed="false">Peekaboo Kidz</button>
-    <button class="ent-chip" type="button" data-topic="Smile and Learn" data-creator="smileandlearn" data-channel="UCiUT5GjtL4Y5BbG3oEWMOuw" aria-pressed="false">Smile and Learn</button>
-    <button class="ent-chip" type="button" data-topic="Vooks" data-creator="Vooks - Stories and Read Alouds for Kids" data-channel="UCGfA6UdZEmpIwBZ4btAKkgA" aria-pressed="false">Vooks</button>
-    <!-- More creators (batch 10): Minecraft redstone and command block -->
-    <button class="ent-chip" type="button" data-topic="avogaado" data-creator="avogaado" data-channel="UCyYpUbPPyVW7rCl_IVvwfOg" aria-pressed="false">avogaado</button>
-    <button class="ent-chip" type="button" data-topic="Cloud Wolf" data-creator="Cloud Wolf" data-channel="UCsQsu5n_5GkoYZEVF3Fs-PA" aria-pressed="false">Cloud Wolf</button>
-    <button class="ent-chip" type="button" data-topic="Purplers" data-creator="Purplers" data-channel="UCt2z9lQN3jTztbjDHCW8qTg" aria-pressed="false">Purplers</button>
-    <button class="ent-chip" type="button" data-topic="Rediscover Redstone" data-creator="Rediscover Redstone" data-channel="UCmNiq_yU-D5ZouLmxbxLNRQ" aria-pressed="false">Rediscover Redstone</button>
-    <button class="ent-chip" type="button" data-topic="SimplySarc" data-creator="SimplySarc" data-channel="UCI4Ppudb5EGHNpIYQPVpKdw" aria-pressed="false">SimplySarc</button>
-    <!-- More creators (batch 10): Minecraft challenge and hardcore series -->
-    <button class="ent-chip" type="button" data-topic="B21" data-creator="B21" data-channel="UCLainkiZ4VF07BR5ZVL1mOA" aria-pressed="false">B21</button>
-    <button class="ent-chip" type="button" data-topic="Linkzzey" data-creator="Linkzzey" data-channel="UC2bxcqfXBUAGs6UbQxT6wmw" aria-pressed="false">Linkzzey</button>
-    <button class="ent-chip" type="button" data-topic="The Backlogs" data-creator="The Backlogs" data-channel="UC6LBo0GXFaUtf-mWccqfw-w" aria-pressed="false">The Backlogs</button>
-    <button class="ent-chip" type="button" data-topic="TheBestCubeHD" data-creator="TheBestCubeHD" data-channel="UCTiCPFd6qqBIWTN4xTVPsyw" aria-pressed="false">TheBestCubeHD</button>
-    <button class="ent-chip" type="button" data-topic="Wildez" data-creator="Wildez" data-channel="UCDEw2C8HnDV_Em6wOuj06HA" aria-pressed="false">Wildez</button>
-    <button class="ent-chip" type="button" data-topic="Zafir" data-creator="Zafir" data-channel="UClyckhxAZHkKZuPzagJrmmQ" aria-pressed="false">Zafir</button>
-    <!-- More creators (batch 10): Minecraft SMP lore and roleplay -->
-    <button class="ent-chip" type="button" data-topic="eret" data-creator="eret" data-channel="UCMLJ6AZMLTJ8XE0k_OdaQAQ" aria-pressed="false">eret</button>
-    <button class="ent-chip" type="button" data-topic="Joey Graceffa" data-creator="Joey Graceffa" data-channel="UCGCPAOQDZa_TTTXDr5byjww" aria-pressed="false">Joey Graceffa</button>
-    <button class="ent-chip" type="button" data-topic="SGC Barbierian" data-creator="SGC Barbierian" data-channel="UCkzBtDRxuG4dh98f8sn1C5Q" aria-pressed="false">SGC Barbierian</button>
-    <button class="ent-chip" type="button" data-topic="stacyplays" data-creator="stacyplays" data-channel="UC2c6FqF4olAZ7LodVEUueNQ" aria-pressed="false">stacyplays</button>
-    <!-- More creators (batch 10): Minecraft shorts creators -->
-    <button class="ent-chip" type="button" data-topic="Fingees" data-creator="Fingees" data-channel="UCYjTMQZ0OJRdchRDNrfO69Q" aria-pressed="false">Fingees</button>
-    <button class="ent-chip" type="button" data-topic="Johnny Minecraft" data-creator="Johnny Minecraft" data-channel="UCWVSknuLPIRVGWf-4bFKT4Q" aria-pressed="false">Johnny Minecraft</button>
-    <button class="ent-chip" type="button" data-topic="Noob Builder - Minecraft" data-creator="Noob Builder - Minecraft" data-channel="UCvH_CzsPqlSpmOgRkFNdo0Q" aria-pressed="false">Noob Builder - Minecraft</button>
-    <button class="ent-chip" type="button" data-topic="Vrumpo" data-creator="Vrumpo" data-channel="UC-gegyNdtUkHX7L4shXAFcA" aria-pressed="false">Vrumpo</button>
-    <button class="ent-chip" type="button" data-topic="Wilson" data-creator="Wilson" data-channel="UC0JfhV6l5qZJKRUovFAMw8A" aria-pressed="false">Wilson</button>
-    <button class="ent-chip" type="button" data-topic="Zozo" data-creator="Zozo" data-channel="UCmrCKY8VWRxz8QLovVmgTKg" aria-pressed="false">Zozo</button>
-    <!-- More creators (batch 10): Roblox shorts and trend creators -->
-    <button class="ent-chip" type="button" data-topic="CubeINC" data-creator="CubeINC" data-channel="UCMt7QccSCUZgp-qrLLYVybA" aria-pressed="false">CubeINC</button>
-    <button class="ent-chip" type="button" data-topic="Euina" data-creator="Euina" data-channel="UCAhVvZi3ZEgNDSmLKPsKsKA" aria-pressed="false">Euina</button>
-    <button class="ent-chip" type="button" data-topic="llxllie" data-creator="llxllie" data-channel="UCg3l7vLT_h79mUeQeaf99Qw" aria-pressed="false">llxllie</button>
-    <button class="ent-chip" type="button" data-topic="LuTuTu" data-creator="LuTuTu" data-channel="UCFKwASpt-58XgabursEsHXQ" aria-pressed="false">LuTuTu</button>
-    <button class="ent-chip" type="button" data-topic="Maeva Games Videos" data-creator="Maeva Games Videos" data-channel="UCDCOZfdCMzB4RVWy3BVMk4A" aria-pressed="false">Maeva Games Videos</button>
-    <button class="ent-chip" type="button" data-topic="REDKILL Roblox" data-creator="REDKILL Roblox" data-channel="UC6-JRITFPtrWxaBHLygbhRQ" aria-pressed="false">REDKILL Roblox</button>
-    <button class="ent-chip" type="button" data-topic="Roblox Animal Games" data-creator="roblox animal games" data-channel="UCZpltd4b1Mem8pKV9Rgwhng" aria-pressed="false">Roblox Animal Games</button>
-    <button class="ent-chip" type="button" data-topic="Roblox TV" data-creator="Roblox TV" data-channel="UCAEN4riOzeXFmhOcEhqc2NQ" aria-pressed="false">Roblox TV</button>
-    <!-- More creators (batch 10): Game lore and secrets -->
-    <button class="ent-chip" type="button" data-topic="Boundary Break" data-creator="Boundary Break" data-channel="UCHTnEwQKNwm49CQeCVZogMw" aria-pressed="false">Boundary Break</button>
-    <button class="ent-chip" type="button" data-topic="DidYouKnowGaming" data-creator="DidYouKnowGaming" data-channel="UCIVmyfvsWvjOLQrB04As8kQ" aria-pressed="false">DidYouKnowGaming</button>
-    <button class="ent-chip" type="button" data-topic="EpicNameBro" data-creator="EpicNameBro" data-channel="UCI6keWArpxmfeiuAATv7jZw" aria-pressed="false">EpicNameBro</button>
-    <button class="ent-chip" type="button" data-topic="Hawkshaw" data-creator="Hawkshaw" data-channel="UC47GDLUPXADaa69O2AqJQ9A" aria-pressed="false">Hawkshaw</button>
-    <button class="ent-chip" type="button" data-topic="SmoughTown" data-creator="SmoughTown" data-channel="UCcvGOIuFH6befwVyElnMI_A" aria-pressed="false">SmoughTown</button>
-    <button class="ent-chip" type="button" data-topic="VaatiVidya" data-creator="VaatiVidya" data-channel="UCe0DNp0mKMqrYVaTundyr9w" aria-pressed="false">VaatiVidya</button>
-    <button class="ent-chip" type="button" data-topic="Zullie the Witch" data-creator="Zullie the Witch" data-channel="UC4JL8XJ9dxqfvzTM8L5Sl3w" aria-pressed="false">Zullie the Witch</button>
-    <!-- More creators (batch 10): Game reviews and retrospectives -->
-    <button class="ent-chip" type="button" data-topic="Crowbcat" data-creator="Crowbcat" data-channel="UCYZtp0YIxYOipX15v_h_jnA" aria-pressed="false">Crowbcat</button>
-    <button class="ent-chip" type="button" data-topic="NeverKnowsBest" data-creator="NeverKnowsBest" data-channel="UC1fKT0wuhchtclPqpdWEnHw" aria-pressed="false">NeverKnowsBest</button>
-    <button class="ent-chip" type="button" data-topic="Second Wind" data-creator="Second Wind" data-channel="UC1wZGocgLvopgOqBUFCyIJA" aria-pressed="false">Second Wind</button>
-    <button class="ent-chip" type="button" data-topic="The Gaming Historian" data-creator="THE GAMING HISTORIAN" data-channel="UCsQphyTErqd4SOzSlGuqD_Q" aria-pressed="false">The Gaming Historian</button>
-    <button class="ent-chip" type="button" data-topic="ThorHighHeels" data-creator="ThorHighHeels" data-channel="UCilouT5irlCNn2imcCDhhJQ" aria-pressed="false">ThorHighHeels</button>
-    <button class="ent-chip" type="button" data-topic="Warlockracy" data-creator="Warlockracy" data-channel="UCW-HBBzxn7URXPHzWiZTq_A" aria-pressed="false">Warlockracy</button>
-    <!-- More creators (batch 10): Retro and classic game longplays -->
-    <button class="ent-chip" type="button" data-topic="Longplay Archive" data-creator="LongplayArchive" data-channel="UCM8XzXipyTsylZ_WsGKmdKQ" aria-pressed="false">Longplay Archive</button>
-    <button class="ent-chip" type="button" data-topic="MKIceAndFire" data-creator="MKIceAndFire" data-channel="UC1bwliGvJogr7cWK0nT2Eag" aria-pressed="false">MKIceAndFire</button>
-    <button class="ent-chip" type="button" data-topic="NintendoComplete" data-creator="NintendoComplete" data-channel="UC1hYTBZ0dFjntk9PQf0ld6g" aria-pressed="false">NintendoComplete</button>
-    <!-- More creators (batch 10): 2D and pixel art games -->
-    <button class="ent-chip" type="button" data-topic="AdamCYounis" data-creator="AdamCYounis" data-channel="UC08QfQDLAd9D7aYPFgBUIng" aria-pressed="false">AdamCYounis</button>
-    <button class="ent-chip" type="button" data-topic="ConcernedApe" data-creator="ConcernedApe" data-channel="UClLilfnwQ_8LoGVpjo4SP3g" aria-pressed="false">ConcernedApe</button>
-    <button class="ent-chip" type="button" data-topic="MortMort" data-creator="MortMort" data-channel="UCsn9MzwyPKeCE6MEGtMU4gg" aria-pressed="false">MortMort</button>
-    <button class="ent-chip" type="button" data-topic="Penusbmic" data-creator="Penusbmic" data-channel="UCjU-rielI7RsX1hqsCQdfhw" aria-pressed="false">Penusbmic</button>
-    <button class="ent-chip" type="button" data-topic="PixelPete" data-creator="PixelPete" data-channel="UCUuJ2x6xtkCq1CVSgInGxgw" aria-pressed="false">PixelPete</button>
-    <!-- More creators (batch 10): VR and flight gear -->
-    <button class="ent-chip" type="button" data-topic="Flight Sim School" data-creator="Flight Sim School" data-channel="UC0mOglSE1iP_ll7rIZrIuSA" aria-pressed="false">Flight Sim School</button>
-    <button class="ent-chip" type="button" data-topic="habie147" data-creator="habie147" data-channel="UC-FHoOa_jNSZy3IFctMEq2w" aria-pressed="false">habie147</button>
-    <button class="ent-chip" type="button" data-topic="LewDix Aviation" data-creator="LewDix Aviation" data-channel="UCPiPmwDammRsj7ZIzKyc74A" aria-pressed="false">LewDix Aviation</button>
-    <button class="ent-chip" type="button" data-topic="Nathie" data-creator="Nathie" data-channel="UCrJ6nAyzf6TXQHZegblxfmg" aria-pressed="false">Nathie</button>
-    <button class="ent-chip" type="button" data-topic="SadlyItsBradley" data-creator="SadlyItsBradley" data-channel="UC1xcV34QaE2icXZ21eSvSSw" aria-pressed="false">SadlyItsBradley</button>
-    <button class="ent-chip" type="button" data-topic="That Flight Sim Channel" data-creator="That Flight Sim Channel" data-channel="UC5dnn8mkl6roG0-UYjEe-YA" aria-pressed="false">That Flight Sim Channel</button>
-    <button class="ent-chip" type="button" data-topic="Thrill Seeker SA" data-creator="Thrill Seeker SA" data-channel="UCrZOdB3GomdxpPKpuoMAjJg" aria-pressed="false">Thrill Seeker SA</button>
-    <button class="ent-chip" type="button" data-topic="UpIsNotJump" data-creator="UpIsNotJump" data-channel="UCFLwN7vRu8M057qJF8TsBaA" aria-pressed="false">UpIsNotJump</button>
-    <button class="ent-chip" type="button" data-topic="Virtual Reality Oasis" data-creator="Virtual Reality Oasis" data-channel="UCsmk8NDVMct75j_Bfb9Ah7w" aria-pressed="false">Virtual Reality Oasis</button>
-    <button class="ent-chip" type="button" data-topic="VR Flight Sim Guy" data-creator="VR Flight Sim Guy" data-channel="UCtr084FH7rX9rUKTAlZFKXA" aria-pressed="false">VR Flight Sim Guy</button>
-    <button class="ent-chip" type="button" data-topic="Wright Sim" data-creator="Wright Sim" data-channel="UCtGP1kTdi260Uga_uYlfJjg" aria-pressed="false">Wright Sim</button>
-    <!-- More creators (batch 10): Wildlife and bird photography -->
-    <button class="ent-chip" type="button" data-topic="Christian Willows" data-creator="Christian Willows" data-channel="UCKSKOV6Xwr-2q5WL9h6iy0Q" aria-pressed="false">Christian Willows</button>
-    <button class="ent-chip" type="button" data-topic="Espen Helland" data-creator="Espen Helland" data-channel="UCKGLNC3RJIpqdaPN5S1d_9Q" aria-pressed="false">Espen Helland</button>
-    <button class="ent-chip" type="button" data-topic="Morten Hilmer" data-creator="Morten Hilmer" data-channel="UCYzMdQa5aD6dnKHLdBxDMkw" aria-pressed="false">Morten Hilmer</button>
-    <button class="ent-chip" type="button" data-topic="Pangolin Wildlife Photography" data-creator="Pangolin Wildlife Photography" data-channel="UCnLpK6G1cSFtunEgs2TsCnw" aria-pressed="false">Pangolin Wildlife Photography</button>
-    <button class="ent-chip" type="button" data-topic="Simon d&#x27;Entremont" data-creator="Simon d&#x27;Entremont" data-channel="UCH6acC9jnug-mI4vdGvuDbA" aria-pressed="false">Simon d&#x27;Entremont</button>
-    <button class="ent-chip" type="button" data-topic="Tin Man Lee" data-creator="Tin Man Lee - Wildlife Photographer" data-channel="UCH7aet_OB9luA62QiHF9XRg" aria-pressed="false">Tin Man Lee</button>
-    <button class="ent-chip" type="button" data-topic="WildlifePhotog" data-creator="WildlifePhotog" data-channel="UCYf3j9dv3LYQw3C5Jn6aAlA" aria-pressed="false">WildlifePhotog</button>
-    <!-- More creators (batch 10): Underwater and diving -->
-    <button class="ent-chip" type="button" data-topic="Circle H Scuba" data-creator="Circle H Scuba" data-channel="UCrGXQcLNlAH-MQOgzIjnVDQ" aria-pressed="false">Circle H Scuba</button>
-    <button class="ent-chip" type="button" data-topic="Deep Dive With Ian" data-creator="Deep Dive With Ian" data-channel="UCWBjfl2vHQZNilQ9EOJUGDw" aria-pressed="false">Deep Dive With Ian</button>
-    <button class="ent-chip" type="button" data-topic="Dive SAGA" data-creator="Dive SAGA - Scuba diving" data-channel="UCkADALL6YXv8sMv2JCO8sXw" aria-pressed="false">Dive SAGA</button>
-    <button class="ent-chip" type="button" data-topic="Dive Talk" data-creator="DIVE TALK" data-channel="UCb9sy84UQUOAL5To0IPotpw" aria-pressed="false">Dive Talk</button>
-    <button class="ent-chip" type="button" data-topic="Jonathan Bird" data-creator="Jon Bird" data-channel="UCYNlw7nfSksH-v8p8ic2rOA" aria-pressed="false">Jonathan Bird</button>
-    <button class="ent-chip" type="button" data-topic="Scuba Diving Tips" data-creator="Scuba Diving Tips" data-channel="UCCdq7U3-JOLVLwQDZQiHHtQ" aria-pressed="false">Scuba Diving Tips</button>
-    <button class="ent-chip" type="button" data-topic="Sidemount Scuba Diving" data-creator="Sidemount Scuba Diving" data-channel="UCjsSs8Nf74v-Q7xXbeaNDaQ" aria-pressed="false">Sidemount Scuba Diving</button>
-    <!-- More creators (batch 10): Sailing and boats -->
-    <button class="ent-chip" type="button" data-topic="Acorn To Arabella" data-creator="Acorn To Arabella" data-channel="UCAiDWnTP0WB1xCp6uuUo0VA" aria-pressed="false">Acorn To Arabella</button>
-    <button class="ent-chip" type="button" data-topic="Gone with the Wynns" data-creator="Gone with the Wynns" data-channel="UCBo9TLJiZ5HI5CXFsCxOhmA" aria-pressed="false">Gone with the Wynns</button>
-    <button class="ent-chip" type="button" data-topic="Sail Life" data-creator="Sail Life" data-channel="UC5xDht2blPNWdVtl9PkDmgA" aria-pressed="false">Sail Life</button>
-    <button class="ent-chip" type="button" data-topic="Sailing Magic Carpet" data-creator="Sailing Magic Carpet" data-channel="UCF4xKWRRSuOo4pkOgn91Tdg" aria-pressed="false">Sailing Magic Carpet</button>
-    <button class="ent-chip" type="button" data-topic="Sailing Uma" data-creator="Sailing Uma" data-channel="UCXbWsGV_cjG3gOsSnNJPVlg" aria-pressed="false">Sailing Uma</button>
-    <button class="ent-chip" type="button" data-topic="Sampson Boat Co" data-creator="Sampson Boat Co" data-channel="UCg-_lYeV8hBnDSay7nmphUA" aria-pressed="false">Sampson Boat Co</button>
-    <button class="ent-chip" type="button" data-topic="White Spot Pirates" data-creator="WhiteSpotPirates" data-channel="UCkYfFeySHGN4DPrOc9So7PA" aria-pressed="false">White Spot Pirates</button>
-    <!-- More creators (batch 10): Fishing from shore and kayak -->
-    <button class="ent-chip" type="button" data-topic="Beach Fishing" data-creator="Beach fishing" data-channel="UCUakTFiW1pw6SSmnSjjY6Eg" aria-pressed="false">Beach Fishing</button>
-    <button class="ent-chip" type="button" data-topic="EliasVFishing" data-creator="EliasVFishing" data-channel="UCaI2LcrXcedc5AbtvM00OXg" aria-pressed="false">EliasVFishing</button>
-    <button class="ent-chip" type="button" data-topic="Extreme Philly Fishing" data-creator="Extreme Philly Fishing" data-channel="UCN87Pgwb2j03o6VoywPSJQg" aria-pressed="false">Extreme Philly Fishing</button>
-    <button class="ent-chip" type="button" data-topic="Flukemaster" data-creator="Flukemaster" data-channel="UC-tTFCtvfH9sr7R0CbwAEbw" aria-pressed="false">Flukemaster</button>
-    <button class="ent-chip" type="button" data-topic="SurfFishing" data-creator="Richard Pepe" data-channel="UCGqc0e_jlBTndVdW-M-l2Lg" aria-pressed="false">SurfFishing</button>
-    <button class="ent-chip" type="button" data-topic="Shore Fishing" data-creator="shorefishing" data-channel="UCDm3h774H-p0wg9yXO0xD4Q" aria-pressed="false">Shore Fishing</button>
-    <!-- More creators (batch 10): Drone video and FPV -->
-    <button class="ent-chip" type="button" data-topic="AirVuz" data-creator="AirVuz" data-channel="UCM3rmJjq4cZdhtPeIH3RFqA" aria-pressed="false">AirVuz</button>
-    <button class="ent-chip" type="button" data-topic="Basil FPV" data-creator="Basil FPV" data-channel="UCryBF-ruNkjBnY359NVfITw" aria-pressed="false">Basil FPV</button>
-    <button class="ent-chip" type="button" data-topic="Billy Kyle" data-creator="Billy Kyle" data-channel="UCIExVohZChd5Z40z8uqdz6A" aria-pressed="false">Billy Kyle</button>
-    <button class="ent-chip" type="button" data-topic="Davide FPV" data-creator="Davide FPV" data-channel="UCPi3_vy36_spVondvsZlAQg" aria-pressed="false">Davide FPV</button>
-    <button class="ent-chip" type="button" data-topic="FPV Geek" data-creator="FPV Geek" data-channel="UCPyWSO4ScTL0gVA8Aval_CA" aria-pressed="false">FPV Geek</button>
-    <button class="ent-chip" type="button" data-topic="FPV Vegan" data-creator="Fpv Vegan" data-channel="UCGPy3U3wMvXuFPxQUEW7utw" aria-pressed="false">FPV Vegan</button>
-    <button class="ent-chip" type="button" data-topic="Jev FPV" data-creator="Jev FPV" data-channel="UCAJXw-FZ7Bs_EjwftbH2OlA" aria-pressed="false">Jev FPV</button>
-    <button class="ent-chip" type="button" data-topic="MCK FPV" data-creator="MCK FPV" data-channel="UCFJdwOewIZBv3dDJmhtVn1g" aria-pressed="false">MCK FPV</button>
-    <button class="ent-chip" type="button" data-topic="Original DoBo" data-creator="OriginaldoBo" data-channel="UCRFzPAm9-Ci1AdaDejvEi0g" aria-pressed="false">Original DoBo</button>
-    <button class="ent-chip" type="button" data-topic="SCRAYZOR FPV" data-creator="SCRAYZOR FPV" data-channel="UCgDwi9MlsjuFs2hEA_wTXow" aria-pressed="false">SCRAYZOR FPV</button>
-    <!-- More creators (batch 10): Cars and motorcycle travel -->
-    <button class="ent-chip" type="button" data-topic="4xOverland" data-creator="ASPW 4xOverland" data-channel="UCLL44RCPuw8XIslZBB8jf6A" aria-pressed="false">4xOverland</button>
-    <button class="ent-chip" type="button" data-topic="Everide" data-creator="eveRide" data-channel="UCBn8MR2Gyc_Ee50y_4ECfaQ" aria-pressed="false">Everide</button>
-    <button class="ent-chip" type="button" data-topic="MotoGeo" data-creator="MotoGeo" data-channel="UCdl-mzSkTtqAqed7CRNcD5Q" aria-pressed="false">MotoGeo</button>
-    <button class="ent-chip" type="button" data-topic="Overland Journal" data-creator="overlandjournal" data-channel="UCcmrCCFfaaGIkalnhzSV4tg" aria-pressed="false">Overland Journal</button>
-    <button class="ent-chip" type="button" data-topic="TheTopher" data-creator="TheTopher" data-channel="UCD4NnnbISbr4dvmmzQxC2bA" aria-pressed="false">TheTopher</button>
-    <!-- More creators (batch 10): Cycling and bikepacking -->
-    <button class="ent-chip" type="button" data-topic="Bicycle Touring Pro" data-creator="Bicycle Touring Pro" data-channel="UCCGE4MRedy8pXEdJb9Vsx-g" aria-pressed="false">Bicycle Touring Pro</button>
-    <button class="ent-chip" type="button" data-topic="Bikepacking" data-creator="Bikepacking" data-channel="UCrDqdxk6CAcL593sdfItFhw" aria-pressed="false">Bikepacking</button>
-    <button class="ent-chip" type="button" data-topic="CyclingAbout" data-creator="CYCLINGABOUT" data-channel="UCGamtiY212YK76rDI4IhCGg" aria-pressed="false">CyclingAbout</button>
-    <button class="ent-chip" type="button" data-topic="GCN" data-creator="Global Cycling Network" data-channel="UCuTaETsuCOkJ0H_GAztWt0Q" aria-pressed="false">GCN</button>
-    <button class="ent-chip" type="button" data-topic="Path Less Pedaled" data-creator="RussandLaura “PathLessPedaled” Pathlesspedaled" data-channel="UCUj9DwVzoM0HAvkCd6aUHbg" aria-pressed="false">Path Less Pedaled</button>
-    <!-- More creators (batch 10): Running and trail running -->
-    <button class="ent-chip" type="button" data-topic="Ben Parkes" data-creator="Ben Parkes" data-channel="UCZPqG0yh_xPm2AyLjffbDvw" aria-pressed="false">Ben Parkes</button>
-    <button class="ent-chip" type="button" data-topic="Kofuzi" data-creator="kofuzi" data-channel="UCe43pe3w4L6w3tNMRkWiJBA" aria-pressed="false">Kofuzi</button>
-    <button class="ent-chip" type="button" data-topic="Run4Adventure" data-creator="Run4Adventure" data-channel="UCGMbTnk82pK0vmITB5LtiPw" aria-pressed="false">Run4Adventure</button>
-    <button class="ent-chip" type="button" data-topic="The Running Channel" data-creator="Zachary Liles" data-channel="UCL2AIZN201G3V3jhLIheeeg" aria-pressed="false">The Running Channel</button>
-    <!-- More creators (batch 10): Triathlon -->
-    <button class="ent-chip" type="button" data-topic="GTN" data-creator="Global Triathlon Network" data-channel="UCsiPOWDFhzJZbKASB0Yr6Pg" aria-pressed="false">GTN</button>
-    <button class="ent-chip" type="button" data-topic="Taren&#x27;s MōTTIV Method" data-creator="Taren&#x27;s MōTTIV Method" data-channel="UC1AKDrz2GvLxD29W9tow66g" aria-pressed="false">Taren&#x27;s MōTTIV Method</button>
-    <button class="ent-chip" type="button" data-topic="Team Charles-Barclay" data-creator="Team Charles-Barclay" data-channel="UC6PP69DCmBwMCPf9RSSTNTg" aria-pressed="false">Team Charles-Barclay</button>
-    <!-- More creators (batch 10): Swimming -->
-    <button class="ent-chip" type="button" data-topic="Effortless Swimming" data-creator="Effortless Swimming" data-channel="UCKoeXneqNktkY1ijItuKFBQ" aria-pressed="false">Effortless Swimming</button>
-    <button class="ent-chip" type="button" data-topic="Fares Ksebati" data-creator="Fares Ksebati" data-channel="UChaZYqHG3YPWIHHDmZI7lDw" aria-pressed="false">Fares Ksebati</button>
-    <button class="ent-chip" type="button" data-topic="MySwimPro" data-creator="MySwimPro" data-channel="UCCHXc9Vp6RhPD8xb8LvX2-g" aria-pressed="false">MySwimPro</button>
-    <button class="ent-chip" type="button" data-topic="Phlex Swim" data-creator="Phlex Swim" data-channel="UCeyKlO638IIz4Xnm7OzjcDQ" aria-pressed="false">Phlex Swim</button>
-    <button class="ent-chip" type="button" data-topic="Rocket Swimming" data-creator="Rocket Swimming" data-channel="UCAW7Df1gt8H0UbYXXzMXPYQ" aria-pressed="false">Rocket Swimming</button>
-    <button class="ent-chip" type="button" data-topic="Swimming Paul" data-creator="Swimming Paul" data-channel="UCA12ZFqWhDt5FzZfieS2IOA" aria-pressed="false">Swimming Paul</button>
-    <!-- More creators (batch 10): Rowing -->
-    <button class="ent-chip" type="button" data-topic="Decent Rowing" data-creator="Decent Rowing" data-channel="UCG90_VRHhnhKvQ8WF_a0HLw" aria-pressed="false">Decent Rowing</button>
-    <button class="ent-chip" type="button" data-topic="Rowing Stronger" data-creator="Rowing Stronger" data-channel="UCrcg2CKIAtLcwK8u__GVFjg" aria-pressed="false">Rowing Stronger</button>
-    <!-- More creators (batch 10): Golf -->
-    <button class="ent-chip" type="button" data-topic="Golf Sidekick" data-creator="Golf Sidekick" data-channel="UCaeGjmOiTxekbGUDPKhoU-A" aria-pressed="false">Golf Sidekick</button>
-    <button class="ent-chip" type="button" data-topic="Good Good" data-creator="Good Good" data-channel="UCfi-mPMOmche6WI-jkvnGXw" aria-pressed="false">Good Good</button>
-    <button class="ent-chip" type="button" data-topic="Peter Finch Golf" data-creator="Peter Finch Golf" data-channel="UCFoez1Xjc90CsHvCzqKnLcw" aria-pressed="false">Peter Finch Golf</button>
-    <!-- More creators (batch 10): Tennis -->
-    <button class="ent-chip" type="button" data-topic="Essential Tennis" data-creator="Essential Tennis - Lessons and Instruction for Passionate Players" data-channel="UCeCmnibUIaXUI1WEbUO7lVw" aria-pressed="false">Essential Tennis</button>
-    <button class="ent-chip" type="button" data-topic="Feel Tennis" data-creator="Feel Tennis Instruction" data-channel="UCTK9oKMGU0XIQpLJYDs45fw" aria-pressed="false">Feel Tennis</button>
-    <button class="ent-chip" type="button" data-topic="Intuitive Tennis" data-creator="Intuitive Tennis" data-channel="UCtak3C1t8k3u8CVzVGYvemA" aria-pressed="false">Intuitive Tennis</button>
-    <button class="ent-chip" type="button" data-topic="Tennis Evolution" data-creator="Tennis Evolution" data-channel="UCPHbNsR8QmVSED8yRARf9Ww" aria-pressed="false">Tennis Evolution</button>
-    <button class="ent-chip" type="button" data-topic="Top Tennis Training" data-creator="TOPTENNISTRAINING" data-channel="UCT4PpIx1TWzgzi4gZKaZamA" aria-pressed="false">Top Tennis Training</button>
-    <!-- More creators (batch 10): Skiing and snowboarding instructors -->
-    <button class="ent-chip" type="button" data-topic="Malcolm Moore" data-creator="Malcolm Moore" data-channel="UCqyZMlq1g_IPez-weFh6-xA" aria-pressed="false">Malcolm Moore</button>
-    <button class="ent-chip" type="button" data-topic="Ski Tips" data-creator="SKI" data-channel="UCuK0Sv3kEwKIR9ynhA6ocyw" aria-pressed="false">Ski Tips</button>
-    <button class="ent-chip" type="button" data-topic="Snowboard Addiction" data-creator="Snowboard Addiction" data-channel="UCX9chJwW7gL93LIcC3xP2uQ" aria-pressed="false">Snowboard Addiction</button>
-    <button class="ent-chip" type="button" data-topic="Stomp It Tutorials" data-creator="Stomp It Tutorials" data-channel="UC1Ho5YvHCtyReazatbhBowA" aria-pressed="false">Stomp It Tutorials</button>
-    <!-- More creators (batch 10): Ball hockey and lacrosse -->
-    <button class="ent-chip" type="button" data-topic="Paul Rabil" data-creator="Paul Rabil" data-channel="UCGMEwmTEHMhRZg1revBjxzw" aria-pressed="false">Paul Rabil</button>
-    <button class="ent-chip" type="button" data-topic="Street Hockey" data-creator="Street hockey" data-channel="UCwZ45p2bbG69zZszruIhLIw" aria-pressed="false">Street Hockey</button>
-    <!-- More creators (batch 10): Darts and snooker -->
-    <button class="ent-chip" type="button" data-topic="Break from Life" data-creator="Break from life" data-channel="UCca4FZ1cTzJCp4bTTDdXOTg" aria-pressed="false">Break from Life</button>
-    <button class="ent-chip" type="button" data-topic="Bullhitters" data-creator="Bullhitters" data-channel="UCkiE8MSlf1jIylxkRqQhUlw" aria-pressed="false">Bullhitters</button>
-    <button class="ent-chip" type="button" data-topic="Darts Decoded" data-creator="Darts Decoded" data-channel="UC75hnc19ixRzbn_6vkdaj-Q" aria-pressed="false">Darts Decoded</button>
-    <button class="ent-chip" type="button" data-topic="Darts Review Channel" data-creator="Darts Review Channel" data-channel="UCFOUzs58B7425JEDXkBLoGQ" aria-pressed="false">Darts Review Channel</button>
-    <button class="ent-chip" type="button" data-topic="Edgar TV Darts" data-creator="Edgar TV Darts" data-channel="UCwBnfBPiRXFlpN6IKka1y0w" aria-pressed="false">Edgar TV Darts</button>
-    <button class="ent-chip" type="button" data-topic="SnookerFan" data-creator="SnookerFAN" data-channel="UCZ0_XWWDxx41E59-NYP_m6w" aria-pressed="false">SnookerFan</button>
-    <button class="ent-chip" type="button" data-topic="The Bunting Effect" data-creator="The Bunting Effect" data-channel="UC9hv-KoW4b32govwlOIHW1w" aria-pressed="false">The Bunting Effect</button>
-    <button class="ent-chip" type="button" data-topic="TheSnookerChannel" data-creator="TheSnookerChannel" data-channel="UCp4NO4TCF3eIgTtoaSzkoqQ" aria-pressed="false">TheSnookerChannel</button>
-    <button class="ent-chip" type="button" data-topic="Worldwide Darts" data-creator="Worldwide Darts" data-channel="UCvwUl8uqNjyPslXu0Na3tEQ" aria-pressed="false">Worldwide Darts</button>
-    <!-- More creators (batch 10): Calm study and focus -->
-    <button class="ent-chip" type="button" data-topic="ABT Lofi Music" data-creator="ABT Lofi Music" data-channel="UCfAI7E7zUUTI1SXrhXy3CMQ" aria-pressed="false">ABT Lofi Music</button>
-    <button class="ent-chip" type="button" data-topic="Aesthetic Lofi" data-creator="Aesthetic Lofi" data-channel="UCsh-8ZRSB5vfTsIrpoOhClA" aria-pressed="false">Aesthetic Lofi</button>
-    <button class="ent-chip" type="button" data-topic="Chill with Taiki" data-creator="Chill with Taiki" data-channel="UCKdURsjh1xT1vInYBy82n6g" aria-pressed="false">Chill with Taiki</button>
-    <button class="ent-chip" type="button" data-topic="Chillhop Music" data-creator="Chillhop Music" data-channel="UCOxqgCwgOqC2lMqC5PYz_Dg" aria-pressed="false">Chillhop Music</button>
-    <button class="ent-chip" type="button" data-topic="College Music" data-creator="College Music" data-channel="UCWzZ5TIGoZ6o-KtbGCyhnhg" aria-pressed="false">College Music</button>
-    <button class="ent-chip" type="button" data-topic="Little Soul" data-creator="Little Soul" data-channel="UCdTB4hMadQoqVaDiunBIkmQ" aria-pressed="false">Little Soul</button>
-    <button class="ent-chip" type="button" data-topic="Lofi Fruits Music" data-creator="Lofi Fruits Music" data-channel="UC6j-6HfEq9bu42UG4gAoyRA" aria-pressed="false">Lofi Fruits Music</button>
-    <button class="ent-chip" type="button" data-topic="Soothing Relaxation" data-creator="Soothing Relaxation" data-channel="UCjzHeG1KWoonmf9d5KBvSiw" aria-pressed="false">Soothing Relaxation</button>
-    <button class="ent-chip" type="button" data-topic="Study To Success" data-creator="Study To Success" data-channel="UC01sF0wMt4tB2O9krpJ_8Tg" aria-pressed="false">Study To Success</button>
-    <button class="ent-chip" type="button" data-topic="The Bootleg Boy" data-creator="the bootleg boy" data-channel="UC0fiLCwTmAukotCXYnqfj0A" aria-pressed="false">The Bootleg Boy</button>
+  <div class="ent-chips ent-picked-chips" id="entPickedChips" role="group" aria-label="Chosen creators" hidden>
+    <span class="ent-chips-label">Chosen</span>
   </div>
+  <section class="ent-feed ent-recent" id="entRecent" aria-labelledby="entRecentTitle" hidden>
+    <h2 class="ent-heading" id="entRecentTitle">Creator videos</h2>
+    <p class="ent-feed-status" id="entRecentStatus" role="status" aria-live="polite">Videos load when you pick a creator.</p>
+    <div class="ent-recent-list" id="entRecentList"></div>
+  </section>
 
   <section class="ent-watch" id="entWatch" hidden aria-labelledby="entFeaturedTitle">
     <div class="ent-watch-primary">
@@ -5167,13 +2905,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     <ul class="ent-fav-list" id="entFavList"></ul>
   </section>
 
-  <section class="ent-feed ent-recent" id="entRecent" aria-labelledby="entRecentTitle" hidden>
-    <h2 class="ent-heading" id="entRecentTitle">Recent videos from creators</h2>
-    <p class="ent-feed-status" id="entRecentStatus" role="status" aria-live="polite">Loading recent videos from creators…</p>
-    <div class="ent-recent-list" id="entRecentList"></div>
-  </section>
-
-  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Creator videos load in the background, so tapping a creator shows their videos right away and tapping another swaps in the new creator's videos. Tap a topic or use Search to find any video. Tap Load more videos to get more results. Search results, suggested videos, and recent creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
+  <p class="ent-note">Videos are hosted on YouTube and load from there. You need an internet connection to watch. YouTube has billions of videos, so the page cannot list them all. Pick a creator with the search box to load that creator's videos. Tap a chosen creator to open their videos. Tap a topic or search to find any video. Tap Load more videos to get more results. Search results and creator videos come from public YouTube front ends. If one server is down, the page tries another. If every server is slow, the page shows saved videos or links to YouTube.</p>
   </main>
 </div>
 
@@ -5207,13 +2939,2125 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   const SUGGEST_TOPUP = 4;
   const PICKED_KEY = 'entPickedCreatorsV1';
   const PICKED_MAX = 12;
+  const CHOSEN_KEY = 'entChosenCreatorsV1';
+  const CHOSEN_MAX = 12;
   const CHANNEL_TARGET_VIDEOS = 1500;
   const CHANNEL_MAX_PAGES = 50;
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const AVATAR_COLORS = ['#c42432', '#1c62b9', '#147a52', '#b0601c', '#7a3fb0', '#0f7c8a', '#a12b6f', '#5c6b16'];
+  const CREATOR_CATALOG = [
+    ["Kanel Joseph", "Kanel Joseph", "UCpn_ODet9knMmEj5DB0_KnQ"],
+    ["Mr Eugene", "Eugene DingleBerry", "UCY4xpHkk6y-cBmdjWzwPANg"],
+    ["Kanel Jr", "Kanel Jr", "UC20jNzrpIYyT2ZUrtVaBkbA"],
+    ["Kanel Burner", "Kanel Burner", "UCS9nS3wUIPqPIDKwTDuXLVg"],
+    ["Kanel Joseph Vods", "Kanel Joseph Vods", "UCGfakVNyDRDqzFy5F7Hl88A"],
+    ["Kanel Joseph Shorts", "Kanel Joseph Shorts", "UCYC5gGiIWF2qyFtAD7ZKe0w"],
+    ["Ernest Eats", "Ernest Eats", "UCYtsL6yATRwf7XuvyIfx8Lw"],
+    ["Joe Bart", "Joe Bartolozzi", "UCGRryxFxjXbVAtBPE9EbyMg"],
+    ["JiDion", "JiDion", "UCvj3hNvwrEgTRkeut7_cBAQ"],
+    ["JiDionPremium", "JiDionPremium", "UC8pOnl4XYXcKfZ_aWBO0o_A"],
+    ["Family Friendly", "Family Friendly", "UCrR-9qug_zHoiBBGTXGP2Hw"],
+    ["Patty Mayo", "Patty Mayo", "UCEYLdM2bdhmw-TS3c0TjFNw"],
+    ["MrBeast", "MrBeast", "UCX6OQ3DkcsbYNE6H8uQQuVA"],
+    ["Airrack", "Airrack", "UCyps-v4WNjWDnYRKmZ4BUGw"],
+    ["PewDiePie", "PewDiePie", "UC-lHJZR3Gqxm24_Vd_AJ5Yw"],
+    ["Stokes Twins", "Stokes Twins", "UCbp9MyKCTEww4CxEzc_Tp0Q"],
+    ["Zach King", "Zach King", "UCq8DICunczvLuJJq414110A"],
+    ["Ryan Trahan", "Ryan Trahan", "UCnmGIkw-KdI0W5siakKPKog"],
+    ["SSSniperWolf", "SSSniperWolf", "UCpB959t8iPrxQWj7G6n0ctQ"],
+    ["Rebecca Zamolo", "Rebecca Zamolo", "UCfw8x3VR-ElcaWW2Tg_jgSA"],
+    ["Unspeakable", "Unspeakable", "UCwIWAbIeu0xI0ReKWOcw3eg"],
+    ["Topper Guild", "Topper Guild", "UCPuEAY09CtdTzFNWuqVZgDw"],
+    ["Lachlan", "Lachlan", "UCh7EqOZt7EvO2osuKbIlpGg"],
+    ["PrestonPlayz", "PrestonPlayz", "UCJZam2u1G0syq3kyqrCXrNw"],
+    ["Kids Diana Show", "Kids Diana Show", "UCk8GzjMOrta8yxDcKfylJYw"],
+    ["Like Nastya", "Like Nastya", "UCJplp5SjeGSdVdwsfb9Q7lQ"],
+    ["Vlad and Niki", "Vlad and Niki", "UCvlE5gTbOvjiolFlEm-c_Ow"],
+    ["Cocomelon", "Cocomelon", "UCbCmjCuTUZos6Inko4u57UQ"],
+    ["Kai Cenat", "Kai Cenat", "UCoEmptob-eEGKk18c2VplJg"],
+    ["Alan Becker", "Alan Becker", "UCbKWv2x9t6u8yZoB3KcPtnw"],
+    ["TED-Ed", "TED-Ed", "UCsooa4yRKGN_zEE8iknghZA"],
+    ["Mark Rober", "Mark Rober", "UCY1kMZp36IQSyNx_9h4mpCg"],
+    ["Dude Perfect", "Dude Perfect", "UCRijo3ddMTht_IHyNSNXpNQ"],
+    ["Kurzgesagt", "Kurzgesagt", "UCsXVk37bltHxD1rDPwtNM8Q"],
+    ["Alan's Universe", "Alan's Universe", "UC5gxP-2QqIh_09djvlm9Xcg"],
+    ["MrBeast 2", "MrBeast 2", "UC4-79UOlP48-QNGgCko5p2g"],
+    ["IShowSpeed", "IShowSpeed", "UCWsDFcIhY2DBi3GB5uykGXA"],
+    ["MrBeast Gaming", "MrBeast Gaming", "UCIPPMRA040LQr5QPyJEbmXA"],
+    ["Ben Azelart", "Ben Azelart", "UCwVg9btOceLQuNCdoQk9CXg"],
+    ["Jesser", "Jesser", "UCQIUhhcmXsu6cN6n3y9-Pww"],
+    ["Brent Rivera", "Brent Rivera", "UC56D-IHcUvLVFTX_8NpQMXg"],
+    ["Ryan's World", "Ryan's World", "UChGJGhZ9SOOHvBB0Y4DOO_w"],
+    ["Beast Reacts", "Beast Reacts", "UCUaT_39o1x6qWjz7K2pWcgw"],
+    ["Dream", "Dream", "UCTkXRDQl0luXxVQrRQvWS6w"],
+    ["Jacksepticeye", "jacksepticeye", "UCYzPXprvl5Y-Sf0g4vX-m6g"],
+    ["Diana and Roma", "Diana and Roma EN", "UCl_P0sCqxOdQpMwuajdXkRg"],
+    ["DanTDM", "DanTDM", "UCS5Oz6CHmeoF7vSad0qqXfw"],
+    ["Dhar Mann", "Dhar Mann Studios", "UC_hK9fOxyy_TM8FJGXIyG8Q"],
+    ["FGTeeV", "FGTeeV", "UCC-RHF_77zQdKcA75hr5oTQ"],
+    ["SSundee", "SSundee", "UCke6I9N4KfC968-yRcd5YRg"],
+    ["Aphmau", "Aphmau", "UCzYfz8uibvnB7Yc1LjePi4g"],
+    ["Logan Paul", "Logan Paul", "UCG8rbF3g2AMX70yOd8vqIZg"],
+    ["Sidemen", "Sidemen", "UCDogdKl7t7NHzQ95aEwkdMw"],
+    ["Ninja", "Ninja", "UCAW-NpUFkMyCNrvRSSGIvDQ"],
+    ["Jelly", "Jelly", "UC0DZmkupLYwc0yDsfocLh0A"],
+    ["Mrwhosetheboss", "Mrwhosetheboss", "UCMiJRAwDNSNzuYeN2uWa0pA"],
+    ["Marques Brownlee", "Marques Brownlee", "UCBJycsmduvYEL83R_U4JriQ"],
+    ["Veritasium", "Veritasium", "UCHnyfMqiRRG1u-2MsSQLbXA"],
+    ["Jake Paul", "Jake Paul", "UCcgVECVN4OKV6DH1jLkqmcA"],
+    ["TheOdd1sOut", "TheOdd1sOut", "UCo8bcnLyZH8tBIH9V1mLgqQ"],
+    ["Daily Dose Of Internet", "Daily Dose Of Internet", "UCdC0An4ZPNr_YiFiYoVbwaw"],
+    ["KSI", "KSI", "UCGmnsW623G1r-Chmo5RB4Yw"],
+    ["KreekCraft", "KreekCraft", "UCxsk7hqE_CwZWGEJEkGanbA"],
+    ["David Dobrik", "David Dobrik", "UCmh5gdwCx6lN7gEC20leNVA"],
+    ["Linus Tech Tips", "Linus Tech Tips", "UCXuqSBlHAE6Xw-yeJA0Tunw"],
+    ["TommyInnit", "TommyInnit", "UC5p_l5ZeB_wGjO_yDXwiqvw"],
+    ["Grian", "Grian", "UCR9Gcq0CMm6YgTzsDxAxjOQ"],
+    ["LDShadowLady", "LDShadowLady", "UCzTlXb7ivVzuFlugVCv3Kvg"],
+    ["SmallishBeans", "SmallishBeans", "UC4qdHN4zHhd4VvNy3zNgXPA"],
+    ["EthosLab", "EthosLab", "UCFKDEp9si4RmHFWJW1vYsMA"],
+    ["GeminiTay", "GeminiTay", "UCUBsjvdHcwZd3ztdY1Zadcw"],
+    ["GoodTimesWithScar", "GoodTimesWithScar", "UCodkNmk9oWRTIYZdr_HuSlg"],
+    ["BdoubleO100", "BdoubleO100", "UClu2e7S8atp6tG2galK9hgg"],
+    ["Xisumavoid", "xisumavoid", "UCU9pX8hKcrx06XfOB-VQLdw"],
+    ["VintageBeef", "VintageBeef", "UCu17Sme-KE87ca9OTzP0p7g"],
+    ["Smajor", "Dangthatsalongname", "UCxucf8O8itcmkqu3d7yUavg"],
+    ["Solidarity", "Solidarity", "UC6XAct-Bus4x3mYz3VC_HUw"],
+    ["impulseSV", "impulseSV", "UCuMJPFqazQI4SofSFEd-5zA"],
+    ["Tango Tek", "Tango Tek", "UC4YUKOBld2PoOLzk0YZ80lw"],
+    ["TheMythicalSausage", "TheMythicalSausage", "UC3-8qZ-rZvlSVWwkHoeelCA"],
+    ["docm77", "docm77", "UC4O9HKe9Jt5yAhKuNv3LXpQ"],
+    ["Shubble", "Shubble", "UCg-HvGLsfJ-7P_f9kUuWuiQ"],
+    ["Pixlriffs", "Pixlriffs", "UCgGjBqZZtAjxfpGSba7d6ww"],
+    ["PearlescentMoon", "PearlescentMoon", "UC1GJ5aeqpEWklMBQ3oXrPQQ"],
+    ["cubfan135", "cubfan135", "UC9lJXqw4QZw-HWaZH6sN-xw"],
+    ["iJevin", "iJevin", "UCrEtZMErQXaSYy_JDGoU5Qw"],
+    ["Rendog", "rendog", "UCDpdtiUfcdUCzokpRWORRqA"],
+    ["Welsknight", "Welsknight Gaming", "UCKEJZ-dqIA03evnzEy1_owg"],
+    ["FalseSymmetry", "FalseSymmetry", "UCuQYHhF6on6EXXO-_i_ClHQ"],
+    ["ZedaphPlays", "ZedaphPlays", "UCPK5G4jeoVEbUp5crKJl6CQ"],
+    ["Keralis", "Keralis", "UCcJgOennb0II4a_qi9OMkRA"],
+    ["ibxtoycat", "ibxtoycat", "UC_GQ4mac4oN3wl1UdbFuTEA"],
+    ["SilentWhisperer", "silentwisperer", "UCUxzwCjOUhswNDsLA5ux0IQ"],
+    ["SB737", "SB737", "UCFrVj6wBM42y3XuKCAj8n5A"],
+    ["Luke TheNotable", "Luke TheNotable", "UC9FkeEFIGd9FXRfxpTltXYA"],
+    ["aCookieGod", "aCookieGod", "UCIVSqoHCUN1XdEpiVItxfoQ"],
+    ["EYstreem", "EYstreem", "UC-g_O9HWb5B0rVDG1hLd5Hw"],
+    ["fWhip", "fWhip", "UCwqJYTxm3FAZXeV58EdFcRQ"],
+    ["Forge Labs", "Forge Labs", "UCiSVf-UpLC9rRjAT1qRTW0g"],
+    ["WelcominTV", "WelcominTV", "UCSOhRA9nE6wNLHlYF2XdsvA"],
+    ["Farzy", "Farzy", "UCVtz3s3FUxVxBgPl2OWtIJQ"],
+    ["Tootsie", "Tootsie", "UCH_y9b1Giqv5KbKqQ_XkAKg"],
+    ["Wrld", "Wrld", "UCFYhYSwQduqpjXgraIH0wEg"],
+    ["Fru", "Fru", "UCM-griDiY16_LqjS647XgRg"],
+    ["unsorted guy", "unsorted guy", "UCJ3wC_LyLPOrwhLpBu6KtnA"],
+    ["ShadowMech", "ShadowMech", "UCAb5fqk2815yU_6q-xS80Pw"],
+    ["That Chief Guy", "That Chief Guy", "UCMaGRL-UnufF-eIcPObFdXQ"],
+    ["Skippy T", "Skippy T", "UCi5-loC4B9rCp9oxXvFPCnw"],
+    ["OkRobert", "OkRobert", "UCRVoTH3j2f7ScttHA896few"],
+    ["Sneve", "Sneve", "UCkYFUtP8H6wtaHziy0ZJ-Xg"],
+    ["Snifferish", "Snifferish", "UCLsJV3jQb7C63OLmsuPGuTQ"],
+    ["Dactus", "Dactus", "UCsKGJBIR_ebsTIWzv39P-iw"],
+    ["Beppo", "Beppo", "UC9OABighzB6Qr5OAOm5RLdA"],
+    ["Legundo", "Legundo", "UC8hNLyX7ZIj59YZET9blxpw"],
+    ["Mumbo Jumbo", "Mumbo Jumbo", "UChFur_NwVSbUozOcF_F2kMg"],
+    ["Mogswamp", "Mogswamp", "UCRJBLIR5E1bfDmq3kAzRpeg"],
+    ["Phoenix SC", "Phoenix SC", "UCj4zC1Hfj-uc90FUXzRamNw"],
+    ["Shulkercraft", "Shulkercraft", "UCLdQc5zUbFpM4Y0iKfESDTA"],
+    ["Jeracraft", "Jeracraft", "UCV8XYKE0Y1eQDSzbJFUbj5A"],
+    ["JC Playz", "JC Playz", "UC28FPve5TtZ469khubfiAPw"],
+    ["Eyecraftmc", "Eyecraftmc", "UCgVWsL9Do0tKUPBD5GpIKZw"],
+    ["BlueNerd", "BlueNerd", "UC1ANc72wQdusmOHwOL1-93g"],
+    ["CraftyMasterman", "CraftyMasterman", "UCYsoTC13yJNQRIsntEygEGQ"],
+    ["mattbatwings", "mattbatwings", "UCz28y3fThmxHaIh7Zl-i6KA"],
+    ["wykull", "wykull", "UCoP6dSvAc9886Y4DrMF-QWA"],
+    ["Avomance", "Avomance", "UCeprnLp3l8oZPAig8XjVLnA"],
+    ["Building Every Block", "Building Every Block", "UC_DO2NaWI-OWnjnvqB5U1bw"],
+    ["MegRae", "MegRae", "UCCsif9HIEEIuFbXIg8ftkBQ"],
+    ["Knarfy", "Knarfy", "UC3wXNek0WLlrsirz2oz-UEQ"],
+    ["Kiply", "Kiply", "UCgpaD9_zC7AIX_vO08y-PEQ"],
+    ["Doodle", "Doodle", "UCaLLP6hdd6_Dzu68jP2xNfg"],
+    ["Henwy", "Henwy", "UCNnYaoXfEcBt3SdRKPpDrxQ"],
+    ["BeckBroJack", "BeckBroJack", "UC_cvTMeip9po2hZdF3aBXrA"],
+    ["Bionic", "Bionic", "UCETZ7OiW7-wqwb-6hsz3C4w"],
+    ["Wisp", "Wisp", "UC0h07r_UgTD0Tc-Dn5XLX3g"],
+    ["Omz", "Omz", "UClCvmntMJCrerMDSc1WQGNg"],
+    ["Nico", "Nico", "UCTn7pr9tqS0ySAB2UyXse6w"],
+    ["Doni Bobes", "Doni Bobes", "UCBGp_XPj3Oudk207UNw_tAg"],
+    ["SystemZee", "SystemZee", "UC14fB9eWBu579yRWLUhbFdQ"],
+    ["Dash", "Dash", "UCpHCfDBZ3AJyuofz6DHy-ew"],
+    ["Frosty", "Frosty", "UCtdiQggglEvrKsUtJKzjGoQ"],
+    ["Lynix", "Lynix", "UCRssngNOZ9DN2uAU18sLiUQ"],
+    ["CaylusCraft", "CaylusCraft", "UC2vQdergcFuZIZ5ufQiPnbg"],
+    ["TechyCraft", "TechyCraft", "UCVJySEgGPUCnSCrtAmWiKcw"],
+    ["ShadowApples", "ShadowApples", "UC8uA7pvD52YlcqTsjpH_Wzg"],
+    ["ChosenArchitect", "ChosenArchitect", "UClmdJ2bwqHjZONP9rIK7geA"],
+    ["Direwolf20", "direwolf20", "UC_ViSsVg_3JUDyLS3E2Un5g"],
+    ["Dejojotheawsome", "Dejojotheawsome", "UCHMaWSgPAVlLohSt1MSZ1ag"],
+    ["Kratzy", "Kratzy", "UC0j-CFvERlzPYwB7M5-blow"],
+    ["Stubaroo", "Stubaroo", "UCCSM9UVNCJ1Pv2OtAw1Dt1A"],
+    ["Chiefxd", "Chiefxd", "UCsWwltHud8jAo7txdIOqMSg"],
+    ["Vivilly", "Vivilly", "UC6Wl77tvLJCAZDlzq2CWJhg"],
+    ["Boffy", "Boffy", "UCgTaH6nm8sby0hpb2DSKNhg"],
+    ["Puff", "Puff", "UCSbuOIo2E2IVg3_zA1k2DTQ"],
+    ["Lord0wnage", "Lord0wnage", "UC_n5UHs6zzvykqtxNru_Q8A"],
+    ["Parrot", "Parrot", "UCPLMPHT-d8GZOqL_AHJFdQQ"],
+    ["Wifies", "Wifies", "UCiVJZlfcmWMUiXv5oywnDhQ"],
+    ["Evbo", "Evbo", "UC1HL3TABt6QGd_P857BH_CA"],
+    ["Spoke", "Spoke", "UCk2uxbWi5py_iJXaEsh2YRA"],
+    ["Wemmbu", "Wemmbu", "UCkzzNLnuM-VsATWC53ehwOQ"],
+    ["JoofyLooby", "JoofyLooby", "UChsvwjv3ApZNAz3oeiUAWWQ"],
+    ["Ethobot", "Ethobot", "UCzrlI6MuQz0IzprmuUZb8-Q"],
+    ["SpeedSilver", "SpeedSilver", "UCss_0YiNRBiQzFLt2dosZIg"],
+    ["Couriway", "Couriway", "UCnesGE3TRvAYfTa88hukm8A"],
+    ["Feinberg", "Feinberg", "UCAdKNsVKLW1xWNpy4eB_5AQ"],
+    ["skycrab1", "skycrab1", "UCuqy6M-rLvfFdwowQA0lvhA"],
+    ["GradientGray", "GradientGray", "UCjxYLcdkhwp9k7ESm05Nznw"],
+    ["Lewis Fulham", "Lewis Fulham", "UCPinQThWHALAiIx2hhd-_yA"],
+    ["Rovant", "Rovant", "UCCfM4nXbT4cVDjezVy2cF4Q"],
+    ["Minecraft and Chill", "Minecraft & Chill", "UCAY1zuglywKo5de91EqMwuw"],
+    ["akirby80", "akirby80 - Minecraft Seeds", "UCwWy7O-2yNg5t7-zCHKTd_Q"],
+    ["Cubinized", "Cubinized", "UCrRy4ctQaCOan1o1z5KD2iA"],
+    ["ShowMe7", "ShowMe7", "UC7bVlM2CaxO7SzhQ-a_vCrg"],
+    ["ECKOSOLDIER", "ECKOSOLDIER", "UCkjxZqW8zRi4rexA3TMvmrA"],
+    ["tinymacdude", "tinymacdude", "UC7WemAhaeST5vzIXylQUkdw"],
+    ["Cash", "Cash", "UC0eLBYhxW9HC0P9PXQ73mpQ"],
+    ["camman18", "camman18", "UCiZ2z8F8ilr6SC7lOaxAQ4g"],
+    ["Skip the Tutorial", "Skip the Tutorial", "UC3xZYc4SZUGfRERIvDRGqDQ"],
+    ["CheapPickle", "CheapPickle", "UCI6iuVp86M118Pa2_0NcjOw"],
+    ["Craftee", "Craftee", "UCKGNVB2moP-zeAWPmw8HvAA"],
+    ["Milo and Chip", "Milo and Chip", "UC_NqVr5AA1vziN0ZLR-QiLw"],
+    ["Firelight", "Firelight", "UCharrcPjOA4XLCVcfkyepDg"],
+    ["Wallibear", "Wallibear", "UCQFREgqmtkYbI7o9xvEuA-g"],
+    ["estabr0k", "estabr0k", "UCbgZxm7tHvQLPUjTilqVGxQ"],
+    ["SenaVD", "SenaVD", "UCwIJRobfWmPX6uR8TM6ob1w"],
+    ["BLOX", "BLOX", "UCi4oaPnysjad4Vb5G_8SkFg"],
+    ["Noxcrew", "Noxcrew", "UC2o-IioLi5ijTLqwiqC8tdQ"],
+    ["Felizio", "Felizio", "UCz07zICd6eyfy6TMkRucGeA"],
+    ["Maizen", "Maizen", "UCJHBJ7F-nAIlMGolm0Hu4vg"],
+    ["Stampy", "stampylonghead", "UCj5i58mCkAREDqFWlhaQbOw"],
+    ["CaptainSparklez", "CaptainSparklez", "UCshoKvlZGZ20rVgazZp5vnQ"],
+    ["JeromeASF", "JeromeASF", "UCrYnLkVfvVf0Qy0YOUQdk2A"],
+    ["Unbox Therapy", "Unbox Therapy", "UCsTcErHg8oDvUnTzoqsYeNw"],
+    ["Dave2D", "Dave2D", "UCVYamHliCI9rw1tHR1xbkfw"],
+    ["JerryRigEverything", "JerryRigEverything", "UCWFKCr40YwOZQx8FHU_ZqqQ"],
+    ["iJustine", "iJustine", "UCey_c7U86mJGz1VJWH5CYPA"],
+    ["Austin Evans", "Austin Evans", "UCXGgrKt94gR6lmN4aN3mYTg"],
+    ["Peter McKinnon", "Peter McKinnon", "UC3DkFux8Iv-aYnTRWzwaiBA"],
+    ["SnazzyLabs", "SnazzyLabs", "UCH7_fVl9_71cNjNDCCZAH6w"],
+    ["ZONEofTECH", "ZONEofTECH", "UCr6JcgG9eskEzL-k6TtL9EQ"],
+    ["TechRax", "TechRax", "UCmlsu3V3SzIm2Jmo0S0qiMg"],
+    ["Sara Dietschy", "Sara Dietschy", "UC3fg6pL63upkXCc0T203wVg"],
+    ["SuperSaf", "SuperSaf", "UCIrrRLyFMVmmL9NDAU2obJA"],
+    ["EverythingApplePro", "EverythingApplePro", "UCj34AOIMl_k1fF7hcBkD_dw"],
+    ["Doctor Mike", "Doctor Mike", "UC0QHWhjbe5fGJEPz3sVb6nw"],
+    ["Medlife Crisis", "Medlife Crisis", "UCgRBRE1DUP2w7HTH9j_L4OQ"],
+    ["Chubbyemu", "Chubbyemu", "UCKOvOaJv4GK-oDqx-sj7VVg"],
+    ["Ali Abdaal", "Ali Abdaal", "UCoOae5nYA7VqaXzerajD0lg"],
+    ["Thomas Frank Explains", "Thomas Frank Explains", "UCd_WBvzBg1UbHE8j8MIL5Ng"],
+    ["Gamers Nexus", "Gamers Nexus", "UChIs72whgZI9w6d6FhwGGHA"],
+    ["JayzTwoCents", "JayzTwoCents", "UCkWQ0gDrqOCarmUKmppD7GQ"],
+    ["Vsauce", "Vsauce", "UC6nSFpj9HTCZ5t-N3Rm3-HA"],
+    ["Vsauce2", "Vsauce2", "UCqmugCqELzhIMNYnsjScXXw"],
+    ["Vsauce3", "Vsauce3", "UCwmFOfFuvRPI112vR5DNnrA"],
+    ["SciShow", "SciShow", "UCZYTClx2T1of7BRZ86-8fow"],
+    ["minutephysics", "minutephysics", "UCUHW94eEFW7hkUMVaZz4eDg"],
+    ["MinuteEarth", "MinuteEarth", "UCeiYXex_fwgYDonaTcSIk6w"],
+    ["SmarterEveryDay", "SmarterEveryDay", "UC6107grRI4m0o2-emgoDnAA"],
+    ["3Blue1Brown", "3Blue1Brown", "UCYO_jab_esuFRV4b17AJtAw"],
+    ["Numberphile", "Numberphile", "UCoxcjq-8xIDTYp3uz647V5A"],
+    ["Computerphile", "Computerphile", "UC9-y-6csu5WGm29I7JiwpnA"],
+    ["Tom Scott", "Tom Scott", "UCBa659QWEk1AI4Tg--mrJ2A"],
+    ["Steve Mould", "Steve Mould", "UCEIwxahdLz7bap-VDs9h35A"],
+    ["Physics Girl", "Physics Girl", "UC7DdEm33SyaTDtWYGO2CwdA"],
+    ["Kyle Hill", "Kyle Hill", "UCFbtcTaMFnOAP0pFO1L8hVw"],
+    ["The Action Lab", "The Action Lab", "UC1VLQPn9cYSqx8plbk9RxxQ"],
+    ["Zack D. Films", "Zack D. Films", "UCvz84_Q0BbvZThy75mbd-Dg"],
+    ["Half as Interesting", "Half as Interesting", "UCuCkxoKLYO_EQ2GeFtbM_bw"],
+    ["Wendover Productions", "Wendover Productions", "UC9RM-iSvTu1uPJb8X5yp3EQ"],
+    ["RealLifeLore", "RealLifeLore", "UCP5tjEmvPItGyLhmjdwP7Ww"],
+    ["Sabine Hossenfelder", "Sabine Hossenfelder", "UC1yNl2E66ZzKApQdRuTQ4tw"],
+    ["CrashCourse", "CrashCourse", "UCX6b17PVsYBQ0ip5gyeme-Q"],
+    ["Khan Academy", "Khan Academy", "UC4a-Gbdw7vOaccHmFo40b9g"],
+    ["AsapSCIENCE", "AsapSCIENCE", "UCC552Sd-3nyi_tk2BudLUzA"],
+    ["Big Think", "Big Think", "UCvQECJukTDE2i6aCoMnS-Vg"],
+    ["Arvin Ash", "Arvin Ash", "UCpMcsdZf2KkAnfmxiq2MfMQ"],
+    ["The Royal Institution", "The Royal Institution", "UCYeF244yNGuFefuFKqxIAXw"],
+    ["Tibees", "Tibees", "UC52kszkc08-acFOuogFl5jw"],
+    ["Looking Glass Universe", "Looking Glass Universe", "UCFk__1iexL3T5gvGcMpeHNA"],
+    ["Up and Atom", "Up and Atom", "UCSIvk78tK2TiviLQn4fSHaw"],
+    ["Domain of Science", "Domain of Science", "UCxqAWLTk1CmBvZFPzeZMd9A"],
+    ["Dr. Becky", "Dr. Becky", "UCYNbYGl89UUowy8oXkipC-Q"],
+    ["TED", "TED", "UCAuUUnT6oDeKwE6v1NGQxug"],
+    ["OverSimplified", "OverSimplified", "UCNIuvl7V8zACPpTmmNIqP2A"],
+    ["PolyMatter", "PolyMatter", "UCgNg3vwj3xt7QOrcIDaHdFg"],
+    ["Economics Explained", "Economics Explained", "UCZ4AMrDcNrfy3X6nsU8-rPg"],
+    ["The Paint Explainer", "The Paint Explainer", "UCnwUjPK7dXety-AJ4fNw_RQ"],
+    ["Simple History", "Simple History", "UC510QYlOlKNyhy_zdQxnGYw"],
+    ["Kings and Generals", "Kings and Generals", "UCMmaBzfCCwZ2KqaBJjkj0fw"],
+    ["Extra Credits", "Extra Credits", "UCVzt0Ltq6VNKRqRMrry3OIA"],
+    ["vlogbrothers", "vlogbrothers", "UCGaVdbSav8xWuFWTadK6loA"],
+    ["Real Engineering", "Real Engineering", "UCR1IuLEqb6UEA_zQ81kwXfg"],
+    ["The Efficient Engineer", "The Efficient Engineer", "UCXAS_Ekkq0iFJ9dSUIkcAkw"],
+    ["GothamChess", "GothamChess", "UCQHX6ViZmPsWiYSFAyS0a3Q"],
+    ["Stuff Made Here", "Stuff Made Here", "UCj1VqrHhDte54oLgPG4xpuQ"],
+    ["Hacksmith", "Hacksmith Industries", "UCjgpFI5dU-D1-kh9H1muoxQ"],
+    ["Colin Furze", "colinfurze", "UCp68_FLety0O-n9QU6phsgw"],
+    ["NileRed", "NileRed", "UCFhXFikryT4aFcLkLw2LBLA"],
+    ["TheBackyardScientist", "TheBackyardScientist", "UC06E4Y_-ybJgBUMtXx8uNNw"],
+    ["styropyro", "styropyro", "UCJYJgj7rzsn0vdR7fkgjuIA"],
+    ["William Osman", "William Osman", "UCfMJ2MchTSW2kWaT0kK94Yw"],
+    ["Code Bullet", "Code Bullet", "UC0e3QhIYukixgh5VVpKHH9Q"],
+    ["Fireship", "Fireship", "UCsBjURrPoezykLs9EqgamOA"],
+    ["Ben Eater", "Ben Eater", "UCS0N5baNlQWJCUrhCEo8WlA"],
+    ["Devon Crawford", "Devon Crawford", "UCDrekHmOnkptxq3gUU0IyfA"],
+    ["Sebastian Lague", "Sebastian Lague", "UCmtyQOKKmrMVaKuRXz02jbQ"],
+    ["Michael Reeves", "Michael Reeves", "UCtHaxi4GTYDpJgMSGy7AeSw"],
+    ["Integza", "Integza", "UC2avWDLN1EI3r1RZ_dlSxCw"],
+    ["Engineezy", "Engineezy", "UCSksodwjNeOQ3Oywr1G4Nag"],
+    ["Corridor Crew", "Corridor Crew", "UCSpFnDQr88xCZ80N-X7t0nQ"],
+    ["Matthew Beem", "Matthew Beem", "UCR_J_SntqJh5eXw66d5hJxA"],
+    ["Jubilee", "Jubilee", "UCJjSDX-jUChzOEyok9XYRJQ"],
+    ["Cut", "Cut", "UCbaGn5VkOVlcRgIWAHcrJKA"],
+    ["Smosh", "Smosh", "UCY30JRSgfhYXA6i6xX1erWg"],
+    ["The Try Guys", "The Try Guys", "UCpi8TJfiA4lKGkaXs__YdBA"],
+    ["Daniel Thrasher", "Daniel Thrasher", "UCnZx--LpG2spgmlxOcC-DRA"],
+    ["JaidenAnimations", "JaidenAnimations", "UCGwu0nbY2wSkW8N-cghnLpA"],
+    ["SomeThingElseYT", "SomeThingElseYT", "UCvUmwreRrbxeR1mbmojj8fg"],
+    ["illymation", "illymation", "UCsKVP_4zQ877TEiH_Ih5yDQ"],
+    ["Domics", "Domics", "UCn1XB-jvmd9fXMzhiA6IR0w"],
+    ["TomSka", "TomSka", "UCOYWgypDktXdb-HfZnSMK6A"],
+    ["Nathaniel Bandy", "Nathaniel Bandy", "UCRwczJ_nk1t9IGHyHfHbXRQ"],
+    ["CGP Grey", "CGP Grey", "UC2C_jShtL725hvbm1arSV9w"],
+    ["Steven He", "Steven He", "UCP0_k4INXrwPS6HhIyYqsTg"],
+    ["The Slow Mo Guys", "The Slow Mo Guys", "UCUK0HBIBWgM2c4vsPhkYY4w"],
+    ["How Ridiculous", "How Ridiculous", "UC5f5IV0Bf79YLp_p9nfInRA"],
+    ["Ludwig", "Ludwig", "UCrPseYLGpNygVi34QpGNqpA"],
+    ["CDawgVA", "CDawgVA", "UCPsZ_0SkFdi551iYTG04R2g"],
+    ["Abroad in Japan", "Abroad in Japan", "UCHL9bfHTxCMi-7vfxQ-AYtg"],
+    ["Max Fosh", "Max Fosh", "UCb31gOY6OD8ES0zP8M0GhAw"],
+    ["Chunkz", "Chunkz", "UCv-GNHtqM97EaU_i7gN_Ikw"],
+    ["Yung Filly", "Yung Filly", "UCq3xWfTdDRjgyd7_WOK94Fg"],
+    ["Beta Squad", "Beta Squad", "UCxOzbkk0bdVl6-tH1Fcajfg"],
+    ["Kurtis Conner", "Kurtis Conner", "UC7zsxKqd5MicTf4VhS9Y74g"],
+    ["Drew Gooden", "Drew Gooden", "UCjtkaY_1JrDw6uUtwvcPsTg"],
+    ["Cody Ko", "Cody Ko", "UCfp86n--4JvqKbunwSI2lYQ"],
+    ["Zac Alsop", "Zac Alsop", "UCcjx6m03fZwtRBFn1Cf7kKQ"],
+    ["Michelle Khare", "Michelle Khare", "UCGGZ_POGmIWG1pQXTDzQv-g"],
+    ["Colin and Samir", "Colin and Samir", "UCamLstJyCa-t5gfZegxsFMw"],
+    ["Daniel LaBelle", "Daniel LaBelle", "UCb8vrqP8Z7Oz9ZTYvUtjUHQ"],
+    ["ZHC", "zhc", "UCD0sTcq2bxm4cOPSAAdEfdQ"],
+    ["Deji", "Deji", "UCrqsNpKuDQZreGaxBL_a5Jg"],
+    ["Markiplier", "Markiplier", "UC7_YxT-KID8kRbqZo7MyscQ"],
+    ["VanossGaming", "VanossGaming", "UCKqH_9mk1waLgBiL2vT5b9g"],
+    ["H2ODelirious", "H2ODelirious", "UCClNRixXlagwAd--5MwJKCw"],
+    ["SMii7Y", "SMii7Y", "UCzXwjTI6c6mVn6oui_p6oiw"],
+    ["LazarBeam", "LazarBeam", "UCw1SQ6QRRtfAhrN_cjkrOgA"],
+    ["Vikkstar123", "Vikkstar123", "UCvwgF_0NOZe2vN4Q3g1bY-A"],
+    ["Zerkaa", "Zerkaa", "UChntGq8THlUokhc1tT-M2wA"],
+    ["Miniminter", "Miniminter", "UCWZmCMB7mmKWcXJSIPRhzZw"],
+    ["W2S", "W2S", "UCjtLOfx1yt1NlnFIDyAX3Ug"],
+    ["Behzinga", "Behzinga", "UCHhfSXoDG6gSgpOvLH4wrRw"],
+    ["TBJZL", "TBJZL", "UCfNWN9s_s8kRTCadk04WWJA"],
+    ["Jynxzi", "Jynxzi", "UCjiXtODGCCulmhwypZAWSag"],
+    ["Sketch", "sketch", "UC04ewwTHjn4hCU40Tj2QneQ"],
+    ["MoreSketch", "moresketch", "UCUepYhqnzDaS2cl6BYkNgKw"],
+    ["SypherPK", "SypherPK", "UC_q5WZtFp36adwqhKpZzxwQ"],
+    ["Nick Eh 30", "Nick Eh 30", "UCt9nYeSz90lnOnaVFjxFJzw"],
+    ["Typical Gamer", "Typical Gamer", "UC2wKfjlioOCLP4xQMOWNcgg"],
+    ["Flamingo", "Flamingo", "UCm-X6o81nRsXQTmqpyArkBQ"],
+    ["LankyBox", "LankyBox", "UCSf0s2ogUVYpJPuzW1zpAOg"],
+    ["ItsFunneh", "ItsFunneh", "UCUk7VggtJdo9XYTy3Z5QVAw"],
+    ["TanqR", "TanqR", "UCquKkmifC6eDU-bbKxqjJgw"],
+    ["Denis", "Denis", "UCOaMOXfe8EWH1GJyhqhXrAA"],
+    ["Clix", "Clix", "UCym0XKpmoSl594oT9yhEk0Q"],
+    ["Bugha", "Bugha", "UCgIoEgOk3wzhhORNC9AbzhQ"],
+    ["Mongraal", "Mongraal", "UCpWim4NdcGFkG8x8kPROCwA"],
+    ["MrSavage", "MrSavage", "UCmwRAiAX6NDvlboBfZKr9hQ"],
+    ["TimTheTatman", "TimTheTatman", "UCXBE_QQSZueB8082ml5fslg"],
+    ["CouRage", "CouRage", "UCrgTEmBuoObZiEXvZ6r3PQg"],
+    ["Shroud", "shroud", "UCoz3Kpu5lv-ALhR4h9bDvcw"],
+    ["summit1g", "summit1g", "UC9XKrQI5N24RDzZA8fheEjg"],
+    ["xQc", "xQc", "UCmDTrq0LNgPodDOFZiSbsww"],
+    ["CoryxKenshin", "CoryxKenshin", "UCiYcA0gJzg855iSKMrX3oHg"],
+    ["The Game Theorists", "The Game Theorists", "UCo_IB5145EVNcf8hw1Kku7w"],
+    ["8-BitRyan", "8-BitRyan", "UCx8vbgWs666cAS7wsKos5sA"],
+    ["penguinz0", "penguinz0", "UCq6VFHwMzcMXbuKyG7SQYIg"],
+    ["Jschlatt", "jschlatt", "UCzj25NxFjI5jJM8StIBOvPA"],
+    ["Quackity", "Quackity", "UC_8NknAFiyhOUaZqHR3lq3Q"],
+    ["Karl Jacobs", "Karl Jacobs", "UCn2kzGnWRl4jkrrvrIR4hIQ"],
+    ["GeorgeNotFound", "GeorgeNotFound", "UCA2tt9GSU2sl8rAqjlLR3mQ"],
+    ["Sapnap", "Sapnap", "UCqynl7rdtktKMQESdSBmE-g"],
+    ["Skeppy", "Skeppy", "UCzMjRlKVO9XIqH_crIFpi6w"],
+    ["Technoblade", "Technoblade", "UCFAiFyGs6oDiF1Nf-rRJpZA"],
+    ["Philza", "PhILzA", "UC24VnbJlcjUkGoRMfmGiXgQ"],
+    ["Valkyrae", "Valkyrae", "UCWxlUwW9BgGISaakjGM37aw"],
+    ["Disguised Toast", "Disguised Toast", "UCUT8RoNBTJvwW1iErP6-b-A"],
+    ["Sykkuno", "Sykkuno", "UCRAEUAmW9kletIzOxhpLRFw"],
+    ["LilyPichu", "LilyPichu", "UCvWU1K29wCZ8j1NsXsRrKnA"],
+    ["Daz Games", "Daz Games", "UCDBCCMlFD-hArPbWv38FINA"],
+    ["Deestroying", "Deestroying", "UC4mLlRa_dezwvytudo9s1sw"],
+    ["Cristiano Ronaldo", "UR · Cristiano", "UCtxD0x6AuNNqdXO9Wp5GHew"],
+    ["Matt Stonie", "MattStonie", "UCd1fLoVFooPeWqCEYVUJZqg"],
+    ["BeardMeatsFood", "BeardMeatsFood", "UCc9CjaAjsMMvaSghZB7-Kog"],
+    ["Joshua Weissman", "Joshua Weissman", "UChBEbMKI1eCcejTtmI32UEw"],
+    ["Binging with Babish", "Binging with Babish", "UCJHA_jMfCvEnv-3kRjTCQXw"],
+    ["Gordon Ramsay", "Gordon Ramsay", "UCIEv3lZ_tNXHzL3ox-_uUGQ"],
+    ["Adam Ragusea", "Adam Ragusea", "UC9_p50tH3WmMslWRWKnM7dQ"],
+    ["Ethan Chlebowski", "Ethan Chlebowski", "UCDq5v10l4wkV5-ZBIJJFbzQ"],
+    ["Jamie Oliver", "Jamie Oliver", "UCpSgg_ECBj25s9moCDfSTsA"],
+    ["Nigel Ng", "mrnigelng", "UCVjlpEjEY9GpksqbEesJnNA"],
+    ["FutureCanoe", "FutureCanoe", "UCF3jMqkgvFRb6KBbSfsFFtQ"],
+    ["French Guy Cooking", "Alex", "UCPzFLpOblZEaIx2lpym1l1A"],
+    ["Beryl Shereshewsky", "Beryl Shereshewsky", "UCbPHHOiOY_tA9BSytK0jDYw"],
+    ["Ed Sheeran", "Ed Sheeran", "UC0C-w0YjGpqDXGB8IHb662A"],
+    ["Taylor Swift", "Taylor Swift", "UCqECaJ8Gagnn7YCbPEzWH6g"],
+    ["Billie Eilish", "Billie Eilish", "UCiGm_E4ZwYSHV3bcW1pnSeQ"],
+    ["Post Malone", "Post Malone", "UCeLHszkByNZtPKcaVXOCOQQ"],
+    ["The Weeknd", "The Weeknd", "UC0WP5P-ufpRfjbNrmOWwLBQ"],
+    ["Bruno Mars", "Bruno Mars", "UCoUM-UJ7rirJYP8CQ0EIaHA"],
+    ["Katy Perry", "Katy Perry", "UCYvmuw-JtVrTZQ-7Y4kd63Q"],
+    ["Coldplay", "Coldplay", "UCDPM_n1atn2ijUwHd0NNRQw"],
+    ["Imagine Dragons", "Imagine Dragons", "UCT9zcQNlyht7fRlcjmflRSA"],
+    ["Maroon 5", "Maroon 5", "UCBVjMGOIkavEAhyqpxJ73Dw"],
+    ["Linkin Park", "Linkin Park", "UCZU9T1ceaOgwfLRq7OKFU4Q"],
+    ["Alan Walker", "Alan Walker", "UCJrOtniJ0-NWz37R30urifQ"],
+    ["Marshmello", "Marshmello", "UCEdvpU2pFRCVqU6yIPyTpMQ"],
+    ["Davie504", "Davie504", "UCgFvT6pUq9HLOvKBYERzXSQ"],
+    ["TwoSetViolin", "TwoSetViolin", "UCAzKFALPuF_EPe-AEI0WFFw"],
+    ["The Piano Guys", "The Piano Guys", "UCmKurapML4BF9Bjtj4RbvXw"],
+    ["Lindsey Stirling", "Lindsey Stirling", "UCyC_4jvPzLiSkJkLIkA7B8g"],
+    ["Eminem", "EminemMusic", "UCfM3zsQsOnfWNUppiycmBuw"],
+    ["Adele", "Adele", "UCsRM0YB_dabtEPGPTKo-gcw"],
+    ["Drew Binsky", "Drew Binsky", "UC0Ize0RLIbGdH5x4wI45G-A"],
+    ["Kara and Nate", "Kara and Nate", "UC4ijq8Cg-8zQKx8OH12dUSw"],
+    ["Yes Theory", "Yes Theory", "UCvK4bOhULCpmLabd2pDMtnA"],
+    ["Mark Wiens", "Mark Wiens", "UCyEd6QBSgat5kkC6svyjudA"],
+    ["Bald and Bankrupt", "bald and bankrupt", "UCxDZs_ltFFvn0FDHT6kmoXA"],
+    ["Sailing La Vagabonde", "Sailing La Vagabonde", "UCZdQjaSoLjIzFnWsDQOv4ww"],
+    ["Jeff Nippard", "Jeff Nippard", "UC68TLK0mAEzUyHx5x5k-S1Q"],
+    ["Athlean-X", "ATHLEAN-X", "UCe0TLA0EsQbE-MjuHXevj2A"],
+    ["Mike Thurston", "Mike Thurston", "UCzGLDaTu81nJDtWK10MniGg"],
+    ["Sam Sulek", "Sam Sulek", "UCRCaJjRyTLnL78T7otBhduw"],
+    ["LeanBeefPatty", "LeanBeefPatty", "UCLWchUTWn4IjEM0OgfclOig"],
+    ["Noel Deyzel", "Noel Deyzel", "UCMp-0bU-PA7BNNR-zIvEydA"],
+    ["Dr. Mike Israetel", "Renaissance Periodization", "UCfQgsKhHjSyRLOp9mnffqVg"],
+    ["Graham Stephan", "Graham Stephan", "UCV6KDgJskWaEckne5aPA0aQ"],
+    ["Andrei Jikh", "Andrei Jikh", "UCGy7SkBjcIAgTiwkXEtPnYg"],
+    ["Alex Hormozi", "Alex Hormozi", "UCUyDOdBWhC1MCxEjC46d-zw"],
+    ["The Plain Bagel", "The Plain Bagel", "UCFCEuCsyWP0YkP3CZ3Mr01Q"],
+    ["Minority Mindset", "Minority Mindset", "UCT3EznhW_CNFcfOlyDNTLLw"],
+    ["Caleb Hammer", "Caleb Hammer", "UCLe_q9axMaeTbjN0hy1Z9xA"],
+    ["Manny Khoshbin", "Manny Khoshbin", "UCbn-3qmnl5Vt2qWnCP6x2WQ"],
+    ["Patrick Boyle", "Patrick Boyle", "UCOIi9OLSpXRsX-wp2u26fsA"],
+    ["Doug DeMuro", "Doug DeMuro", "UCsqjHFMB_JYTaEnf_vmTNqg"],
+    ["TheStraightPipes", "TheStraightPipes", "UC86SBFIAgnYL3ll2ZDgmsuA"],
+    ["Supercar Blondie", "Supercar Blondie", "UCKSVUHI9rbbkXhvAXK-2uxA"],
+    ["Shmee150", "Shmee150", "UCIRgR4iANHI2taJdz8hjwLw"],
+    ["carwow", "carwow", "UCUhFaUpnq31m6TNX2VKVSVA"],
+    ["WhistlinDiesel", "WhistlinDiesel", "UCdqp0KK_Io7TwK5cJMBvB0Q"],
+    ["Mighty Car Mods", "Mighty Car Mods", "UCgJRL30YS6XFxq9Ga8W2J3A"],
+    ["Tavarish", "Tavarish", "UCvAhDxNNUDhi78tMXVGBUaQ"],
+    ["Donut", "Donut", "UCL6JmiMXKoXS6bpP1D3bk8g"],
+    ["VINwiki", "VINwiki", "UCefl-5pmhZmljwZTE2KrcdA"],
+    ["Blippi", "Blippi - Educational Videos for Kids", "UC5PYHgAzJ1wLEidB58SK6Xw"],
+    ["Ms Rachel", "Ms Rachel - Toddler Learning Videos", "UCG2CL6EUjG8TVT1Tpl9nJdg"],
+    ["Super Simple Songs", "Super Simple Songs - Kids Songs", "UCLsooMJoIpl_7ux2jvdPB-Q"],
+    ["Pinkfong", "Baby Shark - Pinkfong Kids’ Songs & Stories", "UCcdwLMPsaU2ezNSJU1nFoBQ"],
+    ["A for Adley", "A for Adley - Learning & Fun", "UCBJuxfqZuiibvcwSc8ViGsQ"],
+    ["Dave and Ava", "Dave and Ava - Nursery Rhymes and Baby Songs", "UC6zhI71atP7YLoZyIyCIGNw"],
+    ["ChuChu TV", "ChuChu TV Nursery Rhymes & Kids Songs", "UCBnZ16ahKA2DZ_T5W0FPUXg"],
+    ["Norris Nuts", "The Norris Nuts", "UCYd0us2OtW4d4-1cfpT2ktw"],
+    ["Ninja Kidz", "Ninja Kidz TV", "UCpZ88DWlKW0H_AYDaUZptcw"],
+    ["Royalty Family", "royaltyfamily", "UCGvq3TOhgxfCLAumH-RVeqg"],
+    ["BriannaPlayz", "BriannaPlayz", "UCAtWPQw_rUROGGjEPSFboIA"],
+    ["CookieSwirlC", "CookieSwirlC", "UCelMeixAOTs2OQAAi9wU8-g"],
+    ["Art for Kids Hub", "Art for Kids Hub", "UC5XMF3Inoi8R9nSI8ChOsdQ"],
+    ["Proko", "Proko", "UClM2LuQ1q5WEc23462tQzBg"],
+    ["Bob Ross", "Bob Ross", "UCj-4HEigYQqGabEy9wNwL1Q"],
+    ["Dad, how do I?", "Dad, how do I?", "UCNepEAWZH0TBu7dkxIbluDw"],
+    ["I Like To Make Stuff", "I Like To Make Stuff", "UC6x7GwJxuoABSosgVXDYtTw"],
+    ["Blacktail Studio", "Blacktail Studio", "UC6I0KzAD7uFTL1qzxyunkvA"],
+    ["Home RenoVision DIY", "Home RenoVision DIY", "UCnorhjQR4zJkT7AVNhu395Q"],
+    ["MrMobile", "MrMobile [Michael Fisher]", "UCSOpcUkE-is7u7c4AkLgqTw"],
+    ["JS Mastery", "JS Mastery", "UCmXmlB4-HJytD7wek0Uo97A"],
+    ["ExplainingComputers", "ExplainingComputers", "UCbiGcwDWZjz05njNPrJU7jA"],
+    ["Learn Linux TV", "Learn Linux TV", "UCxQKHvKbmSzGMvUrVtJYnUA"],
+    ["Jeff Geerling", "Jeff Geerling", "UCR-DXc1voovS8nhAvccRZhg"],
+    ["Dani", "Dani", "UCIabPXjvT5BVTxRDPCBBOOQ"],
+    ["freeCodeCamp.org", "freeCodeCamp.org", "UC8butISFwT-Wl7EV0hUK0BQ"],
+    ["Programming with Mosh", "Programming with Mosh", "UCWv7vMbMWH4-V0ZXdmDpPBA"],
+    ["Bro Code", "Bro Code", "UC4SVo0Ue36XCfOyb5Lh1viQ"],
+    ["John Hammond", "John Hammond", "UCVeW9qkBjo3zosnqUbG7CFw"],
+    ["Brackeys", "Brackeys", "UCYbK_tjZ2OrIZFBvU6CCMiA"],
+    ["The Coding Train", "The Coding Train", "UCvjgXvBlbQiydffZU7m1_aw"],
+    ["Corey Schafer", "Corey Schafer", "UCCezIgC97PvUuR4_gbFUs5g"],
+    ["The Organic Chemistry Tutor", "The Organic Chemistry Tutor", "UCEWpbFLzoYGPfuWUMFPSaoA"],
+    ["Psych2Go", "Psych2Go", "UCkJEpR7JmS36tajD34Gp4VA"],
+    ["Institute of Human Anatomy", "Institute of Human Anatomy", "UCgBg0aacyJnw4qUnb1FlfEQ"],
+    ["JCS - Criminal Psychology", "JCS - Criminal Psychology", "UCYwVxWpjeKFWwu8TML-Te9A"],
+    ["Casual Geographic", "Casual Geographic", "UC5Yo88QF-chdugJbAnB2tUw"],
+    ["mathantics", "mathantics", "UCBuMwlP7kHkNxdPAqtFSJTw"],
+    ["Philosophy Tube", "Philosophy Tube", "UC2PA-AKmVpU6NKCGtZq_rKQ"],
+    ["Because Science", "Because Science", "UCvG04Y09q0HExnIjdgaqcDQ"],
+    ["Mystery Science", "Mystery Science", "UCPRCRM3JKm3sw55lB_427qg"],
+    ["Yorkshire Fossils", "Yorkshire Fossils", "UCKkx8fZ4a4bLdx-WLSDcBWA"],
+    ["Sick Science!", "Sick Science!", "UCDom90xOqP4avehFjSJO6NA"],
+    ["Practical Engineering", "Practical Engineering", "UCMOqf8ab-42UUQIdVoKwjlQ"],
+    ["The Engineering Mindset", "The Engineering Mindset", "UCk0fGHsCEzGig-rSzkfCjMw"],
+    ["Engineering Explained", "Engineering Explained", "UClqhvGmHcvWL9w3R48t9QXQ"],
+    ["Geography Now", "Geography Now", "UCmmPgObSUPw1HL2lq6H4ffA"],
+    ["Epic History", "Epic History", "UCvPXiKxH-eH9xq-80vpgmKQ"],
+    ["LegalEagle", "LegalEagle", "UCpa-Zb0ZcQjTCPP1Dx_1M8Q"],
+    ["Law By Mike", "Law By Mike", "UCKmmERguliWTynG9OIoDhDw"],
+    ["History Hit", "History Hit", "UCZwU2G-KVl-P-O-B35chZOQ"],
+    ["Butterfly Spanish", "Butterfly Spanish", "UC9yudInUYzMh9H4gJs4DrHg"],
+    ["fayefilms", "fayefilms", "UCsJfDna-9xsG-NmM0kwgEkg"],
+    ["Kazu Languages", "Kazu Languages", "UCQlOfsmvWrWDHdopzmoxi2A"],
+    ["History Time", "History Time", "UCN9v4QG3AQEP3zuRvVs2dAg"],
+    ["Geography By Geoff", "Geography By Geoff", "UC7-Z34pbJ0ZAOJRmUCEz0Cg"],
+    ["ElectroBOOM", "ElectroBOOM", "UCJ0-OtVpF0wOKEqT2Z1HEtA"],
+    ["English with Lucy", "English with Lucy", "UCz4tgANd4yy8Oe0iXCdSWfA"],
+    ["Learn English With TV Series", "Learn English With TV Series", "UCKgpamMlm872zkGDcBJHYDg"],
+    ["Learn English with Bob the Canadian", "Learn English with Bob the Canadian", "UCZJJTxA36ZPNTJ1WFIByaeA"],
+    ["Not Just Bikes", "Not Just Bikes", "UC0intLFzLaudFG-xAvUEO-A"],
+    ["Sam Webster", "Sam Webster", "UCMRHZcgwdSE_9wbwcP8aRJw"],
+    ["Doctor Eye Health", "Doctor Eye Health", "UCSs2CvlyOKLYY4SbfehnKNQ"],
+    ["Devon Rodriguez", "Devon Rodriguez", "UCO-KlzrUGhZACLpcBWfQ-2g"],
+    ["Jazza", "Jazza", "UCHu2KNu6TtJ0p4hpSW7Yv7Q"],
+    ["Cartooning Club How to Draw", "Cartooning Club How to Draw", "UC-biucJWhM8HwjsQ96uoIUw"],
+    ["Draw So Cute", "Draw So Cute", "UC3dEvA1is6-0_yuei9iCdEw"],
+    ["Epic Gardening", "Epic Gardening", "UCSbyncU597LMwb3HhnAI_4w"],
+    ["Alec Steele", "Alec Steele", "UCWizIdwZdmr43zfxlCktmNw"],
+    ["markcrilley", "markcrilley", "UCno-YPZ8BiLrN0Wbl8qICFA"],
+    ["DrawingWiffWaffles", "DrawingWiffWaffles", "UCBARESDB1dvUXUHZwIVHUdw"],
+    ["LavenderTowne", "LavenderTowne", "UCD4XIm3ZFhT72WjqhIXMN9w"],
+    ["Origami with Jo Nakashima", "Origami with Jo Nakashima", "UC3ICcukYYeSn26KlCRnhOhA"],
+    ["SamDoesArts", "SamDoesArts", "UCNNOvB507MRfny7Jcv8MmOw"],
+    ["Marc Brunet", "Marc Brunet", "UCKtu_JtQCY0yryIy6zK4ZCg"],
+    ["Garden Answer", "Garden Answer", "UC_kg1A_YPAa66hZWq7VPg7Q"],
+    ["The Gardening Channel With James Prigioni", "The Gardening Channel With James Prigioni", "UC9V_-gqJsZNOy4v_HqbRz3w"],
+    ["Foureyes Furniture", "Foureyes Furniture", "UC1V-DYqsaj764uBis9-UDug"],
+    ["I Like Woodworking", "I Like Woodworking", "UCf4FdWfGUnV_kwIzOZY1rzQ"],
+    ["Bourbon Moth Woodworking", "Bourbon Moth Woodworking", "UCQ_bmgSrYsQS0LboA_tZpEw"],
+    ["Art with Flo", "Art with Flo", "UCVJ5hHQMXBiRwNv394EOj_w"],
+    ["ColorByFeliks", "ColorByFeliks", "UCPRuDp5qn2_Q41sE-bfP4uA"],
+    ["The Honest Carpenter", "The Honest Carpenter", "UCDLxnaDQzo8YolFqsBAHVLQ"],
+    ["Next Level Gardening", "Next Level Gardening", "UCcJceGUaevGlP7s2xzL9akA"],
+    ["The Home Improvements Channel UK", "The Home Improvements Channel UK", "UC31fP0RBm2CgkDWvyRyXvVA"],
+    ["Paul Sellers", "Paul Sellers", "UCc3EpWncNq5QL0QhwUNQb7w"],
+    ["Gabriel Iglesias", "Gabriel Iglesias", "UCUxc0iEpV8wZV4WLOui0RwQ"],
+    ["Dry Bar Comedy", "Dry Bar Comedy", "UCvlVuntLjdURVD3b3Hx7kxw"],
+    ["Josh Johnson", "Josh Johnson", "UCLuYADJ6hESLHX87JnsGbjA"],
+    ["Don't Tell Comedy", "Don't Tell Comedy", "UC7MgijK9WL_EqCo1juUERwg"],
+    ["Improv Everywhere", "Improv Everywhere", "UCTrtA2LyW7gie0o8hY4efXw"],
+    ["Taylor Tomlinson", "Taylor Tomlinson", "UCYIEv9W7RmdpvFkHX7IEmyg"],
+    ["Jessica Kirson", "Jessica Kirson", "UC7GkPVpg45VICZ2mRMCgZyw"],
+    ["Max Amini", "Max Amini", "UCQTmZczX5kGRgaPIgpy6CyQ"],
+    ["Shoot From The Hip", "Shoot From The Hip", "UC3JVlyuEqD9B7VaQp7FSkIQ"],
+    ["Dan Rhodes", "Dan Rhodes", "UC6D1L2vxEAg_Vi0JSxMBDgA"],
+    ["The Film Theorists", "The Film Theorists", "UC3sznuotAs2ohg_U__Jzj_Q"],
+    ["CinemaSins", "CinemaSins", "UCYUQQgogVeQY8cMQamhHJcg"],
+    ["CGMeetup", "CGMeetup", "UCrSvhrtUgpZT3EU0x1Zoy-w"],
+    ["Kevin Parry", "Kevin Parry", "UCzgkpehSWuFTQx9E8NkBqzw"],
+    ["Jeremy Jahns", "Jeremy Jahns", "UC7v3-2K1N84V67IF-WTRG-Q"],
+    ["Jason Maher", "Jason Maher", "UCPN6irtK3KIT2xUdQYQmh5Q"],
+    ["Cinema Therapy", "Cinema Therapy", "UCCYX4s1DCn51Hpf1peHS30Q"],
+    ["Thomas Flight", "Thomas Flight", "UCUyvQV2JsICeLZP4c_h40kA"],
+    ["GrandLineReview", "GrandLineReview", "UC2msEzmNU3Um7KF2EnXJBFA"],
+    ["Scamboli Reviews", "Scamboli Reviews", "UCt_oFAUph4_8P3N_Xs-FGHg"],
+    ["Oscar Owen Magic", "Oscar Owen Magic", "UCeeHYKSxJPk0Hv2v-LLTdmg"],
+    ["52Kards", "52Kards", "UCIuScmttXWzLoXqs8kU3vWA"],
+    ["EvanEraTV", "EvanEraTV", "UCWZZowzfDwihJ8VbQ3H8ivw"],
+    ["Element Animation", "Element Animation", "UC0AE_22J0kAo30yjasaeFqw"],
+    ["Kotte Animation", "Kotte Animation", "UCahRghBkidF24RvCXLL4ezA"],
+    ["The Take", "The Take", "UCVjsbqKtxkLt7bal4NWRjJQ"],
+    ["Comics Explained", "Comics Explained", "UCKxQmKgrkUv4S7P5w0pLayw"],
+    ["Dropout", "Dropout", "UCPDXXXJj9nax0fr0Wfc048g"],
+    ["CboysTV", "CboysTV", "UCBNnILlexKYtJu-EGUvq_iA"],
+    ["Ireland Boys Productions", "Ireland Boys Productions", "UCxgDfpB3rBRPozm3zzaRXTQ"],
+    ["Homeys", "Homeys", "UC-sCOiRQ_QyZK8XsSyiNCDw"],
+    ["4WD 24-7", "4WD 24-7", "UCs-vWZu3t2ky3oImX83S_2Q"],
+    ["KidTimeStoryTime", "KidTimeStoryTime", "UCEPsNDUhUm-7yZhUjQQNqwQ"],
+    ["Chickie Story Time", "Chickie Story Time", "UCRZDBPl0rVHgZcDEb3jUlzw"],
+    ["Bailey Sarian", "Bailey Sarian", "UCtNdVINwfYFTQEEZgMiQ8FA"],
+    ["creative explained", "creative explained", "UC1gUkqb3oV__jVRY53lpZrg"],
+    ["Let Me Explain Studios", "Let Me Explain Studios", "UCu6v4AdYxVH5fhfq9mi5llA"],
+    ["Casually Explained", "Casually Explained", "UCr3cBLTYmIK9kY0F_OdFWFQ"],
+    ["PJ Explained", "PJ Explained", "UCWkHlUiYLeRSIMP8yM7rxxg"],
+    ["SCP Explained - Story & Animation", "SCP Explained - Story & Animation", "UC8JfkMtNAp44vmzdtnL4wow"],
+    ["Great Art Explained", "Great Art Explained", "UCePDFpCr78_qmVtpoB1Axaw"],
+    ["Mythology & Fiction Explained", "Mythology & Fiction Explained", "UCH4Bz5Swatl5iHSuCT_Hlxg"],
+    ["Lindsay Ellis", "Lindsay Ellis", "UCG1h-Wqjtwz7uUANw6gazRw"],
+    ["F.D Signifier", "F.D Signifier", "UCgi2u-lGY-2i2ubLsUr6FbQ"],
+    ["Danielle Kirsty", "Danielle Kirsty", "UC7QBeubzVIOqFjUjd_gNEBQ"],
+    ["Salem Tovar", "Salem Tovar", "UCA6EOsjlr2CpUX3IOGkg8VQ"],
+    ["Tfue", "Tfue", "UC9lSZSYpDDE18hoFA7YlBpw"],
+    ["Glitch", "Glitch", "UCicx_4RfqfiM07AXLv09Hww"],
+    ["Foltyn", "Foltyn", "UCRkuUgtDAL4XSU5jB40J_wA"],
+    ["MoreSidemen", "MoreSidemen", "UCh5mLn90vUaB1PbRRx_AiaA"],
+    ["Smosh Games", "Smosh Games", "UCJ2ZDzMRgSrxmwphstrm8Ww"],
+    ["SoupTimmy", "SoupTimmy", "UCpp1GoykvTBuPiZt3FiFHjg"],
+    ["xNestorio", "xNestorio", "UCEuN0IauvXNTn6KhP9AVJVw"],
+    ["Let's Game It Out", "Let's Game It Out", "UCto7D1L-MiRoOziCXK9uT5Q"],
+    ["Poke", "Poke", "UC8qNcrcCOpYIsWWwkX9mDGQ"],
+    ["FusionZGamer", "FusionZGamer", "UC5enhS5tdXhHNbj8s_kdBUw"],
+    ["Carvs", "Carvs", "UCOVTTjN8BndrmcamYQ8MWxg"],
+    ["GMHikaru", "GMHikaru", "UCweCc7bSMX5J4jEH7HFImng"],
+    ["EazySpeezy", "EazySpeezy", "UCQSEAbOs6vsJfy7WN7iYaGQ"],
+    ["Treyten", "Treyten", "UCk9xNdmgY8im4RDCops9YYw"],
+    ["Laughability", "Laughability", "UCn4RkjqDN4UE0Uy3y1-K6_w"],
+    ["Real Civil Engineer", "Real Civil Engineer", "UCeP4Yv3s4RvS0-6d9OInRMw"],
+    ["TenZ", "TenZ", "UCckPYr9b_iVucz8ID1Q67sw"],
+    ["DarkViperAU", "DarkViperAU", "UCV6mNrW8CrmWtcxWfQXy11g"],
+    ["SuperHorrorBro", "SuperHorrorBro", "UChL4WU9YLlxXXNSwlzM1-7g"],
+    ["Neebs Gaming", "Neebs Gaming", "UCiufyZv8iRPTafTw0D4CvnQ"],
+    ["theScore esports", "theScore esports", "UCSCoziKHqjqbox3Fv3Pb4BA"],
+    ["Summoning Salt", "Summoning Salt", "UCtUbO6rBht0daVIOGML3c8w"],
+    ["Midmysticx", "Midmysticx", "UCqIAKkICjXadQ8ugo2Wm3Kw"],
+    ["POiiSED", "POiiSED", "UCoUddkWzlmw1cExDMphmFkg"],
+    ["iplusd VR", "iplusd VR", "UCNdtVmqxTbuxDCcc_KPKYjQ"],
+    ["RkReddy", "RkReddy", "UCurtk6gwUZPnccBndhFPNMQ"],
+    ["Legends of Avantris", "Legends of Avantris", "UCiER8p540j2SosO7OX7E0VA"],
+    ["Chica", "Chica", "UCKfFviyQkZMTOIJpxfbESUg"],
+    ["Nick DiGiovanni", "Nick DiGiovanni", "UCMyOj6fhvKFMjxUCp3b_3gA"],
+    ["Amaury Guichon", "Amaury Guichon", "UC0fvGpDXi7sV2hbgD-O47yw"],
+    ["chefkoudy", "chefkoudy", "UCDQ2HViwQh37NhOENDRsWKw"],
+    ["Best Ever Food Review Show", "Best Ever Food Review Show", "UCcAd5Np7fO8SeejB1FVKcYw"],
+    ["Sideserf Cake Studio", "Sideserf Cake Studio", "UChKQYI9z5rO_sdNjhwyyjSg"],
+    ["The Icing Artist", "The Icing Artist", "UC500_29hTGKAj6GBmSoMiBw"],
+    ["How To Cake It", "How To Cake It", "UCvM1hVcRJmVWDtATYarC0KA"],
+    ["Cowboy Kent Rollins", "Cowboy Kent Rollins", "UClrMJRlvoyoWsVlB-7c61PQ"],
+    ["TheReportOfTheWeek", "TheReportOfTheWeek", "UCeR0n8d3ShTn_yrMhpwyE1Q"],
+    ["BBQ Pit Boys", "BBQ Pit Boys", "UCjrL1ugI6xGqQ7VEyV6aRAg"],
+    ["Souped Up Recipes", "Souped Up Recipes", "UC3HjB3X8jeENm46HCkI0Inw"],
+    ["Gaz Oakley", "Gaz Oakley", "UCF-ACPYNN0oXD4ihS5mbbmw"],
+    ["fromscratchbaker", "fromscratchbaker", "UCempXys9JzA6dZuv5eW_gkg"],
+    ["Star Freestyle", "Star Freestyle", "UCwwgI0AzG5Y2lU-C8LiKP2A"],
+    ["javifreestyle", "javifreestyle", "UCDH0QdbNAODoidTx502EDtg"],
+    ["Parkour Jay", "Parkour Jay", "UCUfSL117ACx3a23Urysd7nw"],
+    ["Elizabeth Swims", "Elizabeth Swims", "UCGN_T2pzp_3rMBKvkfxEPxQ"],
+    ["Grant Horvat Golf", "Grant Horvat Golf", "UCgUueMmSpcl-aCTt5CuCKQw"],
+    ["Adam Bobrow", "Adam Bobrow", "UCxccMOwsnVQEqmOU94MZi7g"],
+    ["Get Handles Basketball", "Get Handles Basketball", "UC5dQbtRQ0Wjux7JKtDjFJTw"],
+    ["The Baseball Bat Bros", "The Baseball Bat Bros", "UCUC_sJGtV-oKdTw1s3oazwQ"],
+    ["Ian Hietala", "Ian Hietala", "UC_bpH3zWmOwOg_kAjemBfoA"],
+    ["Skills N' Talents", "Skills N' Talents (swimming)", "UC8wwEsUeTG9cpzvWT5Dsdqw"],
+    ["That's why MMA!", "That's why MMA!", "UC3MKthObYINWXgPuNbjpsmQ"],
+    ["v7skills", "v7skills", "UCAhmzTwC-8xoxL8-czI9pgw"],
+    ["Titans Volleyball", "Titans Volleyball", "UC9JRoxMP1Pu4-JthpKXAOjA"],
+    ["DALLMYD", "DALLMYD", "UCI4fHQkguBNW3SwTqmehzjw"],
+    ["Dale Philip", "Dale Philip", "UCKygRpISlqs5TufcT3JtRng"],
+    ["Simon Wilson", "Simon Wilson", "UCQCrKxBj5Id79syQEsY2Qxg"],
+    ["Rick Steves' Europe", "Rick Steves' Europe", "UCchgIh8Tc4sTmBfnMQ5pDdg"],
+    ["TPMvids", "TPMvids", "UCMddDi4iCT8Rz8L0JL-bH7Q"],
+    ["JoJo's World", "JoJo's World", "UCkUZ2zbi-NvTM2fLKC8xeEA"],
+    ["Trent The Traveler", "Trent The Traveler", "UCLGOiIudM7bGHXM652Pat7w"],
+    ["Nikki Delventhal", "Nikki Delventhal", "UC0Xuyhv0xzZVYqkd_2oEh9A"],
+    ["Travel with Luke Damant", "Travel with Luke Damant", "UCWm__g4cPmX-umorqM8VfWw"],
+    ["The Coaster Scoop", "The Coaster Scoop", "UCkG0AoxB737SJBts60NHGTA"],
+    ["Sam Pilgrim", "Sam Pilgrim", "UC-WMwOzgFdvvGVLB1EZ-n-w"],
+    ["OlaBMX", "OlaBMX", "UCoG5VuowRwSJHGD-HBl4l6w"],
+    ["Billy Perry", "Billy Perry", "UCWhMeA7TdkaClRf2jlkcBgg"],
+    ["The Deegans", "The Deegans", "UCYkwcqwLUXZu3aJ7VO5VONg"],
+    ["Ryan Purvis", "Ryan Purvis", "UCxuSSoI7CwHqCnP1h5cJXDw"],
+    ["Matt Jones", "Matt Jones", "UCXEuQ_O6BUWwhVhcMyXNHgg"],
+    ["Mark Matthews", "Mark Matthews", "UCExjRfRiJNyYaQ1UIK3yzLQ"],
+    ["Adam Ondra", "Adam Ondra", "UC8eNyF9eYwgr_K-Nl4gSHWw"],
+    ["Forrest's Auto Reviews", "Forrest's Auto Reviews", "UCJla13cU_l6Itg8yEtOiAqQ"],
+    ["Mentour Pilot", "Mentour Pilot", "UCwpHKudUkP5tNgmMdexB3ow"],
+    ["74 Gear", "74 Gear", "UCovVc-qqwYp8oqwO3Sdzx7w"],
+    ["PeterSripol", "PeterSripol", "UC7yF9tV4xWEMZkel7q8La_w"],
+    ["FliteTest", "FliteTest", "UC9zTuyWffK9ckEz1216noAw"],
+    ["Ramy RC", "Ramy RC", "UCaLqj-d_p8iuUfda5398igA"],
+    ["CoasterFan2105", "CoasterFan2105", "UCXOPfBqPphU15a6mpW7hwVw"],
+    ["Jay Kujan", "Jay Kujan", "UC2s2wY09ZeSqc_w3R89KEnQ"],
+    ["Chloe Ting", "Chloe Ting", "UCCgLoMYIyP0U56dEhEL1wXQ"],
+    ["Pamela Reif", "Pamela Reif", "UChVRfsT_ASBZk10o0An7Ucg"],
+    ["growwithjo", "growwithjo", "UCZUUZFex6AaIU4QTopFudYA"],
+    ["The Fitness Marshall", "The Fitness Marshall", "UCyqR7WkL8i1b6xtSssDmW9w"],
+    ["Lilly Sabri", "Lilly Sabri", "UCTsM1dSAiXqiV5oZjuNw_Bg"],
+    ["Move With Nicole", "Move With Nicole", "UCEbbyBuyQiHpKiOMj9GFhVw"],
+    ["Hybrid Calisthenics", "Hybrid Calisthenics", "UCeJFgNahi--FKs0oJyeRDEw"],
+    ["Calisthenicmovement", "Calisthenicmovement", "UCZIIRX8rkNjVpP-oLMHpeDw"],
+    ["Yoga with Kassandra", "Yoga with Kassandra", "UCX32D3gKXENrhOXdZjWWtMA"],
+    ["Heather Robertson", "Heather Robertson", "UCOpsZxrmeDARilha1uq4slA"],
+    ["Active Self Protection", "Active Self Protection", "UCsE_m2z1NrvF2ImeNWh84mw"],
+    ["Jesse Enkamp", "Jesse Enkamp", "UCRIeMHsEdzA9RroG19kXdYg"],
+    ["Tom Merrick", "Tom Merrick", "UCU0DZhN-8KFLYO6beSaYljg"],
+    ["Yoga With Bird", "Yoga With Bird", "UCxYVPua6HC46HzgT8IIn3vg"],
+    ["HealthNut Nutrition", "HealthNut Nutrition", "UCZB32syI0FFtThd6xkPTRrg"],
+    ["Humphrey Yang", "Humphrey Yang", "UCFBpVaKCC0ajGps1vf0AgBg"],
+    ["Chris Sain", "Chris Sain", "UCrTFPf6rq5OUSWb7ILW9trg"],
+    ["New Money", "New Money", "UCvSXMi2LebwJEM1s4bz5IBA"],
+    ["Simon's Cat", "Simon's Cat", "UCH6vXjt-BA7QHl0KnfL-7RQ"],
+    ["Rocky Kanaka", "Rocky Kanaka", "UCGisihUQxb3_gE7Qzffyp4g"],
+    ["Odd Animal Specimens", "Odd Animal Specimens", "UCSz8X-JAmenxLH-uXlgVaCg"],
+    ["Girl With The Dogs", "Girl With The Dogs", "UCUFnGWHIQvybwmR7XDh7-9A"],
+    ["Snake Discovery", "Snake Discovery", "UCnIrLy19cFV50Eai8Xj-ArA"],
+    ["The Urban Rescue Ranch", "The Urban Rescue Ranch", "UCv3mh2P-q3UCtR9-2q8B-ZA"],
+    ["American Standard Dog Training", "American Standard Dog Training", "UCsNwY5081s0_yMizGdflaHQ"],
+    ["Jacob Feder", "Jacob Feder", "UCmHktdcPGlSJ9KF2ANAwV2g"],
+    ["The Reptile Zoo", "The Reptile Zoo", "UC9xKFanu1cSMDruKEHTPjhw"],
+    ["Lindsay Nikole", "Lindsay Nikole", "UCrc2iv2-G1FZ3VscM3zu2jg"],
+    ["Bondi Vet", "Bondi Vet", "UCRnSnAq44St3dzNdgPpfChA"],
+    ["McCann Dog Training", "McCann Dog Training", "UC5QwYlOxcT1higtcJVGzCCg"],
+    ["WeRateDogs", "WeRateDogs", "UC5JWr3uyRSVcoUSk41-qkSw"],
+    ["Clint's Reptiles", "Clint's Reptiles", "UCH18915fTE6yZzKrqdea8RQ"],
+    ["Paul Cuffaro", "Paul Cuffaro", "UCKFtfFitaK83yBc0rlg9m1A"],
+    ["Will Atherton Canine Training", "Will Atherton Canine Training", "UC6z0E8nSfCvelwA3bon_phg"],
+    ["Robert E Fuller", "Robert E Fuller", "UCU0LJ9et5Tb3m7COFzShgLg"],
+    ["Lofi Girl", "Lofi Girl", "UCSJ4gkVC6NrvII8umztf0Ow"],
+    ["Cheryl Porter Vocal Coach", "Cheryl Porter Vocal Coach", "UCiuFR-m7cy1GW-JMMYBd1TQ"],
+    ["Emilio Piano", "Emilio Piano", "UCUIYsJ5R7_1uGB7V8-qoT7g"],
+    ["Karolina Protsenko - Violin Music", "Karolina Protsenko - Violin Music", "UC1KsyVFMu6Aq5x235IoalZQ"],
+    ["One Voice Children's Choir", "One Voice Children's Choir", "UCRa07c47CSfHHC7DbXMgbuQ"],
+    ["Marty Music", "Marty Music", "UCmnlTWVJysjWPFiZhQ5uudg"],
+    ["Sheet Music Boss", "Sheet Music Boss", "UCzTR9iSH-TFC4-ocDS_ll4A"],
+    ["Andy Guitar", "Andy Guitar", "UC9cvVvlvr-qBssphm1EdYGQ"],
+    ["JustinGuitar", "JustinGuitar", "UCBNkm8o5LiEVLxO8w0p2sfQ"],
+    ["The Charismatic Voice", "The Charismatic Voice", "UCK5G-rUDSKKUXeMkrL7Bs1w"],
+    ["VoicePlay", "VoicePlay", "UCFA0Hqio3RdsQU-cQrrn9ag"],
+    ["David Bennett", "David Bennett", "UCz2iUx-Imr6HgDC3zAFpjOw"],
+    ["Drum Beats Online", "Drum Beats Online", "UChPVoBpjfJngjoKjxrwGSTw"],
+    ["Beth Roars", "Beth Roars", "UCnuvocMQ6Tr31nIDiNX7qTw"],
+    ["Tristan Paredes", "Tristan Paredes", "UCi4_eFlo3rvZokGUXB_WoLQ"],
+    ["NikkieTutorials", "NikkieTutorials", "UCzTKskwIc_-a0cGvCXA848Q"],
+    ["Simply Nailogical", "Simply Nailogical", "UCGCVyTWogzQ4D170BLy2Arw"],
+    ["Pablo Cimadevila", "Pablo Cimadevila", "UCprE-A6kxxldJTDvkW1L0jg"],
+    ["Wayne Goss", "Wayne Goss", "UCCvoAe__WFYMNAEN-C-CtYA"],
+    ["Nail Career Education", "Nail Career Education", "UCTldDNXS4GeChcmwm55mXYQ"],
+    ["Steven Richter", "Steven Richter", "UCq67A47sBJLY-KtRjjExdfw"],
+    ["STEEZY", "STEEZY", "UCh9o08eUSNWTacXJqTTtbXA"],
+    ["Florian Gadsby", "Florian Gadsby", "UCqZL_f4Jp8yHnv2KNvcsWeg"],
+    ["RESK 12", "RESK 12", "UC6AhVv_zAitFu9FacGt_zrw"],
+    ["Alexandra Anele", "Alexandra Anele", "UCzlgsdcnqJq8BDWY7bqWUmA"],
+    ["2BGlass", "2BGlass", "UCzSjf9G86xDZY7Jq4fI1e5w"],
+    ["Justine Leconte", "Justine Leconte officiel", "UChxkFSjTE7nLCHsDk8_pRhg"],
+    ["Karcocha Street Art", "Karcocha Street Art", "UCRCGdzlwbHs3a1ShgUwRr7Q"],
+    ["Erin Parsons Makeup", "Erin Parsons Makeup", "UCzViyYYoAyeH0O1zySGdJTg"],
+    ["dear peachie", "dear peachie", "UC_z-ddsQOcGupaINaXOh54g"],
+    ["Christen Dominique", "Christen Dominique", "UCXTAdFsBmxNK3_c8MUvSviQ"],
+    ["Toys and Colors", "Toys and Colors", "UCgFXm4TI8htWmCyJ6cVPG_A"],
+    ["Genevieve's Playhouse", "Genevieve's Playhouse - Learning Videos for Kids", "UCK5Q72Uyo73uRPk8PmM2A3w"],
+    ["LooLoo Kids", "LooLoo Kids - Nursery Rhymes and Children's Songs", "UC4NALVCmcmL5ntpV0thoH6w"],
+    ["Little Baby Bum", "Little Baby Bum - Nursery Rhymes & Kids Songs", "UCKAqou7V9FAWXpZd9xtOg3Q"],
+    ["TD BRICKS", "TD BRICKS", "UCUU3GdGuQshZFRGnxAPBf_w"],
+    ["Brick Experiment Channel", "Brick Experiment Channel", "UClsFdM0HzTdF1JYoraQ0aUw"],
+    ["Family Fun Pack", "Family Fun Pack", "UCvthuVsurPaVz2a7_4LepGg"],
+    ["KLT", "KLT", "UC7EFWpvc1wYuUwrtZ_BLi9A"],
+    ["Meekah", "Meekah - Educational Videos for Kids", "UCx3RchaoRFpDpB60x7xRREw"],
+    ["Tic Tac Toy", "Tic Tac Toy", "UC8MR0wSTbzs5Yo7DgP04P-w"],
+    ["Amelia, Avelina and Akim", "Amelia, Avelina & Akim", "UCsB-1d8mS9zhHIje_sGTpXA"],
+    ["MasterBuilders", "MasterBuilders", "UC6889KWo5GDEqcYaym1lq9g"],
+    ["ellieV", "ellieV", "UCENdAUC6K56fiTORZBTqt8A"],
+    ["T-Rex Ranch", "T-Rex Ranch - Dinosaurs For Kids", "UCJykHJfN9FHtf79IgYE00zg"],
+    ["Sideprojects", "Sideprojects", "UC3Wn3dABlgESm8Bzn8Vamgg"],
+    ["Math with Mr. J", "Math with Mr. J", "UCY-ywrKyfsSFF1tILNH1pNA"],
+    ["TheWarOwl", "TheWarOwl", "UCpFcHE36IoySjYj1Rytxyog"],
+    ["Lomby", "Lomby", "UC55hfbAmdm7dt-mzYhITmwQ"],
+    ["disruptive builds", "disruptive builds", "UCKtNUU-IsMgwU7QU2wOm8mA"],
+    ["BBlocks", "BBlocks", "UCN-IThhgJxrO07kNEqLnpRw"],
+    ["Tomato - Fortnite", "Tomato - Fortnite", "UC3yHtryql8S7y2jukpFsZSg"],
+    ["Coding with Lewis", "Coding with Lewis", "UCWI-ohtRu8eEeDj93hmUsUQ"],
+    ["Rainbow Plant Life", "Rainbow Plant Life", "UCDbZvuDA_tZ6XP5wKKFuemQ"],
+    ["WILDERNESS COOKING", "WILDERNESS COOKING", "UCj4KP216972cPp2w_BAHy8g"],
+    ["Cooking with Kian", "Cooking with Kian", "UCZnEb05GaAdBbMv4XjBZbaw"],
+    ["Emil Abrahamsson", "Emil Abrahamsson", "UCqiKFGkSZwrbMSfkkd2CQGg"],
+    ["Primitive Survival Tool", "Primitive Survival Tool", "UC6vasuRFx3t3NTISG6iwUeA"],
+    ["Dodo Kids", "Dodo Kids", "UCofXFskZSRZV7ehHPhOlfiA"],
+    ["AustrianBrickFan", "AustrianBrickFan", "UCuk26DMu7ewAkC-ntx7esiA"],
+    ["A Million Card Tricks", "A Million Card Tricks", "UC4pBD8lfNzOmAIK9vdaPEgw"],
+    ["AppleTrack", "AppleTrack", "UC2VrA-oteANZQ07TquwBvAQ"],
+    ["Bitwit", "Bitwit", "UCftcLVz-jtPXoH3cWUUDwYw"],
+    ["Brandon Butch", "Brandon Butch", "UCpZy-Hfqcxf-R7nQzlv9Bvw"],
+    ["Daniel Schiffer", "Daniel Schiffer", "UCwjZLzqHYImv4oCJQcZ8Hig"],
+    ["Danny Winget", "Danny Winget", "UCGq7ov9-Xk9fkeQjeeXElkQ"],
+    ["der8auer EN", "der8auer EN", "UCGsaijjOJshS2_ZmMNZgS-g"],
+    ["Film Riot", "Film Riot", "UC6P24bhhCmMPOcujA9PKPTA"],
+    ["Flossy Carter", "Flossy Carter", "UCFfCqe7b9YiDk2ZiAG8UIGA"],
+    ["Hardware Unboxed", "Hardware Unboxed", "UCI8iQa1hv7oV_Z8D35vVuSg"],
+    ["Hugh Jeffreys", "Hugh Jeffreys", "UCQDhxkSxZA6lxdeXE19aoRA"],
+    ["iDeviceHelp", "iDeviceHelp", "UCgHj7p79mwLmlg01mgAGzVg"],
+    ["Irene Rudnyk", "Irene Rudnyk", "UCkuqaHz3WWM2oUgFh3H9q9w"],
+    ["Jessica Kobeissi", "Jessica Kobeissi", "UCvs_Clo5c1u2hXwv0zEG6rw"],
+    ["Kraig Adams", "Kraig Adams", "UCpnuadQ_w3r6f4Q_NRlqd-w"],
+    ["Luke Miani", "Luke Miani", "UC3c8H4Tlnm5M6pXsVMGnmNg"],
+    ["Mango Street", "Mango Street", "UC5bp5_6h-ZxkBz6S_33ZUVg"],
+    ["Matti Haapoja", "Matti Haapoja", "UCuDG6RiiX7JN3uxnw_3NFaw"],
+    ["Michael MJD", "Michael MJD", "UCS-WzPVpAAli-1IfEG2lN8A"],
+    ["Paul Hardware", "Paul Hardware", "UC8jRYLIXhJX-4CfmlR_fHJQ"],
+    ["PhoneBuff", "PhoneBuff", "UChYU73igK5wQhWAXPh3X8PA"],
+    ["Potato Jet", "Potato Jet", "UCNJe8uQhM2G4jJFRWiM89Wg"],
+    ["RocketJump", "RocketJump", "UCDsO-0Yo5zpJk575nKXgMVA"],
+    ["sakitech", "sakitech", "UCKlOmM_eB0nzTNiDFZibSSA"],
+    ["Techquickie", "Techquickie", "UC0vBXGSyV14uvJ4hECDOl0Q"],
+    ["The Tech Chap", "The Tech Chap", "UCzlXf-yUIaOpOjEjPrOO9TA"],
+    ["Tim Schofield", "Tim Schofield", "UCphsrHSuMmuqxam2EGlbJNw"],
+    ["Tony & Chelsea Northrup", "Tony & Chelsea Northrup", "UCDkJEEIifDzR_2K2p9tnwYQ"],
+    ["Video Copilot", "Video Copilot", "UCWp2Kj8aD9XlCGiIZzwHciw"],
+    ["zollotech", "zollotech", "UCiQMYozSSTkJ2twtZM1bG9w"],
+    ["LGR", "LGR", "UCLx053rWZxCiYWsBETgdKrQ"],
+    ["Ali-A", "Ali-A", "UCYVinkwSX7szARULgYpvhLw"],
+    ["awesamdude", "awesamdude", "UCAJNRT2xIBYBsomYXo9u5LA"],
+    ["BasicallyIDoWrk", "BasicallyIDoWrk", "UCbgtuRStKI_5ACSjubSTUPA"],
+    ["CallMeCarson", "CallMeCarson", "UCQMjMW-9PhWoH6TWwmnVWvA"],
+    ["Captain Puffy", "Captain Puffy", "UCIjeURQHxjzFcRP6031BSDg"],
+    ["CaRtOoNz", "CaRtOoNz", "UCdQWs2nw6w77Rw0t-37a4OA"],
+    ["Drift0r", "Drift0r", "UCk8cNb10L5rmV9xB13ADCWA"],
+    ["Hannahxxrose", "Hannahxxrose", "UCHebHqofQfTEtLKmDM-pbmA"],
+    ["jackfrags", "jackfrags", "UCw7FkXsC00lH2v2yB5LQoYA"],
+    ["JoeHills", "joehills", "UC73dO-0f0MK0dXG3rY0cKrA"],
+    ["jschlattLIVE", "jschlattLIVE", "UC2mP7il3YV7TxM_3m6U0bwA"],
+    ["Kryoz", "Kryoz", "UCi-QR0jFereBXjU9SBxcdeg"],
+    ["LevelCap", "levelcap", "UCn-SFozm_DXite6AZEYex9Q"],
+    ["Loserfruit", "Loserfruit", "UCIOrUVVyfoWnmcwG6IwCULQ"],
+    ["MythicalSausage", "MythicalSausage", "UCtBD7gVWIBeCN5V7bk1HKIA"],
+    ["Ph1LzA", "Ph1LzA", "UCvsdQrg8SkOvS2WiVXA5S4A"],
+    ["Punz", "Punz", "UCZ-wFxa9y1GNHrmnt4XaXwg"],
+    ["Purple D", "Purple D", "UC3nWhQTbA_rkjyZmkOUZthg"],
+    ["Ranboo", "Ranboo", "UCKQ-wNdh0kO5qnpPfXa2hjQ"],
+    ["SeaPeeKay", "SeaPeeKay", "UCc5h7Pz308KNjOunkmw0GOA"],
+    ["Stressmonster101", "Stressmonster101", "UC24lkOxZYna9nlXYBcJ9B8Q"],
+    ["Tubbo", "Tubbo", "UCAz5JW1_oryewk0eR-eP7Bw"],
+    ["Westie", "Westie", "UC1e6iW4ojbhn0gUCyvjawKg"],
+    ["Wilbur", "Wilbur", "UC7aqMoMSMbmIaccx1eXAxvQ"],
+    ["xBCrafted", "xBCrafted", "UC_MkjhQr_D_lGlO3uu-GxyA"],
+    ["XclusiveAce", "XclusiveAce", "UCLkTje5qPcs6WFPvNH2vSRA"],
+    ["agadmator", "agadmator's Chess Channel", "UCL5YbN5WLFD8dLIegT5QAbA"],
+    ["Anna Cramling", "Anna Cramling", "UCOVfq3NNYjlYCz1iou69FwQ"],
+    ["BotezLive", "BotezLive", "UCAn8NrZ-J4CRfwodajqFYoQ"],
+    ["Eric Rosen", "Eric Rosen", "UCAM1MwY63aDinDWKVSfTs0g"],
+    ["Adam Something", "Adam Something", "UCcvfHa-GHSOHFAjU0-Ie57A"],
+    ["Alphaphoenix", "Alphaphoenix", "UCDprHm6lgtPo9hrEmocZwwg"],
+    ["Applied Science", "Applied Science", "UCivA7_KLKWo43tFcCkFvydw"],
+    ["Atun-Shei Films", "Atun-Shei Films", "UC0_CTubjGeDth7X0bxUTBTA"],
+    ["Biographics", "Biographics", "UClnDI2sdehVm1zm_LmUHsjQ"],
+    ["CodeParade", "CodeParade", "UCrv269YwJzuZL3dH5PCgxUw"],
+    ["ColdFusion", "ColdFusion", "UC4QZ_LsYcvcq7qOsOhpAX4A"],
+    ["Cool Worlds", "Cool Worlds", "UCGHZpIpAWJQ-Jy_CeCdXhMA"],
+    ["Explosions&Fire", "Explosions&Fire", "UCVovvq34gd0ps5cVYNZrc7A"],
+    ["Fermilab", "Fermilab", "UCD5B6VoXv41fJ-IW8Wrhz9A"],
+    ["Fire of Learning", "Fire of Learning", "UCbyE5OvaP4GJhKvPCXxjWvw"],
+    ["Geoff Marshall", "Geoff Marshall", "UCpCwWC9Rlvn-QAbxyL_d2zw"],
+    ["History Matters", "History Matters", "UC22BdTgxefuvUivrjesETjg"],
+    ["History Scope", "History Scope", "UCYb6v1AlX6prKl83DswM5iw"],
+    ["Jago Hazzard", "Jago Hazzard", "UCcHuNKYzVMc06FXqsBEAV3A"],
+    ["Johnny Harris", "Johnny Harris", "UCmGSJVG3mCRXVOP4yZrU1Dw"],
+    ["Kento Bento", "Kento Bento", "UCLOwKVD0bYHxaDZxXkK4piw"],
+    ["Knowing Better", "Knowing Better", "UC8XjmAEDVZSCQjI150cb4QA"],
+    ["megaprojects", "megaprojects", "UCfAz00PExVrPfapl_W-MYOQ"],
+    ["MrBeat", "MrBeat", "UCGmsOf4ZPr9pRzb9m4ij0cg"],
+    ["NileBlue", "NileBlue", "UC1D3yD4wlPMico0dss264XA"],
+    ["PBS Eons", "PBS Eons", "UCzR-rom72PHN9Zg7RML9EbA"],
+    ["PBS Idea Channel", "PBS Idea Channel", "UC3LqW4ijMoENQ2Wv17ZrFJA"],
+    ["PBS Space Time", "PBS Space Time", "UC7_gcs09iThXybpVgjHZ_7g"],
+    ["CityNerd", "Ray Delahanty | CityNerd", "UCfgtNfWCtsLKutY-BHzIb9Q"],
+    ["Sam O'Nella Academy", "Sam O'Nella Academy", "UC1DTYW241WD64ah5BFWn4JA"],
+    ["Scott Manley", "Scott Manley", "UCxzC4EngIsMrPmbm6Nxvb-A"],
+    ["Stand-up Maths", "Stand-up Maths", "UCSju5G2aFaWMqn-_0YBtq5A"],
+    ["Suibhne", "Suibhne", "UCQD-0MjUbDBwm2UTVYr0Dag"],
+    ["The B1M", "The B1M", "UC6n8I1UDTKP1IWjQMg6_TwA"],
+    ["Thoughty2", "Thoughty2", "UCRlICXvO4XR4HMeEB9JjDlA"],
+    ["Today I Found Out", "Today I Found Out", "UC64UiPJwM_e9AqAd7RiD7JA"],
+    ["Bon Appétit", "Bon Appétit", "UCbpMy0Fg74eXXkvxJrtEn3w"],
+    ["Brian Lagerstrom", "Brian Lagerstrom", "UCn5fhcGRrCvrmFibPbT6q1A"],
+    ["ChainBaker", "ChainBaker", "UCzSKbqj9Z042HuJTQI9V8ug"],
+    ["Chef Rush", "Chef Rush", "UCOrCugMRzX49mVUjM2jEu9w"],
+    ["Cooking With Lynja", "Cooking With Lynja", "UCjvGPQTRr2eIEhthL5y31VQ"],
+    ["CupcakeJemma", "CupcakeJemma", "UCoMum0pwewO8_WtTlUQxGHw"],
+    ["Daym Drops", "Daym Drops", "UCJNtkDAqZBwJF4GKVD-5QKw"],
+    ["ErikTheElectric", "ErikTheElectric", "UC6huXz0F6-7KA7-mW0jdejA"],
+    ["Food Wishes", "Food Wishes", "UCRIZtPl9nb9RiXc9btSTQNw"],
+    ["Furious Pete", "Furious Pete", "UCspJ-h5Mw9_zeEhJDzMpkkA"],
+    ["J. Kenji López-Alt", "J. Kenji López-Alt", "UCqqJQ_cXSat0KIAVfIfKkVA"],
+    ["Joel Hansen", "Joel Hansen", "UC_9I8ulL_v4SvsXwiVKlzqw"],
+    ["JunsKitchen", "JunsKitchen", "UCRxAgfYexGLlu1WHGIMUDqw"],
+    ["Leah Shutkever", "Leah Shutkever", "UC0dlQ2xYj2kw7BiE1HAygLw"],
+    ["Mike Chen", "Mike Chen", "UCbqZsserFV_YjPk0subGEmA"],
+    ["One Bite Pizza Reviews", "One Bite Pizza Reviews", "UC5PrkGgI_cIaSStOyRmLAKA"],
+    ["Peaceful Cuisine", "Peaceful Cuisine", "UCQBG3PzyQKY8ieMG2gDAyOQ"],
+    ["Preppy Kitchen", "Preppy Kitchen", "UCTvYEid8tmg0jqGPDkehc_Q"],
+    ["Raina Huang", "Raina Huang", "UCFahBOND03FOwD3FXNLeaBg"],
+    ["Randy Santel", "Randy Santel", "UCMJlGrPk73l9U6qahc8D_gA"],
+    ["Rosanna Pansino", "Rosanna Pansino", "UCjwmbv6NE4mOh8Z8VhPUx1Q"],
+    ["Strictly Dumpling", "Strictly Dumpling", "UCXOKEdfOFxsHO_-Su3K8SHg"],
+    ["Tati", "Tati", "UC4qk9TtGhBKCkoWz5qGJcGg"],
+    ["Kinging-It", "Craig and Aimee | Kinging-It", "UCEJM4kRM01cY-2NeJ4-3nbw"],
+    ["Eamon & Bec", "Eamon & Bec", "UC4laAHbk8VSgmvB47tsd2XQ"],
+    ["Eva zu Beck", "Eva zu Beck", "UCDTINI9skkeZNY2ZXnBqIkQ"],
+    ["Kurt Caz", "Kurt Caz", "UC29vLPlafHcsqZu3L-Rk_pA"],
+    ["Lost LeBlanc", "Lost LeBlanc", "UCt_NLJ4McJlCyYM-dSPRo7Q"],
+    ["Sailing SV Delos", "Sailing SV Delos", "UCvLc83k5o11EIF1lEo0VmuQ"],
+    ["Sailing Zatara", "Sailing Zatara", "UCNYlvlreZiRRHo_v5Nmrfow"],
+    ["vagabrothers", "vagabrothers", "UCa1WbVCkTqd5ecG6G2adIow"],
+    ["Wolters World", "Wolters World", "UCFr3sz2t3bDp6Cux08B93KQ"],
+    ["Andrew Huberman", "Andrew Huberman", "UC2D2CMWXMOVWx7giW1n3LIg"],
+    ["Bob & Brad", "Bob & Brad", "UCmTe0LsfEbpkDpgrxKAWbRA"],
+    ["Caroline Girvan", "Caroline Girvan", "UCpis3RcTw6t47XO0R_KY4WQ"],
+    ["Emi Wong", "emi wong", "UCvGEK5_U-kLgO6-AMDPeTUQ"],
+    ["FitnessFAQs", "FitnessFAQs", "UC1CVzH-XVr3E-kTT6D8hhfg"],
+    ["Greg Doucette", "Greg Doucette", "UCLqH-U2TXzj1h7lyYQZLNQQ"],
+    ["growingannanas", "growingannanas", "UCsLF0qPTpkYKq81HsjgzhwQ"],
+    ["Jeremy Ethier", "Jeremy Ethier", "UCERm5yFZ1SptUEU4wZ2vJvw"],
+    ["MadFit", "MadFit", "UCpQ34afVgk8cRQBjSJ1xuJQ"],
+    ["More Plates More Dates", "More Plates More Dates", "UCoR7CHkMETs3ByOv74OAbFw"],
+    ["Squat University", "Squat University", "UCyPYQTT20IgzVw92LDvtClw"],
+    ["The Body Coach TV", "The Body Coach TV by Joe Wicks", "UCAxW1XT0iEJo0TYlRfn6rYQ"],
+    ["The Kneesovertoesguy", "The Kneesovertoesguy", "UCGybO-bWZ3W6URh42sdMQiw"],
+    ["Yoga With Adriene", "Yoga With Adriene", "UCFKE7WVJfvaHW5q283SxchA"],
+    ["3D Printing Nerd", "3D Printing Nerd", "UC_7aK9PpYTqt08ERh1MewlQ"],
+    ["April Wilkerson", "April Wilkerson", "UC4v2tQ8GqP0RbmAzhp4IFkQ"],
+    ["bigclivedotcom", "bigclivedotcom", "UCtM5z2gkrGRuWd0JQMx76qA"],
+    ["BPS.space", "BPS.space", "UCILl8ozWuxnFYXIe2svjHhg"],
+    ["EEVblog", "EEVblog", "UC2DjFE7Xf11URZqWBigcVOQ"],
+    ["GreatScott", "GreatScott", "UCXPkzOrPhMAbBjLJ7hOQXoA"],
+    ["JLaservideo", "JLaservideo", "UC89AgkG34oooZubVt23wzFw"],
+    ["Kady 3D Printing", "Kady 3D Printing", "UC50gnFXNgEDQPIr90Hzl7HA"],
+    ["KamuiCosplay", "KamuiCosplay", "UC79qFuymkVas5dCScbLF9fw"],
+    ["Laura Kampf", "Laura Kampf", "UCRix1GJvSBNDpEFY561eSzw"],
+    ["Make Something", "Make Something", "UCtaykeSsGhtn2o2BsPm-rsw"],
+    ["MatthiasWandel", "MatthiasWandel", "UCckETVOT59aYw80B36aP9vw"],
+    ["Moriah Elizabeth", "Moriah Elizabeth", "UCYAB7hh1ohA8-iX54EpMdeA"],
+    ["Nerdforge", "Nerdforge", "UCggHsHce2n3vvbJf_8YKrMA"],
+    ["North of the Border", "North of the Border", "UCM15YNy8g-CaJ15YZCbq0Iw"],
+    ["paulsellers", "paulsellers", "UCYbjn9TevtAZTDVWmku9akQ"],
+    ["ProjectAir", "ProjectAir", "UCfG1Kb2UNQNYAPccG7wgfwQ"],
+    ["Punished Props Academy", "Punished Props Academy", "UC27YZdcPTZM24PgjztxanEQ"],
+    ["rctestflight", "rctestflight", "UCq2rNse2XX4Rjzmldv9GqrQ"],
+    ["Rex Krueger", "Rex Krueger", "UCj4SLNED1DiNPHComZTCbzw"],
+    ["Steve Ramsey", "Steve Ramsey - Woodworking for Mere Mortals", "UCBB7sYb14uBtk8UqSQYc9-w"],
+    ["Studson Studio", "Studson Studio", "UC6u6uY4VbvuNtU0BU7F9olw"],
+    ["Tom Stanton", "Tom Stanton", "UCAjiOnu9gMJ-oz7eqeqfWjA"],
+    ["Vexx", "Vexx", "UC6FrNJRbr-32LUTmYw1nHFw"],
+    ["Zach Freedman", "Zach Freedman", "UCDXryJkz0MuXubhH7QrTCjQ"],
+    ["12tone", "12tone", "UCTUtqcDkzw7bisadh6AOx5w"],
+    ["Adam Neely", "Adam Neely", "UCnkp4xDOwqqJD7sSM3xdUiQ"],
+    ["ANDREW HUANG", "ANDREW HUANG", "UCdcemy56JtVTrsFIOoqvV8g"],
+    ["Boyce Avenue", "Boyce Avenue", "UCgc00bfF_PvO_2AvqJZHXFg"],
+    ["corywong", "corywong", "UCYAaisNDjUfm3EkiHFe-gcQ"],
+    ["GuitarZero2Hero", "GuitarZero2Hero", "UCasFZzbM8JJ6dqSVEgL9VVg"],
+    ["JustinJohnson", "JustinJohnson", "UCHwEITLUSawhlBLl3_Y3iHA"],
+    ["Kurt Hugo Schneider", "Kurt Hugo Schneider", "UCplkk3J5wrEl0TNrthHjq4Q"],
+    ["Mary Spender", "Mary Spender", "UCpV5A65O3mvaJmlc669cI1A"],
+    ["Middle 8", "Middle 8", "UCfeppgcy70ERp4gQrsYijsg"],
+    ["Paul Davids", "Paul Davids", "UC_Oa7Ph3v94om5OyxY1nPKg"],
+    ["Peter Hollens", "Peter Hollens", "UCgITW_70LNZFkNna7VsXbuQ"],
+    ["Polyphonic", "Polyphonic", "UCXkNod_JcH7PleOjwK_8rYQ"],
+    ["PostmodernJukebox", "PostmodernJukebox", "UCORIeT1hk6tYBuntEXsguLg"],
+    ["Rhett Shull", "Rhett Shull", "UCCJ56k8nBeqWLoxNa6DToAQ"],
+    ["Rick Beato", "Rick Beato", "UCJquYOG5EL82sKTfH9aMA9Q"],
+    ["Rob Landes", "Rob Landes", "UCKnBNM0_8P87KomLAAqVxNw"],
+    ["Rousseau", "Rousseau", "UCPZUQqtVDmcjm4NY5FkzqLA"],
+    ["Scary Pockets", "Scary Pockets", "UC-2JUs_G21BrJ0efehwGkUw"],
+    ["Steve Stine", "Steve Stine", "UCpc_bhEE3M9imkIwc8J7SwA"],
+    ["TheDooo", "TheDooo", "UCPKgIhTC3BdkAwMw6s-GEug"],
+    ["TheSamTsui", "TheSamTsui", "UCWrtsravWX0ANhHiJXNlyXw"],
+    ["Trash Theory", "Trash Theory", "UCxHcoI9ndIdAihEB7ODTOfQ"],
+    ["Brandon Rogers", "Brandon Rogers", "UCywhnhPP3dAw7huG_y0hdEg"],
+    ["Good Mythical Morning", "Good Mythical Morning", "UC4PooiX37Pld1T8J5SYT-SQ"],
+    ["Rhett & Link", "Rhett & Link", "UCbochVIwBCzJb9I2lLGXGjQ"],
+    ["Ryan George", "Ryan George", "UCh9IfI45mmk59eDvSWtuuhQ"],
+    ["SethEverman", "SethEverman", "UCoNRSwYHJdy-yV1b82ZdHfQ"],
+    ["BBALLBREAKDOWN", "BBALLBREAKDOWN", "UCSpvjDk06HLxBaw8sZw7SkA"],
+    ["Brett Kollmann", "Brett Kollmann", "UCYzfVBuCfGz-oF3aOCGgO5g"],
+    ["COPA90", "COPA90", "UCEPKlFeUjRY_1mpZP8GnkVg"],
+    ["Dom", "Dom", "UC9n4AYHWiR_O2nsJ5-mslmA"],
+    ["HITC Sevens", "HITC Sevens", "UCi9SqUCnW_flgsrl6_PRJFQ"],
+    ["Jon Bois", "Jon Bois", "UCUNoEsSfUcyNlaJbieYkMvg"],
+    ["JxmyHighroller", "JxmyHighroller", "UC3L9XPe0_FGfRG-CMGtBvFg"],
+    ["Mike Korzemba", "Mike Korzemba", "UCp3dgMf1OUP2XqOpyOY2bzQ"],
+    ["Secret Base", "Secret Base", "UCw_LnTX4iYwMic7q20I4uRQ"],
+    ["That Franchise Guy", "That Franchise Guy", "UCSoIGvMuBF7uELCzLoZMklQ"],
+    ["Thinking Basketball", "Thinking Basketball", "UC3HPbvB6f58X_7SMIp6OPYw"],
+    ["Tom Grossi", "Tom Grossi", "UC-7RXQc00-pJ-O2nHOFp7uQ"],
+    ["UrinatingTree", "UrinatingTree", "UC8a87KN4-w-ExcGufTeX9KQ"],
+    ["1320video", "1320video", "UC0PXqiud6dbwOAk8RvslgpQ"],
+    ["Aging Wheels", "Aging Wheels", "UC1lIHn3KlcJimyxsVugP4uw"],
+    ["AutoTopNL", "AutoTopNL", "UC9DXAsBD4-ITVuvpd68401Q"],
+    ["B is for Build", "B is for Build", "UCl4-WBRqWA2MlxmZorKOV7w"],
+    ["Cleetus McFarland", "Cleetus McFarland", "UCWIwjSEvAHMBCanNf6dlseQ"],
+    ["DailyDrivenExotics", "DailyDrivenExotics", "UCj_ARBxhCoF5JxUItcEUs7Q"],
+    ["Diesel Creek", "Diesel Creek", "UCBB0oz7Yo_35gnbPYGKGJTA"],
+    ["effspot", "effspot", "UCimeNaqaRtai6VwYhbQdqbQ"],
+    ["HeavyDSparks", "HeavyDSparks", "UCGTKwjs1ctvgwCRa67RNO-Q"],
+    ["Hoovies Garage", "Hoovies Garage", "UCdEczn3MVkx_4PnMZ10MVFA"],
+    ["Regular Car Reviews", "Regular Car Reviews", "UC4rVmXhhGRlq04bY8wiVKjg"],
+    ["Rich Rebuilds", "Rich Rebuilds", "UCfV0_wbjG8KJADuZT2ct4SA"],
+    ["Rob Dahm", "Rob Dahm", "UChg9P8du8Ykqy6MbMK5jpzQ"],
+    ["Salomondrin", "Salomondrin", "UCiGMIk8oeayv91jjTgm-CIw"],
+    ["Samcrac", "Samcrac", "UCtn2hU9HKYQAgDtwrhux7Sw"],
+    ["Street Speed 717", "Street Speed 717", "UCa9MHqAoA-8KeNm8pgShRaw"],
+    ["TheSmokingTire", "TheSmokingTire", "UCgeGealT0QYcrnoYRMltDZg"],
+    ["Throttle House", "Throttle House", "UCyXiDU5qjfOPxgOPeFWGwKw"],
+    ["Vehicle Virgins", "Vehicle Virgins", "UCtS0JcoBgAIEjmifiip8IJg"],
+    ["Westen Champlin", "Westen Champlin", "UChRlaISXbl2gECFAmDzxgzg"],
+    ["Action Retro", "Action Retro", "UCoL8olX-259lS1N6QPyP4IQ"],
+    ["Aidin Robbins", "Aidin Robbins", "UCcOTVI8YJJud1A6aRYrV4sg"],
+    ["Andrew Marc David", "Andrew Marc David", "UCqh8w-GY6v0vgwIn_iWt87A"],
+    ["Ashens", "ashens", "UCxt9Pvye-9x_AIcb1UtmF1Q"],
+    ["Cathode Ray Dude", "Cathode Ray Dude - CRD", "UCXnNibvR_YIdyPs8PZIBoEw"],
+    ["Coding with John", "Coding with John", "UC42pOSNg804f1wCcj7qL0mA"],
+    ["Computer Clan", "Computer Clan", "UCQ6fPy9wr7qnMxAbFOGBaLw"],
+    ["Created Tech", "Created Tech", "UCUq3Rn72jfQ-86CaCxj7XzA"],
+    ["Curtis Judd", "Curtis Judd", "UC9Tyxi96fEu0ho4mlxOEdOQ"],
+    ["Dunna Did It", "Dunna Did It", "UCggNA4H83bsC3NAmqczZCGg"],
+    ["Electronics Repair School", "Electronics Repair School", "UCooKQlg-HZ0PFAPc4Ymg3RA"],
+    ["Game Sack", "Game Sack", "UCT6LaAC9VckZYJUzutUW3PQ"],
+    ["Gerald Undone", "Gerald Undone", "UC09qASY4ixFS-KXIH6Nw0rg"],
+    ["Hayls World", "Hayls World", "UCIxLxlan8q9WA7sjuq6LdTQ"],
+    ["JKFilms", "jkfilms", "UCuDj8px7Bjj4XlxB0CZNeFQ"],
+    ["Joshua Bardwell", "Joshua Bardwell", "UCX3eufnI7A2I7IkKHZn8KSQ"],
+    ["Learn Electronics Repair", "Learn Electronics Repair", "UCFX1Z9N6aPWuCN_KR8UZ2vg"],
+    ["Mark Ellis Reviews", "Mark Ellis Reviews", "UCwwuSBYcErVlOpveYubHv4g"],
+    ["MetalJesusRocks", "MetalJesusRocks", "UCEFymXY4eFCo_AchSpxwyrg"],
+    ["My Mate VINCE", "My Mate VINCE", "UChY9Cgv-iyPDvf1Bkyx20OQ"],
+    ["Nick Ackerman", "Nick Ackerman", "UCWsEZ9v1KC8b5VYjYbEewJA"],
+    ["NorthridgeFix", "NorthridgeFix", "UCLaXgfNlVxY149shiA1pykQ"],
+    ["Paul McWhorter", "Paul McWhorter", "UCfYfK0tzHZTpNFrc_NDKfTA"],
+    ["PhilsComputerLab", "PhilsComputerLab", "UCj9IJ2QvygoBJKSOnUgXIRA"],
+    ["Rene Ritchie", "Rene Ritchie", "UCLBHPoY3NugnZYURxln3fKQ"],
+    ["Sam Beckman", "Sam Beckman", "UC_1awbvccFZOnVRjAIkCG7Q"],
+    ["StezStix Fix", "StezStix Fix?", "UCTjmLCEVb9r1OpFDJMMWyIw"],
+    ["Tailosive Tech", "Tailosive Tech", "UCa962e5dqRMO1nUldwaaRMw"],
+    ["Tech Spurt", "Tech Spurt", "UCVLN0tY51ewH44wUtx3YZTA"],
+    ["TechOdyssey", "TechOdyssey", "UClXdQLTwoi_hOP_36EtdF1g"],
+    ["The 8-Bit Guy", "The 8-Bit Guy", "UC8uT9cgJorJPWu7ITLGo9Ww"],
+    ["The Linux Experiment", "The Linux Experiment", "UC5UAwBUum7CPN5buc-_N1Fw"],
+    ["TheBuffNerds", "TheBuffNerds", "UChctOfCfk0EW6hKiblbI-3w"],
+    ["TheUnlockr", "TheUnlockr", "UCaDBRJTQhIg_QhCkW7SxWGQ"],
+    ["Think Media", "thinkmedia", "UCjN5T8kmUBHcmLnO3Tobshg"],
+    ["This Does Not Compute", "This Does Not Compute", "UCEp20NgOZHmgWdbQdHSxgjw"],
+    ["TronicsFix", "TronicsFix", "UCfOrKQtC1tDfGf_fFVb8pYw"],
+    ["Call Me Kevin", "Call Me Kevin", "UCdoPCztTOW7BJUPk2h5ttXA"],
+    ["ChessNetwork", "ChessNetwork", "UCCDOQrpqLqKVcTCKzqarxLg"],
+    ["DangerouslyFunny", "DangerouslyFunny", "UCudlnfkmb1LgK4tSgctPNOQ"],
+    ["Eddy Burback", "Eddy Burback", "UCuo9VyowIT-ljA5G2ZuC6Yw"],
+    ["Fundy", "Fundy", "UCCE5NVlm0FhbunMMBT48WAw"],
+    ["GrayStillPlays", "GrayStillPlays", "UCzEy7pi3B7TIS9cn_sdKK9A"],
+    ["jessetc", "jessetc", "UCoM6RHJ7ljHemLzkf3hBPOQ"],
+    ["KayKayEs", "KayKayEs", "UCTJ9UdxgviahZsedT98GOOQ"],
+    ["Lethamyr", "Lethamyr", "UCkNYoWK1LqjFhxYI6BM_kOA"],
+    ["LordMinion777", "LordMinion777", "UCOTiOsMISuYcYV7aV-4z-Rw"],
+    ["Macie Jay", "Macie Jay", "UC4Z78mWMtyeHN8EjBbgufNw"],
+    ["Magic The Noah", "Magic The Noah", "UCYqsJbDDngvxb_rbHzHpYGA"],
+    ["martincitopants", "martincitopants", "UCcnci5vbpLJ-rh_V9yXwawg"],
+    ["Matt Lowne", "Matt Lowne", "UCiW7-IEQCTqS9l7223whHZA"],
+    ["Muyskerm", "muyskerm", "UC-bHiUvc7-Ru9R8CMkIUlpg"],
+    ["NICKMERCS", "NICKMERCS", "UCDvm7YoLE5r3ZZ6MWyD2vGQ"],
+    ["No Rolls Barred", "No Rolls Barred", "UC5UQPZe-8v4_UP1uxi4Mv6A"],
+    ["PaymoneyWubby", "PaymoneyWubby", "UC4P1wf7gNZ1A19xNw863KwQ"],
+    ["Putther", "Putther", "UCHWAE_BskZzmlq7KYhbO7xA"],
+    ["rSlash", "rSlash", "UC0-swBG9Ne0Vh4OuoJ2bjbA"],
+    ["RTGame", "RTGame", "UCRC6cNamj9tYAO6h_RXd5xA"],
+    ["Shut Up & Sit Down", "Shut Up & Sit Down", "UCyRhIGDUKdIOw07Pd8pHxCw"],
+    ["SomeOrdinaryGamers", "SomeOrdinaryGamers", "UCtMVHI3AJD4Qk4hcbZnI9ZQ"],
+    ["Ted Nivison", "Ted Nivison", "UCJGgP4txIUr_7JTDvOGVQrA"],
+    ["The Spiffing Brit", "The Spiffing Brit", "UCRHXUZ0BxbkU2MYZgsuFgkQ"],
+    ["Magnus Carlsen", "Magnus Carlsen", "UCbdcpQ5uPPymv7Ea0nnFfOw"],
+    ["Animagraffs", "Animagraffs", "UCnZeeKO8qVdtkrA4-uKhtTw"],
+    ["Atlas Pro", "atlaspro", "UC5xjDrmnS9CAOxSdRtSkVig"],
+    ["Ben G Thomas", "Ben G Thomas", "UCDSzwZqgtJEnUzacq3ddoOQ"],
+    ["blackpenredpen", "blackpenredpen", "UC_SvYP0k05UKiJ_2ndB02IA"],
+    ["Branch Education", "Branch Education", "UCdp4_l1vPmpN-gDbUwhaRUQ"],
+    ["Dreaming Spanish", "Dreaming Spanish", "UCouyFdE9-Lrjo3M_2idKq1A"],
+    ["Fall of Civilizations", "Fall of Civilizations", "UCT6Y5JJPKe_JDMivpKgVXew"],
+    ["Freya Holmér", "Freya Holmér", "UC7M-Wz4zK8oikt6ATcoTwBA"],
+    ["Invicta", "Invicta", "UC7GpiX9uHDyoKMka_Z8cq1A"],
+    ["Japanese Ammo with Misa", "Japanese Ammo with Misa", "UCBSyd8tXJoEJKIXfrwkPdbA"],
+    ["Jared Owen", "Jared Owen", "UCbsfyGlrjrKQC0gbzK0-EiA"],
+    ["Leios", "Leios", "UCd0dc7kQA1FUpJ76o1EjLqQ"],
+    ["Mathologer", "Mathologer", "UC1_uAIS3r8Vu6JjXWvastJg"],
+    ["Moth Light Media", "mothlightmedia", "UCK7wbuWvYmJhSUPtfjEEYOw"],
+    ["NancyPi", "NancyPi", "UCRGXV1QlxZ8aucmE45tRx8w"],
+    ["Paleo Analysis", "Paleo Analysis", "UCQoaCXh2vU2_qeUDt25LY-Q"],
+    ["PBS Origins", "PBS Origins", "UCiB8h9jD2Mlxx96ZFnGDSJw"],
+    ["Eugene Khutoryansky", "Physics Videos by Eugene Khutoryansky", "UCJ0yBou72Lz9fqeMXh9mkog"],
+    ["Professor Dave Explains", "Professor Dave Explains", "UC0cd_-e49hZpWLH3UIwoWRA"],
+    ["SciShow Space", "SciShow Space", "UCrMePiHCWG4Vwqv3t7W9EFg"],
+    ["Seeker", "Seeker", "UCzWQYUVCpZqtN93H8RR44Qw"],
+    ["Shadiversity", "Shadiversity", "UCkmMACUKpQeIxN9D9ARli1Q"],
+    ["The Histocrat", "The Histocrat", "UCSwFnHpDt-lZgR_7Sqisi6A"],
+    ["The Math Sorcerer", "The Math Sorcerer", "UCr7lmzIk63PZnBw3bezl-Mg"],
+    ["TierZoo", "TierZoo", "UCHsRtomD4twRf5WVHHk-cMw"],
+    ["Two Cents", "Two Cents", "UCL8w_A8p8P1HWI3k6PR5Z6w"],
+    ["udiprod", "udiprod", "UCcf4LQogGFtYzPhq05uHE4g"],
+    ["Voices of the Past", "Voices of the Past", "UCqoGR_EedlhKDVuWNwYWRbg"],
+    ["Welch Labs", "Welch Labs", "UConVfxXodg78Tzh5nNu85Ew"],
+    ["Zoe.languages", "Zoe.languages", "UCRAltBg8Fp5c1-RbAXzk4LQ"],
+    ["Andrew Zimmern", "Andrew Zimmern", "UCkVH5ptWb6zcPT3zxeupWxA"],
+    ["Benjamin the Baker", "benjaminthebaker", "UCGN9HEkvzwThiev64LFaLXg"],
+    ["Bobby Flay", "bobbyflay", "UCPa7bgzC7--bnVj1kXlFGDQ"],
+    ["Brennen Taylor", "Brennen Taylor", "UCj0lRqUVkLgTpHZxzyionQw"],
+    ["Carl is cooking", "Carl is cooking", "UCC4alo9gA8is4zXfAImf45Q"],
+    ["Carleigh Bodrug", "Carleigh Bodrug", "UCiE57zg8KxrZpV_eWMjluVA"],
+    ["Chef Ivan", "Chef Ivan", "UCTIZDoUS7576-KxyxgLPoFw"],
+    ["Chef Jean-Pierre", "Chef Jean-Pierre", "UCLGNeElk4sNgzUrZr0c9krA"],
+    ["Cooking Con Claudia", "Cooking Con Claudia", "UC0tVWRw4aNoVqXaobA8E_Ig"],
+    ["Cooking With Morgane", "Cooking With Morgane", "UCNEc_HZcuANLciHMUcosKnA"],
+    ["Elisa's Cooking Recipes", "Elisa's Cooking Recipes", "UChlkZNS76JcV5zYxsENucxg"],
+    ["Giada De Laurentiis", "giadadelaurentiis", "UC4E1dWJidMkpxNqv310CJfg"],
+    ["Hercules Candy", "Hercules Candy", "UCFV5pMEsfMP8duOumA8klmA"],
+    ["Julius Fiedler", "Julius Fiedler", "UCD25pu-XyVbiuQNGLvctHDw"],
+    ["Lidia Bastianich", "Lidia Bastianich", "UCaKGzfu_hg7NcRxjbZStTFg"],
+    ["Liezl Jayne Strydom", "Liezl Jayne Strydom", "UCK2d_KfjVPwh9gqoczQ9sSw"],
+    ["Logan's Candies", "Logan's Candies", "UC0-MDaMDe7luPK1ryp7MLRQ"],
+    ["Make Sushi 1", "Make Sushi 1", "UCosny7dI3LVZE-GWR1RKxsg"],
+    ["Rachael Ray", "Rachael Ray", "UCmdcdcka_ZQXfoy3X1thrsQ"],
+    ["SweetAmbsCookies", "SweetAmbsCookies", "UC3I0VtPUgUkhLpggtt7iIpw"],
+    ["The Doctor's Kitchen", "The Doctor's Kitchen", "UCDHTLhQbYlFnPBv-iLgFsQQ"],
+    ["The Pioneer Woman", "The Pioneer Woman", "UCjtC-rfkJHdTUITycd604jA"],
+    ["Tim Laielli", "Tim Laielli", "UC_BoFBeorNkJnNdbtV7R5GA"],
+    ["Yeung Man Cooking", "Yeung Man Cooking", "UC5PH7ZmLciZZS5vX5HPusUw"],
+    ["Fearless & Far", "Fearless & Far", "UC_DmOS_FBvO4H27U7X0OtRg"],
+    ["Sailing Millennial Falcon", "Sailing Millennial Falcon", "UC-e4fYEUg2tVQ0NGL9oD1RQ"],
+    ["Alan Thrall", "Alan Thrall (Untamed Strength)", "UCRLOLGZl3-QTaJfLmAKgoAw"],
+    ["Anna McNulty", "Anna McNulty Stretches", "UC7W5j5Q96LTScaZSyuLFX8A"],
+    ["Buff Dudes", "Buff Dudes", "UCKf0UqBiCQI4Ol0To9V0pKQ"],
+    ["E3 Rehab", "E3 Rehab", "UCkb9jgRxR2D5bc1fSDofwtA"],
+    ["OmarIsuf", "OmarIsuf", "UCaHx0T1LWrVKWF1XfWWLSuw"],
+    ["PictureFit", "PictureFit", "UCadiU6WTKl65HUwEih1XLYg"],
+    ["ScottHermanFitness", "ScottHermanFitness", "UCEtMRF1ywKMc4sf3EXYyDzw"],
+    ["SeanNalewanyj", "SeanNalewanyj", "UC3nHsBfXNXSXRFWt_zt7l6A"],
+    ["VitruvianPhysique", "VitruvianPhysique", "UCAcQW_4qZ12wNt3T0M9b-Vw"],
+    ["Ahmed Aldoori", "Ahmed Aldoori", "UCDyqxplQ3PQcCJhEW-GLgXg"],
+    ["Bobby Chiu", "Bobby Chiu", "UCKfG25IfoxX8AT0JjmG2H0Q"],
+    ["Eric Blows Glass", "Eric Blows Glass", "UC3dr1OM5SuoLint_-Q32POA"],
+    ["Garden Up", "Garden Up", "UC0nChSOqQbA6tAi8_K7pD_A"],
+    ["Hess Woodwork", "Hess Woodwork", "UC8VnXgg8hD4FXCJ1NZGkgwQ"],
+    ["Japanese natural beekeeping", "Japanese natural beekeeping", "UCz-fe00ivfRUO9lP5e4bZsg"],
+    ["Kings Fine Woodworking", "Kings Fine Woodworking", "UCm8CRHDTfYNd1MemitETdbA"],
+    ["Marco Bucci", "Marco Bucci", "UCsDxB-CSMQ0Vu_hTag7-2UQ"],
+    ["Mr. Mrs. Bee Rescue", "Mr. Mrs. Bee Rescue", "UC_Z4iQnnTphiuypqe_qY4_Q"],
+    ["Nerdwriter1", "Nerdwriter1", "UCJkMlOu7faDgqh4PfzbpLdg"],
+    ["Sinix Design", "Sinix Design", "UCUQTqWAaSzhAKRanOpes1nA"],
+    ["Terrace & Gardening", "Terrace & Gardening", "UCX58RgTIbu7_kfip8V09MoA"],
+    ["The Art Assignment", "The Art Assignment", "UCmQThz1OLYt8mb2PU540LOA"],
+    ["Ali Andreea", "Ali Andreea", "UCcng5aBy0ZmX7g2PfHf4gJA"],
+    ["Hindash", "Hindash", "UCs7hbbgJFer2AcKtwAV5Bwg"],
+    ["Marlena Stell", "Marlena Stell", "UCE1BqH-72EBs-siTbDAjOGQ"],
+    ["Milabu", "Milabu", "UC6-wCxc9nHUEB9srfgUslNg"],
+    ["Shaaanxo", "Shaaanxo", "UCMpOz2KEfkSdd5JeIJh_fxw"],
+    ["sophdoeslife", "sophdoeslife", "UC4X_adKmAQoBItCF0JWj_Hg"],
+    ["331Erock", "331Erock", "UCtJVZjY6xsZUV-sYdcIFpZw"],
+    ["BassBuzz", "BassBuzz", "UCeD9_tDVA1wvqv1IF9QyP-A"],
+    ["CharlesBerthoud", "CharlesBerthoud", "UCAi_uNeDWRXj8C8yw358gWw"],
+    ["DØVYDAS", "DØVYDAS", "UCMuMtNL3bLLEJ__u0kuEb-A"],
+    ["FamilyJules", "FamilyJules", "UCuHqzxSxw1nzoVvDRI8bCBw"],
+    ["Fluff", "Fluff", "UCOv2b9llP2M3fJYaHJIh0iA"],
+    ["kylelandry", "kylelandry", "UCk0UErv9b4Hn5ucNNjqD1UQ"],
+    ["LittleVMills", "LittleVMills", "UCkRByFN6eWfRjUH0MajJhBw"],
+    ["Nahre Sol", "Nahre Sol", "UC8R8FRt1KcPiR-rtAflXmeg"],
+    ["Nik Nocturnal", "Nik Nocturnal", "UCLhcQ0bBZTLipRJ7D42Riow"],
+    ["Ola Englund", "Ola Englund", "UCfWdGyZaZODBPQc9Lu0y6aw"],
+    ["Rabea Massaad", "Rabea Massaad", "UCuVDigtKhrCVwNDc76KnPUA"],
+    ["RichaadEB", "RichaadEB", "UCPM1bCbT-dVAHAEIpUUpVLQ"],
+    ["Steve Terreberry", "Steve Terreberry", "UCl16xaNY2arX3OzZBvTlsPQ"],
+    ["Toms Mucenieks", "Toms Mucenieks", "UCfWXf5EvbPUxrN7vFDspDQQ"],
+    ["Horrible Histories", "Horrible Histories", "UCUNYSwNARexFwxXp3oPAtvg"],
+    ["Tabbes", "Tabbes", "UCDQBZcjYKP1J1Nu-Y0_D37Q"],
+    ["Terrible Writing Advice", "Terrible Writing Advice", "UC3ogrx6d9oohf6D42G44j1A"],
+    ["The Book Leo", "The Book Leo", "UCkSMDOtrKr43OGSSmKnx6tQ"],
+    ["Totally Not Mark", "Totally Not Mark", "UCv3LuuW8auzYw1SdLmiLRAw"],
+    ["The Modern Martial Artist", "The Modern Martial Artist", "UC1MHbPo9A_TcNH0fZ7ezARw"],
+    ["coldwarmotors", "coldwarmotors", "UCoculxk4_H8XzjPS_zbYUpQ"],
+    ["Finnegan's Garage", "Finnegan's Garage", "UC1IdPylqngGiuHFLJqHbG_g"],
+    ["Junkyard Digs", "Junkyard Digs", "UCS87-wYrvmexsLkBj0jhrnQ"],
+    ["Pole Barn Garage", "Pole Barn Garage", "UCAGExNmJq8PGxhGSAHqursA"],
+    ["ThatDudeinBlue", "ThatDudeinBlue", "UCvLaRcvwQq4RCX-ER_zEG5w"],
+    ["The Fast Lane Truck", "The Fast Lane Truck", "UCO-85LYfB61OP4SRAgpfncw"],
+    ["ThunderHead289", "ThunderHead289", "UC7ssYyYxo88laKkU0tW9j9A"],
+    ["Uncle Tony's Garage", "Uncle Tony's Garage", "UC9SzQNYLqsPQGY_nbHogDDw"],
+    ["Vice Grip Garage", "Vice Grip Garage", "UCsfu-jdkX2_v2t3_igVQebg"],
+    ["Girl With The Dogs 2", "Girl With The Dogs 2", "UC94iuT0ABFJYZD1L20wvY7w"],
+    ["Tom Davis Dog Training", "Tom Davis Dog Training", "UC-TFajjG5CMAmUrJG1ONtKQ"],
+    ["Veterinary Secrets", "Veterinary Secrets", "UCSmxWfvW7XE7lX7YeJ5LBZw"],
+    ["All-In Podcast", "All-In Podcast", "UCESLZhusAkFfsNsApnjF_Cg"],
+    ["51 Drones", "51 Drones", "UCTFq5NuT2iFZ1ROe7lpr8eg"],
+    ["Allen Pan", "Allen Pan", "UCVS89U86PwqzNkK2qYNbk5A"],
+    ["Articulated Robotics", "Articulated Robotics", "UCx9vSJTSZGFrErfPtut5GNQ"],
+    ["Ask Your Computer Guy", "Ask Your Computer Guy", "UCes1l5f4ss6eQEl9oM3qRbg"],
+    ["Beyond Coding", "Beyond Coding", "UCdMz6KKEDW_1Qqas-ya7S6w"],
+    ["Drone My Life", "Drone My Life", "UCh6STjEd1d2mu8ufiC9USfw"],
+    ["Kenny Yip Coding", "Kenny Yip Coding", "UCdZQlE28wAgm6SKX_u9_L-Q"],
+    ["NickFPV", "NickFPV", "UCSLpjTdwmAM701Dz9semGuA"],
+    ["Photography Online", "Photography Online", "UCPGVcUjuoNmZopQcMsoo1Ww"],
+    ["Switched to Linux", "Switched to Linux", "UCoryWpk4QVYKFCJul9KBdyw"],
+    ["Tech Ingredients", "Tech Ingredients", "UCVSHXNNBitaPd5lYz48--yg"],
+    ["The Linux Cast", "The Linux Cast", "UCylGUf9BvQooEFjgdNudoQg"],
+    ["The Thought Emporium", "The Thought Emporium", "UCV5vCi3jPJdURZwAOO_FNfQ"],
+    ["Thomas Brush", "Thomas Brush", "UCuHVjteDW9tCb8QqMrtGvwQ"],
+    ["Ant Dude", "Ant Dude", "UCI5t2eg-GXunn24Pmpas5OQ"],
+    ["Arlo", "arlo", "UCOeO8mvwhgbnHo1yArSd8FQ"],
+    ["Brutalmoose", "brutalmoose", "UC18ju52OET36bdewLRHzPdQ"],
+    ["Caddicarus", "Caddicarus", "UCOkL7q2SeGZeZuj22njMYEA"],
+    ["Civvie 11", "Civvie 11", "UC21uZkfXpT8rPY-gPgMiCwA"],
+    ["MandaloreGaming", "MandaloreGaming", "UClOGLGPOqlAiLmOvXW5lKbw"],
+    ["MTGGoldfish", "MTGGoldfish", "UCZAZTSd0xnor7hJFmINIBIw"],
+    ["NakeyJakey", "NakeyJakey", "UCSdma21fnJzgmPodhC9SJ3g"],
+    ["Nitro Rad", "Nitro Rad", "UC-3J5xNrAbTLbU1gN8mMpOA"],
+    ["PeanutButterGamer", "PeanutButterGamer", "UCRBkeMoYX02w-0qVIKNkruw"],
+    ["RagnarRox", "RagnarRox", "UCnYzN6Xwo1lF732weGt4nGg"],
+    ["Raycevick", "Raycevick", "UC1JTQBa5QxZCpXrFSkMxmPw"],
+    ["Scott The Woz", "Scott The Woz", "UC4rqhyiTs7XyuODcECvuiiQ"],
+    ["SomecallmeJohnny", "SomecallmeJohnny", "UCg83RGdRpwfvoFEuE2zWKZA"],
+    ["SsethTzeentach", "SsethTzeentach", "UCD6VugMZKRhSyzWEWA9W2fg"],
+    ["The Salt Factory", "The Salt Factory", "UCQrDV_RiKJ-cNyyMdTjzREQ"],
+    ["Angela Collier", "Angela Collier", "UCAE6gJNX-cDNANNfHVuhUhw"],
+    ["BBC Earth", "BBC Earth", "UCwmZiChSryoWQCZMIQezgTg"],
+    ["BBC Learning English", "BBC Learning English", "UCHaHD477h-FeBbVh9Sh7syA"],
+    ["BrainCraft", "BrainCraft", "UCt_t6FwNsqr3WWoL6dFqG9w"],
+    ["Chemiolis", "Chemiolis", "UCoDmZirW1o9XSKSRM6YJ1rQ"],
+    ["Cosmoknowledge", "Cosmoknowledge", "UCdgpfQ5snGKcP-eqoVXI0pw"],
+    ["Deep Look", "Deep Look", "UC8VEJ_f_lbw8XfGPiQZ5kQg"],
+    ["Digital Hammurabi", "Digital Hammurabi", "UCBQo27DbqeB-xG17-kekrdQ"],
+    ["DW Documentary", "DW Documentary", "UCW39zufHfsuGgpLviKh297Q"],
+    ["EmperorTigerstar", "EmperorTigerstar", "UCUXqYwTCR6R3Wr-FkLTD4AQ"],
+    ["Epimetheus", "Epimetheus", "UCoEm8MWaaXpnN5HGQATbJcA"],
+    ["Everyday Astronaut", "Everyday Astronaut", "UC6uKrU_WqJ1R2HMTY3LIx5Q"],
+    ["Extractions&Ire", "Extractions&Ire", "UCvFApMFo_AafXbHRyEJefjA"],
+    ["Fraser Cain", "Fraser Cain", "UCogrSQkBJn1KF0N9I4oM7eQ"],
+    ["Free Documentary", "Free Documentary", "UCijcd0GR0fkxCAZwkiuWqtQ"],
+    ["GeologyHub", "GeologyHub", "UCYeGh5VML5XPr5jYnzh3J6g"],
+    ["Gresham College", "Gresham College", "UC1t6kKXoBvjdr8m9KJ2Fx7A"],
+    ["Historia Civilis", "Historia Civilis", "UCv_vLHiWVBh_FR9vbeuiY-A"],
+    ["Insane Curiosity", "Insane Curiosity", "UCNYaxPiba3oxmeL_3jKxnYA"],
+    ["J.W.Astronomy", "J.W.Astronomy", "UC4LFmDVPdiNQmXUJKptAxXA"],
+    ["Japanese with Shun", "Japanese with Shun", "UCu6sZrHyl4hSS2PvlUo2XZA"],
+    ["Kendra's Spanish", "Kendra's Spanish", "UCmfwjLHbuZEDYdHV0XZu4Jg"],
+    ["Late Night Astronomy", "Late Night Astronomy", "UCeQ2J1XeKwOe1_y58ixr07w"],
+    ["Launch Pad Astronomy", "Launch Pad Astronomy", "UCNqNkZ7kKfqimqHkgbWMNYA"],
+    ["EnglishClass101", "Learn English with EnglishClass101.com", "UCeTVoczn9NOZA9blls3YgUg"],
+    ["mapsinanutshell", "mapsinanutshell", "UCVt9cQsDsjjaVPeEms3tvTQ"],
+    ["Marcus House", "Marcus House", "UCBNHHEoiSF8pcLgqLKVugOw"],
+    ["Michael New", "Michael New", "UCNBiLBQrKrnvwcVRD5fS8aA"],
+    ["NASASpaceflight", "NASASpaceflight", "UCSUu1lih2RifWkKtDOJdsBA"],
+    ["Nat Geo Animals", "Nat Geo Animals", "UCDPk9MG2RexnOMGTD-YnSnA"],
+    ["National Geographic", "National Geographic", "UCpVm7bg6pXKo1Pr6k5kxG9A"],
+    ["NightHawkInLight", "NightHawkInLight", "UCFtc3XdXgLFwhlDajMGK69w"],
+    ["Ollie Bye", "Ollie Bye", "UC6gNjP1W4FXWExT5QpYkmhQ"],
+    ["Osmosis", "Osmosis from Elsevier", "UCNI0qOojpkhsUtaQ4_2NUhQ"],
+    ["PBS Digital Studios", "PBS Digital Studios", "UCd8Fy98IB7WcI4r7qDbJi7A"],
+    ["PBS Infinite Series", "PBS Infinite Series", "UCs4aHmggTfFrpkPcWSaBN9g"],
+    ["PhilosophyToons", "PhilosophyToons", "UCFajoqBZqL2xrCDN_bBnyRA"],
+    ["Physics Explained", "Physics Explained", "UCIZ5ZOeiXYbmKTl_85ghNPw"],
+    ["Primal Space", "Primal Space", "UClZbmi9JzfnB2CEb0fG8iew"],
+    ["Psychology In Seattle", "Psychology In Seattle", "UCOUZWV1DRtHtpP2H48S7iiw"],
+    ["Real World Spanish Lessons", "Real World Spanish Lessons", "UC4xouAB7u2_Ym0LxJtZ3xfw"],
+    ["RyanHansenSpace", "RyanHansenSpace", "UCNxwUG0Vq8TztWdxL83FLHQ"],
+    ["Science Channel", "Science Channel", "UCvJiYiBUbw4tmpRSZT2r1Hw"],
+    ["Science Mom", "Science Mom", "UC-QcZISbFb9EiIEQ41cVhxw"],
+    ["SciShow Kids", "SciShow Kids", "UCRFIPG2u1DxKLNuE3y2SjHA"],
+    ["SciShow Psych", "SciShow Psych", "UCUdettijNYvLAm4AixZv4RA"],
+    ["Space Matters", "spacematters", "UCthwgZdiEGiiYYO-9Nnxazw"],
+    ["SpaceRip", "SpaceRip", "UC1znqKFL3jeR0eoA0pHpzvw"],
+    ["Spanish with Liz", "Spanish with Liz", "UCgz7uYxliPIq0LhCPfEIZtw"],
+    ["Spanish With Qroo Paul", "Spanish With Qroo Paul", "UCPb5icVxZvFpmORSjDKrrnw"],
+    ["Spanish with Wes!", "Spanish with Wes!", "UCTebWgswPfix9QVeeXKA8NA"],
+    ["Speak Spanish Faster", "Speak Spanish Faster", "UC0Oq6ZwNKq8eJuQdiRdMxcA"],
+    ["The Chemistry Cat", "The Chemistry Cat", "UCXxXTzB2NDNUmQE3J8r9Ntg"],
+    ["The Chemistry Tutor", "The Chemistry Tutor", "UCueu8TZNRIO5dVIAyUgOKNg"],
+    ["The Science Asylum", "The Science Asylum", "UCXgNowiGxwwnLeQ7DXTwXPg"],
+    ["Timeline World History", "Timeline World History", "UCGNl_cm8c_-dr1-6OzetLqQ"],
+    ["Told in Stone", "toldinstone", "UCqBiWcuTF8IaLH7wBqnihsQ"],
+    ["UsefulCharts", "UsefulCharts", "UC7o-UFkoAPCoKxpKOfrs4zQ"],
+    ["Amy Bakes Bread", "Amy Bakes Bread", "UC9Z_elkBLzUF78K4kIZb9iQ"],
+    ["BakeWithCharlie", "BakeWithCharlie", "UCY0OvTu81aukHBEg25rQ2NA"],
+    ["Cooking by Nissou", "Cooking by Nissou", "UCjRZfoO3ttA9jq_kE-1ZwNw"],
+    ["Dassana's Veg Recipes", "Dassana's Veg Recipes", "UCCZYoHdqAOXf8WK9oawMCPg"],
+    ["Dimitra's Dishes", "Dimitra's Dishes", "UCkGxxHdqlH3snkPaelh7VMg"],
+    ["European Coffee Trip", "European Coffee Trip", "UC3KGOt3IfrVxDNtz5o7H-5A"],
+    ["Alan Fisher", "Alan Fisher", "UC0F_osfA18ZdAqSxAVnKoxQ"],
+    ["Bushcraft Living", "Bushcraft Living", "UC8-Rrh888RF26JdKjWxroxw"],
+    ["Emma Cruises", "Emma Cruises", "UCu4C8c3h9SKdkxnOwIAiHeA"],
+    ["Flow Mountain Bike", "Flow Mountain Bike", "UCsSYVCy-U4xtGrR61LX2CUg"],
+    ["Homemade Wanderlust", "Homemade Wanderlust", "UCQhqmV26773qZhzqJz4VFcw"],
+    ["Miles in Transit", "Miles in Transit", "UC7XFPdPYXws3y2uuFShZL2w"],
+    ["Nonstop Eurotrip", "Nonstop Eurotrip", "UCBqWe9KKYUavknEaaZLk7cQ"],
+    ["Oscar Hikes", "Oscar Hikes", "UCGQNEhX3SQw3jkcQoHTipvQ"],
+    ["RMTransit", "RMTransit", "UCf4iKXL_SJQ5d0qsKkboRRQ"],
+    ["Robin Greenfield", "Robin Greenfield", "UCKirXBZV7hE4Fws3VSdYkRQ"],
+    ["Sailing Catalpa", "Sailing Catalpa", "UCXEjpiYKr-hCbtqwC8RXwtg"],
+    ["Simply Railway", "Simply Railway", "UCSs7KkoAH1hZ08mUIndnRZQ"],
+    ["The Tim Traveller", "The Tim Traveller", "UC2LVhJH_9cT2XKp0VAfsKOQ"],
+    ["Ilana Muhlstein MS, RDN", "Ilana Muhlstein MS, RDN", "UCwhqOIDIhLP_zV_Za71Bztg"],
+    ["Nutrition Made Simple!", "Nutrition Made Simple!", "UCosmc75v-B2Dk7GWyEyFFMw"],
+    ["Pilates by Cat", "Pilates by Cat", "UCjPjBPMCRYwNLZY8rFbIWiA"],
+    ["Anne of All Trades", "Anne of All Trades", "UCCkFJmUgzrZdkeHl_qPItsA"],
+    ["Aquarium Co-Op", "Aquarium Co-Op", "UCNJuJfXCKNWu4-VifYixs8A"],
+    ["Chris Keel Carpentry", "Chris Keel Carpentry", "UCq-X-_itGwodWSEvbJBufIw"],
+    ["Club Crochet", "Club Crochet", "UCf_meZSKBp1qyPV7Et_I2QQ"],
+    ["Danmade Woodworking", "Danmade Woodworking", "UC7SjkehWserutNziTBn4zeg"],
+    ["DIY Huntress", "DIY Huntress", "UCwXWauSl267JDrp8BDcRqSA"],
+    ["Gardening at Douentza", "Gardening at Douentza", "UCU1w33lQmxW2satXeX4X-sQ"],
+    ["Hoffman Blacksmithing", "Hoffman Blacksmithing", "UClzpfdFWmTPCCY_6oxcfheg"],
+    ["HomeMadeModern", "HomeMadeModern", "UC6pdMJwtkbCNoQRwbaNt77A"],
+    ["Kiat Carpentry", "Kiat Carpentry", "UCr29SKV_3OeL3o6ADXXegEw"],
+    ["Kirsty Partridge Art", "Kirsty Partridge Art", "UCSl51TSNCxLQJqLTQp0B6Cg"],
+    ["LTW Carpentry", "LTW Carpentry", "UCB2sI9gFviY9vKuGI_h2cbQ"],
+    ["MD Fish Tanks", "MD Fish Tanks", "UC3uQXzXSPspf2LoGdtYGiHw"],
+    ["Modern Builds", "Modern Builds", "UCIxAaCJ84uefATKmazDyIjw"],
+    ["Next Level Carpentry", "Next Level Carpentry", "UCXRNHTVpEdhz9BIvomETGiQ"],
+    ["Pedulla Studio", "Pedulla Studio", "UCY-TqIvCTgI2Rxcb7g4AtOg"],
+    ["Rick Surowicz Watercolor", "Rick Surowicz Watercolor", "UC_RHSK_GEIoVTF-QNKDRvgA"],
+    ["Scott Brown Carpentry", "Scott Brown Carpentry", "UC_JILA9Hg517dKdMb3n2OrQ"],
+    ["SerpaDesign", "SerpaDesign", "UCGzXtNdhjPxvCNWFme1bG0g"],
+    ["Stumpy Nubs", "Stumpy Nubs (James Hamilton)", "UCstwpLSByklww1YojZN-KiQ"],
+    ["The Carpentry Life", "The Carpentry Life", "UCnhT60X6pCSORCtztMNsmTg"],
+    ["Tom Fell - Blacksmith", "Tom Fell - Blacksmith", "UCKiUJSE0PVFrBJ7rfShHM7Q"],
+    ["TerraGreen", "Tree of Life", "UCnYBlT-VsrVYvq37bhKpbxA"],
+    ["Watercolor with Tim Wilmot", "Watercolor with Tim Wilmot", "UCwwLKJsBX9OfXyLPRFzM8xA"],
+    ["WoodWorkWeb", "woodworkweb", "UCEdsCtkS7K1rqJIYLMCp7dw"],
+    ["8-bit Music Theory", "8-bit Music Theory", "UCeZLO2VgbZHeDcongKzzfOw"],
+    ["Friedemann Findeisen", "Friedemann Findeisen", "UCLtD67ljlaeXQMV4sb-YzNA"],
+    ["Sideways", "sideways", "UC1DIq_tt0ggpen_HM67R_XQ"],
+    ["Chris Stuckmann", "Chris Stuckmann", "UCCqEeDAUf4Mg0GgEN658tkA"],
+    ["CinemaTyler", "CinemaTyler", "UC7GV-3hrA9kDKrren0QMKMg"],
+    ["Coaster Studios", "Coaster Studios", "UCCnG72NjB4Kr0NDAiz-ksaQ"],
+    ["Every Frame a Painting", "Every Frame a Painting", "UCjFqcJQXGZ6T6sxyFB-5i6A"],
+    ["Jenny Nicholson", "Jenny Nicholson", "UC7-E5xhZBZdW-8d7V80mzfg"],
+    ["Karsten Runquist", "Karsten Runquist", "UCS85PXHRkizrbGHBCe4tV3g"],
+    ["Spikima Movies", "Spikima Movies", "UCa8VCGFAY0yjDrexYFeVoYg"],
+    ["The Cosmonaut Variety Hour", "The Cosmonaut Variety Hour", "UCqTYHSnBUXZamsVcOlQf-fg"],
+    ["Mountain Bike Academy", "Mountain Bike Academy", "UCKzJWhQRkj9TszVaNMGgTEg"],
+    ["Chadwick Model Railway", "Chadwick Model Railway", "UCMjSsrcmA4BNeAnh2NxYp0Q"],
+    ["Josh Revell", "Josh Revell", "UCSawmZ2PP6R7EURKRMNYXMw"],
+    ["RBP Trains", "RBP Trains", "UCzZ3Aga4kq7ONnKFWqkBMNA"],
+    ["That Model Railway Guy", "That Model Railway Guy", "UCx7OfzRi8-nPLyYuuU74l4Q"],
+    ["Dogs Behaving Very Badly", "Dogs Behaving Very Badly", "UCgT0OZ6eOqaAaFKUZQOo26w"],
+    ["Happy parrots", "Happy parrots", "UCBz7jTdAPfjRlIb1Jy2cFLg"],
+    ["Hope For Paws", "Hope For Paws - Official Rescue Channel", "UCdu8QrpJd6rdHU9fHl8J01A"],
+    ["Jason's Exotic Reptiles", "Jason's Exotic Reptiles", "UCYISfRiK_60t82rby5qziKw"],
+    ["Kitten Lady", "Kitten Lady", "UC5VvB6tmC4lu_WCx7hE0PZA"],
+    ["Sheldrick Trust", "Sheldrick Trust", "UCrgRQupv3gyUVN7JjPDco7w"],
+    ["Simpawtico Dog Training", "Simpawtico Dog Training", "UCMgKNPC0O91FgvS94YMgIag"],
+    ["The Asher House", "THEASHER HOUSE", "UC_yUL2Ct2z_8H76QK0bHPaQ"],
+    ["Wickens Wicked Reptiles", "Wickens Wicked Reptiles", "UC19hUEoB8Txu5E28tkg4PQA"],
+    ["Ben Felix", "Ben Felix", "UC3UUrdMxUgqv5XITas-qfDg"],
+    ["David Perell", "David Perell", "UC0a_pO439rhcyHBZq3AKdrw"],
+    ["EconplusDal", "EconplusDal", "UCQbBh9Jn2IjcSPZOiNKJu0g"],
+    ["Investing Uncomplicated", "Investing Uncomplicated", "UCp9okfQXIf4Ttr-ZIa4IlXw"],
+    ["Mark Tilbury", "Mark Tilbury", "UCxgAuX3XZROujMmGphN_scA"],
+    ["WhiteBoard Finance", "Marko - WhiteBoard Finance", "UCL_v4tC26PvOFytV1_eEVSg"],
+    ["Meet Kevin", "Meet Kevin", "UCUvvj5lwue7PspotMDjk5UA"],
+    ["Nischa", "Nischa", "UCQpPo9BNwezg54N9hMFQp6Q"],
+    ["The Financial Diet", "The Financial Diet", "UCSPYNpQ2fHv9HJ-q6MIMaPw"],
+    ["The Swedish Investor", "The Swedish Investor", "UCAeAB8ABXGoGMbXuYPmiu2A"],
+    ["AsianHalfSquat", "AsianHalfSquat", "UC0E_vIe1e1lVeojYOgVg_5Q"],
+    ["Aust", "Aust", "UCxtYnffBaPxPicDDu5EoYcA"],
+    ["Azpect", "Azpect", "UCluRKlWgAS_eD3FOfoKmWfQ"],
+    ["Baablu", "Baablu", "UCOxAZ3wFgF6MJpPK1J6RoeA"],
+    ["Bandites", "Bandites", "UCzjncYsUc4PZpVaCJpnVysg"],
+    ["BasicRedstone", "BasicRedstone", "UCU8I2YChqqJRNA5mhQYdFxQ"],
+    ["Bevid Builds", "Bevid Builds", "UC6oq9sszzd27CNFxyKNepZA"],
+    ["Blockical", "Blockical", "UCDcTMqejXColQz4bRgxokrw"],
+    ["Build It", "Build It", "UC1zasaFhTVO4mAyq2-_AUWg"],
+    ["Centi and Viti", "Centi and Viti", "UCA-zVNO0xUXXH3X_ZKeKETw"],
+    ["Chad Wild Clay", "Chad Wild Clay", "UCwaNuezahYT3BOjfXsne2mg"],
+    ["Charli roblox", "Charli roblox", "UCftOJjmesgmrz1k3DlK3gtA"],
+    ["Chesca_YT", "Chesca_YT", "UCYF_A8p0j3qbFnClkMsGy9g"],
+    ["ClownPierce", "ClownPierce", "UCs3bpV2sr9P9csJVAyogArQ"],
+    ["MrCrayfish", "Danny Crawford", "UCUSUQgKjaVtOLWSwtbzCp6A"],
+    ["gnembon", "gnembon", "UCRtyLX-ej-H1PSiaw8g9aIA"],
+    ["Hypnotizd", "Hypnotizd", "UChi5MyXJLQuPni3dM19Ar3g"],
+    ["ilmango", "ilmango", "UCHSI8erNrN6hs3sUK6oONLA"],
+    ["Jayingee", "Jayingee", "UCESiRVMacmdsijiOtKvOeKQ"],
+    ["Kaden Fumblebottom", "Kaden Fumblebottom", "UCqzDGKtN9dw7YlVrsWnz-rA"],
+    ["Kin Tin Plays", "Kin Tin Plays - Roblox and More", "UCQEjUMa3F-Em5o_JLx4PFqg"],
+    ["Kipper", "Kipper", "UCoRDf_M8ljQq5V_rR8CSzww"],
+    ["KoalaBuilds", "KoalaBuilds", "UCTZYVN2vITF71Po-RF1DR_Q"],
+    ["Laylo", "Laylo", "UCGAP0T7txz4kPw8VRgWaJ8A"],
+    ["LogicalGeekBoy", "LogicalGeekBoy", "UCJx74HaacAjDZk8LPdOfUFQ"],
+    ["MeganPlays", "MeganPlays", "UCwwSHAjJb3E0GqMucvUU-FQ"],
+    ["Mikey & JJ - Minecraft", "Mikey & JJ - Minecraft", "UC_alpWYj6C5A4HDe22u1QNg"],
+    ["Redstone Live", "Redstone Live", "UCIUk4m5KQ-u9igtZYpGSzjg"],
+    ["SethBling", "SethBling", "UC8aG3LDTDwNR1UQhSn9uVrw"],
+    ["Sluda Builds", "Sluda Builds", "UCVb8JXAznL2asigbDnrP6jA"],
+    ["Socksfor1", "Socksfor1", "UCsEgeyBfOnGGBpjIvkDJbWg"],
+    ["SystemCollapse", "SystemCollapse", "UCTWT9LtF8tXmd3qXNEoqYvA"],
+    ["TheCheeseNaan Roblox", "TheCheeseNaan Roblox", "UCYmt16sMoEkG-FeWpj3avog"],
+    ["TheMisterEpic", "TheMisterEpic", "UCJiFgnnYpwlnadzTzhMnX_Q"],
+    ["Toiu", "Toiu", "UC2aX5pHwNv9FxFg9Rnp-U0Q"],
+    ["VINTAGE ROBLOX", "VINTAGE ROBLOX", "UCCCQWFHwE6SQUowPXVdldUA"],
+    ["Vy Qwaint", "Vy Qwaint", "UCmRY4NSGK52lP_Lz11CjdYw"],
+    ["1mCactus Shorts", "1mCactus Shorts", "UCfPmb0GNJIzt4aYCeVAJ6_A"],
+    ["Daily Dose of Gaming", "Daily Dose of Gaming", "UCmdmZp1K_kjXYBKgyqg_5LA"],
+    ["iOS Gaming Shorts", "iOS Gaming Shorts", "UCM_sKlzrqfUI-JmQIw1AMbA"],
+    ["Natural Habitat Shorts", "Natural Habitat Shorts", "UCSb_Sui6FBxVS4_ROsrU_Iw"],
+    ["The Slappable Jerk", "The Slappable Jerk", "UCrmmNapCiVvBuCkHNJcAgbQ"],
+    ["Wyful Shorts", "Wyful Shorts", "UC6ejXV1LENJP7Glx7RqF5Jw"],
+    ["ChemSurvival", "ChemSurvival", "UCunr-10Cibvv4CKUBeI_Hkw"],
+    ["Fun Science", "Fun Science", "UCTn0kzSoLyz6r6H-psXmgjA"],
+    ["Interactive Biology", "Interactive Biology", "UCLBohbbgb9b138zWn-9maEQ"],
+    ["Little Science Experiments", "Little Science Experiments", "UCJf6yVTjxVzioiga89liMuQ"],
+    ["Nucleus Biology", "Nucleus Biology", "UCi9I-zP_yEegqy28NpMh-Mg"],
+    ["NurdRage", "NurdRage", "UCIgKGGJkt1MrNmhq3vRibYA"],
+    ["Periodic Videos", "Periodic Videos", "UCtESv1e7ntJaLJYKIO1FoYw"],
+    ["Science Buddies", "Science Buddies", "UCPrbh_9pghzmzkI1wJJRv7Q"],
+    ["Sixty Symbols", "Sixty Symbols", "UCvBqzzvUBLCs8Y7Axb-jZew"],
+    ["Tommy Technetium", "Tommy Technetium", "UC6rrBCCDvrDFcOJHifruL5A"],
+    ["Chronicle Medieval History", "Chronicle - Medieval History Documentaries", "UCOk2CgtW_euf-9w34fnYQnA"],
+    ["Dig It With Raven", "Dig It With Raven", "UC6P0a1_YLM0i2LoLmP9jCRw"],
+    ["Odyssey Ancient History", "Odyssey - Ancient History Documentaries", "UCV-yCAXMS-nWrHtORuDfSuQ"],
+    ["Real Time History", "Real Time History", "UCB1eDEd1AYG3YrRIJSZzMOQ"],
+    ["See U in History", "See U in History / Mythology", "UC9u3UqkoikJ9Nr8t4wvyNRQ"],
+    ["Stefan Milo", "Stefan Milo", "UCZ9jWH_8tJ-Nmaj8dSQdEYA"],
+    ["Tasting History", "Tasting History with Max Miller", "UCsaGKqPZnGp_7N80hcHySGQ"],
+    ["The Rest Is History", "The Rest Is History", "UCUYK0BJZF3yNb2fw1EdAXUQ"],
+    ["TimeGhost History", "TimeGhost History", "UCLfMmOriSyPbd5JhHpnj4Ng"],
+    ["Townsends", "Townsends", "UCxr2d4As312LulcajAkKJYw"],
+    ["World of Antiquity", "World of Antiquity", "UC64TYItcUS940vNWhQRnJWg"],
+    ["310 Pilot", "310 Pilot", "UCcBTQfcjYcSkYvO4kXM5-Bg"],
+    ["Air Safety Institute", "Air Safety Institute", "UCq4urPJHPbzOsQsgxYKGd2A"],
+    ["Aldo Sterone", "Aldo Sterone - Aviation", "UCTHDyCC_q8q_8rn9mfuA8pA"],
+    ["AstroKobi", "AstroKobi", "UCdl3ece6ZfQwsiLbMnh2bCw"],
+    ["Astrum", "Astrum", "UC-9b7aDP6ZN0coj9-xFnrtw"],
+    ["blancolirio", "blancolirio", "UCphqjYZxxzjNbONVmY-0J7Q"],
+    ["The Space Race", "Brad Lantz", "UC7b7ySinP4myt5_V7RBfmhg"],
+    ["C.W. Lemoine", "C.W. Lemoine", "UCEodFwnfPXdkzVPJZmuzAIg"],
+    ["CitationMax", "CitationMax", "UCnwxBsijr0eaDd18MJIAt4Q"],
+    ["Deep Astronomy", "Deep Astronomy", "UCQkLvACGWo8IlY1-WKfPp6g"],
+    ["Dwaynes Aviation", "Dwaynes Aviation", "UCpCIZsJKPz4kZM2uQFpY2Tg"],
+    ["FlightChops", "FlightChops", "UCPOMdL9KIwcFMG9Bxppk4Mw"],
+    ["Free Pilot Training", "Free Pilot Training", "UCRgBfZ1wb8K7vX949qtWIlQ"],
+    ["Growling Sidewinder", "Growling Sidewinder", "UCh2rDh7vXGeoh1LlzL3QEwg"],
+    ["High Pressure Aviation Films", "High Pressure Aviation Films", "UCopOnltjd_os9EhR0nE_tSA"],
+    ["Joyplanes", "Joyplanes", "UCMcdwq_cRfNyQZExxXLqfgw"],
+    ["RCScaleAirplanes", "RCScaleAirplanes", "UC1QF2Z_FyZTRpr9GSWRoxrA"],
+    ["steveo1kinevo", "steveo1kinevo", "UCT4l4ov0PGeZ7Hrk_1i-5Ug"],
+    ["Swiss001", "Swiss001", "UCYiaHzwtsww6phfxwUtZv8w"],
+    ["Travel Pilots", "Travel Pilots", "UCQ8xvVjPcV0On5R5NcoFweg"],
+    ["V101 SPACE", "V101 SPACE", "UC_MTPqgFSm_8WUWaCHIfUgQ"],
+    ["VASAviation", "VASAviation -", "UCuedf_fJVrOppky5gl3U6QQ"],
+    ["Andrew Camarata", "Andrew Camarata", "UCUujfNBK9uv3cIW-P5PX7vA"],
+    ["Filament Friday", "CHEP", "UCsdc_0ZTXikARFEn2dRDJhg"],
+    ["CNC Kitchen", "CNC Kitchen", "UCiczXOhGpvoQGhOL16EZiTg"],
+    ["Jimmy DiResta", "jimmydiresta", "UCiEk4xHBbz0hZNIBBpowdYQ"],
+    ["Maker's Muse", "Maker's Muse", "UCxQbYGpbdrh-b2ND-AfIybg"],
+    ["Nikodem Bartnik", "Nikodem Bartnik", "UChrCgXmIW1toX2B7viP6S7Q"],
+    ["Proper Printing", "Proper Printing", "UCqfMW0tMZEciSXQym8x0EoQ"],
+    ["RCLifeOn", "RCLifeOn", "UC873OURVczg_utAk8dXx_Uw"],
+    ["Teaching Tech", "Teaching Tech", "UCbgBDBrwsikmtoLqtpc59Bw"],
+    ["CR Carpentry & Remodeling", "CR Carpentry & Remodeling", "UC8vqWUEeewyja5B-Im_VcQw"],
+    ["Everyday Home Repairs", "Everyday Home Repairs", "UCw1V3VC3xAzL66X4VwqaKlg"],
+    ["Gosforth Handyman", "Gosforth Handyman", "UC8HX5CxoGOt2q1uT7uQxLOw"],
+    ["HouseImprovements", "HouseImprovements", "UCpJ1vJPFqImom-NN2fkBS0A"],
+    ["Katz Moses", "katzmoses", "UCrCyP9kcxAd_smnUSDv5-KA"],
+    ["Pask Makes", "Pask Makes", "UCNyGbxoEo6CQvaRVEvItxkA"],
+    ["Rob Cosman", "RobCosman.com", "UCqp8oXLR84eiryfhNXK-nTA"],
+    ["The Samurai Carpenter", "The Samurai Carpenter", "UC06fO6LNH_AUgjbmqaZRV5Q"],
+    ["This Old House", "This Old House", "UCUtWNBWbFL9We-cdXkiAuJA"],
+    ["Vancouver Carpenter", "Vancouver Carpenter", "UCbZdXox6mKHdcT2QdVT-goQ"],
+    ["Workshop Companion", "Workshop Companion", "UCk480B1pofOjThMfkBjhDpQ"],
+    ["Brandon Woelfel", "Brandon Woelfel", "UCkD-9tfURAMfqyf-8U5dSxw"],
+    ["First Man Photography", "First Man Photography", "UCwwjvMqaCoIderEkSuw6pjQ"],
+    ["Gavin Hoey", "Gavin Hoey", "UCB9r-KZLgvgtfQl3TvAgNJQ"],
+    ["FroKnowsPhoto", "Jared Polin", "UCZG-C5esGZyVfxO2qXa1Zmw"],
+    ["Julia Trotti", "Julia Trotti", "UCxbCDVe8TuzLbPFnxlC55Nw"],
+    ["Mads Peter Iversen", "Mads Peter Iversen", "UCrWU2BpF6zvRFnkYHDDYHDg"],
+    ["Micael Widell", "Micael Widell", "UCJ9XPzyAZ4JP1HqxAN71dMQ"],
+    ["Nigel Danson", "Nigel Danson", "UCkJld-AoXurbT2jDnfM8qiA"],
+    ["Pierre T. Lambert", "Pierre T. Lambert", "UChuxvFyBYM3VtnLDz8l6vNA"],
+    ["Sean Tucker", "Sean Tucker-Loves-a-Vid", "UCpnxVX81-qPyCdJ8NY0cTRg"],
+    ["SLR Lounge", "SLR Lounge | Photography Tutorials", "UCTSgfO_OkfRX8dm4YhCg3fg"],
+    ["The Art of Photography", "The Art of Photography", "UC7T8roVtC_3afWKTOGtLlBA"],
+    ["Thomas Heaton", "Thomas Heaton", "UCfhW84xfA6gEc4hDK90rR1Q"],
+    ["Butternut Bakery", "Butternut Bakery", "UCX4_OImJthw8ciEepFSXRXw"],
+    ["Cakes By Marian", "Cakes By Marian", "UCrMZdg4rbH-tXYJGl4HdWuQ"],
+    ["ChefSteps", "ChefSteps", "UCxD2E-bVoUbaVFL0Q3PvJTg"],
+    ["Claire Saffitz", "Claire Saffitz x Dessert Person", "UCvw6Y1kr_8bp6B5m1dqNyiw"],
+    ["Cocoa Butter", "Cocoa Butter", "UCcOWHZl_mlhs2Yjo9Lyhb7g"],
+    ["Helly's Simple Recipe", "Helly's Simple Recipe", "UCY8J23P_GQHPoGh2XetHGdQ"],
+    ["JonnyCakes", "JonnyCakes", "UCp9hJSTr4zj4bDoGAusKpWQ"],
+    ["Recipe30", "Recipe30", "UCy_iF2lqOucgmK1BLCl-6vQ"],
+    ["Sugar Spun Run", "Sugar Spun Run", "UCaRak5TaHSILxHvwxWcLzkw"],
+    ["The Everyday Recipe", "The Everyday Recipe", "UCUONIFHXBE76RKFUtuzBebA"],
+    ["3kliksphilip", "3kliksphilip", "UCmu9PVIZBk-ZCi-Sk2F2utA"],
+    ["Anomaly", "Anomaly", "UCcqsx0NjdN3Ng9Nd8VSOlXg"],
+    ["Core-A Gaming", "Core-A Gaming", "UCT7njg__VOy3n-SvXemDHvg"],
+    ["CybertronVGC", "CybertronVGC", "UCYoTO-akZCsiusTe4rBxfhA"],
+    ["Elmapuddy", "Elmapuddy", "UCBKXQ-XSihIdD5Xh82F8MpA"],
+    ["NadeKing", "NadeKing", "UC5_YHkJ1i5E7E5J5wuU7oyw"],
+    ["Rooflemonger", "rooflemonger", "UC-zoo0r7MUN8qD34J8s3Pqw"],
+    ["Ryscu", "Ryscu", "UC_kXrYB-00uPaJvpRVrMilg"],
+    ["SunlessKhan", "SunlessKhan", "UCocHtA1ADT6kTObipYzJoww"],
+    ["TheoryFighter", "TheoryFighter", "UCmSXm8C4D_jq0nKMCzTTyLg"],
+    ["Vandiril", "Vandiril", "UCZ-oWkpMnHjTJpeOOlD80OA"],
+    ["vooCSGO", "voocsgo", "UC2vjGuOTH-KcRCLSm5F3oUA"],
+    ["Wayton Pilkin", "Wayton Pilkin", "UCeg2dFpnarFPI14hbN_5rKg"],
+    ["WolfeyVGC", "WolfeyVGC", "UC9OZkS1Mhl5UvKSiPrYqsxg"],
+    ["Simply", "Blox simply", "UCqkY7p08Puea8sm_uCL3dZw"],
+    ["Cheese05", "cheese05", "UC9wsfrHpww4lZq9KxM80_PA"],
+    ["Clint Stevens", "Clint Stevens", "UCYsGgfAcQ91Fpda3_O-h0LA"],
+    ["ESA Speedrunning", "ESA Speedrunning", "UC3Oe-jfrIqEGygxYBYyN6jQ"],
+    ["Gymnast86", "gymnast86", "UCJxsAjbKGzdq9__bqTEf_fQ"],
+    ["Karl Jobst", "Karl Jobst", "UC3ltptWa0xfrDweghW94Acg"],
+    ["LD Speedruns", "LD Speedruns", "UCbXPrdGItlejMAK2KLzm4pA"],
+    ["Linkus7", "Linkus7", "UCAnzaHhB0ONtwDkYdc3MFCw"],
+    ["Mitten Squad", "Mitten Squad", "UC7FldPQ7aT7Slikg7tZc30g"],
+    ["Niftski", "Niftski", "UCWdQCuLMf45n-_PHWu4sJNw"],
+    ["PointCrow", "PointCrow", "UCG6zBb8GZKo1XZW4eHdg-0Q"],
+    ["SmallAnt", "SmallAnt", "UC0VVYtw21rg2cokUystu2Dw"],
+    ["Sockfolder", "sockfolder", "UCTOi27Bbxjj-e28s_HOcAwQ"],
+    ["tomatoanus", "tomatoanus", "UCm6GSA5OROHcIBNkXkH53zQ"],
+    ["Ymfah", "ymfah", "UC17vsYVoIwch5UzPar1LDmQ"],
+    ["ZFG", "ZFG", "UCk9RA3G-aVQXvp7-Q4Ac9kQ"],
+    ["Adrian's Digital Basement", "Adrian's Digital Basement", "UCE5dIscvDxrb7CD5uiJJOiw"],
+    ["Digital Foundry", "Digital Foundry", "UC9PBzalIcEQCsiIkq36PyUA"],
+    ["ETA PRIME", "ETA PRIME", "UC_0CVCfC_3iuHqmyClu59Uw"],
+    ["Kim Justice", "kimjustice", "UCp4lNBY8KO3Xs5780Qfsz2Q"],
+    ["Modern Vintage Gamer", "Modern Vintage Gamer", "UCjFaPUcJU1vwk193mnW_w1w"],
+    ["phawx", "phawx", "UChaY4cXTY1aw02HGYcG3O5A"],
+    ["Retro Game Corps", "Retro Game Corps", "UCoZQiN0o7f36H7PaW4fVhFw"],
+    ["strafefox", "strafefox", "UCtt_NEKZ4MoH4O7BT3SbXTA"],
+    ["Techmoan", "Techmoan", "UC5I2hjZYiW9gZPVkvzM8_Cw"],
+    ["Ashswag", "ashswag", "UCCA0tdsd4tZc6j8HHtmprHw"],
+    ["FlameFrags", "flamefrags", "UCkvg04omHN08nuKdvKZoNuA"],
+    ["Rekrap2", "rekrap2", "UCvt0HYxX34vUvqu66HLXeUw"],
+    ["TSMC - Minecraft", "TSMC - Minecraft", "UCIui-Mt1PmcJYpoBATftj7g"],
+    ["Boodlyneck", "Boodlyneck", "UC5YgDdWRK9bZSvvMoGvlU3Q"],
+    ["doctor4t", "doctor4t", "UCROkFwHWMk5QeZK_LHJPu5g"],
+    ["Mysticat", "mysticat", "UC9mvRrl9o7rG65ABsGVvDBw"],
+    ["Diabolo Roblox", "Diabolo Roblox", "UCpEcfi1RhRXpR_agOvixiig"],
+    ["GEMI ROBLOX", "GEMI ROBLOX", "UCiRd_9DUd9T1XHoc17H4KjQ"],
+    ["Litsu Roblox", "Litsu Roblox", "UC8BxpZRLbK7gbi8QOkXH-vw"],
+    ["Miss Darkito Roblox", "Miss Darkito Roblox", "UCQuqWdCDYpG55p-iYN5yMpA"],
+    ["Roplex", "Roplex", "UCwWs5sI_BpaSiFeLkW-KTbg"],
+    ["Shado Roblox", "Shado Roblox", "UCcxuqPErMtJbqpP6ObGc0kA"],
+    ["Tactique Roblox", "Tactique Roblox", "UCPUVnmchynqFx8qRSotgkBQ"],
+    ["Talcado Roblox", "Talcado Roblox", "UC6T_o0jUVzMhHillc17VDkg"],
+    ["Ysto Roblox", "Ysto Roblox", "UCmxfLuhMouaQc-GQWtyMtwA"],
+    ["Acerola", "ACEROLA_TV", "UCCv-mMtLEWSqIgKcJna6CuA"],
+    ["Best Indie Games", "Best Indie Games", "UCCd3jyJmOFzkJEMj5Bp89rw"],
+    ["BiteMe Games", "BiteMe Games", "UCHUgO0pyXWkGnQUYp5JgoUg"],
+    ["Blackthornprod", "Blackthornprod", "UC9Z1XWw1kmnvOOFsj6Bzy2g"],
+    ["Design Doc", "Design Doc", "UCNOVwMpD-5A1xzcQGbIHNeA"],
+    ["Goodgis", "Goodgis", "UCdXUwmzmhitTRqtPLazyetg"],
+    ["Miziziziz", "Miziziziz", "UCaoqVlqPTH78_xjTjTOMcmQ"],
+    ["Pezzza's Work", "Pezzza's Work", "UCFR-QlAx0qFHN9-QmcrpHnQ"],
+    ["ThinMatrix", "ThinMatrix", "UCUkRj4qoT1bsWpE_C8lZYoQ"],
+    ["Alpha Beta Gamer", "Alpha Beta Gamer", "UCXKNiazqmuUi9CeX_kyDpjw"],
+    ["Berleezy", "berleezy", "UCp1VWSTrt2cUBInkn4dUmDA"],
+    ["CJUGames", "CJUGames", "UCeAXVwwurpvQVJozU1GipTg"],
+    ["DashieGames", "DashieGames", "UCERUmrDh9hmqEXBsnYFNTIA"],
+    ["Jacob Geller", "Jacob Geller", "UCeTfBygNb1TahcNpZyELO8g"],
+    ["John Wolfe", "John Wolfe", "UCSjXXHwfaDq1w9oQ0xgOFNg"],
+    ["ManlyBadassHero", "ManlyBadassHero", "UCKv8Rrrdc9oxLJmdHItafLA"],
+    ["SHN Survival Horror Network", "SHN Survival Horror Network", "UC4jOVIDDfiSo_8Ywrdqb95w"],
+    ["Airforceproud95", "Airforceproud95", "UCfoK9LI9vmQQ36zqsFZtNJQ"],
+    ["Aus Flight Simmer", "Aus Flight Simmer", "UC1s_8hYVql2DuDmwuBt9yJA"],
+    ["British Avgeek", "British Avgeek", "UCiRbrJu4xfX7uRtZpXdFEdg"],
+    ["Drawyah", "Drawyah", "UCFESEwS4dHmBPNJYhrTdu_Q"],
+    ["FilbertFlies", "FilbertFlies", "UCmiXdxpQlbpFLCA-Mb_diww"],
+    ["Jimmy Broadbent", "James Broadbent", "UCOYYthlXkedT_BYFC6Xyc-A"],
+    ["Jardier", "Jardier", "UCQyjqyKpJfD7BmJb37ABLyw"],
+    ["OverKill Simulations", "OverKillSimulations", "UC3VY4ObSBiPjHJ9Z5NJ1sAw"],
+    ["Super GT", "Super GT", "UC-sJ8u8eu_ivfzekwkue38g"],
+    ["TheFlightDoc", "TheFlightDoc", "UCkMfoTWmop9-TYN-T5Y5Tbw"],
+    ["Breakthrough Basketball", "BreakthroughBBall", "UCzJCrbhgN4ahgRq0BnI9g6w"],
+    ["By Any Means Basketball", "By Any Means Basketball", "UC6K-_cvzQldsxdHUvVnX9ug"],
+    ["Football Meta", "Football Meta", "UCOdR79CQSet6tQrKVbfIaQg"],
+    ["Half Court Hoops", "Half Court Hoops", "UCTZ-4YHnFJWq1se1xl84Bcg"],
+    ["Hoop Vision", "hoopvision68", "UCWjDw4A6654SyA3ryTy00Uw"],
+    ["Hugh Wizzy", "hughwizzy", "UCXLpJzlNE0tZfdXjHhGHN5Q"],
+    ["James Allcott", "James Lawrence Allcott", "UCBo6GODq8tM6iuIEvxFUEqw"],
+    ["Phil Handy", "Phil Handy", "UC4UEDK2mADDF550xXq01YpA"],
+    ["Pure Sweat Basketball", "Pure Sweat Basketball", "UCENoE4SyCBqzMDxtfJv7T1Q"],
+    ["Statman Dave", "Statman Dave", "UCXzrxvm0Jqq1OpSZQhT6lEQ"],
+    ["THINCPRO Basketball", "THINCPRO Basketball", "UCObxiqutmqd6DKK5jsLfmdw"],
+    ["Boxing Legends", "BOXING LEGENDS", "UChq3LlzEkeAdXQOy9JjQjXw"],
+    ["Lawrence Kenshin", "Lawrence Kenshin", "UC9tDOUA6AnQ7LNe3b70QwKA"],
+    ["Skillr Boxing", "Skillr Boxing", "UCczcxCUOJu9agXPKQcTa2RQ"],
+    ["The Heart of Boxing!", "The Heart of Boxing!", "UCnZY7IazmG3Bm2BSquQnTHA"],
+    ["The MMA Guru", "THE MMA GURU", "UCIhQvpinmS8Eq6PrQ021DKQ"],
+    ["The Weasle", "theweasle", "UCSRkvX_1zAckKvWDBNLH99Q"],
+    ["Adam LZ", "Adam LZ", "UCXIYLgIp6DYZHjmUUUXErmg"],
+    ["Braille Skateboarding", "Braille Skateboarding", "UC9PgszLOAWhQC6orYejcJlw"],
+    ["Cult Crew", "Cult Crew", "UCUXFXlTfxxykngI4m_LmYWg"],
+    ["FTL BMX", "FTL BMX", "UCmJ8nZ_rURw7cQPByQjK59A"],
+    ["John Hill", "John Hill", "UCEvzv3C8BR8d6r2VRqqsA_A"],
+    ["Jonny Giger", "Jonny Giger", "UCVooVnzQxPSTXTMzSi1s6uw"],
+    ["Scotty Cranmer", "Scotty Cranmer", "UCxS2lX7728bTnmK1t21bYlA"],
+    ["Skate IQ", "Skate IQ", "UC-Pk-TTaSrDOjkPKQ7C8HXQ"],
+    ["Spencer Foresman", "Spencer Foresman", "UCQsNNWoGmf0tN2mi04c7hnA"],
+    ["T77 BMX", "T77 BMX", "UCOjwzSdkWx8qh42ggbF5dBQ"],
+    ["Aminiakk Fishing", "Aminiakk Fishing", "UC2MXJJeaUQXuktvltA_jWNQ"],
+    ["Bama Saltwater", "Bama Saltwater", "UCucMuDjhxzDQ6bDOR1eHv0Q"],
+    ["Dryfly Outdoors", "Dryfly Outdoors", "UCfn1mOyO4v5GL4jWEWfC8sg"],
+    ["Fisherman's Life", "Fisherman's Life", "UCC7WFw42VnywQRvewSq29eg"],
+    ["Fishing with Rod", "Fishing with Rod", "UCArTRQlRblS8XSRxs73_FGQ"],
+    ["Scarna Fishing", "Scarna Fishing", "UCrdH-v7wr6nYBl38G2xcR-A"],
+    ["The Fish Locker", "The Fish Locker", "UCnfvGJ1TY-BG6-vzoLU1fSw"],
+    ["AquariumDomain", "AquariumDomain", "UCrTODZHL0usXr1Y6l_VK9Kw"],
+    ["Australian Reptile Park", "Australian Reptile Park", "UCXEA-bmkdoOnx-YnzjNLDSQ"],
+    ["Bentley Pascoe", "Bentley Pascoe", "UCKH-Tp3vlWIq4_XiD_6n3NA"],
+    ["King of DIY", "Christopher Walker", "UCzmR-zGD3sXj6BB9ZOeyyyQ"],
+    ["Danny's Aquariums", "Danny's Aquariums", "UCXemjF1MZJhjshBeFdlU4ug"],
+    ["Elle's Reptiles", "Elle's Reptiles", "UCKDHM8V5bGutbLvPyGpRtfw"],
+    ["Fish For Thought", "Fish For Thought", "UC7FGRFoYxaTk5CTQ4WTtJOg"],
+    ["GoHerping", "GoHerping", "UCxZQfGBeFsz6J_wfFKw-kvA"],
+    ["Leopard Gecko", "leopardgecko", "UCTe26n7quVp2IPD8oDiI0PQ"],
+    ["MJ Aquascaping", "MJ Aquascaping", "UCZt0DA238-CmgriSgjeTjUA"],
+    ["New England Reptile", "New England Reptile Distributors", "UCNE12Avqho69UIse-RonCVQ"],
+    ["International Scale Modeller", "International Scale Modeller", "UCERZRnW_I0acIiDsORviL-Q"],
+    ["Mecha Gaikotsu", "Mecha Gaikotsu", "UCowMgqWFV83mFHLKo32_O4w"],
+    ["PLASMO", "plasmo", "UC6i3jZ4hU-l1n_v_edGcMzg"],
+    ["Quick Kits", "Quick Kits", "UCWPk2gm6bRIouyW4pyEw7CQ"],
+    ["Real Terrain Hobbies", "Real Terrain Hobbies", "UCJ0ihYQ-HOCbDL69LWnDx3w"],
+    ["Scale Model Medic", "Scalemodelmedic", "UCNFwUnVfLwM8THyohoQXBAQ"],
+    ["Zaku Aurelius", "ZakuAurelius", "UCAgGBehH9xUCSuGvbatgVzg"],
+    ["All New Bricks", "All New Bricks", "UCSMV8NLkBvRpCCVI4OInB0Q"],
+    ["Brick Machines", "Brick Machines", "UCly-ZW4hcXU5MPLGpuQBFdA"],
+    ["Brick Science", "Brick Science", "UCpQB577lHFyWTyvrS73Ldlg"],
+    ["Brick Technology", "Brick Technology", "UCUuvZ0skL2WYZ3rhPMZbfdA"],
+    ["Brickcrafts", "Brickcrafts", "UCTGHqw41qk_WyK3wJK7nweg"],
+    ["Brickitect", "brickitect", "UC-LJgOHir8UyxoboIe-cQZA"],
+    ["Bricksie", "Bricksie", "UC8tsuj8_Is8-_eUCMWHfShA"],
+    ["JANGBRiCKS", "JANGBRiCKS", "UCH09uL3dLqsVsOh0XmapzLQ"],
+    ["just2good", "just2good", "UCp_mZttcKNIcUBVdi0wTdIA"],
+    ["MandR Productions", "MandRproductions", "UCLnr9MzQ_v_a_OPmJkye5lA"],
+    ["MiniSuperHeroesToday", "MiniSuperHeroesToday", "UCKCl5WS3xfJ9mU7bdBeGa2Q"],
+    ["RJBricks", "rjbricks 1810", "UCNNkLLwjeX2n5f87US8LeaQ"],
+    ["Solid Brix Studios", "Solid Brix Studios", "UC_EahESpmOsO_5hAmsNSqlw"],
+    ["Z3Cubing", "Z3Cubing", "UCfdLRU02ubhIpmDIh7j9kHA"],
+    ["Andy Math", "Andy Math", "UC6KhU3AMLHC-qv7tj0ZJduw"],
+    ["Combo Class", "Combo Class", "UC_3urRDzQbfOh2eh1fYfnLQ"],
+    ["Cracking The Cryptic", "Cracking The Cryptic", "UCC-UOdK8-mIjxBQm_ot1T-Q"],
+    ["Cube For Speed", "Cube For Speed", "UCAcLx67GTdR0-nkS8ZhC3OA"],
+    ["CubeHead", "CubeHead", "UC9wvQsn9VGQsX9uFWEuQW4A"],
+    ["Cubeorithms", "Cubeorithms", "UCvfwnt0El9Rd-aFdQWGzvug"],
+    ["EasiestSolve", "EasiestSolve", "UCYprNW-8iBa4e4_3lyg5_sw"],
+    ["J Perm", "J Perm", "UCqTVfT9JQqhA6_Hi_h_h97Q"],
+    ["Math Queen", "Math Queen", "UCJG3WmULyY_bZftxF00mXsA"],
+    ["Mathematical Visual Proofs", "Mathematical Visual Proofs", "UCT9Fyqn0izh-wX-wDzKBwAA"],
+    ["MindYourDecisions", "MindYourDecisions", "UCHnj59g7jezwTy5GeL8EA_g"],
+    ["PreMath", "PreMath", "UCXGlEEb1ULN6EGBlk3g1n1w"],
+    ["SyberMath", "SyberMath", "UCW4czokv40JYR-w7u6aXZ3g"],
+    ["TabletClass Math", "TabletClass Math", "UCglNXzBo6bmKc9otKf-OuGQ"],
+    ["The Bright Side of Mathematics", "The Bright Side of Mathematics", "UCdwo4k1RQHTcq_-WS7Cazqg"],
+    ["Wrath of Math", "Wrath of Math", "UCyEKvaxi8mt9FMc62MHcliw"],
+    ["Bad Friends", "Bad Friends", "UCRBpynZV0b7ww2XMCfC17qg"],
+    ["H3 Podcast", "H3 Podcast", "UCLtREJY21xRfCuEKvdki1Kw"],
+    ["LongBeachGriffy", "LongBeachGriffy", "UCWiY6fYdxuEe78r-0uFCnhA"],
+    ["RDCworld1", "RDCworld1", "UC4G10tk3AHFuyMIuD3rHOBA"],
+    ["This Is Important", "This Is Important", "UCVGicrR651osTLV_cd2_NxQ"],
+    ["TigerBelly", "TigerBelly", "UCIyIoM_Nd8HtY19fuR_ov2A"],
+    ["Trash Taste", "Trash Taste", "UCcmxOGYGF51T1XsqQLewGtQ"],
+    ["Unsubscribe Podcast", "Unsubscribe Podcast", "UCEk2RXhmy1ocxgGK-zNU-sQ"],
+    ["Wizards With Guns", "WizardsWithGuns", "UC7c-FDQ1-CsHlWJe9iJpE2Q"],
+    ["Tested", "Adam Savage’s Tested", "UCiDJtJKMICpb9B1qf7qjEOA"],
+    ["Amateur Chemistry", "Amateur Chemistry", "UCfCpaK7yb4g1Mih4jC262sQ"],
+    ["Breaking Taps", "Breaking Taps", "UC06HVrkOL33D5lLnCPjr6NQ"],
+    ["byte sized engineering", "byte sized engineering", "UCtVgFluK-MmGpQoE7VCxa6w"],
+    ["ChemicalForce", "ChemicalForce", "UCqONNjBkukcc2yXbmHL8niQ"],
+    ["Chronova Engineering", "Chronova Engineering", "UC6DhSUKasPbBLCSdPcGBxww"],
+    ["Cutting Edge Engineering Australia", "Cutting Edge Engineering Australia", "UC2wdo5vU7bPBNzyC2nnwmNQ"],
+    ["Practical Engineering Australia", "Practical Engineering Australia", "UCAK3X_yAuxrQo_6q_mzPK8w"],
+    ["Thoisoi2", "Thoisoi2 - Chemical Experiments!", "UC3j3w-oUtIAm_KI857ydvUA"],
+    ["1st Class Maths", "1st Class Maths", "UCxfkOonfIpu6XCba7W0LbcQ"],
+    ["Flipping Physics", "Flipping Physics", "UCYqACVYl0c0BhlVN6X2HIMg"],
+    ["Insights into Mathematics", "Insights into Mathematics", "UCXl0Zbk8_rvjyLwAR-Xh9pQ"],
+    ["Let's Do Math", "Let's Do Math", "UCW5diHfMyIPW3XNFzh4-1SA"],
+    ["Oxford Mathematics", "Oxford Mathematics", "UCLnGGRG__uGSPLBLzyhg8dQ"],
+    ["Parth G", "Parth G", "UC8cEtsL9hBCSqDzzGK1JvkQ"],
+    ["Physics High", "PhysicsHigh", "UCFtAsDXpzJVpvgTxnlhHbQA"],
+    ["Amoeba Sisters", "Amoeba Sisters", "UCb2GCoLSBXjmI_Qj1vk-44g"],
+    ["Armando Hasudungan", "Armando Hasudungan", "UCesNt4_Z-Pm41RzpAClfVcg"],
+    ["Med School Insiders", "Med School Insiders", "UC3VWbWk8qDBiF0741izgpQg"],
+    ["MedCram", "MedCram - Medical Lectures Explained CLEARLY", "UCG-iSMVtWbbwDDXgXXypARQ"],
+    ["Microbehunter", "Microbehunter", "UCDpKY8-oz5PWlBPNzNsbLug"],
+    ["Stated Clearly", "Stated Clearly", "UC_cznB5YZZmvAmeq7Y3EriQ"],
+    ["Zero To Finals", "Zero To Finals", "UCwZEjeak8ychtv2Unng5W2A"],
+    ["Dr. Tracey Marks", "Dr. Tracey Marks", "UCL2QpphEeZFYwk6-WXD6hpA"],
+    ["Kati Morton", "Kati Morton", "UCzBYOHyEEzlkRdDOSobbpvw"],
+    ["Dr. Ramani", "Ramani Narasimhan", "UCOn9NZ6fb6rXMcLR3Co491A"],
+    ["Sprouts", "Sprouts", "UC-RKpEc4eE9PwJaupN91xYQ"],
+    ["Therapy in a Nutshell", "Therapy in a Nutshell", "UCpuqYFKLkcEryEieomiAv3Q"],
+    ["Garys Economics", "Garys Economics", "UC5Ghe5TBQGYIOANuiNW4hDQ"],
+    ["How Money Works", "How Money Works", "UCkCGANrihzExmu9QiqZpPlQ"],
+    ["Money & Macro", "Money & Macro", "UCCKpicnIwBP3VPxBAZWDeNA"],
+    ["Rule #1 Investing", "Rule #1 Investing", "UCA8P3Rgfjn0IFZL4bmrKbrg"],
+    ["The Money Guy Show", "The Money Guy Show", "UC9vUu4vlIlMC0dHQCTvQPbg"],
+    ["Coffeehouse Crime", "Coffeehouse Crime", "UCcUf33cEPky2GiWBgOP-jQA"],
+    ["Explore With Us", "EXPLORE WITH US", "UCJWKjrrUh2KL1d3zXQW79cQ"],
+    ["Kendall Rae", "Kendall Rae", "UCKBaL17hXLGJvi2KZKpja5w"],
+    ["Leonard French", "Leonard French", "UCdfj2UoSOP7dlRwe0jawDjQ"],
+    ["Eleanor Neale", "OUTLORE with Eleanor Neale", "UCFMbX7frWZfuWdjAML0babA"],
+    ["Stephanie Soo", "Stephanie Soo", "UCo9ZZ04kIhN_8xGxvnjaduQ"],
+    ["Steve Lehto", "Steve Lehto", "UCMljRGC0eBJrxbUorWEnasg"],
+    ["That Chapter", "That Chapter", "UCL44k-cLrlsdr7PYuMU4yIw"],
+    ["Chart Maps", "Chart Maps", "UCuJNAH8Jn2S1WP_TRc0QL3g"],
+    ["Geography and Space", "Geography and Space", "UCmjvfHgVn6h6j9gWqiVEAVg"],
+    ["Geography Geek", "Geography Geek", "UCFaSR7gUU39qJe-eDSiGY0A"],
+    ["Geography King", "Geography King", "UCZ6Qas2nqiX98L0NwqfVT7A"],
+    ["KhAnubis", "KhAnubis", "UCs_bV79AmugXVvjaASibPnw"],
+    ["The Geography Bible", "The Geography Bible", "UC4lnpEse_SnqheLmcbbumig"],
+    ["City Beautiful", "City Beautiful", "UCGc8ZVCsrR3dAuhvUbkbToQ"],
+    ["Distant Signal", "Distant Signal", "UCW3ztjFA4AoU4pXCTKb4rMQ"],
+    ["Oh The Urbanity", "Oh The Urbanity!", "UCN5CBM1NkqDYAHgS-AbgGHA"],
+    ["Big Old Boats", "Big Old Boats", "UCUM0WOtnJVCmNUFkNGd-rGA"],
+    ["Casual Navigation", "Casual Navigation", "UC5_HIscbiDZM0dMX-nCksuA"],
+    ["Oceanliner Designs", "Oceanliner Designs", "UCsE8PTncfn2Vga48jH46HnQ"],
+    ["10th Generation Dairyman", "10th Generation Dairyman", "UCNgolUwyOgZZDUoIeSyojpw"],
+    ["Gardener Scott", "Gardener Scott", "UCWsI0LmiDyezbnN2JCL4P9w"],
+    ["Gold Shaw Farm", "Gold Shaw Farm", "UCjl3zDun9SazYI0UWWu6_1A"],
+    ["GrowVeg", "GrowVeg", "UC9r61qohBg1qgGty4_WzojA"],
+    ["Huw Richards", "Huw Richards", "UCeaKRrrpWiQFJJmiuon2WoQ"],
+    ["MIgardener", "MIgardener", "UCVGVbOl6F5rGF4wSYS6Y5yQ"],
+    ["Millennial Farmer", "Millennial Farmer", "UCp0rRUsMDlJ1meYAQ6_37Dw"],
+    ["SaskDutch Kid", "SaskDutch Kid", "UC0iNuhadNDm2nIqLTao85YQ"],
+    ["Self Sufficient Me", "Self Sufficient Me", "UCJZTjBlrnDHYmf0F-eYXA3Q"],
+    ["Beekeeping Made Simple", "Beekeeping Made Simple", "UCoYVlnLz2TjO1bz93Gn9uig"],
+    ["David Burns", "David Burns", "UCcilAnkcu67nJwNlgqVKdXw"],
+    ["Frederick Dunn", "Frederick Dunn", "UCVmPauAlOLKR9QZzFKn-uFw"],
+    ["Justin & Bee", "Justin & Bee", "UCmpTPByKBhoj3mtcWEg5yMA"],
+    ["Kamon Reynolds", "Kamon Reynolds Beekeeping", "UCkoAuqRakc1TtvXxL4Kr76Q"],
+    ["The Bush Bee Man", "The Bush Bee Man", "UCC0xzN4rrvqvNdZRGFPn-rg"],
+    ["Guelph Honey Bee Centre", "University of Guelph Honey Bee Research Centre", "UC3mjpM6Av4bxbxps_Gh5YPw"],
+    ["Vino Farm", "Vino Farm", "UC-xczyljpDKuM00-45OUrvg"],
+    ["Badgerland Birding", "Badgerland Birding", "UCPOxZjoHULhsO95SRN4ScPg"],
+    ["Bird Nuggets", "Bird Nuggets", "UCO4yGJQP1HwMgBvV7riQnlA"],
+    ["Lesley the Bird Nerd", "Lesley the Bird Nerd", "UCDjdXwT-KrFPsqOSg4KL8Nw"],
+    ["Christian Schaffer", "Christian Schaffer", "UCcEH1uSjWiKpYp4B2lShqlA"],
+    ["Joe Robinet", "joerobinet", "UCJ_UjZ4VNXJVOkDRXtUynSw"],
+    ["Keep Your Daydream", "Keep Your Daydream", "UCEhJLsShZt8McryMf_DHLZQ"],
+    ["Living The Van Life", "Living The Van Life", "UCwc-4z3oQd7SNM2r_WFzrSQ"],
+    ["Nate Murphy", "Nate Murphy", "UCQUpY4R-0N_pHmbCX2I4WPA"],
+    ["Camping with Steve", "Steve Wallis", "UCSnqXeK94-iNmwqGO__eJ5g"],
+    ["Wild RV Life", "Wild RV Life", "UC54BGutpqXAFs-KVkiSlqrA"],
+    ["Xander Budnick", "Xander Budnick", "UCDoJIpPvtEwFvfNXsZvCqKw"],
+    ["HOA SURF", "HOA SURF", "UCVwMJFYbGfl-t1g42KuHZRg"],
+    ["Johnathan Buckhouse", "Johnathan Buckhouse", "UC_i8SQjQOrPUpD3tpjMEuAw"],
+    ["Nikolai Schirmer", "Nikolai Schirmer", "UCy1a9TTEuEgfH9Py9sTVqdQ"],
+    ["Rise & Alpine", "Rise & Alpine", "UCXc5nJEq7dG8psQi9rIVX8A"],
+    ["Ryan Knapton", "Ryan Knapton", "UCSf2blWn3fKJmjtZQOMfsGw"],
+    ["Search of Snowboarding", "Search of Snowboarding", "UCaeWo4uteXQJNTMJbyl6tjA"],
+    ["SnowboardProCamp", "SnowboardProCamp", "UCtDdB-mu47GeMOroAQOb0Sg"],
+    ["Stab: We like to surf", "Stab: We like to surf", "UCsG5dkqFUHZO6eY9uOzQqow"],
+    ["Surf Simply", "Surf Simply", "UC8bEqBo6HUYBETZZS2AsMlg"],
+    ["Surfing With Noz", "Surfing With Noz", "UCoicMEw3njXscfwHlaAJVcQ"],
+    ["Anna Hazelnutt", "Anna Hazelnutt", "UCyGqObd717uKwGWf_KdNbXw"],
+    ["Bouldering Bobat", "Bouldering Bobat", "UCIRjdHLsHq6xdtAHAmoueqg"],
+    ["Dave MacLeod", "davemacleod", "UCRa1axD7ZoOKytHD2jeIe7g"],
+    ["Eric Karlsson", "Eric Karlsson", "UCgtOMaHBiYvsRYZ77utf8FQ"],
+    ["Hannah Morris Bouldering", "Hannah Morris Bouldering", "UCd41X9UCCXAgruATzShEl4w"],
+    ["Hooper's Beta", "Hooper's Beta", "UCsqZk5V2d44TNLRFSI5aVfg"],
+    ["Lattice Training", "Lattice Training", "UCMQzIsi7kwz1_xZjqNhz9kw"],
+    ["Mike Boyd Climbs", "Mike Boyd Climbs", "UCcUQgjlYTq0T01mYq4n9USQ"],
+    ["Movement for Climbers", "Movement for Climbers", "UC6-rliFvsdCUTZndrZTQjMA"],
+    ["rockentry", "rockentry", "UC_Vh9oXcLZs6YRaAEC9zhIw"],
+    ["Bernardo Faria BJJ Fanatics", "Bernardo Faria BJJ Fanatics", "UCtXtqlLdZYZm3060qVExXkA"],
+    ["Chewjitsu", "Chewjitsu", "UCGCZBBvu7ZnqHYHuScODbAQ"],
+    ["DadBod Judo", "DadBod Judo", "UC70x0We6E16ouimsmTKijyA"],
+    ["Efficient Judo", "Efficient Judo", "UC1CsWk5MTssfFt6rb7CXKKA"],
+    ["Jordan Teaches Jiujitsu", "Jordan Teaches Jiujitsu", "UCexKjyhZ5EvBTWyg6U6e5Og"],
+    ["Judo On Line", "Judo On Line", "UCr5AAA3lc9ikG5IUs8pAxUQ"],
+    ["Karate Culture", "Karate Culture", "UCayr5nz5sJRrOPT55CzOFxw"],
+    ["Knight Jiu-Jitsu", "Knight Jiu-Jitsu", "UCDaSNu2fM3JL4VdlSwcFtOw"],
+    ["Let's Do Taekwondo", "Let's Do Taekwondo", "UCSFd6ZDA-pBw6VGBl99Bs7A"],
+    ["Matt Arroyo Jiu Jitsu", "Matt Arroyo Jiu Jitsu", "UC_qwyBcWFKqCotbrDqkjXPQ"],
+    ["Stephan Kesting", "Stephan Kesting", "UCXpu025o8edxR9b4NMbH11A"],
+    ["Actualol", "Actualol", "UCO-hn9MJOu7pOUdGSabKGvA"],
+    ["BoardGameBollocks", "BoardGameBollocks", "UCJpdYc5lit139dzwIqyf3Mg"],
+    ["BoardGameCo", "BoardGameCo", "UCUKEGjiSoFnemBsCLKrdeJA"],
+    ["House Rules Games", "House Rules Games", "UC0sKkI9QbAsONwWfM0A7Saw"],
+    ["Rahdo", "Rahdo Runs Through", "UCoLvU6o3JnE341uPAQ9KCUQ"],
+    ["Tabletop Turtle", "Tabletop Turtle", "UCtSceS-m9i8WU7zNJJJu_0Q"],
+    ["The Dice Tower", "The Dice Tower", "UCiwBbXQlljGjKtKhcdMliRA"],
+    ["Watch It Played", "Watch It Played", "UCGK9n7svoIjuaQfRIBJXkqQ"],
+    ["Critical Role", "Critical Role", "UCpXBGqwsBkpvcYjsJBQ7LEQ"],
+    ["Dungeon Dad", "Dungeon Dad", "UCLtPX8KiXi_hyMNTFxlHNAQ"],
+    ["Dungeon Dudes", "Dungeon Dudes", "UCQDKouT6G_6P1eBIfkTkC-w"],
+    ["Dungeon Soup", "Dungeon Soup", "UCKTwTio3tOv713CnIcxyLhA"],
+    ["Ginny Di", "Ginny Di", "UCe5KNXqT7970K8vkHb5BQ5Q"],
+    ["KamSandwich", "KamSandwich", "UC2buJRIGgvkpMpaaCyaIqGA"],
+    ["Matt Colville", "Matt Colville", "UCTCCHTP8J2de10D0uxLhzaQ"],
+    ["Puffin Forest", "Puffin Forest", "UCUpkp-6fXuG9dqfoJ99XTmw"],
+    ["Runesmith", "Runesmith", "UCweFJojRAFuxyYxe4KHL8vw"],
+    ["Taking20", "Taking20", "UCly0Thn_yZouwdJtg7Am62A"],
+    ["XP to Level 3", "XP to Level 3", "UC1YDVwTL5M_TVivEdTbfKrA"],
+    ["Zee Bashew", "Zee Bashew", "UCCXR2kCo7Lcw_BKwWxo09kw"],
+    ["Alfonso Dunn", "Alfonso Dunn", "UCvHUKx_s_WXUctnXm4i-uvQ"],
+    ["Drawfee", "Drawfee Show", "UCoal_hpPIPAnWlG-kWHLheA"],
+    ["Flashgitz", "Flashgitz", "UCNnKprAG-MWLsk-GsbsC2BA"],
+    ["MeatCanyon", "MeatCanyon", "UC91V6D3nkhP89wUb9f_h17g"],
+    ["Mikey Mega Mega", "mikeymegamega", "UCOvvFK_EhrX9exQ-jkLPg8w"],
+    ["OneyPlays", "OneyPlays", "UCO1ITICo8MLHGAXR1uzFwjA"],
+    ["RubberRoss", "RubberRoss", "UCUpi4-7EkY1JPWl6e7MGUtQ"],
+    ["Sycra", "Sycra", "UC5dyu9y0EV0cSvGtbBtHw_w"],
+    ["Busy Works Beats", "Busy Works Beats", "UCHzcS9Hm5dieyRWDMY-earw"],
+    ["Home Studio Simplified", "Home Studio Simplified", "UCsnKIsNrvYP4gU92qx22M3g"],
+    ["In The Mix", "In The Mix", "UCIcCXe3iWo6lq-iWKV40Oug"],
+    ["Make Pop Music", "Make Pop Music", "UCvARrwO4x0VInVZr4pQRB2A"],
+    ["MusicianOnAMission", "MusicianOnAMission", "UCkauYKCiPDU83vfO0ncXFyA"],
+    ["SadowickProduction", "SadowickProduction", "UCj0-W75RL3AS_psDlWBqu1w"],
+    ["Sonic Academy", "Sonic Academy", "UCS972vXt4jnzkMlvHngalEg"],
+    ["Adit's Guitar Lessons", "Adit's Guitar Lessons", "UCfJXSlrIE0K4oPVcKDrnR6g"],
+    ["Cobus", "Cobus", "UCH2soKsl68P0muhdsd1MDCg"],
+    ["GuitarLessons365", "GuitarLessons365", "UCvnfBBzEizi1T5unOXNCxdQ"],
+    ["Helena Drummer", "Helena Drummer", "UCAZjXNtQ3rLvGIhG7tpIJXw"],
+    ["Jared Falk", "jaredfalk", "UC1BbL8FTCZ3oVCR2NaGxv2A"],
+    ["Jens Larsen", "Jens Larsen", "UCqepSCHTyWj4BzHxEEUNvlg"],
+    ["Kevin Paradis Drummer", "Kevin Paradis Drummer", "UC0EDRIQCc3tNuysn7-LCBFA"],
+    ["Music is Win", "Music is Win", "UCshiNtfJ7Dj3nlh41a6M-kg"],
+    ["MusicTheoryForGuitar", "MusicTheoryForGuitar", "UCRwIF4NhKQf6tQpnYDcSC5A"],
+    ["rdavidr", "rdavidr", "UCNQQY5Ro8Lk6gssOQSSDcfw"],
+    ["Ry Naylor Guitar", "Ry Naylor Guitar", "UCExU0en4fG-zkFnY1nwzVhw"],
+    ["Scott Paul Johnson", "Scott Paul Johnson | Guitar Lessons", "UCM7inNEZgbA3_ZPp2D6IAlw"],
+    ["Steve Stine Guitar Lessons", "Steve Stine Guitar Lessons", "UC3mdd4zMNosEVKQic4g7_JQ"],
+    ["Tomo Fujita", "Tomoyuki Fujita", "UCbm_EWCcvnoPsQMxHQa1rcQ"],
+    ["Ceci Dover", "CECI DOVER vocal coach .Online singing school", "UCf-GWfVtbdHNNdhdYw1t3iw"],
+    ["Hannah Bayles", "Hannah Bayles", "UCPLilbt5ar2oxyGuvxxYnSg"],
+    ["Honest Vocal Coach", "Honest Vocal Coach", "UCYerstciIftuRh5dCzK6dsA"],
+    ["New York Vocal Coaching", "New York Vocal Coaching", "UCcxo5COqhVc84JYS_bRdLyg"],
+    ["Rebecca Vocal Athlete", "Rebecca Vocal Athlete", "UClLLgUzJ-blYmmxLvv-hkGw"],
+    ["Tara Simon Studios", "Tara Simon Studios", "UC6ZUvKkpzxy10Vz89nEE6FQ"],
+    ["The Fairy Voice Mother", "The Fairy Voice Mother", "UCHckp_IDDJozvL4nKaV1Gug"],
+    ["Throga", "Throga - Vocal Gym", "UC01j-4Q2TUyppuhNJ7pnWdA"],
+    ["De mi Rancho a Tu Cocina", "De mi Rancho a Tu Cocina", "UCJjyyWFwUIOfKhb35WgCqVg"],
+    ["Jauja Cocina Mexicana", "Jauja Cocina Mexicana", "UCVZsY1CF9VwLTKgs9YLQkXw"],
+    ["Maangchi", "Maangchi", "UC8gFadPgK2r1ndqLI04Xvvw"],
+    ["Marion's Kitchen", "Marion's Kitchen Food", "UCaVq7guf-Ad5lE-fke3nftA"],
+    ["Middle Eats", "Middle Eats", "UCWj_rUMGYCP0DjffybE2nbg"],
+    ["NOT ANOTHER COOKING SHOW", "NOT ANOTHER COOKING SHOW", "UCuL-5ytBmu6KG0BwjSFaD0g"],
+    ["Pailin's Kitchen", "Pailin's Kitchen", "UC27C_HWo-UmKkdWGsRJZ8EA"],
+    ["Seonkyoung Longest", "Seonkyoung Longest", "UCIvA9ZGeoR6CH2e0DZtvxzw"],
+    ["The Mediterranean Dish", "The Mediterranean Dish", "UCVn4warYFHUopwaO4uR--jw"],
+    ["Vincenzo's Plate", "Vincenzo's Plate", "UCcsSowAamCLJv-xeF9geXoA"],
+    ["La Brigade - Street Food", "La Brigade - Street Food", "UCng1vc76Vb8rxGc3znCwVrQ"],
+    ["Moroccan Street Food", "Moroccan Street Food", "UCoGHx46Zn7VIQL-PVfUAvMA"],
+    ["Street Food Hunter", "STREET FOOD HUNTER", "UCPur_DD1jxzHLF8FxYa4wNg"],
+    ["Street Food Journey", "STREET FOOD JOURNEY", "UCc10FHcTr3QnIVw2BRf2BZg"],
+    ["The Food Ranger", "The Food Ranger", "UCiAq_SU0ED1C6vWFMnw8Ekg"],
+    ["Travel Thirsty", "travelthirsty", "UCoNXJ7A73HapSpJUaUgfofw"],
+    ["Choki", "Choki", "UCoOJhQHVjtRM1ObXX7xiXHA"],
+    ["Dianxi Xiaoge", "Dianxi Xiaoge", "UCQG_fzADCunBTV1KwjkfAQQ"],
+    ["The Cottage Fairy", "TheCottageFairy", "UCKx5lHJ6Fr5mbT4TYVLh6ng"],
+    ["cubicmetre", "cubicmetre", "UCsrxrOtjmWnH5FJhJnkTRBg"],
+    ["Earthcomputer", "Earthcomputer", "UCs-KtaAonMPJwn2zgR37Bmw"],
+    ["Fallen Breath", "Fallen_Breath", "UCOzX6x_9dyosDBdjcBMdN0A"],
+    ["Pallapalla", "pallapalla", "UC9Nfk6H4VxJTBnYnUu3Jc6g"],
+    ["RaysWorks", "Rays Works", "UCDi2s0xQrfFwivdmsPiuU_w"],
+    ["Skizzleman", "Skizzleman 9000", "UCB83ZILTXSKX6rGSRrggSqQ"],
+    ["Slicedlime", "slicedlime", "UCXoqL7S2DjbrJe5ewfmlDvw"],
+    ["Stressmonster", "Stressmonster", "UCLVbXcXsdh8pAfNuPIxfV5g"],
+    ["ZombieCleo", "ZombieCleo", "UCjI5qxhtyv3srhWr60HemRw"],
+    ["Black Plasma Studio", "BLACK PLASMA STUDIO", "UCOCB1uPP-5TtWb4nTJIRbOA"],
+    ["Rainimator", "Rainimator", "UCIGl_6GmKR7fPRBBDDRcR0Q"],
+    ["Rizzial", "Rizzial", "UCNC1PQJvhIMVyZ0GI_Neoyg"],
+    ["Slamacow", "slamacow", "UC2v6_BCurOZ7I7u6SZyAUYw"],
+    ["Kharax82", "Kharax82", "UCapAxx_bMPdOEl2SQxg2HAw"],
+    ["Lashmak", "Lashmak", "UCE7HSqVe0-fTumbJJn3S5hg"],
+    ["McJty", "Mcj Ty", "UC3Jp4pIzWTaY02CklbVXwLg"],
+    ["PwrDown", "PwrDown", "UCYyRRWyMLSMCfKiIvfWYvkw"],
+    ["Sbeev", "Sbeev", "UC2TiXlAJMU_QI2XQnYypdtQ"],
+    ["The Recursive", "The Recursive", "UC0t-WA2tlHRjOI9Pb6OTTmQ"],
+    ["Vazkii", "vazkii", "UCBsJxJIBK6WGEKSYuE9SuPQ"],
+    ["Azpaz Roblox", "Azpaz Roblox", "UCYvBLRoaY2gN-DgaKfYK6EQ"],
+    ["Cutie The Bunny", "Cutie The Bunny", "UCAy3SbSn9988JS8KCQreF9A"],
+    ["HyperCookiie", "HyperCookiie", "UC6A96C6lMKBwn1kzUs3meHg"],
+    ["Kawaii Kunicorn", "Kawaii Kunicorn", "UC58otONbfRjWcYjlJvHaYfw"],
+    ["LilyGumdrop", "LilyGumdrop", "UCDHjnXk5eODYhB1_uOX9Y5g"],
+    ["Moody Unicorn Twin - Roblox", "Moody Unicorn Twin - Roblox", "UCw8kOfFI6F8CspoeHhDdOaA"],
+    ["Myamberr", "Myamberr", "UCu7d9DIn_MITN8_PjvVfWDw"],
+    ["Nocta Roblox", "Nocta Roblox", "UCfDvTQvlpvLb94Z5pjSXe4g"],
+    ["Payleey", "Payleey", "UCoL07yB3j2ByGuT8Btpxf3A"],
+    ["RealRosa", "RealRosa", "UCcBp619T2m6kTlfqBP6UyLw"],
+    ["Get Indie Gaming", "Get Indie Gaming", "UCylVqS5Hk_i175AyCeYKT2w"],
+    ["Iron Pineapple", "Iron Pineapple", "UC477Kvszl9JivqOxN1dFgPQ"],
+    ["Nookrium", "Nookrium", "UCwX8RD5ivBjTm1QHIv7fm_Q"],
+    ["Retromation", "Retromation", "UC4Xj6emHTXnKHUq8btUuN6A"],
+    ["Splattercat", "Splattercatgaming", "UC8nZUXCwCTffxthKLtOp6ng"],
+    ["Wanderbots", "Wanderbots", "UC2wac-sRkNMPSFEnaOHCL3g"],
+    ["Welonz", "Welonz", "UC_FfTzJh1Y4cIyjCj1xlUeQ"],
+    ["My Life in Gaming", "My Life in Gaming", "UCpvtp7mH0Cdq8FQUxcjDq0Q"],
+    ["Odd Tinkering", "Odd Tinkering", "UCf_suVrG2dA5BTjJhNLwthQ"],
+    ["RetroRGB", "RetroRGB", "UCLPIbBCKVH2uKGm5C4sOkew"],
+    ["The Game Chasers", "The Game Chasers", "UC78PzEVn5zWK4No0dPQHVQw"],
+    ["The Retro Future", "The Retro Future", "UCefAbzsWZE4uXU-mqQMrr4Q"],
+    ["TheCod3r", "TheCod3r", "UCeHILuUwWmHDQqbocxUvVoA"],
+    ["Voultar", "Voultar", "UCiUAFHtzv_2xJHEjWIk1fOw"],
+    ["Buffalo Pinball", "Buffalo Pinball", "UCIHXNgmql6U2CHahFwlArow"],
+    ["Dead Flip", "DEAD FLIP", "UC2r-cdMGgmKrVkQ-xjOBfnA"],
+    ["IE Pinball", "IE Pinball", "UCznpufaRmCg2w-QE5rO2hRQ"],
+    ["John's Arcade", "John's Arcade Game Reviews & Tech", "UC0zwTpEMt8IsETC7mv9Tt3g"],
+    ["Pinball Network", "Pinball", "UCzq-Eqv-Pb1EFq7xj6RXX6A"],
+    ["Aquachigger", "Aquachigger", "UCv61IAZLDELwk2Kk5hfX0mg"],
+    ["DirtFishing", "DirtFishing", "UCMDvKM43RgKLu71i-D24AAg"],
+    ["Nicola White Mudlark", "nicola white mudlark - Tideline Art", "UC2K7yEwPIcPaQT5FM78dpyw"],
+    ["Relic Recoverist", "Relic Recoverist", "UC9D3lVCpT6kljc61gm6h_Yg"],
+    ["Mudlarking", "Ronny A Asirie", "UCHLNZEhsmoeVTTdl2fv724g"],
+    ["Geocaching", "Geocaching", "UC6NY68EiT1430CkWZJ7Yg7Q"],
+    ["HikingGuy", "HikingGuy.com", "UCeR8sH3N4MMnYKiSC1gcV5w"],
+    ["MyLifeOutdoors", "MyLifeOutdoors", "UCmor-2SRB1E9dHMbcr397_Q"],
+    ["Fossil Hunter", "Fossil Hunter", "UCvZjKQW-VsBw0FhhKSVJZ_Q"],
+    ["Gneiss Name", "Gneiss Name", "UCCk6atPf8zBPd-5C7rgEkRg"],
+    ["Myron Cook Geology", "Myron Cook Geology", "UC4gs8rXqG5G15QYhtNeM0EQ"],
+    ["Nick Zentner", "Nick Zentner", "UC4szl4Ra1ZD3m80wJP40UBA"],
+    ["Paleontology Rocks", "Paleontology Rocks", "UCD_0EK0o_RM19UkOy6P4ujw"],
+    ["Rockhounding", "Rocks", "UC6y8ZLF-xw4Eo7TeSonDI8Q"],
+    ["Shawn Willsey: Geology Explained", "Shawn Willsey: Geology Explained", "UCB1t-8MBhxyDVabeUcTj0Zw"],
+    ["AstroBackyard", "AstroBackyard", "UCn3npsPixgoi_xLdCg9J-LQ"],
+    ["Astrobiscuit", "Astrobiscuit", "UCxXlxVmarXu3n340ah5xwqA"],
+    ["Cuiv The Lazy Geek", "Cuiv, The Lazy Geek", "UC65vvpQDX5rymeqrYt-Bb1g"],
+    ["Lukomatico", "lukomatico", "UCoSH-fZpPSP8sGCnylNCNRQ"],
+    ["Nebula Photos", "Nebula Photos", "UCO_gBdHekc74feh0bWqKJ1Q"],
+    ["Max Velocity", "Max Velocity - Severe Weather Center", "UCvBVK2ymNzPLRJrgip2GeQQ"],
+    ["Pecos Hank", "Pecos Hank", "UCAQpSHsgUcNt6uCOjpgD8kw"],
+    ["Reed Timmer", "Reed Timmer", "UCV6hWxB0-u_IX7e-h4fEBAw"],
+    ["Ryan Hall, Y'all", "Ryan Hall, Y'all", "UCJHAT3Uvv-g3I8H3GhHWV7w"],
+    ["Airline Videos", "AIRLINE VIDEOS", "UCZpB0MKAHs4k_TTpHllCLSQ"],
+    ["Big Jet TV", "BIG JET TV", "UCkQef3Fidr7tm3gNuXgGKPw"],
+    ["Just Planes", "Just Planes", "UCr8T9rFNMB3tLAW2TSFZc2A"],
+    ["PlanesTV", "PlanesTV", "UCt15-P7HWMVXImmysnse6HQ"],
+    ["Car Wizard", "Car Wizard", "UC2TTf3i4wwsRW8ex1zRXH8A"],
+    ["Hand Tool Rescue", "Hand Tool Rescue", "UCasG9kJWi1eVxM0QkyqKVJQ"],
+    ["LegitStreetCars", "LegitStreetCars", "UCT-2OPZT6P8j4nEKW3DXpOA"],
+    ["my mechanics", "my mechanics", "UCMrMVIBtqFW6O0-MWq26gqw"],
+    ["WatchJRGo", "WatchJRGo", "UCvv2vYEtk7VSR5iE30WsNbQ"],
+    ["Doodle On A Motorcycle", "Doodle On A Motorcycle", "UCRFJclFblUdyXGdKLuWsfGQ"],
+    ["FortNine", "FortNine", "UCNSMdQtn1SuFzCZjfK2C7dQ"],
+    ["Itchy Boots", "Itchy Boots", "UCEIs9nkveW9WmYtsOcJBwTg"],
+    ["MCrider", "MCrider - Motorcycle Training", "UCC4gEs8RahtTYiBqsiziudQ"],
+    ["Spicy110", "Spicy110", "UCYvISrDIb0csPaKaY2x9UVA"],
+    ["Yammie Noob", "Yammie Noob", "UCkegEsZItEPQNItECCZA_pw"],
+    ["ItsJackFPV", "ItsJackFPV", "UCpjUH1fu11g5qh6y6lR8Z_A"],
+    ["Johnny FPV", "Johnny FPV", "UC7O8KgJdsE_e9op3vG-p2dg"],
+    ["Kevin Talbot", "Kevin Talbot (Valentine)", "UCG-23g3uliF4lWTIF_tFtgA"],
+    ["Mr. Steele", "Mr. Steele", "UC1dsqW1yjjKcM09rwP9YoEw"],
+    ["Rotor Riot", "Rotor Riot", "UCemG3VoNCmjP8ucHR2YY7hw"],
+    ["Scarce FPV", "Scarce FPV", "UC1EN7_RuqBMUDBDs0dXUraQ"],
+    ["Le Drib", "SuperDrib", "UCY7wvYxb60b3ZROTHmqdQug"],
+    ["Tomley RC", "Tomley RC", "UCSgcnNUXj1466tP-bm2ZdGA"],
+    ["Boulder Creek Railroad", "Boulder Creek Railroad", "UCjRkUtHQ774mTg1vrQ6uA5A"],
+    ["Everard Junction", "EverardJunction", "UCpOcgNqc3JFMhR2L3hHd4ww"],
+    ["Model Railroad Academy", "Model Railroad Academy", "UCDGvkl-xHjhDT005ewxwaGw"],
+    ["Model Railroad Hobbyist", "Model Railroad Hobbyist (MRH Media)", "UCSqUkqVT9Vh-4Sy5wRtZqwg"],
+    ["Fly With Greg", "Fly With Greg", "UCqcTRjUGEiAumD-K9_Nw05A"],
+    ["Flybubble Paragliding", "Flybubble Paragliding", "UCEXbbmFPL2pPWVsWwBXGflQ"],
+    ["KiteLife", "KiteLife.com", "UCtv795TNS1YWqKBZgFKzuUA"],
+    ["Paragliding Addiction", "Paragliding Addiction", "UCTaIJ3Y4ANBwzz5umkennsQ"],
+    ["Passion Paragliding", "Passion Paragliding", "UCCL7-FFT8rjzG9lMXGEtwXQ"],
+    ["Board Game Design Lab", "Board Game Design Lab", "UCE086xjvG2NNVaoUfuMw7dA"],
+    ["Stonemaier Games", "Stonemaier Games", "UCowWjmYzhSTC4YZ--ZnaYNw"],
+    ["Dogen", "Dogen", "UCSX0NhNdBA-ZnEFkYFzdw4A"],
+    ["Grace Mandarin Chinese", "Grace Mandarin Chinese", "UCC_fdR7zZ_5SU--xuOrEdKw"],
+    ["Japarrot!", "Japarrot!- Let's Learn Japanese", "UCOk9XUAOmj1HCxgNXkouUEQ"],
+    ["Language Simp", "Language Simp", "UCYNyKRHBzd7UPRUtDhofUKg"],
+    ["Learn Japanese with Tanaka san", "Learn Japanese with Tanaka san", "UCvryaJCRHcTVjOC_DcuYxGg"],
+    ["Learn Spanish with Asmae", "learn spanish with asmae", "UCkIebF1pf2iRSX3e1JtQYvQ"],
+    ["Mochi Real Japanese", "Mochi Real Japanese", "UC6osmdwI3-oh_XKzkW-i8SA"],
+    ["Spanish After Hours", "Spanish After Hours", "UCfG2VhlQgy5bHGmkpeKcjVA"],
+    ["Speak Japanese Naturally", "Speak Japanese Naturally", "UCSbH_BPR_AoARW6RDYLlLog"],
+    ["Spring Spanish", "Spring Spanish - Learn Spanish with Chunks", "UCjnIhuq24374DetprE-6dQg"],
+    ["The Language Tutor - Spanish", "The Language Tutor - Spanish", "UC_GFwrcNlXh92xA8iKFT2WA"],
+    ["Xiaoma", "xiaoma", "UCSzKJW5owSMOWOmSYFA-9Mw"],
+    ["Yoyo Chinese", "Yoyo Chinese", "UCSJyGe2H0C9q6QH0-hH04zw"],
+    ["Laoma Chris", "口语老炮儿马思瑞 Laoma Chris", "UC8FnQA_ZSeHwxAX9igzyeCg"],
+    ["Chef Billy Parisi", "Chef Billy Parisi", "UCH1kIzuOiRii_OwMet-DBZg"],
+    ["Chef Jack Ovens", "Chef Jack Ovens", "UCqRdvREgI2qLnKtiMfswzZQ"],
+    ["Downshiftology", "Downshiftology", "UCYidQwKhM3WTDKpT8pwfJzw"],
+    ["Helen Rennie", "Helen Rennie", "UCdTLhjAGVI_XDAuXrobtI6Q"],
+    ["Josh Cortis", "Josh Cortis", "UCT0tsC9JF5pLZX4dXqe1_ag"],
+    ["Sarah Hart Meal Prep", "Sarah Hart | Freezer Meal Prep", "UCy00eYxM4iCY9mQGzxWeALw"],
+    ["Struggle Meals", "Struggle Meals", "UCEYPpXizLO3a5rLBMlIMsFQ"],
+    ["Artisan Bread with Steve", "artisanbreadwithstev", "UCZdfub88-4D0Jc_V4T_yNrA"],
+    ["Bake with Jack", "Bake with Jack", "UCTVR5DSxWPpAVI8TzaaXRqQ"],
+    ["Baker Bettie", "Baker Bettie", "UCzAVICRgB_fWgDHXYkUmIfw"],
+    ["Foodgeek", "Foodgeek", "UC7eLtGAzNECUqurqMdiNYJg"],
+    ["Kitty Tait", "kittytaitbaker", "UCbMfP2sWn7WFGnwq5JyNKww"],
+    ["Proof Bread", "Proof Bread", "UCPYHRKEqMycep7r5kO-1org"],
+    ["Sally's Baking", "Sally's Baking Recipes", "UCXSCbnLpg23d7WU5bIOAsBg"],
+    ["The Perfect Loaf", "The Perfect Loaf", "UC5vka_cSdWFBKFyJU_jMvrQ"],
+    ["2 Guys & A Cooler", "2 Guys & A Cooler", "UCdnBWzYQfkql-o460NTL1Tw"],
+    ["Gavin Webber", "Gavin Webber", "UCE31MqUy6nIMJ_f8y4R3_AA"],
+    ["Alternative Brewing", "Alternative Brewing", "UCNCg231F4jeJ6DjjcYv0MGg"],
+    ["Daddy Got Coffee", "Daddy Got Coffee", "UCu7x43fFlwbBykF1r04T_wQ"],
+    ["James Hoffmann", "James Hoffmann", "UCMb0O2CdPBNi-QqPk5T3gsQ"],
+    ["Lance Hedrick", "Lance Hedrick", "UCR2_8uHyWcTSV6iIw6BN4rg"],
+    ["Mei Leaf", "Mei Leaf", "UCaHBABJFMRAtnKhQp2Cu5BQ"],
+    ["Morgan Eckroth", "Morgan Eckroth", "UCEkuogE57xac9EPZ3EZwWIg"],
+    ["The Coffee Chronicler", "The Coffee Chronicler", "UCRX8EMfveYR35Z8PGmlYnpw"],
+    ["Anders Erickson", "Anders Erickson", "UCEK-PgJHg4Jupi7k7re0qGg"],
+    ["Cocktail Chemistry", "Cocktail Chemistry", "UC-o0CfpOyFJOfyWKtqS1hZQ"],
+    ["How To Drink", "How To Drink", "UCioZY1p0bZ4Xt-yodw8_cBQ"],
+    ["The Educated Barfly", "The Educated Barfly", "UCu9ArHUJZadlhwt3Jt0tqgA"],
+    ["Tipsy Bartender", "Tipsy Bartender", "UCaDY8WjYWy36bnt0RVzSklw"],
+    ["Camp Cooking", "Camp Cooking", "UC07USE5weW-7k4TVIyYxPQA"],
+    ["Blippi Wonders", "Blippi Wonders - Educational Cartoons for Kids", "UC_dpB5SImaseMZpLu8s-r7w"],
+    ["Canticos", "Canticos - Bilingual Nursery Rhymes & Kids Songs", "UCFJJziTVsiIVSyRKvXHX37g"],
+    ["Crash Course Kids", "Crash Course Kids", "UCONtPx56PSebXJOxbFv-2jQ"],
+    ["Homeschool Pop", "Homeschool Pop", "UCfPyVJEBD7Di1YYjTdS2v8g"],
+    ["Jack Hartmann", "Jack Hartmann Kids Music Channel", "UCVcQH8A634mauPrGbWs7QlQ"],
+    ["Learn Bright", "Learn Bright", "UCKCsVSA5THlkHbnkZTPm6-g"],
+    ["Nat Geo Kids", "Nat Geo Kids", "UCXVCgDuD_QCkI7gTKU7-tpg"],
+    ["Numberblocks", "Numberblocks", "UCPlwvN0w4qFSP1FllALB92w"],
+    ["Peekaboo Kidz", "Peekaboo Kidz", "UCB7u3w8o8Tu8ve1LBfIvtkA"],
+    ["Smile and Learn", "smileandlearn", "UCiUT5GjtL4Y5BbG3oEWMOuw"],
+    ["Vooks", "Vooks - Stories and Read Alouds for Kids", "UCGfA6UdZEmpIwBZ4btAKkgA"],
+    ["avogaado", "avogaado", "UCyYpUbPPyVW7rCl_IVvwfOg"],
+    ["Cloud Wolf", "Cloud Wolf", "UCsQsu5n_5GkoYZEVF3Fs-PA"],
+    ["Purplers", "Purplers", "UCt2z9lQN3jTztbjDHCW8qTg"],
+    ["Rediscover Redstone", "Rediscover Redstone", "UCmNiq_yU-D5ZouLmxbxLNRQ"],
+    ["SimplySarc", "SimplySarc", "UCI4Ppudb5EGHNpIYQPVpKdw"],
+    ["B21", "B21", "UCLainkiZ4VF07BR5ZVL1mOA"],
+    ["Linkzzey", "Linkzzey", "UC2bxcqfXBUAGs6UbQxT6wmw"],
+    ["The Backlogs", "The Backlogs", "UC6LBo0GXFaUtf-mWccqfw-w"],
+    ["TheBestCubeHD", "TheBestCubeHD", "UCTiCPFd6qqBIWTN4xTVPsyw"],
+    ["Wildez", "Wildez", "UCDEw2C8HnDV_Em6wOuj06HA"],
+    ["Zafir", "Zafir", "UClyckhxAZHkKZuPzagJrmmQ"],
+    ["eret", "eret", "UCMLJ6AZMLTJ8XE0k_OdaQAQ"],
+    ["Joey Graceffa", "Joey Graceffa", "UCGCPAOQDZa_TTTXDr5byjww"],
+    ["SGC Barbierian", "SGC Barbierian", "UCkzBtDRxuG4dh98f8sn1C5Q"],
+    ["stacyplays", "stacyplays", "UC2c6FqF4olAZ7LodVEUueNQ"],
+    ["Fingees", "Fingees", "UCYjTMQZ0OJRdchRDNrfO69Q"],
+    ["Johnny Minecraft", "Johnny Minecraft", "UCWVSknuLPIRVGWf-4bFKT4Q"],
+    ["Noob Builder - Minecraft", "Noob Builder - Minecraft", "UCvH_CzsPqlSpmOgRkFNdo0Q"],
+    ["Vrumpo", "Vrumpo", "UC-gegyNdtUkHX7L4shXAFcA"],
+    ["Wilson", "Wilson", "UC0JfhV6l5qZJKRUovFAMw8A"],
+    ["Zozo", "Zozo", "UCmrCKY8VWRxz8QLovVmgTKg"],
+    ["CubeINC", "CubeINC", "UCMt7QccSCUZgp-qrLLYVybA"],
+    ["Euina", "Euina", "UCAhVvZi3ZEgNDSmLKPsKsKA"],
+    ["llxllie", "llxllie", "UCg3l7vLT_h79mUeQeaf99Qw"],
+    ["LuTuTu", "LuTuTu", "UCFKwASpt-58XgabursEsHXQ"],
+    ["Maeva Games Videos", "Maeva Games Videos", "UCDCOZfdCMzB4RVWy3BVMk4A"],
+    ["REDKILL Roblox", "REDKILL Roblox", "UC6-JRITFPtrWxaBHLygbhRQ"],
+    ["Roblox Animal Games", "roblox animal games", "UCZpltd4b1Mem8pKV9Rgwhng"],
+    ["Roblox TV", "Roblox TV", "UCAEN4riOzeXFmhOcEhqc2NQ"],
+    ["Boundary Break", "Boundary Break", "UCHTnEwQKNwm49CQeCVZogMw"],
+    ["DidYouKnowGaming", "DidYouKnowGaming", "UCIVmyfvsWvjOLQrB04As8kQ"],
+    ["EpicNameBro", "EpicNameBro", "UCI6keWArpxmfeiuAATv7jZw"],
+    ["Hawkshaw", "Hawkshaw", "UC47GDLUPXADaa69O2AqJQ9A"],
+    ["SmoughTown", "SmoughTown", "UCcvGOIuFH6befwVyElnMI_A"],
+    ["VaatiVidya", "VaatiVidya", "UCe0DNp0mKMqrYVaTundyr9w"],
+    ["Zullie the Witch", "Zullie the Witch", "UC4JL8XJ9dxqfvzTM8L5Sl3w"],
+    ["Crowbcat", "Crowbcat", "UCYZtp0YIxYOipX15v_h_jnA"],
+    ["NeverKnowsBest", "NeverKnowsBest", "UC1fKT0wuhchtclPqpdWEnHw"],
+    ["Second Wind", "Second Wind", "UC1wZGocgLvopgOqBUFCyIJA"],
+    ["The Gaming Historian", "THE GAMING HISTORIAN", "UCsQphyTErqd4SOzSlGuqD_Q"],
+    ["ThorHighHeels", "ThorHighHeels", "UCilouT5irlCNn2imcCDhhJQ"],
+    ["Warlockracy", "Warlockracy", "UCW-HBBzxn7URXPHzWiZTq_A"],
+    ["Longplay Archive", "LongplayArchive", "UCM8XzXipyTsylZ_WsGKmdKQ"],
+    ["MKIceAndFire", "MKIceAndFire", "UC1bwliGvJogr7cWK0nT2Eag"],
+    ["NintendoComplete", "NintendoComplete", "UC1hYTBZ0dFjntk9PQf0ld6g"],
+    ["AdamCYounis", "AdamCYounis", "UC08QfQDLAd9D7aYPFgBUIng"],
+    ["ConcernedApe", "ConcernedApe", "UClLilfnwQ_8LoGVpjo4SP3g"],
+    ["MortMort", "MortMort", "UCsn9MzwyPKeCE6MEGtMU4gg"],
+    ["Penusbmic", "Penusbmic", "UCjU-rielI7RsX1hqsCQdfhw"],
+    ["PixelPete", "PixelPete", "UCUuJ2x6xtkCq1CVSgInGxgw"],
+    ["Flight Sim School", "Flight Sim School", "UC0mOglSE1iP_ll7rIZrIuSA"],
+    ["habie147", "habie147", "UC-FHoOa_jNSZy3IFctMEq2w"],
+    ["LewDix Aviation", "LewDix Aviation", "UCPiPmwDammRsj7ZIzKyc74A"],
+    ["Nathie", "Nathie", "UCrJ6nAyzf6TXQHZegblxfmg"],
+    ["SadlyItsBradley", "SadlyItsBradley", "UC1xcV34QaE2icXZ21eSvSSw"],
+    ["That Flight Sim Channel", "That Flight Sim Channel", "UC5dnn8mkl6roG0-UYjEe-YA"],
+    ["Thrill Seeker SA", "Thrill Seeker SA", "UCrZOdB3GomdxpPKpuoMAjJg"],
+    ["UpIsNotJump", "UpIsNotJump", "UCFLwN7vRu8M057qJF8TsBaA"],
+    ["Virtual Reality Oasis", "Virtual Reality Oasis", "UCsmk8NDVMct75j_Bfb9Ah7w"],
+    ["VR Flight Sim Guy", "VR Flight Sim Guy", "UCtr084FH7rX9rUKTAlZFKXA"],
+    ["Wright Sim", "Wright Sim", "UCtGP1kTdi260Uga_uYlfJjg"],
+    ["Christian Willows", "Christian Willows", "UCKSKOV6Xwr-2q5WL9h6iy0Q"],
+    ["Espen Helland", "Espen Helland", "UCKGLNC3RJIpqdaPN5S1d_9Q"],
+    ["Morten Hilmer", "Morten Hilmer", "UCYzMdQa5aD6dnKHLdBxDMkw"],
+    ["Pangolin Wildlife Photography", "Pangolin Wildlife Photography", "UCnLpK6G1cSFtunEgs2TsCnw"],
+    ["Simon d'Entremont", "Simon d'Entremont", "UCH6acC9jnug-mI4vdGvuDbA"],
+    ["Tin Man Lee", "Tin Man Lee - Wildlife Photographer", "UCH7aet_OB9luA62QiHF9XRg"],
+    ["WildlifePhotog", "WildlifePhotog", "UCYf3j9dv3LYQw3C5Jn6aAlA"],
+    ["Circle H Scuba", "Circle H Scuba", "UCrGXQcLNlAH-MQOgzIjnVDQ"],
+    ["Deep Dive With Ian", "Deep Dive With Ian", "UCWBjfl2vHQZNilQ9EOJUGDw"],
+    ["Dive SAGA", "Dive SAGA - Scuba diving", "UCkADALL6YXv8sMv2JCO8sXw"],
+    ["Dive Talk", "DIVE TALK", "UCb9sy84UQUOAL5To0IPotpw"],
+    ["Jonathan Bird", "Jon Bird", "UCYNlw7nfSksH-v8p8ic2rOA"],
+    ["Scuba Diving Tips", "Scuba Diving Tips", "UCCdq7U3-JOLVLwQDZQiHHtQ"],
+    ["Sidemount Scuba Diving", "Sidemount Scuba Diving", "UCjsSs8Nf74v-Q7xXbeaNDaQ"],
+    ["Acorn To Arabella", "Acorn To Arabella", "UCAiDWnTP0WB1xCp6uuUo0VA"],
+    ["Gone with the Wynns", "Gone with the Wynns", "UCBo9TLJiZ5HI5CXFsCxOhmA"],
+    ["Sail Life", "Sail Life", "UC5xDht2blPNWdVtl9PkDmgA"],
+    ["Sailing Magic Carpet", "Sailing Magic Carpet", "UCF4xKWRRSuOo4pkOgn91Tdg"],
+    ["Sailing Uma", "Sailing Uma", "UCXbWsGV_cjG3gOsSnNJPVlg"],
+    ["Sampson Boat Co", "Sampson Boat Co", "UCg-_lYeV8hBnDSay7nmphUA"],
+    ["White Spot Pirates", "WhiteSpotPirates", "UCkYfFeySHGN4DPrOc9So7PA"],
+    ["Beach Fishing", "Beach fishing", "UCUakTFiW1pw6SSmnSjjY6Eg"],
+    ["EliasVFishing", "EliasVFishing", "UCaI2LcrXcedc5AbtvM00OXg"],
+    ["Extreme Philly Fishing", "Extreme Philly Fishing", "UCN87Pgwb2j03o6VoywPSJQg"],
+    ["Flukemaster", "Flukemaster", "UC-tTFCtvfH9sr7R0CbwAEbw"],
+    ["SurfFishing", "Richard Pepe", "UCGqc0e_jlBTndVdW-M-l2Lg"],
+    ["Shore Fishing", "shorefishing", "UCDm3h774H-p0wg9yXO0xD4Q"],
+    ["AirVuz", "AirVuz", "UCM3rmJjq4cZdhtPeIH3RFqA"],
+    ["Basil FPV", "Basil FPV", "UCryBF-ruNkjBnY359NVfITw"],
+    ["Billy Kyle", "Billy Kyle", "UCIExVohZChd5Z40z8uqdz6A"],
+    ["Davide FPV", "Davide FPV", "UCPi3_vy36_spVondvsZlAQg"],
+    ["FPV Geek", "FPV Geek", "UCPyWSO4ScTL0gVA8Aval_CA"],
+    ["FPV Vegan", "Fpv Vegan", "UCGPy3U3wMvXuFPxQUEW7utw"],
+    ["Jev FPV", "Jev FPV", "UCAJXw-FZ7Bs_EjwftbH2OlA"],
+    ["MCK FPV", "MCK FPV", "UCFJdwOewIZBv3dDJmhtVn1g"],
+    ["Original DoBo", "OriginaldoBo", "UCRFzPAm9-Ci1AdaDejvEi0g"],
+    ["SCRAYZOR FPV", "SCRAYZOR FPV", "UCgDwi9MlsjuFs2hEA_wTXow"],
+    ["4xOverland", "ASPW 4xOverland", "UCLL44RCPuw8XIslZBB8jf6A"],
+    ["Everide", "eveRide", "UCBn8MR2Gyc_Ee50y_4ECfaQ"],
+    ["MotoGeo", "MotoGeo", "UCdl-mzSkTtqAqed7CRNcD5Q"],
+    ["Overland Journal", "overlandjournal", "UCcmrCCFfaaGIkalnhzSV4tg"],
+    ["TheTopher", "TheTopher", "UCD4NnnbISbr4dvmmzQxC2bA"],
+    ["Bicycle Touring Pro", "Bicycle Touring Pro", "UCCGE4MRedy8pXEdJb9Vsx-g"],
+    ["Bikepacking", "Bikepacking", "UCrDqdxk6CAcL593sdfItFhw"],
+    ["CyclingAbout", "CYCLINGABOUT", "UCGamtiY212YK76rDI4IhCGg"],
+    ["GCN", "Global Cycling Network", "UCuTaETsuCOkJ0H_GAztWt0Q"],
+    ["Path Less Pedaled", "RussandLaura “PathLessPedaled” Pathlesspedaled", "UCUj9DwVzoM0HAvkCd6aUHbg"],
+    ["Ben Parkes", "Ben Parkes", "UCZPqG0yh_xPm2AyLjffbDvw"],
+    ["Kofuzi", "kofuzi", "UCe43pe3w4L6w3tNMRkWiJBA"],
+    ["Run4Adventure", "Run4Adventure", "UCGMbTnk82pK0vmITB5LtiPw"],
+    ["The Running Channel", "Zachary Liles", "UCL2AIZN201G3V3jhLIheeeg"],
+    ["GTN", "Global Triathlon Network", "UCsiPOWDFhzJZbKASB0Yr6Pg"],
+    ["Taren's MōTTIV Method", "Taren's MōTTIV Method", "UC1AKDrz2GvLxD29W9tow66g"],
+    ["Team Charles-Barclay", "Team Charles-Barclay", "UC6PP69DCmBwMCPf9RSSTNTg"],
+    ["Effortless Swimming", "Effortless Swimming", "UCKoeXneqNktkY1ijItuKFBQ"],
+    ["Fares Ksebati", "Fares Ksebati", "UChaZYqHG3YPWIHHDmZI7lDw"],
+    ["MySwimPro", "MySwimPro", "UCCHXc9Vp6RhPD8xb8LvX2-g"],
+    ["Phlex Swim", "Phlex Swim", "UCeyKlO638IIz4Xnm7OzjcDQ"],
+    ["Rocket Swimming", "Rocket Swimming", "UCAW7Df1gt8H0UbYXXzMXPYQ"],
+    ["Swimming Paul", "Swimming Paul", "UCA12ZFqWhDt5FzZfieS2IOA"],
+    ["Decent Rowing", "Decent Rowing", "UCG90_VRHhnhKvQ8WF_a0HLw"],
+    ["Rowing Stronger", "Rowing Stronger", "UCrcg2CKIAtLcwK8u__GVFjg"],
+    ["Golf Sidekick", "Golf Sidekick", "UCaeGjmOiTxekbGUDPKhoU-A"],
+    ["Good Good", "Good Good", "UCfi-mPMOmche6WI-jkvnGXw"],
+    ["Peter Finch Golf", "Peter Finch Golf", "UCFoez1Xjc90CsHvCzqKnLcw"],
+    ["Essential Tennis", "Essential Tennis - Lessons and Instruction for Passionate Players", "UCeCmnibUIaXUI1WEbUO7lVw"],
+    ["Feel Tennis", "Feel Tennis Instruction", "UCTK9oKMGU0XIQpLJYDs45fw"],
+    ["Intuitive Tennis", "Intuitive Tennis", "UCtak3C1t8k3u8CVzVGYvemA"],
+    ["Tennis Evolution", "Tennis Evolution", "UCPHbNsR8QmVSED8yRARf9Ww"],
+    ["Top Tennis Training", "TOPTENNISTRAINING", "UCT4PpIx1TWzgzi4gZKaZamA"],
+    ["Malcolm Moore", "Malcolm Moore", "UCqyZMlq1g_IPez-weFh6-xA"],
+    ["Ski Tips", "SKI", "UCuK0Sv3kEwKIR9ynhA6ocyw"],
+    ["Snowboard Addiction", "Snowboard Addiction", "UCX9chJwW7gL93LIcC3xP2uQ"],
+    ["Stomp It Tutorials", "Stomp It Tutorials", "UC1Ho5YvHCtyReazatbhBowA"],
+    ["Paul Rabil", "Paul Rabil", "UCGMEwmTEHMhRZg1revBjxzw"],
+    ["Street Hockey", "Street hockey", "UCwZ45p2bbG69zZszruIhLIw"],
+    ["Break from Life", "Break from life", "UCca4FZ1cTzJCp4bTTDdXOTg"],
+    ["Bullhitters", "Bullhitters", "UCkiE8MSlf1jIylxkRqQhUlw"],
+    ["Darts Decoded", "Darts Decoded", "UC75hnc19ixRzbn_6vkdaj-Q"],
+    ["Darts Review Channel", "Darts Review Channel", "UCFOUzs58B7425JEDXkBLoGQ"],
+    ["Edgar TV Darts", "Edgar TV Darts", "UCwBnfBPiRXFlpN6IKka1y0w"],
+    ["SnookerFan", "SnookerFAN", "UCZ0_XWWDxx41E59-NYP_m6w"],
+    ["The Bunting Effect", "The Bunting Effect", "UC9hv-KoW4b32govwlOIHW1w"],
+    ["TheSnookerChannel", "TheSnookerChannel", "UCp4NO4TCF3eIgTtoaSzkoqQ"],
+    ["Worldwide Darts", "Worldwide Darts", "UCvwUl8uqNjyPslXu0Na3tEQ"],
+    ["ABT Lofi Music", "ABT Lofi Music", "UCfAI7E7zUUTI1SXrhXy3CMQ"],
+    ["Aesthetic Lofi", "Aesthetic Lofi", "UCsh-8ZRSB5vfTsIrpoOhClA"],
+    ["Chill with Taiki", "Chill with Taiki", "UCKdURsjh1xT1vInYBy82n6g"],
+    ["Chillhop Music", "Chillhop Music", "UCOxqgCwgOqC2lMqC5PYz_Dg"],
+    ["College Music", "College Music", "UCWzZ5TIGoZ6o-KtbGCyhnhg"],
+    ["Little Soul", "Little Soul", "UCdTB4hMadQoqVaDiunBIkmQ"],
+    ["Lofi Fruits Music", "Lofi Fruits Music", "UC6j-6HfEq9bu42UG4gAoyRA"],
+    ["Soothing Relaxation", "Soothing Relaxation", "UCjzHeG1KWoonmf9d5KBvSiw"],
+    ["Study To Success", "Study To Success", "UC01sF0wMt4tB2O9krpJ_8Tg"],
+    ["The Bootleg Boy", "the bootleg boy", "UC0fiLCwTmAukotCXYnqfj0A"]
+  ];
+  const creatorCatalog = CREATOR_CATALOG.map((row) => ({ label: row[0], creator: row[1], channelId: row[2], search: (row[0] + ' ' + row[1]).toLowerCase() }));
 
   const form = $('entSearchForm');
   const input = $('entSearchInput');
+  const searchPanel = $('entSearchPanel');
+  const pickedChips = $('entPickedChips');
   const searchBtn = $('entSearchBtn');
   const resultsSection = $('entResults');
   const resultsTitle = $('entResultsTitle');
@@ -5546,6 +5390,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   let favorites = loadFavorites();
   let watchLater = loadWatchLater();
   let pickedCreators = loadPickedCreators();
+  let chosenCreators = loadChosenCreators();
   const listedVideos = new Map();
   const progressCards = new Map();
   const cardButtons = new Map();
@@ -5584,7 +5429,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     jinaBlockedUntil: 0,
     proxies: HISTORY_PROXIES.map(() => ({ fails: 0, blockedUntil: 0 })),
     statusTimer: 0,
-    lastStatusAt: 0
+    lastStatusAt: 0,
+    workers: 0
   };
   let recentGraceTimer = 0;
   let justVisible = false;
@@ -5828,23 +5674,21 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   function openFavoriteSearch(name) {
-    input.value = name;
-    markTopic(null);
     const match = findCreatorChip(name);
     if (match) {
-      markTopic(match.dataset.topic);
-      runSearch(match.dataset.topic, match.dataset.creator, match.dataset.channel);
-    } else {
-      runSearch(name);
+      chooseCreator(match.channelId);
+      return;
     }
+    hideSearchPanel();
+    input.value = name;
+    markTopic(null);
+    runSearch(name);
   }
 
   function openFavoriteCreator(name) {
     const match = findCreatorChip(name);
-    const job = match ? historyG.jobs.find((item) => item.channel.id === match.dataset.channel) : null;
-    if (job && job.block && job.block.isConnected) {
-      if (!watchSection.hidden || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
-      historyStartCreator(job);
+    if (match) {
+      chooseCreator(match.channelId);
       return;
     }
     openFavoriteSearch(name);
@@ -5918,6 +5762,37 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function cleanThumb(value, id) {
     if (typeof value === 'string' && /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/(?:hq|mq|maxres)default\.jpg$/.test(value)) return value;
     return thumbUrl(id);
+  }
+
+  const lazyThumbObserver = ('IntersectionObserver' in window) ? new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const img = entry.target;
+      observer.unobserve(img);
+      const id = img.dataset.videoId;
+      if (!id) return;
+      img.removeAttribute('data-video-id');
+      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+    });
+  }, { rootMargin: '0px', threshold: 0.01 }) : null;
+
+  function prepareThumbImage(img, id) {
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.alt = '';
+    img.width = 320;
+    img.height = 180;
+    img.dataset.videoId = id;
+    img.addEventListener('error', () => {
+      if (img.dataset.fallback) return;
+      img.dataset.fallback = '1';
+      img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    });
+    if (lazyThumbObserver) lazyThumbObserver.observe(img);
+    else {
+      img.removeAttribute('data-video-id');
+      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+    }
   }
 
   function loadWatched() {
@@ -6231,17 +6106,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const thumb = document.createElement('span');
     thumb.className = 'ent-continue-thumb';
     const img = document.createElement('img');
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.alt = '';
-    img.width = 480;
-    img.height = 270;
-    img.src = thumbUrl(id);
-    img.addEventListener('error', () => {
-      if (img.dataset.fallback) return;
-      img.dataset.fallback = '1';
-      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
-    });
+    prepareThumbImage(img, id);
     const track = document.createElement('span');
     track.className = 'ent-continue-track';
     track.setAttribute('aria-hidden', 'true');
@@ -6488,10 +6353,338 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   function findCreatorChip(name) {
-    const chips = topicButtons.filter((button) => button.dataset.channel && button.dataset.creator);
-    return chips.find((button) => button.dataset.creator.toLowerCase() === name.toLowerCase())
-      || chips.find((button) => creatorMatches(button.dataset.creator, name))
+    const text = String(name || '').trim().toLowerCase();
+    if (!text) return null;
+    return creatorCatalog.find((item) => item.creator.toLowerCase() === text || item.label.toLowerCase() === text)
+      || creatorCatalog.find((item) => creatorMatches(item.creator, text) || creatorMatches(item.label, text))
+      || creatorCatalog.find((item) => creatorMatches(text, item.creator) || creatorMatches(text, item.label))
       || null;
+  }
+
+  function creatorById(channelId) {
+    return creatorCatalog.find((item) => item.channelId === channelId) || null;
+  }
+
+  function loadChosenCreators() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CHOSEN_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        const seen = new Set();
+        const list = [];
+        saved.forEach((id) => {
+          if (typeof id !== 'string' || seen.has(id)) return;
+          if (!creatorCatalog.some((item) => item.channelId === id)) return;
+          seen.add(id);
+          list.push(id);
+        });
+        return list.slice(0, CHOSEN_MAX);
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function saveChosenCreators() {
+    try { localStorage.setItem(CHOSEN_KEY, JSON.stringify(chosenCreators)); } catch (e) {}
+  }
+
+  function renderChosenCreators() {
+    if (!pickedChips) return;
+    Array.from(pickedChips.querySelectorAll('.ent-picked-item')).forEach((node) => node.remove());
+    if (!chosenCreators.length) {
+      pickedChips.hidden = true;
+      return;
+    }
+    pickedChips.hidden = false;
+    chosenCreators.forEach((channelId) => {
+      const item = creatorById(channelId);
+      if (!item) return;
+      const wrap = document.createElement('span');
+      wrap.className = 'ent-picked-item';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ent-picked-chip';
+      btn.dataset.channel = item.channelId;
+      btn.textContent = item.label || item.creator;
+      btn.title = 'Open videos from ' + (item.creator || item.label);
+      btn.addEventListener('click', () => openPickedCreator(item.channelId));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ent-picked-remove';
+      remove.setAttribute('aria-label', 'Remove ' + (item.label || item.creator) + ' from chosen creators');
+      remove.textContent = '×';
+      remove.addEventListener('click', (event) => {
+        event.stopPropagation();
+        removeChosenCreator(item.channelId);
+      });
+      wrap.append(btn, remove);
+      pickedChips.append(wrap);
+    });
+    syncChosenActive();
+  }
+
+  function syncChosenActive() {
+    if (!pickedChips) return;
+    const open = historyG.openJob && historyG.openJob.channel ? historyG.openJob.channel.id : '';
+    pickedChips.querySelectorAll('.ent-picked-chip').forEach((btn) => {
+      const on = btn.dataset.channel === open;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('is-active', on);
+    });
+  }
+
+  function chooseCreator(channelId) {
+    const item = creatorById(channelId);
+    if (!item) return;
+    if (chosenCreators.indexOf(channelId) === -1) {
+      chosenCreators = [channelId].concat(chosenCreators).slice(0, CHOSEN_MAX);
+      saveChosenCreators();
+      renderChosenCreators();
+    }
+    hideSearchPanel();
+    hub.classList.remove('ent-search-expanded');
+    openPickedCreator(channelId);
+  }
+
+  function removeChosenCreator(channelId) {
+    const at = chosenCreators.indexOf(channelId);
+    if (at === -1) return;
+    chosenCreators.splice(at, 1);
+    saveChosenCreators();
+    const job = historyG.jobs.find((item) => item.channel && item.channel.id === channelId);
+    if (job) {
+      job.state.removed = true;
+      job.state.done = true;
+      if (job.block && job.block.parentNode) job.block.parentNode.removeChild(job.block);
+      const ji = historyG.jobs.indexOf(job);
+      if (ji !== -1) historyG.jobs.splice(ji, 1);
+      if (historyG.focus === job) historyG.focus = null;
+      if (historyG.openJob === job) {
+        historyG.openJob = null;
+        markTopic(null);
+      }
+      delete recentCache[channelId];
+      saveRecentCache();
+      renderJustUploaded();
+      if (!historyG.jobs.length) {
+        recentVisible = false;
+        if (recentTitle) recentTitle.textContent = 'Creator videos';
+        if (recentStatus) recentStatus.textContent = 'Videos load when you pick a creator.';
+        updateRecentVisibility();
+      } else {
+        historyUpdateStatus(true);
+      }
+      scheduleSuggestedUpdate();
+    }
+    renderChosenCreators();
+  }
+
+  function openPickedCreator(channelId) {
+    const item = creatorById(channelId);
+    if (!item) return;
+    let job = historyG.jobs.find((entry) => entry.channel && entry.channel.id === channelId);
+    if (!job) {
+      job = buildRecentChannel({ id: item.channelId, name: item.label || item.creator, order: chosenCreators.indexOf(channelId) });
+      if (recentList) {
+        recentList.hidden = false;
+        recentList.append(job.block);
+      }
+    }
+    if (!watchSection.hidden || (resultsSection && !resultsSection.hidden) || (watchLaterSection && !watchLaterSection.hidden)) showHomeView();
+    recentVisible = true;
+    if (recentTitle) recentTitle.textContent = 'Creator videos';
+    if (recentStatus) recentStatus.textContent = 'Loading videos from ' + (item.label || item.creator) + '…';
+    updateRecentVisibility();
+    historyStartCreator(job);
+    startCreatorLoad(job);
+    syncChosenActive();
+  }
+
+  function startCreatorLoad(job) {
+    if (!job || job.loadStarted) return;
+    job.loadStarted = true;
+    const channel = job.channel;
+    const stopped = () => job.state.removed || !job.block.isConnected;
+    fetchRecentChannel(channel.id, channel.name, stopped, RECENT_SEARCH_BUDGET)
+      .then((videos) => {
+        if (stopped()) return;
+        recentCache[channel.id] = { at: Date.now(), videos: videos };
+        saveRecentCache();
+        job.merge(videos, false);
+        job.refresh();
+        renderJustUploaded();
+        syncFavButtons();
+        renderSuggestions();
+        scheduleUpNext();
+        scheduleSuggestedUpdate();
+        startHistory();
+      })
+      .catch(() => {
+        if (stopped()) return;
+        const stale = cachedRecent(channel.id, true);
+        if (stale) {
+          job.merge(stale, false);
+          job.refresh();
+        }
+        startHistory();
+      });
+  }
+
+  function searchCatalogCreators(query) {
+    const text = String(query || '').trim().toLowerCase();
+    if (!text) return [];
+    const tokens = text.split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (let i = 0; i < creatorCatalog.length; i++) {
+      const item = creatorCatalog[i];
+      const label = item.label.toLowerCase();
+      const creator = item.creator.toLowerCase();
+      let score = -1;
+      if (label === text || creator === text) score = 0;
+      else if (label.startsWith(text) || creator.startsWith(text)) score = 1;
+      else if (label.includes(text) || creator.includes(text)) score = 2;
+      else if (tokens.length > 1 && tokens.every((token) => item.search.includes(token))) score = 3;
+      if (score !== -1) scored.push({ item: item, score: score, order: i });
+    }
+    scored.sort((a, b) => (a.score - b.score) || (a.order - b.order));
+    return scored.slice(0, 8).map((entry) => entry.item);
+  }
+
+  function localVideosForSearch() {
+    const seen = new Set();
+    const list = [];
+    const add = (raw, fallbackAuthor) => {
+      if (!raw) return;
+      const id = raw.videoId || raw.id || '';
+      if (!VIDEO_ID.test(id) || seen.has(id)) return;
+      seen.add(id);
+      list.push({
+        videoId: id,
+        title: raw.title || 'Untitled video',
+        author: raw.author || fallbackAuthor || 'YouTube'
+      });
+    };
+    historyG.jobs.forEach((job) => {
+      (job.list || []).forEach((item) => add(item, job.channel && job.channel.name));
+    });
+    watchedVideos.forEach((entry) => add({ videoId: entry.id, title: entry.title, author: entry.author }));
+    listedVideos.forEach((video) => add(video, video.author));
+    chosenCreators.forEach((channelId) => {
+      const entry = recentCache[channelId];
+      if (entry && Array.isArray(entry.videos)) entry.videos.forEach((video) => add(video, ''));
+    });
+    return list;
+  }
+
+  function hideSearchPanel() {
+    if (!searchPanel) return;
+    searchPanel.hidden = true;
+    searchPanel.replaceChildren();
+    input.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderSearchPanel(query) {
+    if (!searchPanel) return;
+    const text = String(query || '').trim();
+    if (!text) {
+      hideSearchPanel();
+      return;
+    }
+    const lower = text.toLowerCase();
+    const tokens = lower.split(/\s+/).filter(Boolean);
+    const creators = searchCatalogCreators(text);
+    const videos = [];
+    const videoSeen = new Set();
+    localVideosForSearch().forEach((video) => {
+      if (videos.length >= 5) return;
+      const hay = (video.title + ' ' + video.author).toLowerCase();
+      if (tokens.some((token) => !hay.includes(token))) return;
+      if (videoSeen.has(video.videoId)) return;
+      videoSeen.add(video.videoId);
+      videos.push(video);
+    });
+    searchPanel.replaceChildren();
+    const addTitle = (label) => {
+      const title = document.createElement('p');
+      title.className = 'ent-search-panel-title';
+      title.textContent = label;
+      searchPanel.append(title);
+    };
+    const addOption = (name, sub, avatarText, onPick, extraClass) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ent-search-option' + (extraClass ? ' ' + extraClass : '');
+      btn.setAttribute('role', 'option');
+      if (avatarText !== null) {
+        const avatar = document.createElement('span');
+        avatar.className = 'ent-search-avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = avatarText;
+        btn.append(avatar);
+      }
+      const textBox = document.createElement('span');
+      textBox.className = 'ent-search-option-text';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'ent-search-option-name';
+      nameEl.textContent = name;
+      textBox.append(nameEl);
+      if (sub) {
+        const subEl = document.createElement('span');
+        subEl.className = 'ent-search-option-sub';
+        subEl.textContent = sub;
+        textBox.append(subEl);
+      }
+      btn.append(textBox);
+      btn.addEventListener('click', (event) => {
+        event.preventDefault();
+        onPick();
+      });
+      searchPanel.append(btn);
+    };
+    if (creators.length) {
+      addTitle('Creators');
+      creators.forEach((item) => {
+        const name = item.label || item.creator;
+        const sub = item.creator && item.creator.toLowerCase() !== name.toLowerCase() ? item.creator : 'Creator';
+        addOption(name, sub, (name.trim().charAt(0) || 'Y').toUpperCase(), () => chooseCreator(item.channelId), 'ent-search-creator');
+      });
+    }
+    if (videos.length) {
+      addTitle('Videos');
+      videos.forEach((video) => {
+        addOption(video.title, video.author, (video.author.trim().charAt(0) || 'Y').toUpperCase(), () => {
+          hideSearchPanel();
+          registerListed(video);
+          playVideo(video.videoId, video.title, video.author, 'search-panel', { item: video });
+        }, 'ent-search-video');
+      });
+    }
+    if (!creators.length && !videos.length) {
+      const empty = document.createElement('p');
+      empty.className = 'ent-search-empty';
+      empty.textContent = 'No creators or loaded videos match.';
+      searchPanel.append(empty);
+    }
+    addOption('Search YouTube for “' + text + '”', 'Find videos from all of YouTube', null, () => {
+      submitSearchQuery(text, true);
+    }, 'ent-search-all');
+    searchPanel.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function submitSearchQuery(query, skipCreator) {
+    const text = String(query || '').trim();
+    if (!text) return;
+    if (!skipCreator) {
+      const exact = creatorCatalog.find((item) => item.label.toLowerCase() === text.toLowerCase() || item.creator.toLowerCase() === text.toLowerCase());
+      if (exact) {
+        chooseCreator(exact.channelId);
+        return;
+      }
+    }
+    hideSearchPanel();
+    hub.classList.remove('ent-search-expanded');
+    markTopic(null);
+    runSearch(text);
   }
 
   function markTopic(name) {
@@ -8051,8 +8244,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const names = [];
     if (job && job.channel && job.channel.name) names.push(job.channel.name);
     if (job && job.channel && job.channel.id) {
-      const chip = topicButtons.find((button) => button.dataset.channel === job.channel.id);
-      if (chip && chip.dataset.creator) names.push(chip.dataset.creator);
+      const item = creatorById(job.channel.id);
+      if (item) {
+        if (item.creator) names.push(item.creator);
+        if (item.label) names.push(item.label);
+      }
     }
     return names;
   }
@@ -8271,14 +8467,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       const thumb = document.createElement('span');
       thumb.className = 'ent-upnext-thumb';
       const img = document.createElement('img');
-      img.loading = 'lazy';
-      img.alt = '';
-      img.src = item.thumb || thumbUrl(item.videoId);
-      img.addEventListener('error', () => {
-        if (img.dataset.fallback) return;
-        img.dataset.fallback = '1';
-        img.src = 'https://i.ytimg.com/vi/' + item.videoId + '/mqdefault.jpg';
-      });
+      prepareThumbImage(img, item.videoId);
       thumb.append(img);
       if (isNewVideo(item)) {
         const newBadge = document.createElement('span');
@@ -8627,14 +8816,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const thumb = document.createElement('span');
     thumb.className = 'ent-thumb';
     const img = document.createElement('img');
-    img.loading = 'lazy';
-    img.alt = '';
-    img.src = item.thumb || 'https://i.ytimg.com/vi/' + item.videoId + '/hqdefault.jpg';
-    img.addEventListener('error', () => {
-      if (img.dataset.fallback) return;
-      img.dataset.fallback = '1';
-      img.src = 'https://i.ytimg.com/vi/' + item.videoId + '/mqdefault.jpg';
-    });
+    prepareThumbImage(img, item.videoId);
     thumb.append(img);
     if (isNewVideo(item)) {
       markNewVideo(item);
@@ -8725,14 +8907,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const thumb = document.createElement('span');
     thumb.className = 'ent-thumb';
     const img = document.createElement('img');
-    img.loading = 'lazy';
-    img.alt = '';
-    img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
-    img.addEventListener('error', () => {
-      if (img.dataset.fallback) return;
-      img.dataset.fallback = '1';
-      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
-    });
+    prepareThumbImage(img, id);
     thumb.append(img);
 
     const info = document.createElement('span');
@@ -8798,10 +8973,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function suggestionChipFor(name) {
     const text = String(name || '').trim();
     if (!text || text.toLowerCase() === 'youtube') return null;
-    const chip = findCreatorChip(text);
-    if (chip && chip.dataset.channel) {
-      return { name: (chip.dataset.creator || chip.textContent || text).trim(), channelId: chip.dataset.channel, key: chip.dataset.channel };
-    }
+    const item = findCreatorChip(text);
+    if (item) return { name: item.creator || item.label || text, channelId: item.channelId, key: item.channelId };
     return { name: text, channelId: '', key: 'name:' + text.toLowerCase() };
   }
 
@@ -8847,18 +9020,15 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       if (!creator) return;
       if (creator.channelId || creator.key) used.add(creator.channelId || creator.key);
     });
-    const pool = topicButtons.filter((button) => {
-      const name = button.dataset.creator || '';
-      return button.dataset.channel && name && !/shorts/i.test(name) && !used.has(button.dataset.channel);
-    });
+    const pool = creatorCatalog.filter((item) => !/shorts/i.test(item.creator || '') && !used.has(item.channelId));
     const want = Math.min(count || SUGGEST_CREATORS, pool.length);
     const list = [];
     if (!want) return list;
     for (let i = 0; i < want; i++) {
-      const chip = pool[Math.floor(((i + 0.5) * pool.length) / want)];
-      if (!chip || used.has(chip.dataset.channel)) continue;
-      used.add(chip.dataset.channel);
-      list.push({ name: (chip.dataset.creator || chip.textContent || '').trim(), channelId: chip.dataset.channel, key: chip.dataset.channel });
+      const item = pool[Math.floor(((i + 0.5) * pool.length) / want)];
+      if (!item || used.has(item.channelId)) continue;
+      used.add(item.channelId);
+      list.push({ name: (item.creator || item.label || '').trim(), channelId: item.channelId, key: item.channelId });
     }
     return list;
   }
@@ -8994,37 +9164,67 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     paintSuggested();
   }
 
-  function loadSuggested() {
-    const plan = suggestionPlan();
-    const token = ++suggestedToken;
-    suggestedPlan = plan.key;
-    suggestedLoaded = false;
-    suggestedLoading = true;
-    if (suggestedStatus) {
-      suggestedStatus.hidden = false;
-      suggestedStatus.textContent = 'Loading suggested videos…';
+  function paintLocalSuggested() {
+    if (!suggestedGrid || !suggestedStatus) return;
+    const jobs = historyG.jobs.filter((job) => job && job.list && job.list.length);
+    const items = [];
+    const seen = new Set();
+    const watchedIds = new Set(watchedVideos.map((entry) => entry.id));
+    const add = (raw, fallbackAuthor) => {
+      if (!raw || items.length >= SUGGEST_COUNT) return;
+      const id = raw.videoId || '';
+      if (!VIDEO_ID.test(id) || seen.has(id) || watchedIds.has(id)) return;
+      const item = {
+        videoId: id,
+        title: raw.title || 'Untitled video',
+        author: raw.author || fallbackAuthor || 'YouTube',
+        lengthSeconds: raw.lengthSeconds,
+        viewCount: raw.viewCount,
+        publishedText: raw.publishedText || '',
+        publishedAt: raw.publishedAt,
+        isShort: raw.isShort === true ? true : undefined
+      };
+      if (!canShowVideo(item)) return;
+      seen.add(id);
+      items.push(item);
+    };
+    if (jobs.length) {
+      const maxLen = jobs.reduce((max, job) => Math.max(max, job.list.length), 0);
+      for (let round = 0; round < maxLen && items.length < SUGGEST_COUNT; round++) {
+        for (let j = 0; j < jobs.length && items.length < SUGGEST_COUNT; j++) {
+          const video = jobs[j].list[round];
+          if (video) add(video, jobs[j].channel && jobs[j].channel.name);
+        }
+      }
     }
-    const ask = (creator) => fetchSuggestedCreator(creator)
-      .then((items) => ({ creator: creator, items: items }))
-      .catch(() => null);
-    Promise.all(plan.creators.map(ask)).then((results) => {
-      if (token !== suggestedToken) return;
-      let lists = results.filter((group) => group && group.items.length);
-      if (!plan.creators.length || mixSuggested(lists).length >= SUGGEST_COUNT) {
-        finishSuggested(lists);
-        return;
-      }
-      const exclude = plan.creators.concat(lists.map((group) => group.creator));
-      const extra = fallbackSuggestionCreators(exclude, SUGGEST_TOPUP);
-      if (!extra.length) {
-        finishSuggested(lists);
-        return;
-      }
-      Promise.all(extra.map(ask)).then((more) => {
-        if (token !== suggestedToken) return;
-        finishSuggested(lists.concat(more.filter((group) => group && group.items.length)));
-      });
-    });
+    suggestedLists = jobs.map((job) => ({
+      creator: { name: (job.channel && job.channel.name) || 'Creator', channelId: job.channel && job.channel.id, key: (job.channel && job.channel.id) || '' },
+      items: job.list.slice()
+    }));
+    suggestedGrid.replaceChildren();
+    items.forEach((item) => suggestedGrid.append(renderCard(item, 'suggested')));
+    syncFavButtons();
+    renderSuggestions();
+    scheduleUpNext();
+    suggestedGrid.hidden = items.length === 0;
+    suggestedStatus.hidden = items.length > 0;
+    suggestedStatus.textContent = items.length ? '' : 'Search for a creator above and tap their name to load videos.';
+  }
+
+  function loadSuggested() {
+    suggestedPlan = 'local';
+    suggestedLoaded = true;
+    suggestedLoading = false;
+    ++suggestedToken;
+    paintLocalSuggested();
+  }
+
+  function scheduleSuggestedUpdate() {
+    if (suggestedTimer) clearTimeout(suggestedTimer);
+    suggestedTimer = setTimeout(() => {
+      suggestedTimer = 0;
+      paintLocalSuggested();
+    }, 250);
   }
 
   function scheduleSuggestedUpdate() {
@@ -9187,12 +9387,11 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   function recentChannels() {
     const seen = new Set();
     const list = [];
-    topicButtons.forEach((button) => {
-      const id = button.dataset.channel || '';
-      const name = (button.textContent || '').trim() || (button.dataset.creator || '').trim();
-      if (!/^UC[A-Za-z0-9_-]{22}$/.test(id) || !name || seen.has(id)) return;
+    chosenCreators.forEach((id, index) => {
+      const item = creatorById(id);
+      if (!item || seen.has(id)) return;
       seen.add(id);
-      list.push({ id: id, name: name, order: list.length });
+      list.push({ id: id, name: item.label || item.creator, order: index });
     });
     return list;
   }
@@ -9789,6 +9988,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
       // arrives after a history page adds nothing new, and that must not
       // look like an empty history page.
       merge: (fresh, countEmpty) => {
+        if (state.removed) return 0;
         let added = 0;
         let enriched = false;
         (Array.isArray(fresh) ? fresh : []).forEach((video) => {
@@ -9873,6 +10073,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     restoreRecentOrder(job);
     job.refresh();
     if (!historyG.openJob) markTopic(null);
+    syncChosenActive();
   }
 
   function unfoldJob(job) {
@@ -9902,6 +10103,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     if (typeof job.block.scrollIntoView === 'function') {
       job.block.scrollIntoView({ behavior: 'auto', block: 'start' });
     }
+    syncChosenActive();
   }
 
   function historyStartCreator(job) {
@@ -10001,10 +10203,13 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     const finished = done + failed;
     if (finished >= jobs.length) {
       if (failed) {
+        if (jobs.length === 1) return 'Could not load all videos from this creator. ' + videos + (videos === 1 ? ' video' : ' videos') + ' loaded.';
         return 'All ' + jobs.length + ' creators finished. ' + videos + ' videos in all. ' + failed + (failed === 1 ? ' creator' : ' creators') + ' could not load all videos. Tap one to play it.';
       }
-      return 'All videos from ' + jobs.length + (jobs.length === 1 ? ' creator' : ' creators') + ' loaded. ' + videos + ' videos in all. Tap one to play it.';
+      if (jobs.length === 1) return 'All videos loaded. ' + videos + (videos === 1 ? ' video' : ' videos') + '. Tap one to play it.';
+      return 'All videos from ' + jobs.length + ' creators loaded. ' + videos + ' videos in all. Tap one to play it.';
     }
+    if (jobs.length === 1) return 'Loading all videos… ' + videos + ' loaded' + (waiting ? '. Waiting to try again.' : '.');
     return 'Loading all videos… ' + finished + ' of ' + jobs.length + ' creators done. ' + videos + ' loaded' + (waiting ? '. Waiting to try again.' : '.');
   }
 
@@ -10134,44 +10339,52 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   async function historyWorker() {
-    while (historyG.started && !historyG.finished) {
-      const pick = historyPickJob();
-      if (pick) {
-        pick.state.lastAt = Date.now();
-        historyG.active.add(pick);
-        try {
-          await historyRunJob(pick);
-        } finally {
-          historyG.active.delete(pick);
+    historyG.workers = (historyG.workers || 0) + 1;
+    try {
+      while (historyG.started && !historyG.finished) {
+        const pick = historyPickJob();
+        if (pick) {
+          pick.state.lastAt = Date.now();
+          historyG.active.add(pick);
+          try {
+            await historyRunJob(pick);
+          } finally {
+            historyG.active.delete(pick);
+          }
+          continue;
         }
-        continue;
+        if (!historyG.jobs.some((job) => !job.state.done)) {
+          historyCheckFinished();
+          break;
+        }
+        const now = Date.now();
+        let earliest = Infinity;
+        historyG.jobs.forEach((job) => {
+          if (job.state.done || historyG.active.has(job)) return;
+          const at = job.state.retryAt || 0;
+          if (at > now && at < earliest) earliest = at;
+        });
+        const wait = Number.isFinite(earliest) ? Math.max(50, earliest - now) : 200;
+        await historyWait(Math.min(wait, 5000));
       }
-      if (!historyG.jobs.some((job) => !job.state.done)) {
-        historyCheckFinished();
-        break;
-      }
-      const now = Date.now();
-      let earliest = Infinity;
-      historyG.jobs.forEach((job) => {
-        if (job.state.done || historyG.active.has(job)) return;
-        const at = job.state.retryAt || 0;
-        if (at > now && at < earliest) earliest = at;
-      });
-      const wait = Number.isFinite(earliest) ? Math.max(50, earliest - now) : 200;
-      await historyWait(Math.min(wait, 5000));
+    } finally {
+      historyG.workers = Math.max(0, (historyG.workers || 1) - 1);
     }
   }
 
   function startHistory() {
-    if (historyG.started || !historyG.jobs.length) return;
+    if (!historyG.jobs.length) return;
+    if (historyG.finished) historyG.finished = false;
+    if (!historyG.jobs.some((job) => !job.state.done)) return;
     historyG.started = true;
-    historyG.finished = false;
     historyG.jobs.forEach((job) => {
       job.refresh();
     });
     historyUpdateStatus(true);
-    const workers = Math.min(HISTORY_WORKERS, historyG.jobs.length);
-    for (let i = 0; i < workers; i++) historyWorker();
+    const want = Math.min(HISTORY_WORKERS, historyG.jobs.length);
+    const missing = Math.max(0, want - (historyG.workers || 0));
+    for (let i = 0; i < missing; i++) historyWorker();
+    historyWake();
     historyPickVisibleJob(true);
   }
 
@@ -10431,6 +10644,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
 
   function runSearch(query, creator, channelId) {
     const token = ++searchToken;
+    hideSearchPanel();
     closeWatchViewIfOpen();
     searchState = null;
     loadingMore = false;
@@ -10534,6 +10748,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   function showWatchLaterView() {
+    hideSearchPanel();
     closeWatchViewIfOpen();
     searchToken++;
     searchBtn.disabled = false;
@@ -10560,6 +10775,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   }
 
   function showHomeView() {
+    hideSearchPanel();
     closeWatchViewIfOpen();
     searchToken++;
     searchBtn.disabled = false;
@@ -10579,7 +10795,7 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     markTopic(null);
     if (historyG.openJob && !historyG.openJob.state.collapsed && historyG.openJob.channel) markTopic(historyG.openJob.channel.name);
     input.value = '';
-    if (suggestionPlan().key !== suggestedPlan) loadSuggested();
+    syncChosenActive();
   }
 
   function clearSearch() {
@@ -10592,16 +10808,60 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     hub.classList.remove('ent-search-expanded');
     const query = input.value.trim();
     if (!query) {
+      hideSearchPanel();
       input.focus();
       return;
     }
     const linkedId = parseVideoLink(query);
     if (linkedId) {
+      hideSearchPanel();
       playVideo(linkedId, 'YouTube video', 'YouTube', 'link');
       return;
     }
-    markTopic(null);
-    runSearch(query);
+    submitSearchQuery(query, false);
+  });
+
+  input.addEventListener('input', () => renderSearchPanel(input.value));
+  input.addEventListener('focus', () => {
+    if (input.value.trim()) renderSearchPanel(input.value);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' || event.key === 'Esc') {
+      hideSearchPanel();
+      return;
+    }
+    if (event.key === 'ArrowDown' && searchPanel && !searchPanel.hidden) {
+      const first = searchPanel.querySelector('.ent-search-option');
+      if (first) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+  if (searchPanel) {
+    searchPanel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        hideSearchPanel();
+        input.focus();
+        return;
+      }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      const options = Array.from(searchPanel.querySelectorAll('.ent-search-option'));
+      if (!options.length) return;
+      const at = options.indexOf(document.activeElement);
+      let next = event.key === 'ArrowDown' ? at + 1 : at - 1;
+      if (at === -1) next = event.key === 'ArrowDown' ? 0 : options.length - 1;
+      if (next < 0) next = 0;
+      if (next >= options.length) next = options.length - 1;
+      event.preventDefault();
+      options[next].focus();
+    });
+  }
+  document.addEventListener('pointerdown', (event) => {
+    if (!searchPanel || searchPanel.hidden) return;
+    if (event.target && event.target.closest && (event.target.closest('.ent-search') || event.target.closest('.ent-search-panel'))) return;
+    hideSearchPanel();
   });
 
   topicButtons.forEach((button) => {
@@ -10832,6 +11092,10 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
     }
     const channelId = (params.get('channel') || '').trim();
     if (channelId) {
+      if (creatorById(channelId)) {
+        chooseCreator(channelId);
+        return;
+      }
       const job = historyG.jobs.find((item) => item.channel && item.channel.id === channelId);
       if (job && job.block && job.block.isConnected) {
         historyStartCreator(job);
@@ -10856,8 +11120,8 @@ body.ent-yt-body .Footer a:hover { color: #f1f1f1 !important; }
   renderWatchLater();
   syncWatchSave();
   renderContinueWatching();
+  renderChosenCreators();
   loadSuggested();
-  startRecent();
   openFromLink();
 })();
 </script>
