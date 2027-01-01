@@ -44,6 +44,8 @@
   #toolPill b { color: #9bd45a; }
   #toolPill.flying b { color: #f0a03c; }
   #btnMenu { position: absolute; top: 12px; right: 12px; pointer-events: auto; cursor: pointer; }
+  #btnBag { position: absolute; left: 16px; bottom: 158px; width: 66px; height: 40px; display: none; justify-content: center; pointer-events: auto; cursor: pointer; border-radius: 8px; }
+  body.touch #btnBag { display: inline-flex; }
   .pill:hover, .pill:focus-visible { border-color: rgba(155, 212, 90, .7); outline: none; }
   #debug {
     position: absolute; top: 80px; left: 12px; max-width: calc(100vw - 24px);
@@ -73,6 +75,10 @@
   }
   .slot canvas { width: 32px; height: 32px; image-rendering: pixelated; display: block; }
   .slot i { position: absolute; left: 3px; top: 1px; font: 700 9px/1.2 ui-monospace, Consolas, monospace; font-style: normal; color: rgba(255, 255, 255, .7); text-shadow: 0 1px 2px #000; }
+  .slot .cnt { position: absolute; right: 3px; bottom: 1px; font: 700 9px/1.1 ui-monospace, Consolas, monospace; font-style: normal; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; pointer-events: none; }
+  .slot.zero canvas { opacity: .3; filter: grayscale(.6); }
+  .slot.zero .cnt { color: rgba(255, 255, 255, .45); }
+  body.touch .slot .cnt { font-size: 8px; right: 2px; bottom: 0; }
   .slot.sel { border-color: #fff; background: rgba(255, 255, 255, .2); transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
   .slot:focus-visible { outline: 2px solid #9bd45a; outline-offset: 1px; }
 
@@ -109,6 +115,7 @@
   body.touch .slot i { display: none; }
   body.touch .slot.sel { transform: translateY(-2px); }
   body.touch #toast { bottom: auto; top: 98px; }
+  body.touch #btnBag { letter-spacing: .1em; }
   body.touch #debug { top: 96px; font-size: 9px; }
   body.touch #hearts { top: 14px; left: 50%; transform: translateX(-50%); font-size: 14px; gap: 1px; }
   body.touch #crosshair { opacity: .9; }
@@ -172,7 +179,7 @@
   .fine { margin: 12px 0 0; color: #636b64; font-size: 10px; line-height: 1.5; }
 
   #picker { z-index: 40; }
-  .picker-card { width: min(600px, 100%); text-align: left; }
+  .picker-card { width: min(680px, 100%); text-align: left; }
   .picker-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .picker-head h2 { margin: 4px 0 0; font-size: clamp(22px, 4vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
   .picker-sub { margin: 5px 0 0; color: #9aa29a; font-size: 11px; }
@@ -186,6 +193,71 @@
   .pick span { font-size: 10px; font-weight: 700; line-height: 1.2; text-align: center; }
   .pick:hover, .pick:focus-visible { border-color: rgba(155, 212, 90, .7); background: rgba(155, 212, 90, .12); transform: translateY(-1px); outline: none; }
   .pick.cur { border-color: #9bd45a; background: rgba(155, 212, 90, .18); }
+
+  /* ---------------- inventory & crafting ---------------- */
+  .pick { position: relative; }
+  .pick .cnt2 { position: absolute; right: 5px; top: 4px; font: 700 9px/1 ui-monospace, Consolas, monospace; font-style: normal; color: #fff; text-shadow: 0 1px 2px #000; }
+  .pick.off { opacity: .32; }
+  .pick.off:hover, .pick.off:focus-visible { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); transform: none; }
+  .inv-scroll { margin-top: 10px; max-height: min(64vh, 560px); overflow-y: auto; padding-right: 2px; -webkit-overflow-scrolling: touch; }
+  .inv-h { margin: 13px 0 6px; color: #9bd45a; font: 800 9px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; }
+  .inv-h:first-child { margin-top: 0; }
+  .inv-note { margin-left: 8px; color: #7f877f; font: 600 9px/1.4 "Segoe UI", system-ui, sans-serif; letter-spacing: .02em; text-transform: none; }
+  .inv-hotbar { display: flex; gap: 4px; flex-wrap: wrap; }
+  .inv-hotbar .slot { width: 42px; height: 42px; }
+  .inv-hotbar .slot canvas { width: 28px; height: 28px; }
+  .inv-blocks { max-height: none; overflow: visible; margin-top: 0; padding-right: 0; }
+  .inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .inv-item { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 7px; color: #e6e0d3; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); border-radius: 7px; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: default; }
+  .inv-item canvas { width: 26px; height: 26px; image-rendering: pixelated; display: block; flex: none; }
+  .inv-item .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .inv-item .nm { font-size: 10px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inv-item .ct { font: 600 8.5px/1.2 ui-monospace, Consolas, monospace; color: #aab3aa; }
+  .inv-item .eat { flex: none; padding: 4px 5px; color: #12200a; background: #9bd45a; border-radius: 4px; font: 800 8px/1 ui-monospace, Consolas, monospace; letter-spacing: .05em; }
+  .inv-item.zero { opacity: .36; }
+  .inv-item.zero .eat { display: none; }
+  .inv-item.food { cursor: pointer; }
+  .inv-item.food:not(.zero):hover, .inv-item.food:not(.zero):focus-visible { border-color: rgba(155, 212, 90, .7); background: rgba(155, 212, 90, .12); outline: none; }
+  .craft-wrap { display: flex; gap: 12px; align-items: flex-start; }
+  .craft-left { flex: none; width: 158px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .craft-grid { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; padding: 5px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; }
+  .craft-cell { display: grid; place-items: center; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); border-radius: 5px; }
+  .craft-cell canvas { width: 32px; height: 32px; image-rendering: pixelated; display: block; }
+  .craft-cell.used { background: rgba(155, 212, 90, .16); border-color: rgba(155, 212, 90, .5); }
+  .craft-out { display: flex; align-items: center; gap: 6px; min-height: 28px; color: #d9d3c6; font-size: 10px; font-weight: 700; text-align: center; }
+  .craft-out canvas { width: 28px; height: 28px; image-rendering: pixelated; display: block; flex: none; }
+  .recipe-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .recipe { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 7px; color: #e6e0d3; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); border-radius: 8px; cursor: pointer; text-align: left; }
+  .recipe .mg { display: grid; grid-template-columns: repeat(3, 12px); grid-template-rows: repeat(3, 12px); gap: 1px; padding: 3px; background: rgba(0, 0, 0, .35); border-radius: 4px; flex: none; }
+  .recipe .mg canvas { width: 12px; height: 12px; image-rendering: pixelated; display: block; }
+  .recipe .res { display: grid; place-items: center; width: 30px; height: 30px; flex: none; }
+  .recipe .res canvas { width: 28px; height: 28px; image-rendering: pixelated; display: block; }
+  .recipe .rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .recipe .rn { font-size: 10.5px; font-weight: 700; line-height: 1.15; }
+  .recipe .rq { font: 600 8.5px/1.25 ui-monospace, Consolas, monospace; color: #8f978f; letter-spacing: .01em; }
+  .recipe .tag { flex: none; padding: 4px 6px; border-radius: 4px; font: 800 8px/1 ui-monospace, Consolas, monospace; letter-spacing: .08em; color: #12200a; background: #9bd45a; }
+  .recipe.ok { border-color: rgba(155, 212, 90, .55); }
+  .recipe.ok:hover, .recipe.ok:focus-visible { background: rgba(155, 212, 90, .14); border-color: #9bd45a; outline: none; }
+  .recipe.off { opacity: .42; cursor: default; }
+  .recipe.off .tag { display: none; }
+  .recipe.off:hover { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+  .recipe.sel { box-shadow: 0 0 0 1px #f0a03c inset; border-color: #f0a03c; }
+  @media (max-width: 600px) {
+    .craft-wrap { flex-direction: column; gap: 10px; }
+    .craft-left { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .craft-grid { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
+    .craft-cell canvas { width: 28px; height: 28px; }
+    .recipe-list { width: 100%; }
+    .recipe { padding: 7px; min-height: 46px; }
+    .recipe .tag { padding: 5px 7px; }
+    .inv-item { min-height: 44px; }
+    .inv-scroll { max-height: min(68vh, 620px); }
+    .inv-blocks { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: none; }
+    .inv-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .inv-hotbar { gap: 2px; }
+    .inv-hotbar .slot { width: 33px; height: 33px; }
+    .inv-hotbar .slot canvas { width: 24px; height: 24px; }
+  }
 
   #error { z-index: 60; }
   #error .card { border-color: rgba(229, 83, 75, .55); }
@@ -222,6 +294,7 @@
   <div id="hearts" aria-hidden="true"></div>
   <div id="toolPill" class="pill" role="button" tabindex="0" title="Switch hand or pickaxe (T)">TOOL: <b id="toolName">HAND</b></div>
   <button id="btnMenu" class="pill" type="button" title="Menu (Esc)">MENU</button>
+  <button id="btnBag" class="pill" type="button" title="Inventory and crafting (E)">BAG</button>
   <div id="debug" hidden></div>
   <div id="hotbar" aria-label="Hotbar"></div>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -246,27 +319,43 @@
       <button id="btnNewWorld" class="btn ghost" type="button">NEW WORLD</button>
     </div>
     <div class="actions two">
-      <button id="btnPicker" class="btn ghost" type="button">BLOCK PICKER</button>
+      <button id="btnPicker" class="btn ghost" type="button">INVENTORY &amp; CRAFT</button>
       <button id="btnMenuTool" class="btn ghost" type="button">TOOL: HAND</button>
     </div>
-    <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> blocks · <kbd>T</kbd> hand/pickaxe · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
-    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons. Double-tap JUMP to fly. Push the joystick all the way to sprint.</p>
+    <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> hand/pickaxe · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
+    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint.</p>
     <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day. Zombies and creepers come out at night and in the dark. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
+    <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
     <p class="fine">No libraries, no build step. Seed, block changes and your position save in this browser.</p>
   </div>
 </div>
 
 <div id="picker" hidden>
-  <div class="picker-card" role="dialog" aria-modal="true" aria-label="Block picker">
+  <div class="picker-card" role="dialog" aria-modal="true" aria-label="Inventory and crafting">
     <div class="picker-head">
       <div>
-        <p class="kicker">Inventory</p>
-        <h2>Block picker</h2>
-        <p class="picker-sub" id="pickerSlot">Pick a block for hotbar slot 1</p>
+        <p class="kicker">Inventory &amp; Crafting</p>
+        <h2>Inventory</h2>
+        <p class="picker-sub" id="pickerSlot">Hotbar slot 1</p>
       </div>
       <button id="pickerClose" class="btn ghost small" type="button">CLOSE</button>
     </div>
-    <div id="pickerGrid" class="picker-grid"></div>
+    <div class="inv-scroll">
+      <p class="inv-h">Hotbar <span class="inv-note">tap a slot, then tap a block below to put it there</span></p>
+      <div id="invHotbar" class="inv-hotbar"></div>
+      <p class="inv-h">Crafting <span class="inv-note">tap a bright recipe to craft it · tap a grey one to see its shape</span></p>
+      <div class="craft-wrap">
+        <div class="craft-left">
+          <div id="craftGrid" class="craft-grid" aria-label="3 by 3 crafting grid"></div>
+          <div id="craftOut" class="craft-out"></div>
+        </div>
+        <div id="recipeList" class="recipe-list"></div>
+      </div>
+      <p class="inv-h">Blocks <span class="inv-note">mined and crafted blocks you can place</span></p>
+      <div id="pickerGrid" class="picker-grid inv-blocks"></div>
+      <p class="inv-h">Items <span class="inv-note">mob loot and crafted items · tap food to eat it</span></p>
+      <div id="invItems" class="inv-items"></div>
+    </div>
   </div>
 </div>
 
@@ -338,7 +427,8 @@ function mat4View(pos, yaw, pitch) {
    blocks & tiles
    ====================================================================== */
 var AIR=0, GRASS=1, DIRT=2, STONE=3, COBBLE=4, SAND=5, GRAVEL=6, LOG=7, PLANKS=8, LEAVES=9,
-    GLASS=10, WATER=11, BEDROCK=12, SANDSTONE=13, SNOW=14, BRICK=15, COAL_ORE=16, IRON_ORE=17, GOLD_ORE=18, CACTUS=19;
+    GLASS=10, WATER=11, BEDROCK=12, SANDSTONE=13, SNOW=14, BRICK=15, COAL_ORE=16, IRON_ORE=17, GOLD_ORE=18, CACTUS=19,
+    CRAFTING_TABLE=20, CHEST=21;
 
 var BLOCKS = [
   null,
@@ -360,17 +450,20 @@ var BLOCKS = [
   { id:COAL_ORE, name:'Coal Ore', top:'coal_ore', bottom:'coal_ore', side:'coal_ore', opaque:true, hardness:3.0, tool:'pick' },
   { id:IRON_ORE, name:'Iron Ore', top:'iron_ore', bottom:'iron_ore', side:'iron_ore', opaque:true, hardness:3.0, tool:'pick' },
   { id:GOLD_ORE, name:'Gold Ore', top:'gold_ore', bottom:'gold_ore', side:'gold_ore', opaque:true, hardness:3.0, tool:'pick' },
-  { id:CACTUS, name:'Cactus', top:'cactus_top', bottom:'cactus_top', side:'cactus_side', opaque:true, hardness:0.4, tool:'hand' }
+  { id:CACTUS, name:'Cactus', top:'cactus_top', bottom:'cactus_top', side:'cactus_side', opaque:true, hardness:0.4, tool:'hand' },
+  { id:CRAFTING_TABLE, name:'Crafting Table', top:'craft_top', bottom:'planks', side:'craft_side', opaque:true, hardness:1.0, tool:'hand' },
+  { id:CHEST, name:'Chest', top:'chest_top', bottom:'chest_top', side:'chest_side', front:'chest_front', opaque:true, hardness:1.5, tool:'hand' }
 ];
 var WATER_ID = WATER, BEDROCK_ID = BEDROCK;
 
 var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log_top','leaves','water','glass','planks','cobble','bedrock','sandstone_top','sandstone_side','gravel','snow','brick','coal_ore','iron_ore','gold_ore','cactus_side','cactus_top',
-  'pig_side','pig_face','cow_side','cow_face','sheep_wool','sheep_face','chicken_body','chicken_face','zombie_skin','zombie_face','zombie_shirt','zombie_pants','creeper_skin','creeper_face'];
+  'pig_side','pig_face','cow_side','cow_face','sheep_wool','sheep_face','chicken_body','chicken_face','zombie_skin','zombie_face','zombie_shirt','zombie_pants','creeper_skin','creeper_face',
+  'craft_top','craft_side','chest_top','chest_side','chest_front','coal','stick','wood_pick','stone_pick','torch','cooked_pork'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 10;
-var ATLAS_COLS = 16, TS = 16, AW = 256, AH = 48;
-var TILE_COUNT = CRACK_BASE + CRACK_COUNT; // 33 tiles, fits 16 x 3
+var ATLAS_COLS = 16, TS = 16, AW = 256, AH = 64;
+var TILE_COUNT = CRACK_BASE + CRACK_COUNT; // 58 tiles, fits 16 x 4
 
 function tileUV(i) {
   var col = i % ATLAS_COLS, row = Math.floor(i / ATLAS_COLS);
@@ -575,6 +668,110 @@ function buildTiles() {
     var mouth = (y >= 8 && y <= 10 && x >= 6 && x <= 9) || (y >= 10 && y <= 12 && ((x >= 4 && x <= 5) || (x >= 10 && x <= 11)));
     if (eye || mouth) return [14, 20, 14];
     return creeperBase(x, y, r);
+  });
+
+  // crafting blocks and item icons
+  rawTile('craft_top', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [86 + v, 60 + v, 34 + v];
+    if (x === 5 || x === 10 || y === 5 || y === 10) return [120 + v, 88 + v, 50 + v];
+    return [176 + v, 138 + v, 86 + v * 0.8];
+  });
+  rawTile('craft_side', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [86 + v, 60 + v, 34 + v];
+    if (y === 4) return [118 + v, 86 + v, 48 + v];
+    if (y === 5) return [96 + v, 68 + v, 38 + v];
+    if ((x === 4 || x === 5) && y >= 7 && y <= 12) return [150 + v, 150 + v, 154 + v];
+    if (x >= 3 && x <= 6 && (y === 6 || y === 7)) return [128 + v, 128 + v, 132 + v];
+    if ((x === 11 || x === 12) && y >= 7 && y <= 13) return [112 + v, 76 + v, 42 + v];
+    if (y === 7 && x >= 10 && x <= 13) return [168 + v, 168 + v, 172 + v];
+    return [160 + v, 126 + v, 78 + v * 0.8];
+  });
+  rawTile('chest_top', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [88 + v, 58 + v, 24 + v];
+    return [180 + v, 132 + v, 60 + v * 0.8];
+  });
+  rawTile('chest_side', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [88 + v, 58 + v, 24 + v];
+    if (y === 5 || y === 6) return [104 + v, 70 + v, 30 + v];
+    return [172 + v, 126 + v, 56 + v * 0.8];
+  });
+  rawTile('chest_front', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [88 + v, 58 + v, 24 + v];
+    if (y === 5 || y === 6) return [104 + v, 70 + v, 30 + v];
+    if (x >= 6 && x <= 9 && y >= 3 && y <= 8) {
+      if (x >= 7 && x <= 8 && y >= 5 && y <= 6) return [70, 58, 40];
+      return [214 + v, 208 + v, 188 + v];
+    }
+    return [172 + v, 126 + v, 56 + v * 0.8];
+  });
+  rawTile('coal', function (x, y, r) {
+    var d = Math.hypot(x - 7.5, y - 8) + (r - 0.5) * 1.6;
+    if (d > 5.6) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 18;
+    if ((x + y * 2) % 7 === 0 && d < 4) return [96 + v, 96 + v, 100 + v];
+    return [38 + v, 38 + v, 42 + v];
+  });
+  rawTile('stick', function (x, y, r) {
+    if (y < 4 || y > 13) return [0, 0, 0, 0];
+    var lx = 4 + (12 - y) * (7 / 8);
+    var d = x - lx;
+    if (d < -0.7 || d > 1.3) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 12;
+    return d < 0.3 ? [164 + v, 124 + v, 72 + v] : [116 + v, 84 + v, 46 + v];
+  });
+  var PICK_ART = [
+    '................',
+    '..HHH....HHHH...',
+    '.HH.HH..HH..HH..',
+    '.H...HHHH....H..',
+    '.H....HHH....H..',
+    '..H....#H...H...',
+    '...H...#H..H....',
+    '....H..#H.H.....',
+    '.....H.#HH......',
+    '......H#H.......',
+    '......##........',
+    '.....##.........',
+    '....##..........',
+    '...##...........',
+    '..##............',
+    '................'
+  ];
+  function toolTile(name, headCol) {
+    rawTile(name, function (x, y, r) {
+      var ch = PICK_ART[y].charAt(x);
+      var v = (r - 0.5) * 14;
+      if (ch === 'H') { var sh = y <= 3 ? 14 : -10; return [headCol[0] + v + sh, headCol[1] + v + sh, headCol[2] + v + sh]; }
+      if (ch === '#') return [146 + v, 108 + v, 62 + v];
+      return [0, 0, 0, 0];
+    });
+  }
+  toolTile('wood_pick', [176, 132, 76]);
+  toolTile('stone_pick', [154, 154, 160]);
+  rawTile('torch', function (x, y, r) {
+    var v = (r - 0.5) * 12;
+    if (x >= 7 && x <= 8 && y >= 6 && y <= 14) {
+      if (y === 6) return [92, 66, 38];
+      return [140 + v, 102 + v, 58 + v];
+    }
+    if (y >= 2 && y <= 5 && x >= 6 && x <= 9) {
+      if (y <= 2 || x === 6 || x === 9) return [236, 150, 46];
+      return [252, 226, 120];
+    }
+    return [0, 0, 0, 0];
+  });
+  rawTile('cooked_pork', function (x, y, r) {
+    var d = Math.hypot((x - 7.5) / 6.2, (y - 8) / 4.6);
+    if (d > 1.05) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 16;
+    if (d > 0.82) return [122 + v, 74 + v, 44 + v];
+    if ((x + y) % 5 === 0) return [196 + v, 142 + v, 92 + v];
+    return [176 + v, 118 + v, 68 + v * 0.8];
   });
 
   // crack stages
@@ -884,6 +1081,7 @@ var AO_LEVELS = [0.55, 0.72, 0.86, 1.0];
 function faceTile(def, f) {
   if (f === 2) return TILE_INDEX[def.top];
   if (f === 3) return TILE_INDEX[def.bottom];
+  if (f === 5 && def.front) return TILE_INDEX[def.front];
   return TILE_INDEX[def.side];
 }
 function faceVisible(cur, nb) {
@@ -1382,8 +1580,9 @@ function breakTime(id, tl) {
   var def = BLOCKS[id];
   if (!def || def.hardness <= 0 || def.tool === 'none') return 0;
   var soft = def.tool === 'hand';
-  var spd = tl === 'hand' ? (soft ? 1 : 0.3) : (soft ? 1 : 3);
-  return def.hardness / spd;
+  if (tl === 'hand') return def.hardness / (soft ? 1 : 0.3);
+  var spd = pickSpeed() || 3;
+  return def.hardness / (soft ? 1 : spd);
 }
 function updateActions(dt) {
   var eye = eyePos(), dir = lookDir();
@@ -1410,10 +1609,18 @@ function updateActions(dt) {
       if (bt > 0) {
         digState.progress += dt / bt;
         if (digState.progress >= 1) {
-          var bx = hit.x, by = hit.y, bz = hit.z;
+          var bx = hit.x, by = hit.y, bz = hit.z, bid = hit.id;
           digState.key = null; digState.progress = 0;
           setBlock(bx, by, bz, AIR);
           placeSwing = 1;
+          if (bid === COAL_ORE) {
+            invAdd('icoal', 1);
+            showToast('+1 Coal (' + invCount('icoal') + ')');
+          } else if (bid !== BEDROCK) {
+            invAdd(bk(bid), 1);
+          }
+          invChanged();
+          scheduleSave();
         }
       }
     } else { digState.key = null; digState.progress = 0; }
@@ -1441,32 +1648,182 @@ function placeBlock() {
   if (x + 1 > p.x - h && x < p.x + h && y + 1 > p.y && y < p.y + H && z + 1 > p.z - h && z < p.z + h) return false;
   var id = hotbar[sel];
   if (id === undefined || id === AIR) return false;
-  if (setBlock(x, y, z, id)) { placeSwing = 1; return true; }
+  if (invCount(bk(id)) <= 0) {
+    showToast('No ' + BLOCKS[id].name + ' in your bag · mine or craft more');
+    return false;
+  }
+  if (setBlock(x, y, z, id)) {
+    invAdd(bk(id), -1);
+    placeSwing = 1;
+    invChanged();
+    scheduleSave();
+    return true;
+  }
   return false;
 }
 function pickBlock() {
   var hit = raycast(eyePos(), lookDir(), 5.0);
   if (!hit) return;
+  var name = BLOCKS[hit.id].name;
+  if (invCount(bk(hit.id)) <= 0) { showToast('Mine some ' + name + ' first'); return; }
   var i = hotbar.indexOf(hit.id);
-  if (i >= 0) { sel = i; refreshHotbar(); }
-  else { hotbar[sel] = hit.id; refreshHotbar(); }
-  showToast('Picked ' + hit.name);
+  if (i >= 0) { sel = i; } else { hotbar[sel] = hit.id; }
+  invChanged();
+  showToast('Picked ' + name);
+}
+
+/* ======================================================================
+   inventory, items & crafting
+   ====================================================================== */
+var ITEMS = {
+  coal:        { name:'Coal',            tile:'coal',         food:0 },
+  stick:       { name:'Stick',           tile:'stick',        food:0 },
+  torch:       { name:'Torch',           tile:'torch',        food:0 },
+  wood_pick:   { name:'Wooden Pickaxe',  tile:'wood_pick',    pick:2, food:0 },
+  stone_pick:  { name:'Stone Pickaxe',   tile:'stone_pick',   pick:4, food:0 },
+  porkchop:    { name:'Porkchop',        tile:'pig_face',     food:3 },
+  beef:        { name:'Beef',            tile:'cow_side',     food:3 },
+  cooked_pork: { name:'Cooked Porkchop', tile:'cooked_pork',  food:8 },
+  wool:        { name:'Wool',            tile:'sheep_wool',   food:0 },
+  feather:     { name:'Feather',         tile:'chicken_body', food:0 },
+  rotten:      { name:'Rotten Flesh',    tile:'zombie_skin',  food:1 },
+  gunpowder:   { name:'Gunpowder',       tile:'creeper_skin', food:0 }
+};
+var ITEM_ORDER = ['coal', 'stick', 'torch', 'wood_pick', 'stone_pick', 'porkchop', 'beef', 'cooked_pork', 'wool', 'feather', 'rotten', 'gunpowder'];
+var inv = {};                 // 'b<blockId>' or 'i<itemKey>' -> count
+var STARTER_GRASS = 8;
+
+function bk(id) { return 'b' + id; }
+function invCount(key) { return inv[key] || 0; }
+function invAdd(key, n) {
+  var c = invCount(key) + n;
+  if (c <= 0) delete inv[key]; else inv[key] = c;
+  return c;
+}
+var PLURAL_NAMES = { 'Stick': 'Sticks', 'Oak Log': 'Oak Logs' };
+function pluralName(label, n) { return n > 1 && PLURAL_NAMES[label] ? PLURAL_NAMES[label] : label; }
+function keyLabel(key) {
+  if (key.charAt(0) === 'b') { var d = BLOCKS[+key.slice(1)]; return d ? d.name : '?'; }
+  var it = ITEMS[key.slice(1)]; return it ? it.name : '?';
+}
+function keyTile(key) {
+  if (key.charAt(0) === 'b') { var d = BLOCKS[+key.slice(1)]; return d ? d.side : 'stone'; }
+  var it = ITEMS[key.slice(1)]; return it ? it.tile : 'stone';
+}
+function hasPickaxe() { return invCount('iwood_pick') > 0 || invCount('istone_pick') > 0; }
+function pickSpeed() {
+  if (invCount('istone_pick') > 0) return ITEMS.stone_pick.pick;
+  if (invCount('iwood_pick') > 0) return ITEMS.wood_pick.pick;
+  return 0;
+}
+function lootTotal() { var n = 0; for (var k in inv) if (k.charAt(0) === 'i') n += inv[k]; return n; }
+function itemSummary() { var o = {}; for (var k in inv) if (k.charAt(0) === 'i') o[ITEMS[k.slice(1)].name] = inv[k]; return o; }
+function invChanged() { refreshHotbar(); if (invBuilt && !$('#picker').hidden) refreshInv(); }
+
+var RECIPES = [
+  { id:'planks', name:'Planks', outKey:bk(PLANKS), outN:4,
+    grid:[[bk(LOG),null,null],[null,null,null],[null,null,null]],
+    note:'1 log → 4 planks' },
+  { id:'sticks', name:'Sticks', outKey:'istick', outN:4,
+    grid:[[bk(PLANKS),null,null],[bk(PLANKS),null,null],[null,null,null]],
+    note:'2 planks → 4 sticks' },
+  { id:'craft_table', name:'Crafting Table', outKey:bk(CRAFTING_TABLE), outN:1,
+    grid:[[bk(PLANKS),bk(PLANKS),null],[bk(PLANKS),bk(PLANKS),null],[null,null,null]],
+    note:'4 planks' },
+  { id:'wood_pick', name:'Wooden Pickaxe', outKey:'iwood_pick', outN:1,
+    grid:[[bk(PLANKS),bk(PLANKS),bk(PLANKS)],[null,'istick',null],[null,'istick',null]],
+    note:'3 planks + 2 sticks' },
+  { id:'stone_pick', name:'Stone Pickaxe', outKey:'istone_pick', outN:1,
+    grid:[[bk(COBBLE),bk(COBBLE),bk(COBBLE)],[null,'istick',null],[null,'istick',null]],
+    note:'3 cobblestone + 2 sticks' },
+  { id:'torch', name:'Torches', outKey:'itorch', outN:4,
+    grid:[['icoal',null,null],['istick',null,null],[null,null,null]],
+    note:'1 coal + 1 stick → 4 torches' },
+  { id:'chest', name:'Chest', outKey:bk(CHEST), outN:1,
+    grid:[[bk(PLANKS),bk(PLANKS),bk(PLANKS)],[bk(PLANKS),null,bk(PLANKS)],[bk(PLANKS),bk(PLANKS),bk(PLANKS)]],
+    note:'8 planks' },
+  { id:'cooked_pork', name:'Cooked Porkchop', outKey:'icooked_pork', outN:1,
+    grid:[['iporkchop','icoal',null],[null,null,null],[null,null,null]],
+    note:'1 porkchop + 1 coal · food' }
+];
+var selectedRecipe = 0;
+function recipeNeed(r) {
+  var need = {};
+  for (var i = 0; i < 9; i++) {
+    var c = r.grid[(i / 3) | 0][i % 3];
+    if (c) need[c] = (need[c] || 0) + 1;
+  }
+  return need;
+}
+function recipeMissing(r) {
+  if (!r.need) r.need = recipeNeed(r);
+  var out = [];
+  for (var k in r.need) {
+    var d = r.need[k] - invCount(k);
+    if (d > 0) out.push(d + ' ' + pluralName(keyLabel(k), d));
+  }
+  return out;
+}
+function recipeCan(r) { return recipeMissing(r).length === 0; }
+function craftRecipe(r) {
+  if (!recipeCan(r)) return false;
+  var prevBest = pickSpeed();
+  for (var k in r.need) invAdd(k, -r.need[k]);
+  invAdd(r.outKey, r.outN);
+  if (r.outKey.charAt(0) === 'b') {
+    var id = +r.outKey.slice(1);
+    var slot = -1, i;
+    for (i = 0; i < 9; i++) if (hotbar[i] === id) { slot = i; break; }
+    if (slot < 0) {
+      for (i = 0; i < 9; i++) if (invCount(bk(hotbar[i])) === 0) { slot = i; break; }
+      if (slot < 0) slot = sel;
+      hotbar[slot] = id;
+    }
+    sel = slot;
+    refreshHotbar();
+    showToast('Crafted ' + r.outN + ' ' + pluralName(BLOCKS[id].name, r.outN) + ' → slot ' + (slot + 1));
+  } else {
+    var ik = r.outKey.slice(1);
+    if (ITEMS[ik].pick) {
+      if (ITEMS[ik].pick >= prevBest) tool = 'pickaxe';
+      refreshTool();
+      showToast('Crafted ' + ITEMS[ik].name + (tool === 'pickaxe' ? ' · equipped' : ''));
+    } else {
+      showToast('Crafted ' + r.outN + ' ' + pluralName(ITEMS[ik].name, r.outN));
+    }
+  }
+  scheduleSave();
+  refreshInv();
+  return true;
+}
+function eatItem(key) {
+  var it = ITEMS[key];
+  if (!it || !it.food) return false;
+  if (invCount('i' + key) <= 0) return false;
+  if (player.hp >= player.maxHp) { showToast('Health is already full'); return false; }
+  invAdd('i' + key, -1);
+  player.hp = Math.min(player.maxHp, player.hp + it.food);
+  refreshHearts();
+  showToast('Ate ' + it.name + ' · +' + it.food + ' health');
+  scheduleSave();
+  refreshInv();
+  return true;
 }
 
 /* ======================================================================
    mobs: passive animals, hostile mobs, drops, player health
    ====================================================================== */
 var MOB_TYPES = {
-  pig:     { name:'Pig',     hostile:false, hp:10, speed:1.35, panic:2.3, half:0.34, height:0.84, drop:'Porkchop',     dropTile:'pig_face' },
-  cow:     { name:'Cow',     hostile:false, hp:10, speed:1.2,  panic:2.1, half:0.38, height:1.2,  drop:'Beef',         dropTile:'cow_side' },
-  sheep:   { name:'Sheep',   hostile:false, hp:8,  speed:1.25, panic:2.3, half:0.36, height:1.0,  drop:'Wool',         dropTile:'sheep_wool' },
-  chicken: { name:'Chicken', hostile:false, hp:4,  speed:1.6,  panic:2.7, half:0.2,  height:0.7,  drop:'Feather',      dropTile:'chicken_body' },
-  zombie:  { name:'Zombie',  hostile:true,  hp:20, speed:2.0,  half:0.3,  height:1.9,  damage:3, drop:'Rotten Flesh', dropTile:'zombie_skin' },
-  creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drop:'Gunpowder',    dropTile:'creeper_skin' }
+  pig:     { name:'Pig',     hostile:false, hp:10, speed:1.35, panic:2.3, half:0.34, height:0.84, drop:'porkchop' },
+  cow:     { name:'Cow',     hostile:false, hp:10, speed:1.2,  panic:2.1, half:0.38, height:1.2,  drop:'beef' },
+  sheep:   { name:'Sheep',   hostile:false, hp:8,  speed:1.25, panic:2.3, half:0.36, height:1.0,  drop:'wool' },
+  chicken: { name:'Chicken', hostile:false, hp:4,  speed:1.6,  panic:2.7, half:0.2,  height:0.7,  drop:'feather' },
+  zombie:  { name:'Zombie',  hostile:true,  hp:20, speed:2.0,  half:0.3,  height:1.9,  damage:3, drop:'rotten' },
+  creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drop:'gunpowder' }
 };
 var PASSIVE_TYPES = ['pig', 'cow', 'sheep', 'chicken'];
 var MOB_ATTACK_DMG = { hand: 2, pickaxe: 3 };
-var mobs = [], drops = [], loot = {};
+var mobs = [], drops = [];
 var mobModels = {}, dropVaos = {};
 var mobTarget = null, attackCd = 0, hurtFlash = 0;
 var spawnTimer = 0;
@@ -1730,7 +2087,7 @@ function killMob(m, byPlayer, kx, kz) {
     drops.push({
       x: m.x + (kx || 0) * 0.3, y: m.y + 0.5, z: m.z + (kz || 0) * 0.3,
       vx: (Math.random() - 0.5) * 2.2 + (kx || 0) * 1.2, vy: 3.6, vz: (Math.random() - 0.5) * 2.2 + (kz || 0) * 1.2,
-      item: m.def.drop, tile: m.def.dropTile, age: 0, dead: false
+      item: m.def.drop, tile: ITEMS[m.def.drop].tile, age: 0, dead: false
     });
   }
 }
@@ -1896,8 +2253,10 @@ function updateDrops(dt) {
       var dx = player.pos.x - d.x, dy = player.pos.y + 0.9 - d.y, dz = player.pos.z - d.z;
       if (dx * dx + dy * dy + dz * dz < 1.8 * 1.8) {
         d.dead = true;
-        loot[d.item] = (loot[d.item] || 0) + 1;
-        showToast('Picked up ' + d.item + ' (' + loot[d.item] + ')');
+        var ik = 'i' + d.item;
+        invAdd(ik, 1);
+        showToast('Picked up ' + ITEMS[d.item].name + ' (' + invCount(ik) + ')');
+        invChanged();
         scheduleSave();
         continue;
       }
@@ -2198,7 +2557,7 @@ function render(now) {
     m2 = mat4Mul(m2, mat4RotZ(-1.5708));
     m2 = mat4Mul(m2, mat4Scale(0.72, 0.17, 0.17));
     gl.uniformMatrix4fv(terrainProg.u.uModel, false, m2);
-    gl.bindVertexArray(pickVao('stone'));
+    gl.bindVertexArray(pickVao(invCount('istone_pick') > 0 ? 'stone' : 'planks'));
     gl.drawArrays(gl.TRIANGLES, 0, 36);
   } else {
     var hm = mat4Mul(base, mat4Scale(0.34, 0.34, 0.34));
@@ -2231,7 +2590,7 @@ function saveGame() {
       v: 1, seed: seed, edits: ed,
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
       time: dayTime, sel: sel, tool: tool, hotbar: hotbar.slice(),
-      hp: player.hp, loot: loot
+      hp: player.hp, inv: inv
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* storage can be blocked */ }
@@ -2275,14 +2634,37 @@ function applySave(d) {
     for (var h = 0; h < 9; h++) if (BLOCKS[d.hotbar[h]]) hotbar[h] = d.hotbar[h];
   }
   if (isFinite(d.hp) && d.hp > 0) player.hp = clamp(Math.round(d.hp), 1, player.maxHp);
-  loot = {};
-  if (d.loot && typeof d.loot === 'object') {
-    for (var lk in d.loot) {
-      if (Object.prototype.hasOwnProperty.call(d.loot, lk) && isFinite(d.loot[lk])) loot[lk] = Math.max(0, Math.floor(d.loot[lk]));
+  inv = {};
+  if (d.inv && typeof d.inv === 'object') {
+    for (var ik in d.inv) {
+      if (!Object.prototype.hasOwnProperty.call(d.inv, ik) || !isFinite(d.inv[ik])) continue;
+      var n = Math.floor(d.inv[ik]);
+      if (n <= 0) continue;
+      if (ik.charAt(0) === 'b') {
+        var bid = +ik.slice(1);
+        if (!isFinite(bid) || !BLOCKS[bid]) continue;
+      } else if (ik.charAt(0) === 'i') {
+        if (!ITEMS[ik.slice(1)]) continue;
+      } else continue;
+      inv[ik] = n;
+    }
+  } else {
+    // older save has no bag: give the starter kit and keep the old loot names
+    inv[bk(GRASS)] = STARTER_GRASS;
+    inv.iwood_pick = 1;
+    var LOOT_MAP = { 'Porkchop':'porkchop', 'Beef':'beef', 'Wool':'wool', 'Feather':'feather', 'Rotten Flesh':'rotten', 'Gunpowder':'gunpowder' };
+    if (d.loot && typeof d.loot === 'object') {
+      for (var lk in d.loot) {
+        if (!Object.prototype.hasOwnProperty.call(d.loot, lk)) continue;
+        var lkey = LOOT_MAP[lk];
+        if (lkey && isFinite(d.loot[lk]) && d.loot[lk] > 0) inv['i' + lkey] = Math.floor(d.loot[lk]);
+      }
     }
   }
+  if (tool === 'pickaxe' && !hasPickaxe()) tool = 'hand';
   document.body.classList.toggle('flying', player.flying);
   refreshHearts();
+  invChanged();
 }
 
 /* ======================================================================
@@ -2317,7 +2699,8 @@ function newWorld() {
   hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand';
   player.hp = player.maxHp; player.invuln = 0; player.lastHurt = -100; player.regenT = 0;
-  loot = {};
+  inv = {};
+  inv[bk(GRASS)] = STARTER_GRASS;
   refreshHearts();
   document.body.classList.remove('flying');
   clearWorld();
@@ -2342,12 +2725,13 @@ function buildHotbar() {
       b.className = 'slot'; b.type = 'button';
       b.setAttribute('aria-label', 'Hotbar slot ' + (i + 1));
       var num = document.createElement('i'); num.textContent = String(i + 1);
+      var cnt = document.createElement('em'); cnt.className = 'cnt'; cnt.textContent = '';
       var holder = document.createElement('span');
-      b.appendChild(holder); b.appendChild(num);
+      b.appendChild(holder); b.appendChild(num); b.appendChild(cnt);
       b.addEventListener('click', function (e) { e.preventDefault(); selectSlot(i); });
       b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       hotbarEl.appendChild(b);
-      slotEls.push({ el: b, holder: holder });
+      slotEls.push({ el: b, holder: holder, cnt: cnt });
     })(i);
   }
   refreshHotbar();
@@ -2358,29 +2742,34 @@ function refreshHotbar() {
     var s = slotEls[i];
     if (!s) continue;
     s.el.classList.toggle('sel', i === sel);
+    var cnt = def ? invCount(bk(hotbar[i])) : 0;
+    s.el.classList.toggle('zero', !def || cnt <= 0);
     s.holder.innerHTML = '';
     if (def) {
       var cv = tileCanvas(def.side, 32);
       s.holder.appendChild(cv);
     }
+    if (s.cnt) s.cnt.textContent = def ? String(cnt) : '';
   }
-  var ps = $('#pickerSlot');
-  if (ps) ps.textContent = 'Pick a block for hotbar slot ' + (sel + 1);
 }
 function selectSlot(i) {
   sel = ((i % 9) + 9) % 9;
   refreshHotbar();
+  if (invBuilt && !$('#picker').hidden) refreshInv();
   scheduleSave();
 }
 function refreshTool() {
-  var label = tool === 'hand' ? 'HAND' : 'PICKAXE';
+  var label = tool === 'hand' ? 'HAND' : (invCount('istone_pick') > 0 ? 'STONE PICK' : (invCount('iwood_pick') > 0 ? 'WOOD PICK' : 'PICKAXE'));
   $('#toolName').textContent = label;
   $('#btnMenuTool').textContent = 'TOOL: ' + label;
   var tp = $('#toolPill');
   tp.classList.toggle('flying', player.flying);
 }
 function toggleTool() {
-  tool = tool === 'hand' ? 'pickaxe' : 'hand';
+  if (tool === 'hand') {
+    if (!hasPickaxe()) { showToast('No pickaxe yet · craft one in your bag (E)'); return; }
+    tool = 'pickaxe';
+  } else tool = 'hand';
   refreshTool();
   showToast('Tool: ' + (tool === 'hand' ? 'Hand' : 'Pickaxe'));
   scheduleSave();
@@ -2415,7 +2804,6 @@ function refreshHearts() {
     heartEls[i].className = 'h ' + (v >= 2 ? 'full' : (v >= 1 ? 'half' : 'empty'));
   }
 }
-function lootTotal() { var n = 0; for (var k in loot) n += loot[k]; return n; }
 var toastTimer = 0;
 function showToast(msg) {
   var t = $('#toast');
@@ -2426,7 +2814,7 @@ function showToast(msg) {
 }
 function updateMenuInfo() {
   $('#seedLabel').textContent = String(seed);
-  $('#worldStat').textContent = 'EDITS ' + edits.size + ' · LOOT ' + lootTotal() + ' · XYZ ' + Math.round(player.pos.x) + ', ' + Math.round(player.pos.y) + ', ' + Math.round(player.pos.z);
+  $('#worldStat').textContent = 'EDITS ' + edits.size + ' · ITEMS ' + lootTotal() + ' · XYZ ' + Math.round(player.pos.x) + ', ' + Math.round(player.pos.y) + ', ' + Math.round(player.pos.z);
   $('#menuSub').textContent = started ? 'Paused. Resume to keep building, or start a new world with a fresh seed.' : 'Dig, build and explore an endless block world. Your changes save in this browser.';
   $('#btnPlay').textContent = started ? 'RESUME' : 'PLAY';
 }
@@ -2464,36 +2852,199 @@ function requestLock() {
   } catch (e) {}
 }
 
-/* ---- block picker ---- */
-var pickerBuilt = false;
-function buildPicker() {
+/* ---- inventory & crafting screen ---- */
+var pickerBuilt = false, invBuilt = false;
+var invUI = { hotbar: [], blocks: {}, items: {}, cells: [], recipes: [] };
+var tileStage = document.createElement('canvas');
+tileStage.width = TS; tileStage.height = TS;
+var tileStageCtx = tileStage.getContext('2d');
+function paintTile(cv, tileName) {
+  var ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  var src = tileName ? tilePixels[tileName] : null;
+  if (!src) return;
+  var img = tileStageCtx.createImageData(TS, TS);
+  img.data.set(src);
+  tileStageCtx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(tileStage, 0, 0, cv.width, cv.height);
+}
+function buildInventory() {
   if (pickerBuilt) return;
   pickerBuilt = true;
+  var i;
+  // hotbar row
+  var hb = $('#invHotbar');
+  hb.innerHTML = '';
+  invUI.hotbar = [];
+  for (i = 0; i < 9; i++) {
+    (function (i) {
+      var b = document.createElement('button');
+      b.className = 'slot'; b.type = 'button';
+      b.setAttribute('aria-label', 'Hotbar slot ' + (i + 1));
+      var holder = document.createElement('span');
+      var num = document.createElement('i'); num.textContent = String(i + 1);
+      var cnt = document.createElement('em'); cnt.className = 'cnt';
+      b.appendChild(holder); b.appendChild(num); b.appendChild(cnt);
+      b.addEventListener('click', function () { selectSlot(i); });
+      hb.appendChild(b);
+      invUI.hotbar.push({ el: b, holder: holder, cnt: cnt, id: -1 });
+    })(i);
+  }
+  // block chips
   var grid = $('#pickerGrid');
   grid.innerHTML = '';
-  for (var id = 1; id < BLOCKS.length; id++) {
-    var def = BLOCKS[id];
-    if (!def || id === WATER || id === BEDROCK) continue;
+  invUI.blocks = {};
+  for (i = 1; i < BLOCKS.length; i++) {
+    var def = BLOCKS[i];
+    if (!def || i === WATER || i === BEDROCK) continue;
     (function (id, def) {
       var b = document.createElement('button');
       b.className = 'pick'; b.type = 'button';
       b.appendChild(tileCanvas(def.side, 40));
+      var c = document.createElement('em'); c.className = 'cnt2'; b.appendChild(c);
       var sp = document.createElement('span'); sp.textContent = def.name; b.appendChild(sp);
       b.addEventListener('click', function () {
+        if (invCount(bk(id)) <= 0) { showToast('No ' + def.name + ' yet · mine or craft some'); return; }
         hotbar[sel] = id;
         refreshHotbar();
-        started = true;
-        pickerReturn = 'playing';
-        closePicker(true);
         showToast(def.name + ' → slot ' + (sel + 1));
         scheduleSave();
+        refreshInv();
       });
       grid.appendChild(b);
-    })(id, def);
+      invUI.blocks[id] = { el: b, cnt: c };
+    })(i, def);
   }
+  // items
+  var itEl = $('#invItems');
+  itEl.innerHTML = '';
+  invUI.items = {};
+  ITEM_ORDER.forEach(function (key) {
+    var it = ITEMS[key];
+    var b = document.createElement('button');
+    b.className = 'inv-item' + (it.food ? ' food' : '');
+    b.type = 'button';
+    b.appendChild(tileCanvas(it.tile, 26));
+    var tx = document.createElement('span'); tx.className = 'tx';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name;
+    var ct = document.createElement('span'); ct.className = 'ct';
+    tx.appendChild(nm); tx.appendChild(ct);
+    b.appendChild(tx);
+    if (it.food) {
+      var eat = document.createElement('span'); eat.className = 'eat'; eat.textContent = 'EAT +' + it.food;
+      b.appendChild(eat);
+      b.addEventListener('click', function () { eatItem(key); });
+    }
+    itEl.appendChild(b);
+    invUI.items[key] = { el: b, ct: ct };
+  });
+  // 3x3 crafting grid
+  var cg = $('#craftGrid');
+  cg.innerHTML = '';
+  invUI.cells = [];
+  for (i = 0; i < 9; i++) {
+    var cell = document.createElement('div'); cell.className = 'craft-cell';
+    var cv = document.createElement('canvas'); cv.width = 32; cv.height = 32;
+    cell.appendChild(cv);
+    cg.appendChild(cell);
+    invUI.cells.push({ el: cell, cv: cv });
+  }
+  // recipes
+  var rl = $('#recipeList');
+  rl.innerHTML = '';
+  invUI.recipes = [];
+  for (i = 0; i < RECIPES.length; i++) {
+    (function (idx) {
+      var r = RECIPES[idx];
+      r.need = recipeNeed(r);
+      var b = document.createElement('button');
+      b.className = 'recipe'; b.type = 'button';
+      var mg = document.createElement('span'); mg.className = 'mg';
+      for (var c = 0; c < 9; c++) {
+        var mcv = document.createElement('canvas'); mcv.width = 12; mcv.height = 12;
+        var cellKey = r.grid[(c / 3) | 0][c % 3];
+        if (cellKey) paintTile(mcv, keyTile(cellKey));
+        mg.appendChild(mcv);
+      }
+      b.appendChild(mg);
+      var res = document.createElement('span'); res.className = 'res';
+      res.appendChild(tileCanvas(keyTile(r.outKey), 28));
+      b.appendChild(res);
+      var rt = document.createElement('span'); rt.className = 'rt';
+      var rn = document.createElement('span'); rn.className = 'rn'; rn.textContent = r.name + (r.outN > 1 ? ' ×' + r.outN : '');
+      var rq = document.createElement('span'); rq.className = 'rq';
+      rt.appendChild(rn); rt.appendChild(rq);
+      b.appendChild(rt);
+      var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'CRAFT';
+      b.appendChild(tag);
+      b.addEventListener('click', function () {
+        selectedRecipe = idx;
+        if (recipeCan(r)) craftRecipe(r);
+        else { showToast('Need ' + recipeMissing(r).join(', ')); refreshInv(); }
+      });
+      rl.appendChild(b);
+      invUI.recipes.push({ el: b, rq: rq });
+    })(i);
+  }
+  invBuilt = true;
+}
+function refreshInv() {
+  if (!invBuilt) return;
+  var i;
+  refreshHotbar();
+  for (i = 0; i < 9; i++) {
+    var s = invUI.hotbar[i], def = BLOCKS[hotbar[i]];
+    var cnt = def ? invCount(bk(hotbar[i])) : 0;
+    s.el.classList.toggle('sel', i === sel);
+    s.el.classList.toggle('zero', !def || cnt <= 0);
+    if (s.id !== hotbar[i]) {
+      s.holder.innerHTML = '';
+      if (def) s.holder.appendChild(tileCanvas(def.side, 32));
+      s.id = hotbar[i];
+    }
+    s.cnt.textContent = def ? String(cnt) : '';
+  }
+  for (var bid in invUI.blocks) {
+    if (!Object.prototype.hasOwnProperty.call(invUI.blocks, bid)) continue;
+    var bb = invUI.blocks[bid], bn = invCount(bk(+bid));
+    bb.el.classList.toggle('off', bn <= 0);
+    bb.el.classList.toggle('cur', hotbar[sel] === +bid);
+    bb.cnt.textContent = String(bn);
+  }
+  for (i = 0; i < ITEM_ORDER.length; i++) {
+    var k = ITEM_ORDER[i], u = invUI.items[k], c = invCount('i' + k), it = ITEMS[k];
+    u.el.classList.toggle('zero', c <= 0);
+    u.ct.textContent = '× ' + c + (it.food ? ' · +' + it.food + ' health' : (it.pick ? ' · pickaxe' : ''));
+  }
+  for (i = 0; i < RECIPES.length; i++) {
+    var r = RECIPES[i], row = invUI.recipes[i];
+    var can = recipeCan(r);
+    row.el.classList.toggle('ok', can);
+    row.el.classList.toggle('off', !can);
+    row.el.classList.toggle('sel', selectedRecipe === i);
+    row.rq.textContent = can ? r.note : ('need ' + recipeMissing(r).join(', '));
+  }
+  // big 3x3 grid shows the selected recipe
+  var sr = RECIPES[selectedRecipe];
+  for (i = 0; i < 9; i++) {
+    var key = sr.grid[(i / 3) | 0][i % 3];
+    invUI.cells[i].el.classList.toggle('used', !!key);
+    paintTile(invUI.cells[i].cv, key ? keyTile(key) : null);
+  }
+  var out = $('#craftOut');
+  out.innerHTML = '';
+  var oi = document.createElement('canvas'); oi.width = 28; oi.height = 28;
+  paintTile(oi, keyTile(sr.outKey));
+  out.appendChild(oi);
+  var ot = document.createElement('span');
+  ot.textContent = sr.name + (sr.outN > 1 ? ' ×' + sr.outN : '') + (recipeCan(sr) ? ' · ready' : ' · missing materials');
+  out.appendChild(ot);
+  var ps = $('#pickerSlot');
+  if (ps) ps.textContent = 'Hotbar slot ' + (sel + 1) + (BLOCKS[hotbar[sel]] ? ' · ' + BLOCKS[hotbar[sel]].name : '') + ' — tap a block to put it here';
 }
 function openPicker() {
-  buildPicker();
+  buildInventory();
   pickerReturn = state;
   if (state === 'playing' && document.pointerLockElement === canvas) {
     state = 'picker';
@@ -2505,23 +3056,14 @@ function openPicker() {
   $('#picker').hidden = false;
   document.body.classList.remove('playing', 'underwater');
   keys = Object.create(null); mouse.left = mouse.right = false; touchBreak = false;
-  refreshHotbar();
-  markPickerCurrent();
-}
-function markPickerCurrent() {
-  var btns = document.querySelectorAll('#pickerGrid .pick');
-  var idx = 0;
-  for (var id = 1; id < BLOCKS.length; id++) {
-    var def = BLOCKS[id];
-    if (!def || id === WATER || id === BEDROCK) continue;
-    if (btns[idx]) btns[idx].classList.toggle('cur', hotbar[sel] === id);
-    idx++;
-  }
+  refreshTool();
+  refreshInv();
 }
 function closePicker(resume) {
   $('#picker').hidden = true;
-  if (resume && pickerReturn === 'playing') {
+  if (pickerReturn === 'playing') {
     state = 'playing';
+    started = true;
     document.body.classList.add('playing');
     if (!IS_TOUCH) requestLock();
     refreshTool();
@@ -2701,6 +3243,7 @@ $('#btnNewWorld').addEventListener('click', function () {
   startPlay();
 });
 $('#btnPicker').addEventListener('click', function () { openPicker(); });
+$('#btnBag').addEventListener('click', function () { if (state === 'playing') openPicker(); });
 $('#btnMenuTool').addEventListener('click', function () { toggleTool(); });
 $('#pickerClose').addEventListener('click', function () { closePicker(false); });
 $('#btnMenu').addEventListener('click', function () {
@@ -2739,7 +3282,7 @@ function updateDebug(dt) {
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
     'Tool: ' + (tool === 'hand' ? 'hand' : 'pickaxe') + '  Mode: ' + mode,
     'Edits: ' + edits.size + '  Chunks: ' + chunks.size,
-    'Health: ' + player.hp + '/' + player.maxHp + '  Loot: ' + lootTotal(),
+    'Health: ' + player.hp + '/' + player.maxHp + '  Items: ' + lootTotal(),
     'Mobs: ' + countMobs().passive + ' passive, ' + countMobs().hostile + ' hostile'
   ];
   $('#debug').textContent = lines.join('\n');
@@ -2756,7 +3299,7 @@ try { buildTiles(); initGL(); } catch (err) {
 }
 
 buildHotbar();
-buildPicker();
+buildInventory();
 buildMobModels();
 buildHearts();
 
@@ -2766,9 +3309,12 @@ if (saved) {
   started = false;
 } else {
   seed = (Math.random() * 0x7fffffff) >>> 0;
+  inv = {};
+  inv[bk(GRASS)] = STARTER_GRASS;
   respawnPlayer();
 }
 document.body.classList.toggle('flying', player.flying);
+refreshHotbar();
 refreshTool();
 generateAround(IS_TOUCH ? 2 : 3);
 updateMenuInfo();
@@ -2831,7 +3377,16 @@ window.__dupe = {
   hitMob: function (i, dmg) { var m = mobs[i]; if (m) hitMob(m, dmg === undefined ? 2 : dmg, 0, 0); return m ? m.hp : null; },
   damagePlayer: function (n) { damagePlayer(n === undefined ? 2 : n, player.pos.x + 1, player.pos.z, true); return player.hp; },
   setHp: function (n) { player.hp = clamp(Math.round(n), 1, player.maxHp); refreshHearts(); return player.hp; },
-  loot: function () { var o = {}; for (var k in loot) o[k] = loot[k]; return o; },
+  loot: function () { return itemSummary(); },
+  inv: function () { var o = {}; for (var k in inv) o[k] = inv[k]; return o; },
+  give: function (key, n) { invAdd(key, n === undefined ? 1 : n); invChanged(); scheduleSave(); return invCount(key); },
+  craft: function (id) { for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) { selectedRecipe = i; if (craftRecipe(RECIPES[i])) return true; refreshInv(); return false; } return false; },
+  selectRecipe: function (id) { for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) { selectedRecipe = i; refreshInv(); return true; } return false; },
+  recipes: function () { return RECIPES.map(function (r) { return { id: r.id, name: r.name, can: recipeCan(r), missing: recipeMissing(r) }; }); },
+  eat: function (key) { return eatItem(key); },
+  openInv: function () { openPicker(); },
+  closeInv: function () { closePicker(true); },
+  clearInv: function () { inv = {}; invChanged(); scheduleSave(); },
   clearMobs: function () { mobs.length = 0; drops.length = 0; mobTarget = null; }
 };
 
