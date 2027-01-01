@@ -1606,6 +1606,12 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M14 22V9l5-6 5 6v13zM28 22V8l5-6 5 6v14zM42 22V9l5-6 5 6v13zM56 22v-8l4-5 4 5v8z'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 24'%3E%3Cpath d='M14 22V9l5-6 5 6v13zM28 22V8l5-6 5 6v14zM42 22V9l5-6 5 6v13zM56 22v-8l4-5 4 5v8z'/%3E%3C/svg%3E");
   }
+  .buy-item { position: relative; }
+  .bi-key {
+    position: absolute; top: 6px; right: 7px; padding: 2px 4px; border-radius: 2px;
+    font: 800 8px/1 var(--mono); color: #8d99a0; background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+  }
   .bi-name { color: #f0eadc; font-size: 13px; font-weight: 800; }
   .bi-sub { color: #8d99a0; font: 600 8px/1.4 var(--mono); letter-spacing: .03em; }
   .bi-price { color: #a9e884; font: 800 11px/1 var(--mono); }
@@ -1803,7 +1809,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div class="buy-head"><div><p class="kicker">Buy phase</p><h2>Kit up</h2></div><div class="buy-meta"><span>BANK</span><b id="buyMoney">$800</b><span id="buyTimer">20</span></div></div>
     <div class="buy-tabs" id="buyTabs" role="tablist" aria-label="Buy categories"></div>
     <div class="buy-grid" id="buyGrid"></div>
-    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
+    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades. Press 1–9 to quick-buy in the open tab. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
     <button id="buyDeploy" class="primary" type="button">START ROUND</button>
   </div>
 </section>

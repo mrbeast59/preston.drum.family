@@ -39,42 +39,42 @@ const WEAPON_DEFAULTS = {
 const gun = (def) => ({ ...WEAPON_DEFAULTS, ...def });
 const WEAPONS = {
   // Pistols
-  pistol: gun({ name: 'USP-S', displayName: 'USP-S | GOLD DUNE', magSize: 12, reserveMax: 36, rpm: 380, damage: 22, headMult: 3.4, reload: 1.55, penetration: 0.55 }),
-  glock: gun({ name: 'Glock-18', price: 200, magSize: 20, reserveMax: 120, rpm: 400, damage: 30, spread: 0.0095, recoil: 0.009, reload: 1.6, penetration: 0.5 }),
-  p2000: gun({ name: 'P2000', price: 200, magSize: 13, reserveMax: 52, rpm: 352, damage: 32, spread: 0.0085, recoil: 0.01, reload: 1.7, penetration: 0.55 }),
-  fiveseven: gun({ name: 'Five-SeveN', price: 500, magSize: 20, reserveMax: 100, rpm: 400, damage: 32, spread: 0.008, recoil: 0.01, reload: 1.9, penetration: 0.55 }),
+  pistol: gun({ name: 'USP-S', displayName: 'USP-S | GOLD DUNE', side: 'CT', magSize: 12, reserveMax: 36, rpm: 380, damage: 22, headMult: 3.4, reload: 1.55, penetration: 0.55 }),
+  glock: gun({ name: 'Glock-18', side: 'T', price: 200, magSize: 20, reserveMax: 120, rpm: 400, damage: 30, spread: 0.0095, recoil: 0.009, reload: 1.6, penetration: 0.5 }),
+  p2000: gun({ name: 'P2000', side: 'CT', price: 200, magSize: 13, reserveMax: 52, rpm: 352, damage: 32, spread: 0.0085, recoil: 0.01, reload: 1.7, penetration: 0.55 }),
+  fiveseven: gun({ name: 'Five-SeveN', side: 'CT', price: 500, magSize: 20, reserveMax: 100, rpm: 400, damage: 32, spread: 0.008, recoil: 0.01, reload: 1.9, penetration: 0.55 }),
   p250: gun({ name: 'P250', price: 300, magSize: 13, reserveMax: 26, rpm: 400, damage: 38, spread: 0.0085, recoil: 0.011, reload: 1.5, penetration: 0.6 }),
-  tec9: gun({ name: 'Tec-9', price: 500, magSize: 18, reserveMax: 90, rpm: 500, damage: 33, reload: 1.7, penetration: 0.55 }),
+  tec9: gun({ name: 'Tec-9', side: 'T', price: 500, magSize: 18, reserveMax: 90, rpm: 500, damage: 33, reload: 1.7, penetration: 0.55 }),
   elite: gun({ name: 'Dual Berettas', price: 300, magSize: 30, reserveMax: 120, rpm: 500, damage: 26, spread: 0.012, moveSpread: 0.05, reload: 2, penetration: 0.55 }),
   deagle: gun({ name: 'Desert Eagle', price: 700, magSize: 7, reserveMax: 35, rpm: 267, damage: 63, reload: 2, penetration: 0.75 }),
   revolver: gun({ name: 'R8 Revolver', price: 600, magSize: 8, reserveMax: 8, rpm: 150, damage: 86, reload: 2.2, penetration: 0.8 }),
   cz75: gun({ name: 'CZ75-Auto', price: 500, magSize: 12, reserveMax: 12, rpm: 1000, damage: 33, auto: true, reload: 2.4, penetration: 0.55 }),
   // SMGs
-  mac10: gun({ name: 'MAC-10', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1050, magSize: 30, reserveMax: 100, rpm: 800, damage: 29, reload: 1.9, penetration: 0.6 }),
-  mp9: gun({ name: 'MP9', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1250, magSize: 30, reserveMax: 120, rpm: 850, damage: 26, reload: 2, penetration: 0.6 }),
+  mac10: gun({ name: 'MAC-10', side: 'T', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1050, magSize: 30, reserveMax: 100, rpm: 800, damage: 29, reload: 1.9, penetration: 0.6 }),
+  mp9: gun({ name: 'MP9', side: 'CT', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1250, magSize: 30, reserveMax: 120, rpm: 850, damage: 26, reload: 2, penetration: 0.6 }),
   mp7: gun({ name: 'MP7', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1500, magSize: 30, reserveMax: 120, rpm: 750, damage: 29, reload: 2, penetration: 0.6 }),
   mp5: gun({ name: 'MP5-SD', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1500, magSize: 30, reserveMax: 120, rpm: 750, damage: 27, reload: 2.2, penetration: 0.6 }),
   ump45: gun({ name: 'UMP-45', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1200, magSize: 25, reserveMax: 100, rpm: 650, damage: 35, reload: 2.1, penetration: 0.65 }),
   p90: gun({ name: 'P90', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 2350, magSize: 50, reserveMax: 100, rpm: 850, damage: 26, reload: 2.4, penetration: 0.65 }),
   bizon: gun({ name: 'PP-Bizon', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1400, magSize: 64, reserveMax: 120, rpm: 750, damage: 27, reload: 2.2, penetration: 0.6 }),
   // Rifles
-  galil: gun({ name: 'Galil AR', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 1800, magSize: 35, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
-  famas: gun({ name: 'FAMAS', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2050, magSize: 25, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
-  rifle: gun({ name: 'AK-47', displayName: 'AK-47 | SOLAR STRIKE', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2700, magSize: 30, reserveMax: 90, rpm: 600, damage: 33, legMult: 0.72, reload: 2.35, penetration: 1.05 }),
-  m4a4: gun({ name: 'M4A4', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 3100, magSize: 30, reserveMax: 90, rpm: 666, damage: 33, reload: 2.4, penetration: 1 }),
-  m4a1s: gun({ name: 'M4A1-S', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2900, magSize: 20, reserveMax: 80, rpm: 600, damage: 38, reload: 2.5, penetration: 1 }),
-  sg553: gun({ name: 'SG 553', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3000, magSize: 30, reserveMax: 90, rpm: 545, damage: 30, reload: 2.4, penetration: 1.05 }),
-  aug: gun({ name: 'AUG', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3300, magSize: 30, reserveMax: 90, rpm: 666, damage: 28, reload: 2.4, penetration: 1.05 }),
+  galil: gun({ name: 'Galil AR', side: 'T', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 1800, magSize: 35, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
+  famas: gun({ name: 'FAMAS', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2050, magSize: 25, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
+  rifle: gun({ name: 'AK-47', displayName: 'AK-47 | SOLAR STRIKE', side: 'T', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2700, magSize: 30, reserveMax: 90, rpm: 600, damage: 33, legMult: 0.72, reload: 2.35, penetration: 1.05 }),
+  m4a4: gun({ name: 'M4A4', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 3100, magSize: 30, reserveMax: 90, rpm: 666, damage: 33, reload: 2.4, penetration: 1 }),
+  m4a1s: gun({ name: 'M4A1-S', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2900, magSize: 20, reserveMax: 80, rpm: 600, damage: 38, reload: 2.5, penetration: 1 }),
+  sg553: gun({ name: 'SG 553', side: 'T', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3000, magSize: 30, reserveMax: 90, rpm: 545, damage: 30, reload: 2.4, penetration: 1.05 }),
+  aug: gun({ name: 'AUG', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3300, magSize: 30, reserveMax: 90, rpm: 666, damage: 28, reload: 2.4, penetration: 1.05 }),
   // Snipers
   ssg08: gun({ name: 'SSG 08', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 1700, magSize: 10, reserveMax: 90, rpm: 48, damage: 88, reload: 2.6, penetration: 1.1 }),
   awp: gun({ name: 'AWP', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 4750, magSize: 10, reserveMax: 30, rpm: 41, damage: 115, reload: 3, penetration: 1.6 }),
-  g3sg1: gun({ name: 'G3SG1', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, reload: 3.2, penetration: 1.3 }),
-  scar20: gun({ name: 'SCAR-20', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, reload: 3.2, penetration: 1.3 }),
+  g3sg1: gun({ name: 'G3SG1', side: 'T', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, reload: 3.2, penetration: 1.3 }),
+  scar20: gun({ name: 'SCAR-20', side: 'CT', category: 'Snipers', slot: 'primary', model: 'sniper', auto: true, scope: true, price: 5000, magSize: 20, reserveMax: 90, rpm: 240, damage: 80, reload: 3.2, penetration: 1.3 }),
   // Heavy
   nova: gun({ name: 'Nova', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1050, magSize: 8, reserveMax: 32, rpm: 68, damage: 12, headMult: 2, pellets: 8, reload: 2.4, penetration: 0.3 }),
   xm1014: gun({ name: 'XM1014', category: 'Heavy', slot: 'primary', model: 'shotgun', auto: true, price: 2000, magSize: 7, reserveMax: 32, rpm: 171, damage: 10, headMult: 2, pellets: 7, reload: 2.6, penetration: 0.3 }),
-  sawedoff: gun({ name: 'Sawed-Off', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1100, magSize: 7, reserveMax: 32, rpm: 68, damage: 16, headMult: 2, pellets: 8, reload: 2.4, penetration: 0.3 }),
-  mag7: gun({ name: 'MAG-7', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1300, magSize: 5, reserveMax: 32, rpm: 68, damage: 14, headMult: 2, pellets: 8, reload: 2.5, penetration: 0.3 }),
+  sawedoff: gun({ name: 'Sawed-Off', side: 'T', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1100, magSize: 7, reserveMax: 32, rpm: 68, damage: 16, headMult: 2, pellets: 8, reload: 2.4, penetration: 0.3 }),
+  mag7: gun({ name: 'MAG-7', side: 'CT', category: 'Heavy', slot: 'primary', model: 'shotgun', price: 1300, magSize: 5, reserveMax: 32, rpm: 68, damage: 14, headMult: 2, pellets: 8, reload: 2.5, penetration: 0.3 }),
   m249: gun({ name: 'M249', category: 'Heavy', slot: 'primary', model: 'lmg', auto: true, price: 5200, magSize: 100, reserveMax: 200, rpm: 750, damage: 32, reload: 4.2, penetration: 1.2 }),
   negev: gun({ name: 'Negev', category: 'Heavy', slot: 'primary', model: 'lmg', auto: true, price: 1700, magSize: 150, reserveMax: 300, rpm: 800, damage: 35, reload: 5.2, penetration: 1.2 }),
   // Gear
@@ -82,6 +82,9 @@ const WEAPONS = {
   // Always carried; never bought, dropped or listed in the buy menu.
   knife: gun({ name: 'Knife', category: 'Melee', slot: 'knife', model: 'knife', price: 0, magSize: 0, reserveMax: 0, rpm: 120, damage: 40, headMult: 1, legMult: 1, reload: 0, range: 2.1, melee: true, penetration: 0 }),
 };
+// Weapons without a `side` field are sold to both sides: P250, Dual Berettas,
+// Desert Eagle, R8 Revolver, CZ75-Auto, MP7, MP5-SD, UMP-45, P90, PP-Bizon,
+// SSG 08, AWP, Nova, XM1014, M249, Negev and Zeus x27.
 
 // CS:GO accuracy and recoil data for every weapon, taken from the CS:GO weapon scripts
 // (Spread, InaccuracyCrouch/Stand/Jump/Land/Fire/Move, RecoveryTimeStand/Crouch,
@@ -1088,6 +1091,9 @@ const player = {
   weapon: 'pistol',
   primary: null,
   secondary: 'pistol',
+  // Money paid for the primary and secondary, refunded if a half-time side
+  // swap makes the weapon illegal for the new side. Found guns add 0.
+  paid: { primary: 0, secondary: 0 },
   helmet: false,
   hasKit: false,
   grenades: { he: 0, flash: 0, smoke: 0, molotov: 0, decoy: 0 },
@@ -1319,6 +1325,10 @@ function addKillFeed(text, headshot = false, isPlayer = false) {
   const a = feedSideClass(text.attacker);
   const v = feedSideClass(text.victim);
   row.innerHTML = `<b class="${a}">${text.attacker}</b><svg class="kf-ico" viewBox="0 0 34 14" aria-hidden="true"><path d="M1 6h9l2-2h8V1h3v3h4l2 2h4v3h-5l-1 2h-4v3h-3v-3h-4l-2-2H6V6H1z"/></svg>${headshot ? '<span class="hs">HS</span>' : ''}<span class="vic ${v}">${text.victim}</span>`;
+  if (text.weapon) {
+    row.dataset.weapon = text.weapon;
+    row.title = text.weapon;
+  }
   ui.killfeed.prepend(row);
   while (ui.killfeed.children.length > 5) ui.killfeed.lastElementChild.remove();
   setTimeout(() => row.remove(), 5200);
@@ -2104,6 +2114,14 @@ document.addEventListener('keydown', (event) => {
       return;
     }
   }
+  if (state.phase === 'buy' && !state.paused) {
+    const quick = /^Digit([1-9])$/.exec(code);
+    if (quick) {
+      event.preventDefault();
+      if (!event.repeat) quickBuy(Number(quick[1]) - 1);
+      return;
+    }
+  }
   if ((state.phase !== 'live' && !state.practice) || state.paused || !player.alive) return;
   const binding = bindingMap[code];
   if (!binding) return;
@@ -2270,9 +2288,19 @@ function spawnDroppedWeapon(name, slot, mag, reserve, x, z) {
 }
 
 function dropBotWeapon(bot) {
-  const name = bot.team === 'T' ? 'rifle' : 'm4a4';
+  const fallback = bot.team === 'T' ? 'rifle' : 'm4a4';
+  const name = bot.weapon && WEAPONS[bot.weapon] && sideAllowsWeapon(bot.weapon, bot.team) ? bot.weapon : fallback;
   const def = WEAPONS[name];
   spawnDroppedWeapon(name, def.slot, def.magSize, def.reserveMax, bot.pos.x, bot.pos.z);
+}
+
+function killFeedWeaponFor(source, byPlayer) {
+  if (byPlayer) {
+    const held = WEAPONS[player.weapon];
+    return held ? (held.displayName || held.name) : '';
+  }
+  if (source && source.weapon && WEAPONS[source.weapon]) return WEAPONS[source.weapon].name;
+  return '';
 }
 
 function nearestDroppedWeapon() {
@@ -2346,6 +2374,7 @@ function dropActiveWeapon() {
   const mag = player.mag[name];
   const reserve = player.reserve[name];
   player[slot] = null;
+  if (player.paid) player.paid[slot] = 0;
   player.mag[name] = 0;
   player.reserve[name] = 0;
   spawnDroppedWeapon(name, slot, mag, reserve, player.pos.x, player.pos.z);
@@ -2369,6 +2398,7 @@ function tryPickupDroppedWeapon() {
   removeDroppedWeapon(target);
   if (current) spawnDroppedWeapon(current, target.slot, oldMag, oldReserve, player.pos.x, player.pos.z);
   player[target.slot] = target.name;
+  if (player.paid) player.paid[target.slot] = 0;
   player.mag[target.name] = target.mag;
   player.reserve[target.name] = target.reserve;
   setHeldWeapon(target.name);
@@ -2456,10 +2486,69 @@ function defaultPistol() {
   return state.playerSide === 'CT' ? 'pistol' : 'glock';
 }
 
+function sideAllowsWeapon(id, side) {
+  const def = WEAPONS[id];
+  if (!def) return false;
+  return !def.side || def.side === side;
+}
+
 function sideLockedWeapon(id) {
-  if (id === 'pistol') return state.playerSide !== 'CT';
-  if (id === 'glock') return state.playerSide !== 'T';
-  return false;
+  return !sideAllowsWeapon(id, state.playerSide);
+}
+
+// Take any weapon the player's current side cannot buy out of the inventory.
+// The refund is the money the player actually paid for it (a found weapon or
+// free starter pistol adds 0).
+function collectSideRestrictedWeapons() {
+  const removed = [];
+  let refund = 0;
+  for (const slot of ['primary', 'secondary']) {
+    const id = player[slot];
+    if (!id || sideAllowsWeapon(id, state.playerSide)) continue;
+    const paid = Math.max(0, Math.round(player.paid?.[slot] || 0));
+    removed.push({
+      id, slot, refund: paid,
+      mag: Math.max(0, Math.round(player.mag[id] || 0)),
+      reserve: Math.max(0, Math.round(player.reserve[id] || 0))
+    });
+    player.mag[id] = 0;
+    player.reserve[id] = 0;
+    refund += paid;
+    player[slot] = null;
+    if (player.paid) player.paid[slot] = 0;
+  }
+  return { removed, refund };
+}
+
+function dropCollectedWeapons(removed, x, z) {
+  for (const item of removed) {
+    const def = WEAPONS[item.id];
+    if (!def || def.melee) continue;
+    spawnDroppedWeapon(item.id, item.slot, item.mag, item.reserve, x + rand(-0.6, 0.6), z + rand(-0.6, 0.6));
+  }
+}
+
+// Fix the loadout after a side change that does not reset the loadout (for
+// example the overtime side swap). Drops are spawned by the caller after the
+// new buy phase clears old ground drops.
+function fixPlayerLoadoutAfterSideSwap() {
+  const { removed, refund } = collectSideRestrictedWeapons();
+  if (!removed.length) return { removed, refund };
+  const starter = defaultPistol();
+  if (!player.secondary) {
+    player.secondary = starter;
+    fillWeapon(starter);
+  }
+  const validWeapon = player.weapon && sideAllowsWeapon(player.weapon, state.playerSide)
+    && (player.weapon === 'knife' || player.weapon === player.primary || player.weapon === player.secondary);
+  if (!validWeapon) {
+    const nextWeapon = player.primary || player.secondary || starter;
+    player.weapon = nextWeapon;
+    fillWeapon(nextWeapon);
+    equipWeapon(nextWeapon);
+  }
+  finishBuy();
+  return { removed, refund };
 }
 
 function playerScoreDiff() {
@@ -2473,6 +2562,7 @@ function resetLoadoutForHalf() {
   player.primary = null;
   player.secondary = starter;
   player.weapon = starter;
+  player.paid = { primary: 0, secondary: 0 };
   player.armor = 0;
   player.helmet = false;
   player.hasKit = false;
@@ -3419,6 +3509,29 @@ function disposeTree(object) {
   });
 }
 
+function isPistolRound(round = state.round) {
+  return round === 1 || isHalfStartRound(round);
+}
+
+// Every bot picks its gun from its own side's allowed pool. Pistol rounds use
+// the side's starting pistol; later rounds move up from SMGs and cheap rifles
+// to full buys as the half's budget grows.
+function chooseBotWeapon(team, index) {
+  const pistol = team === 'CT' ? 'pistol' : 'glock';
+  const round = state.round || 1;
+  if (isPistolRound(round)) return pistol;
+  const primaries = Object.entries(WEAPONS)
+    .filter(([id, def]) => def.slot === 'primary' && !def.melee && sideAllowsWeapon(id, team))
+    .sort((a, b) => a[1].price - b[1].price || a[0].localeCompare(b[0]));
+  const halfRound = round <= 12 ? round : round <= REGULATION_ROUNDS ? round - 12 : ((round - 25) % 3) + 1;
+  const budget = Math.min(5200, 950 + halfRound * 420 + ((index * 37 + round * 53) % 500));
+  const affordable = primaries.filter(([, def]) => def.price <= budget);
+  if (!affordable.length) return pistol;
+  if (halfRound === 2 && index % 3 === 1) return pistol;
+  const pick = (round * 73 + index * 31 + (team === 'T' ? 7 : 13)) % affordable.length;
+  return affordable[pick][0] || pistol;
+}
+
 function spawnBots() {
   for (const bot of bots) {
     scene.remove(bot.model.group);
@@ -3439,6 +3552,7 @@ function spawnBots() {
       index,
       team: 'CT',
       name: `CT-${index + 1}`,
+      weapon: chooseBotWeapon('CT', index),
       hasKit: Math.random() < (state.difficulty === 'elite' ? 0.8 : state.difficulty === 'competitive' ? 0.65 : 0.45),
       utilityOrder: { smoke: 0, flash: 0, molotov: 0 },
       kills: 0,
@@ -3520,6 +3634,7 @@ function spawnBots() {
       index,
       team: 'T',
       name: `T-${index + 1}`,
+      weapon: chooseBotWeapon('T', index),
       kills: 0,
       deaths: 0,
       roundKills: 0,
@@ -4381,7 +4496,10 @@ function botShoot(bot, diff, enemy = bot.enemy) {
   const hit = Math.random() < chance;
   const end = hit ? to : to.clone().add(new THREE.Vector3(rand(-1.8, 1.8), rand(-0.8, 1.4), rand(-1.8, 1.8)));
   spawnTracer(from, end, bot.team === 'T' ? 0xffc56a : 0xff8b6a);
-  audio.shot('rifle', { x: bot.pos.x, z: bot.pos.z });
+  const botGun = WEAPONS[bot.weapon];
+  const botModel = botGun ? botGun.model : 'rifle';
+  const botShotKind = botModel === 'pistol' ? 'pistol' : botModel === 'sniper' ? 'sniper' : botModel === 'shotgun' ? 'shotgun' : 'rifle';
+  audio.shot(botShotKind, { x: bot.pos.x, z: bot.pos.z });
   bot.spotUntil = state.time + 1.4;
   if (bot.team === 'T') {
     tNoise(bot.pos, 40);
@@ -4394,7 +4512,7 @@ function botShoot(bot, diff, enemy = bot.enemy) {
     const headshotChance = (diff.headshot ?? 0.07) + (holdingAngle ? 0.04 : 0) + tracking * 0.03;
     const headshot = Math.random() < headshotChance;
     bot.lastHeadshot = headshot;
-    const source = { name: bot.name, x: bot.pos.x, z: bot.pos.z, lastHeadshot: headshot, team: bot.team };
+    const source = { name: bot.name, x: bot.pos.x, z: bot.pos.z, lastHeadshot: headshot, team: bot.team, weapon: bot.weapon };
     damageTarget(enemy, diff.damage * (headshot ? 1.9 : rand(0.85, 1.12)), headshot, source);
   } else if (enemy.kind === 'player') {
     state.hurt = clamp(state.hurt + 0.08, 0, 1);
@@ -5078,7 +5196,7 @@ function killBot(bot, headshot, source) {
 
   }
   audio.kill();
-  addKillFeed({ attacker, victim: bot.name }, headshot, byPlayer);
+  addKillFeed({ attacker, victim: bot.name, weapon: killFeedWeaponFor(source, byPlayer) }, headshot, byPlayer);
   if (bomb.state === 'planted') {
     assignRetakeRoles();
   } else {
@@ -5129,7 +5247,7 @@ function killTBot(bot, headshot, source) {
   }
   bot.model.setDead();
   dropBotWeapon(bot);
-  addKillFeed({ attacker: byPlayer ? 'YOU' : (source && source.name ? source.name : 'CT'), victim: bot.name }, headshot, byPlayer);
+  addKillFeed({ attacker: byPlayer ? 'YOU' : (source && source.name ? source.name : 'CT'), victim: bot.name, weapon: killFeedWeaponFor(source, byPlayer) }, headshot, byPlayer);
   if (source && source.team === 'CT') tScheduleTrade(bot, source);
   transferTBomb(bot);
   checkEliminations();
@@ -5611,6 +5729,7 @@ function startMatch(difficulty) {
   player.primary = null;
   player.secondary = starter;
   player.weapon = starter;
+  player.paid = { primary: 0, secondary: 0 };
   player.helmet = false;
   player.armor = 0;
   player.hasKit = false;
@@ -5704,6 +5823,7 @@ function startBuyPhase() {
   ui.bombTimer.textContent = BOMB_TIME.toFixed(1);
 
   spawnBots();
+  renderBuyMenu();
   updateBuyUI();
   updateAmmo();
   updateUtilityHud();
@@ -5763,13 +5883,15 @@ function buy(item) {
   const weapon = WEAPONS[item];
   if (weapon) {
     if (sideLockedWeapon(item)) {
-      toast(item === 'pistol' ? 'The USP-S is the Counter-Terrorist starting pistol.' : 'The Glock-18 is the Terrorist starting pistol.');
+      const sideName = weapon.side === 'CT' ? 'Counter-Terrorists' : 'Terrorists';
+      toast(`${weapon.name} can only be bought by ${sideName}.`);
       return false;
     }
     if (player[weapon.slot] === item) { toast(`${weapon.name} already equipped.`); return false; }
     if (state.money < weapon.price) { toast(`Not enough credits for the ${weapon.name}.`); return false; }
     state.money -= weapon.price;
     player[weapon.slot] = item;
+    player.paid[weapon.slot] = weapon.price;
     fillWeapon(item);
     equipWeapon(item);
     toast(`${weapon.name} acquired.`);
@@ -5892,31 +6014,56 @@ function endRound(winner, reason) {
   updateHud(true);
 }
 
+function isHalfStartRound(round) {
+  return round === 13 || (round > REGULATION_ROUNDS && (round - 25) % OT_PERIOD_ROUNDS === 0);
+}
+
 function nextRound() {
   const next = state.round + 1;
   state.round = next;
   const overtime = next > REGULATION_ROUNDS;
+  const previousSide = state.playerSide;
   state.playerSide = sideForRound(next);
   // Every half start restocks: $800 + pistols at halftime, $10,000 + pistols
   // at the start of overtime and at each overtime side swap.
-  const halfStart = next === 13 || (overtime && (next - 25) % 3 === 0);
+  const halfStart = isHalfStartRound(next);
+  let sideDrops = [];
+  let sideRefund = 0;
   if (halfStart) {
-    if (overtime && (next - 25) % OT_PERIOD_ROUNDS === 0) {
+    if (overtime) {
       state.otPeriod = (state.otPeriod || 0) + 1;
       state.otBaseT = state.scoreT;
       state.otBaseCT = state.scoreCT;
     }
-    state.money = overtime ? OT_START_MONEY : START_MONEY;
+    // A side-restricted weapon cannot stay after the swap: drop it and
+    // refund the money paid for it, on top of the half's start money.
+    const restricted = collectSideRestrictedWeapons();
+    sideDrops = restricted.removed;
+    sideRefund = restricted.refund;
+    state.money = clamp((overtime ? OT_START_MONEY : START_MONEY) + sideRefund, 0, MAX_MONEY);
     state.lossStreak = 1;
     resetLoadoutForHalf();
+  } else if (state.playerSide !== previousSide) {
+    const fixed = fixPlayerLoadoutAfterSideSwap();
+    sideDrops = fixed.removed;
+    sideRefund = fixed.refund;
+    if (sideRefund > 0) addMoney(sideRefund);
   }
   startBuyPhase();
+  // startBuyPhase clears old ground drops, so place the new drops after it.
+  if (sideDrops.length) dropCollectedWeapons(sideDrops, player.pos.x, player.pos.z);
+  const sideName = state.playerSide === 'CT' ? 'Counter-Terrorists' : 'Terrorists';
+  const droppedNote = sideDrops.length
+    ? ` Dropped ${[...new Set(sideDrops.map((item) => WEAPONS[item.id]?.name || item.id))].join(', ')} (not allowed for ${sideName})${sideRefund ? ` and refunded $${sideRefund}` : ''}.`
+    : '';
   if (next === 13) {
-    toast('HALFTIME — sides swapped. You are now Counter-Terrorist. $800 and pistols.', 5200);
-  } else if (overtime && (next - 25) % OT_PERIOD_ROUNDS === 0) {
-    toast(`OVERTIME ${state.otPeriod} — MR3, first to ${OT_WINS}. You are now ${state.playerSide}. $10,000 restocked.`, 5200);
+    toast(`HALFTIME — sides swapped. You are now Counter-Terrorist. $800 and pistols.${droppedNote}`, 5200);
+  } else if (overtime && isHalfStartRound(next)) {
+    toast(`OVERTIME ${state.otPeriod} — MR3, first to ${OT_WINS}. You are now ${state.playerSide}. $10,000 restocked.${droppedNote}`, 5200);
   } else if (overtime && halfStart) {
-    toast(`Overtime side swap. You are now ${state.playerSide}. $10,000 restocked.`, 5200);
+    toast(`Overtime side swap. You are now ${state.playerSide}. $10,000 restocked.${droppedNote}`, 5200);
+  } else if (droppedNote) {
+    toast(`Side swap — you are now ${sideName}.${droppedNote}`, 5200);
   }
 }
 
@@ -6242,10 +6389,11 @@ function updateViewmodelWeapon() {
 
 const BUY_CATEGORIES = ['Pistols', 'SMGs', 'Rifles', 'Snipers', 'Heavy', 'Gear', 'Grenades'];
 let activeBuyCategory = 'Rifles';
+let renderedBuySide = '';
 
 function buyMenuEntries() {
   const entries = Object.entries(WEAPONS)
-    .filter(([, def]) => !def.melee)
+    .filter(([id, def]) => !def.melee && sideAllowsWeapon(id, state.playerSide))
     .map(([id, def]) => ({
         id,
         name: def.name,
@@ -6263,8 +6411,11 @@ function buyMenuEntries() {
   return entries;
 }
 
-function renderBuyMenu() {
+function renderBuyMenu(force = false) {
   if (!ui.buyGrid || !ui.buyTabs) return;
+  // The weapon tabs depend on the player's side, so rebuild them after a swap.
+  if (!force && renderedBuySide === state.playerSide && ui.buyTabs.children.length) return;
+  renderedBuySide = state.playerSide;
   ui.buyTabs.innerHTML = '';
   ui.buyGrid.innerHTML = '';
   const entries = buyMenuEntries();
@@ -6281,7 +6432,7 @@ function renderBuyMenu() {
     const items = entries
       .filter((entry) => entry.category === category)
       .sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
-    for (const entry of items) {
+    items.forEach((entry, hotkeyIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'buy-item';
@@ -6289,6 +6440,7 @@ function renderBuyMenu() {
       button.dataset.category = category;
       button.dataset.price = String(entry.price);
       button.dataset.kind = entry.kind || 'gear';
+      if (hotkeyIndex < 9) button.dataset.hotkey = String(hotkeyIndex + 1);
       const icon = document.createElement('span');
       icon.className = 'bi-ico';
       icon.setAttribute('aria-hidden', 'true');
@@ -6302,11 +6454,29 @@ function renderBuyMenu() {
       price.className = 'bi-price';
       price.textContent = entry.price ? `$${entry.price}` : 'INCLUDED';
       button.append(icon, name, sub, price);
+      if (hotkeyIndex < 9) {
+        const key = document.createElement('kbd');
+        key.className = 'bi-key';
+        key.textContent = String(hotkeyIndex + 1);
+        button.append(key);
+      }
       button.hidden = category !== activeBuyCategory;
       ui.buyGrid.append(button);
-    }
+    });
   }
   showBuyCategory(activeBuyCategory);
+}
+
+// Number keys 1-9 quick-buy items in the open buy tab. The purchase goes
+// through buy(), so a side-restricted weapon is refused there as well.
+function quickBuy(index) {
+  if (state.phase !== 'buy' || state.paused || !ui.buyGrid) return false;
+  const buttons = [...ui.buyGrid.querySelectorAll('.buy-item:not([hidden])')];
+  const button = buttons[index];
+  if (!button || !button.dataset.buy) return false;
+  audio.resume();
+  audio.uiClick();
+  return buy(button.dataset.buy);
 }
 
 function showBuyCategory(category) {
@@ -6355,13 +6525,11 @@ function updateBuyUI() {
     const priceNode = button.querySelector('.bi-price');
     if (priceNode) priceNode.textContent = price ? `$${price}` : 'INCLUDED';
     const kitLocked = item === 'kit' && state.playerSide !== 'CT';
-    const locked = kitLocked || !!weapon && sideLockedWeapon(item);
     button.classList.toggle('owned', owned);
-    button.disabled = owned || slotsFull || locked || state.money < price || state.phase !== 'buy';
+    button.disabled = owned || slotsFull || kitLocked || state.money < price || state.phase !== 'buy';
     if (slotsFull) button.title = 'All 4 grenade slots are full';
     else if (owned) button.title = 'Already equipped';
     else if (kitLocked) button.title = 'Counter-Terrorists only';
-    else if (locked) button.title = item === 'pistol' ? 'Counter-Terrorists only' : 'Terrorists only';
     else button.removeAttribute('title');
   });
 }
@@ -6866,6 +7034,7 @@ function stateSnapshot() {
 function botsSnapshot() {
   return bots.map((bot) => ({
     name: bot.name,
+    weapon: bot.weapon,
     hp: bot.hp,
     alive: bot.alive,
     hasKit: !!bot.hasKit,
@@ -6892,6 +7061,7 @@ function botsSnapshot() {
 function tBotsSnapshot() {
   return tBots.map((bot) => ({
     name: bot.name,
+    weapon: bot.weapon,
     role: bot.role,
     site: bot.site,
     hp: bot.hp,
