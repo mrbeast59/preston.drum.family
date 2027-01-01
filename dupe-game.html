@@ -20,6 +20,11 @@
   #gl { position: fixed; inset: 0; display: block; width: 100%; height: 100%; z-index: 0; }
   #waterTint { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: rgba(18, 70, 160, .34); opacity: 0; transition: opacity .15s; }
   body.underwater #waterTint { opacity: 1; }
+  #hurtTint { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(190, 20, 20, 0) 42%, rgba(190, 20, 20, .62) 100%); }
+  #hearts { position: absolute; top: 50px; left: 12px; display: flex; gap: 2px; font: 700 15px/1 "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); pointer-events: none; }
+  #hearts .h.full { color: #e5534b; }
+  #hearts .h.half { color: #9c443e; }
+  #hearts .h.empty { color: rgba(255, 255, 255, .24); }
 
   #hud { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
   body.playing #hud { display: block; }
@@ -41,7 +46,7 @@
   #btnMenu { position: absolute; top: 12px; right: 12px; pointer-events: auto; cursor: pointer; }
   .pill:hover, .pill:focus-visible { border-color: rgba(155, 212, 90, .7); outline: none; }
   #debug {
-    position: absolute; top: 52px; left: 12px; max-width: calc(100vw - 24px);
+    position: absolute; top: 80px; left: 12px; max-width: calc(100vw - 24px);
     padding: 8px 10px; color: #f4f7f2; background: rgba(6, 8, 7, .62);
     border-radius: 5px; font: 600 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .6); white-space: pre;
@@ -105,6 +110,7 @@
   body.touch .slot.sel { transform: translateY(-2px); }
   body.touch #toast { bottom: auto; top: 98px; }
   body.touch #debug { top: 96px; font-size: 9px; }
+  body.touch #hearts { top: 14px; left: 50%; transform: translateX(-50%); font-size: 14px; gap: 1px; }
   body.touch #crosshair { opacity: .9; }
 
   /* ---------------- overlays ---------------- */
@@ -209,9 +215,11 @@
 <body>
 <canvas id="gl" aria-label="DUPE block world game view"></canvas>
 <div id="waterTint" aria-hidden="true"></div>
+<div id="hurtTint" aria-hidden="true"></div>
 
 <div id="hud">
   <div id="crosshair" aria-hidden="true"></div>
+  <div id="hearts" aria-hidden="true"></div>
   <div id="toolPill" class="pill" role="button" tabindex="0" title="Switch hand or pickaxe (T)">TOOL: <b id="toolName">HAND</b></div>
   <button id="btnMenu" class="pill" type="button" title="Menu (Esc)">MENU</button>
   <div id="debug" hidden></div>
@@ -241,8 +249,9 @@
       <button id="btnPicker" class="btn ghost" type="button">BLOCK PICKER</button>
       <button id="btnMenuTool" class="btn ghost" type="button">TOOL: HAND</button>
     </div>
-    <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break · <kbd>RMB</kbd> place · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> blocks · <kbd>T</kbd> hand/pickaxe · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
+    <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> blocks · <kbd>T</kbd> hand/pickaxe · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
     <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons. Double-tap JUMP to fly. Push the joystick all the way to sprint.</p>
+    <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day. Zombies and creepers come out at night and in the dark. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
     <p class="fine">No libraries, no build step. Seed, block changes and your position save in this browser.</p>
   </div>
 </div>
@@ -355,7 +364,8 @@ var BLOCKS = [
 ];
 var WATER_ID = WATER, BEDROCK_ID = BEDROCK;
 
-var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log_top','leaves','water','glass','planks','cobble','bedrock','sandstone_top','sandstone_side','gravel','snow','brick','coal_ore','iron_ore','gold_ore','cactus_side','cactus_top'];
+var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log_top','leaves','water','glass','planks','cobble','bedrock','sandstone_top','sandstone_side','gravel','snow','brick','coal_ore','iron_ore','gold_ore','cactus_side','cactus_top',
+  'pig_side','pig_face','cow_side','cow_face','sheep_wool','sheep_face','chicken_body','chicken_face','zombie_skin','zombie_face','zombie_shirt','zombie_pants','creeper_skin','creeper_face'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 10;
@@ -462,6 +472,109 @@ function buildTiles() {
     var d = Math.hypot(x - 7.5, y - 7.5), v = (r - 0.5) * 14;
     if (d > 7) return [40 + v, 96 + v, 44 + v];
     return d < 3 ? [96 + v, 168 + v, 88 + v] : [62 + v, 136 + v, 64 + v];
+  });
+
+  // mob tiles
+  rawTile('pig_side', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    var spot = ((x * 7 + y * 3 + ((x * y) % 5)) % 23 === 0) ? -26 : 0;
+    return [236 + v + spot, 154 + v + spot * 0.7, 160 + v + spot * 0.7];
+  });
+  rawTile('pig_face', function (x, y, r) {
+    var v = (r - 0.5) * 14;
+    if (y >= 9 && y <= 12 && x >= 5 && x <= 10) {
+      if ((x === 6 || x === 9) && (y === 10 || y === 11)) return [160, 86, 96];
+      return [250, 190, 196];
+    }
+    if ((y === 5 || y === 6) && (x === 4 || x === 5 || x === 10 || x === 11)) {
+      if ((x === 4 || x === 10) && y === 5) return [250, 250, 250];
+      return [28, 24, 26];
+    }
+    return [238 + v, 158 + v * 0.7, 164 + v * 0.7];
+  });
+  rawTile('cow_side', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    var patch = vnoise2(x * 0.35 + 3, y * 0.35 + 7, 91) > 0.58;
+    if (patch) return [232 + v, 224 + v, 210 + v];
+    return [96 + v, 64 + v * 0.8, 42 + v * 0.6];
+  });
+  rawTile('cow_face', function (x, y, r) {
+    var v = (r - 0.5) * 14;
+    if (y >= 9) {
+      if ((x === 6 || x === 9) && (y === 10 || y === 11)) return [52, 40, 34];
+      return [228 + v, 212 + v, 196 + v];
+    }
+    if ((y === 4 || y === 5) && (x === 4 || x === 5 || x === 10 || x === 11)) {
+      if ((x === 4 || x === 10) && y === 4) return [250, 250, 250];
+      return [24, 20, 18];
+    }
+    var patch = vnoise2(x * 0.4 + 9, y * 0.4 + 2, 97) > 0.6;
+    if (patch) return [232 + v, 224 + v, 210 + v];
+    return [98 + v, 66 + v * 0.8, 44 + v * 0.6];
+  });
+  rawTile('sheep_wool', function (x, y, r) {
+    var v = (r - 0.5) * 18;
+    var tuft = ((x + y * 3) % 5 === 0) ? -12 : 0;
+    return [230 + v + tuft, 226 + v + tuft, 216 + v + tuft];
+  });
+  rawTile('sheep_face', function (x, y, r) {
+    var v = (r - 0.5) * 12;
+    if (y < 3) return [230 + v, 226 + v, 216 + v];
+    if ((y === 5 || y === 6) && (x === 4 || x === 5 || x === 10 || x === 11)) {
+      if ((x === 4 || x === 10) && y === 5) return [250, 250, 250];
+      return [26, 22, 22];
+    }
+    if (y >= 9 && y <= 10 && x >= 6 && x <= 9) return [146, 100, 92];
+    return [214 + v, 190 + v, 164 + v];
+  });
+  rawTile('chicken_body', function (x, y, r) {
+    var v = (r - 0.5) * 12;
+    if ((x + y * 2) % 7 === 0) return [214 + v, 210 + v, 202 + v];
+    return [244 + v, 242 + v, 234 + v];
+  });
+  rawTile('chicken_face', function (x, y, r) {
+    var v = (r - 0.5) * 10;
+    if (y >= 7 && y <= 8 && x >= 6 && x <= 9) return [232, 172, 42];
+    if (y >= 9 && y <= 10 && x >= 7 && x <= 8) return [204, 62, 52];
+    if ((y === 5 || y === 6) && (x === 4 || x === 5 || x === 10 || x === 11)) {
+      if ((x === 4 || x === 10) && y === 5) return [250, 250, 250];
+      return [24, 22, 20];
+    }
+    return [244 + v, 242 + v, 234 + v];
+  });
+  rawTile('zombie_skin', function (x, y, r) {
+    var v = (r - 0.5) * 22, d = r < 0.12 ? -22 : 0;
+    return [84 + v + d, 126 + v + d, 66 + v * 0.7 + d];
+  });
+  rawTile('zombie_face', function (x, y, r) {
+    var v = (r - 0.5) * 20;
+    if ((y === 6 || y === 7) && (x === 4 || x === 5 || x === 10 || x === 11)) return [26, 40, 24];
+    if (y === 11 && x >= 5 && x <= 10) return [34, 48, 30];
+    return [86 + v, 128 + v, 68 + v * 0.7];
+  });
+  rawTile('zombie_shirt', function (x, y, r) {
+    var v = (r - 0.5) * 18;
+    if ((x === 7 || x === 8) && y < 4) return [38, 96, 112];
+    if ((y === 12 || y === 13) && ((x + (y % 2) * 3) % 6 === 0)) return [30, 80, 92];
+    return [48 + v, 128 + v, 146 + v];
+  });
+  rawTile('zombie_pants', function (x, y, r) {
+    var v = (r - 0.5) * 18;
+    if (x === 7 || x === 8) return [34, 40, 76];
+    return [48 + v, 56 + v, 98 + v];
+  });
+  function creeperBase(x, y, r) {
+    var n = vnoise2(x * 0.42 + 1, y * 0.42 + 5, 131), v = (r - 0.5) * 24;
+    if (n < 0.36) return [48 + v, 100 + v, 44 + v];
+    if (n > 0.66) return [122 + v, 178 + v, 98 + v];
+    return [78 + v, 146 + v, 68 + v];
+  }
+  rawTile('creeper_skin', creeperBase);
+  rawTile('creeper_face', function (x, y, r) {
+    var eye = y >= 5 && y <= 7 && ((x >= 3 && x <= 6) || (x >= 9 && x <= 12));
+    var mouth = (y >= 8 && y <= 10 && x >= 6 && x <= 9) || (y >= 10 && y <= 12 && ((x >= 4 && x <= 5) || (x >= 10 && x <= 11)));
+    if (eye || mouth) return [14, 20, 14];
+    return creeperBase(x, y, r);
   });
 
   // crack stages
@@ -598,7 +711,8 @@ fogEnd = renderRadius * CS - 4; fogStart = fogEnd * 0.55;
 var player = {
   pos: { x: 0.5, y: 80, z: 0.5 },
   vel: { x: 0, y: 0, z: 0 },
-  onGround: false, flying: false, inWater: false, headWater: false
+  onGround: false, flying: false, inWater: false, headWater: false,
+  hp: 20, maxHp: 20, invuln: 0, lastHurt: -100, regenT: 0
 };
 var yaw = 0, pitch = 0;
 var P_HALF = 0.3, P_H = 1.8, P_EYE = 1.62;
@@ -885,7 +999,7 @@ var TERRAIN_FS = [
   '#version 300 es',
   'precision highp float;',
   'uniform sampler2D uTex;',
-  'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmbCol; uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam;',
+  'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmbCol; uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam; uniform vec4 uTint;',
   'in vec2 vUv; in float vLight; in vec3 vWorld;',
   'out vec4 outColor;',
   'void main(){',
@@ -895,6 +1009,7 @@ var TERRAIN_FS = [
   '  float diff = max(dot(n, uSunDir), 0.0);',
   '  float hemi = 0.5 + 0.5 * n.y;',
   '  vec3 col = t.rgb * vLight * (uAmbCol * (0.65 + 0.35 * hemi) + uSunCol * (0.22 + 0.78 * diff));',
+  '  col = mix(col, uTint.rgb, uTint.a);',
   '  float dist = length(vWorld - uCam);',
   '  float fog = clamp((dist - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);',
   '  fog = fog * fog * (3.0 - 2.0 * fog);',
@@ -1031,7 +1146,7 @@ function pickVao(tileName) {
 }
 
 function initGL() {
-  terrainProg = makeProgram(TERRAIN_VS, TERRAIN_FS, ['aPos', 'aUv', 'aLight'], ['uVP', 'uModel', 'uTex', 'uSunDir', 'uSunCol', 'uAmbCol', 'uFogCol', 'uFog', 'uCam']);
+  terrainProg = makeProgram(TERRAIN_VS, TERRAIN_FS, ['aPos', 'aUv', 'aLight'], ['uVP', 'uModel', 'uTex', 'uSunDir', 'uSunCol', 'uAmbCol', 'uFogCol', 'uFog', 'uCam', 'uTint']);
   skyProg = makeProgram(SKY_VS, SKY_FS, ['aPos'], ['uInvVP', 'uCam', 'uSunDir', 'uZenith', 'uHorizon', 'uFogCol', 'uNight', 'uTime']);
   lineProg = makeProgram(LINE_VS, LINE_FS, ['aPos'], ['uVP', 'uOffset', 'uColor']);
 
@@ -1179,6 +1294,14 @@ function updatePlayer(dt) {
   var p = player;
   var pcx = Math.floor(p.pos.x / CS), pcz = Math.floor(p.pos.z / CS);
   if (!chunks.has(pcx + ',' + pcz)) return;
+  if (p.invuln > 0) p.invuln -= dt;
+  if (p.hp < p.maxHp) {
+    var nowS = performance.now() / 1000;
+    if (nowS - p.lastHurt > 5) {
+      p.regenT += dt;
+      if (p.regenT >= 2.2) { p.regenT = 0; p.hp = Math.min(p.maxHp, p.hp + 1); refreshHearts(); }
+    } else p.regenT = 0;
+  }
 
   var kf = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
   var kr = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
@@ -1265,32 +1388,45 @@ function breakTime(id, tl) {
 function updateActions(dt) {
   var eye = eyePos(), dir = lookDir();
   var hit = raycast(eye, dir, 5.0);
+  var mhit = state === 'playing' ? rayMob(eye, dir, 4.0) : null;
+  mobTarget = (mhit && (!hit || mhit.t < hit.dist)) ? mhit.mob : null;
+  if (mobTarget) hit = null;
   target = hit;
   var digging = IS_TOUCH ? touchBreak : mouse.left;
-  if (state === 'playing' && digging && hit) {
-    var key = hit.x + ',' + hit.y + ',' + hit.z;
-    if (digState.key !== key) { digState.key = key; digState.progress = 0; }
-    var bt = breakTime(hit.id, tool);
-    if (bt > 0) {
-      digState.progress += dt / bt;
-      if (digState.progress >= 1) {
-        var bx = hit.x, by = hit.y, bz = hit.z;
-        digState.key = null; digState.progress = 0;
-        setBlock(bx, by, bz, AIR);
-        if (getBlock(bx, by + 1, bz) === CACTUS) { /* leave cactus floating */ }
+  if (state === 'playing' && digging) {
+    if (mobTarget) {
+      digState.key = null; digState.progress = 0;
+      if (attackCd > 0) attackCd -= dt;
+      if (attackCd <= 0) {
+        attackCd = 0.42;
+        var pdx = mobTarget.x - player.pos.x, pdz = mobTarget.z - player.pos.z, pl = Math.hypot(pdx, pdz) || 1;
+        hitMob(mobTarget, MOB_ATTACK_DMG[tool] || 2, pdx / pl, pdz / pl);
         placeSwing = 1;
-        digState.progress = 0;
       }
-    }
+    } else if (hit) {
+      var key = hit.x + ',' + hit.y + ',' + hit.z;
+      if (digState.key !== key) { digState.key = key; digState.progress = 0; }
+      var bt = breakTime(hit.id, tool);
+      if (bt > 0) {
+        digState.progress += dt / bt;
+        if (digState.progress >= 1) {
+          var bx = hit.x, by = hit.y, bz = hit.z;
+          digState.key = null; digState.progress = 0;
+          setBlock(bx, by, bz, AIR);
+          placeSwing = 1;
+        }
+      }
+    } else { digState.key = null; digState.progress = 0; }
   } else {
     digState.key = null; digState.progress = 0;
+    attackCd = 0;
   }
   if (state === 'playing' && mouse.right) {
     placeTimer -= dt;
     if (placeTimer <= 0) { placeTimer = 0.22; placeBlock(); }
   }
   if (placeSwing > 0) placeSwing = Math.max(0, placeSwing - dt * 5);
-  mineSwing += dt * (digging && hit ? 11 : 0);
+  mineSwing += dt * (digging && (hit || mobTarget) ? 11 : 0);
 }
 function placeBlock() {
   if (state !== 'playing') return false;
@@ -1315,6 +1451,555 @@ function pickBlock() {
   if (i >= 0) { sel = i; refreshHotbar(); }
   else { hotbar[sel] = hit.id; refreshHotbar(); }
   showToast('Picked ' + hit.name);
+}
+
+/* ======================================================================
+   mobs: passive animals, hostile mobs, drops, player health
+   ====================================================================== */
+var MOB_TYPES = {
+  pig:     { name:'Pig',     hostile:false, hp:10, speed:1.35, panic:2.3, half:0.34, height:0.84, drop:'Porkchop',     dropTile:'pig_face' },
+  cow:     { name:'Cow',     hostile:false, hp:10, speed:1.2,  panic:2.1, half:0.38, height:1.2,  drop:'Beef',         dropTile:'cow_side' },
+  sheep:   { name:'Sheep',   hostile:false, hp:8,  speed:1.25, panic:2.3, half:0.36, height:1.0,  drop:'Wool',         dropTile:'sheep_wool' },
+  chicken: { name:'Chicken', hostile:false, hp:4,  speed:1.6,  panic:2.7, half:0.2,  height:0.7,  drop:'Feather',      dropTile:'chicken_body' },
+  zombie:  { name:'Zombie',  hostile:true,  hp:20, speed:2.0,  half:0.3,  height:1.9,  damage:3, drop:'Rotten Flesh', dropTile:'zombie_skin' },
+  creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drop:'Gunpowder',    dropTile:'creeper_skin' }
+};
+var PASSIVE_TYPES = ['pig', 'cow', 'sheep', 'chicken'];
+var MOB_ATTACK_DMG = { hand: 2, pickaxe: 3 };
+var mobs = [], drops = [], loot = {};
+var mobModels = {}, dropVaos = {};
+var mobTarget = null, attackCd = 0, hurtFlash = 0;
+var spawnTimer = 0;
+
+function pushBox(v, idx, x0, y0, z0, x1, y1, z1, tiles) {
+  for (var f = 0; f < 6; f++) {
+    var face = FACES[f];
+    var tn = tiles.all;
+    if (f === 2 && tiles.top) tn = tiles.top;
+    else if (f === 3 && tiles.bottom) tn = tiles.bottom;
+    else if (f === 5 && tiles.front) tn = tiles.front;
+    else if (f === 4 && tiles.back) tn = tiles.back;
+    else if (f === 0 && tiles.right) tn = tiles.right;
+    else if (f === 1 && tiles.left) tn = tiles.left;
+    var ti = TILE_INDEX[tn];
+    if (ti === undefined) ti = 0;
+    var uv = tileUV(ti);
+    var base = v.length / 6;
+    for (var k = 0; k < 4; k++) {
+      var w = face.v[k];
+      v.push(x0 + (x1 - x0) * w[0], y0 + (y1 - y0) * w[1], z0 + (z1 - z0) * w[2],
+        uv[0] + w[3] * (uv[2] - uv[0]), uv[1] + w[4] * (uv[3] - uv[1]), face.shade);
+    }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+}
+function mobPart(boxes) {
+  var v = [], idx = [];
+  for (var i = 0; i < boxes.length; i++) {
+    var b = boxes[i];
+    pushBox(v, idx, b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
+  }
+  return uploadMesh(v, idx);
+}
+function dropVao(tile) {
+  if (dropVaos[tile]) return dropVaos[tile];
+  var o = { vao: makeArrayVao(cubeVerts(tile, tile, tile, true, 1)), count: 36 };
+  dropVaos[tile] = o;
+  return o;
+}
+function buildMobModels() {
+  mobModels.pig = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.31, 0.28, -0.42, 0.31, 0.70, 0.43, { all: 'pig_side' }],
+      [-0.22, 0.40, -0.72, 0.22, 0.84, -0.30, { all: 'pig_side', front: 'pig_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.30, -0.29], swing: 0.75, vao: mobPart([
+      [-0.29, 0.0, -0.37, -0.13, 0.30, -0.21, { all: 'pig_side' }],
+      [0.13, 0.0, -0.37, 0.29, 0.30, -0.21, { all: 'pig_side' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.30, 0.29], swing: 0.75, vao: mobPart([
+      [-0.29, 0.0, 0.21, -0.13, 0.30, 0.37, { all: 'pig_side' }],
+      [0.13, 0.0, 0.21, 0.29, 0.30, 0.37, { all: 'pig_side' }]
+    ]) }
+  ] };
+  mobModels.cow = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.36, 0.55, -0.62, 0.36, 1.15, 0.58, { all: 'cow_side' }],
+      [-0.24, 0.78, -1.02, 0.24, 1.26, -0.55, { all: 'cow_side', front: 'cow_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.55, -0.40], swing: 0.65, vao: mobPart([
+      [-0.35, 0.0, -0.50, -0.15, 0.55, -0.30, { all: 'cow_side' }],
+      [0.15, 0.0, -0.50, 0.35, 0.55, -0.30, { all: 'cow_side' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.55, 0.38], swing: 0.65, vao: mobPart([
+      [-0.35, 0.0, 0.28, -0.15, 0.55, 0.48, { all: 'cow_side' }],
+      [0.15, 0.0, 0.28, 0.35, 0.55, 0.48, { all: 'cow_side' }]
+    ]) }
+  ] };
+  mobModels.sheep = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.34, 0.48, -0.50, 0.34, 1.08, 0.50, { all: 'sheep_wool' }],
+      [-0.20, 0.68, -0.82, 0.20, 1.08, -0.42, { all: 'sheep_wool', front: 'sheep_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.48, -0.32], swing: 0.7, vao: mobPart([
+      [-0.32, 0.0, -0.40, -0.16, 0.48, -0.24, { all: 'sheep_wool' }],
+      [0.16, 0.0, -0.40, 0.32, 0.48, -0.24, { all: 'sheep_wool' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.48, 0.32], swing: 0.7, vao: mobPart([
+      [-0.32, 0.0, 0.24, -0.16, 0.48, 0.40, { all: 'sheep_wool' }],
+      [0.16, 0.0, 0.24, 0.32, 0.48, 0.40, { all: 'sheep_wool' }]
+    ]) }
+  ] };
+  mobModels.chicken = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.18, 0.24, -0.22, 0.18, 0.52, 0.24, { all: 'chicken_body' }],
+      [-0.12, 0.50, -0.34, 0.12, 0.74, -0.10, { all: 'chicken_body', front: 'chicken_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.24, 0.02], swing: 0.9, vao: mobPart([
+      [-0.12, 0.0, -0.02, -0.06, 0.24, 0.04, { all: 'chicken_body' }],
+      [0.06, 0.0, -0.02, 0.12, 0.24, 0.04, { all: 'chicken_body' }]
+    ]) }
+  ] };
+  mobModels.zombie = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.25, 0.72, -0.15, 0.25, 1.45, 0.15, { all: 'zombie_shirt' }],
+      [-0.25, 1.45, -0.25, 0.25, 1.95, 0.25, { all: 'zombie_skin', front: 'zombie_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.72, 0], swing: 0.7, vao: mobPart([
+      [-0.24, 0.0, -0.11, -0.02, 0.72, 0.11, { all: 'zombie_pants' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.72, 0], swing: 0.7, vao: mobPart([
+      [0.02, 0.0, -0.11, 0.24, 0.72, 0.11, { all: 'zombie_pants' }]
+    ]) },
+    { kind: 'arm', pivot: [0.35, 1.40, 0], swing: 0.14, vao: mobPart([
+      [0.25, 0.72, -0.10, 0.45, 1.40, 0.10, { all: 'zombie_skin' }]
+    ]) },
+    { kind: 'arm', pivot: [-0.35, 1.40, 0], swing: 0.14, vao: mobPart([
+      [-0.45, 0.72, -0.10, -0.25, 1.40, 0.10, { all: 'zombie_skin' }]
+    ]) }
+  ] };
+  mobModels.creeper = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.25, 0.45, -0.15, 0.25, 1.20, 0.15, { all: 'creeper_skin' }],
+      [-0.25, 1.15, -0.25, 0.25, 1.65, 0.25, { all: 'creeper_skin', front: 'creeper_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.45, 0], swing: 0.22, vao: mobPart([
+      [-0.24, 0.0, -0.26, -0.02, 0.45, -0.04, { all: 'creeper_skin' }],
+      [0.02, 0.0, -0.26, 0.24, 0.45, -0.04, { all: 'creeper_skin' }],
+      [-0.24, 0.0, 0.04, -0.02, 0.45, 0.26, { all: 'creeper_skin' }],
+      [0.02, 0.0, 0.04, 0.24, 0.45, 0.26, { all: 'creeper_skin' }]
+    ]) }
+  ] };
+}
+function mobMatrix(m) {
+  var k = 1 + (m.fuse > 0 ? m.fuse * 0.2 : 0);
+  var c = Math.cos(m.yaw), s = Math.sin(m.yaw);
+  return new Float32Array([k * c, 0, -k * s, 0, 0, k, 0, 0, k * s, 0, k * c, 0, m.x, m.y, m.z, 1]);
+}
+function partRot(p, a) {
+  var c = Math.cos(a), s = Math.sin(a);
+  return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, p[1] * (1 - c) + s * p[2], p[2] * (1 - c) - s * p[1], 1]);
+}
+function drawMobs(vp, sky, eye, planes, fs, fe, fogCol, now) {
+  gl.useProgram(terrainProg.p);
+  gl.uniformMatrix4fv(terrainProg.u.uVP, false, vp);
+  gl.uniform3f(terrainProg.u.uCam, eye[0], eye[1], eye[2]);
+  gl.uniform2f(terrainProg.u.uFog, fs, fe);
+  gl.uniform3fv(terrainProg.u.uFogCol, fogCol);
+  gl.uniform3fv(terrainProg.u.uSunDir, sky.sunDir);
+  gl.uniform3fv(terrainProg.u.uSunCol, sky.sunCol);
+  gl.uniform3fv(terrainProg.u.uAmbCol, sky.ambCol);
+  gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
+  gl.uniform4f(terrainProg.u.uTint, 0, 0, 0, 0);
+  var maxD = fogEnd + 8, maxD2 = maxD * maxD;
+  for (var i = 0; i < mobs.length; i++) {
+    var m = mobs[i];
+    if (m.dead) continue;
+    var dx = m.x - eye[0], dz = m.z - eye[2];
+    if (dx * dx + dz * dz > maxD2) continue;
+    if (!sphereInFrustum(planes, [m.x, m.y + 0.8, m.z], 1.9)) continue;
+    var model = mobMatrix(m);
+    var tint = 0, tr = 1, tg = 0.2, tb = 0.15;
+    if (m.burn > 0) { tint = 0.55; tg = 0.45; tb = 0.1; }
+    else if (m.fuse > 0) { tint = Math.max(0, 0.35 + 0.3 * Math.sin(m.fuse * 26)); tr = 1; tg = 1; tb = 1; }
+    if (m.hurt > 0) { var ht = Math.min(0.65, m.hurt * 1.8); if (ht > tint) { tint = ht; tg = 0.2; tb = 0.15; } }
+    gl.uniform4f(terrainProg.u.uTint, tr, tg, tb, Math.max(0, tint));
+    var parts = mobModels[m.type].parts;
+    var sp = Math.min(1, Math.hypot(m.vx, m.vz) / 1.6);
+    for (var p = 0; p < parts.length; p++) {
+      var pt = parts[p], mat;
+      if (pt.kind === 'static') mat = model;
+      else {
+        var ang = 0;
+        if (pt.kind === 'legA') ang = Math.sin(m.phase) * pt.swing * sp;
+        else if (pt.kind === 'legB') ang = -Math.sin(m.phase) * pt.swing * sp;
+        else if (pt.kind === 'arm') ang = 1.32 + Math.sin(m.phase) * pt.swing * sp;
+        mat = mat4Mul(model, partRot(pt.pivot, ang));
+      }
+      gl.uniformMatrix4fv(terrainProg.u.uModel, false, mat);
+      gl.bindVertexArray(pt.vao.vao);
+      gl.drawElements(gl.TRIANGLES, pt.vao.count, gl.UNSIGNED_INT, 0);
+    }
+  }
+  gl.uniform4f(terrainProg.u.uTint, 0, 0, 0, 0);
+  for (var d = 0; d < drops.length; d++) {
+    var dr = drops[d];
+    if (dr.dead) continue;
+    if (!sphereInFrustum(planes, [dr.x, dr.y, dr.z], 0.6)) continue;
+    var dm = mat4Mul(mat4Translate(dr.x, dr.y + 0.14 + Math.sin(now * 0.004 + dr.x) * 0.05, dr.z), mat4Mul(mat4RotY(now * 0.0018 + dr.z), mat4Scale(0.26, 0.26, 0.26)));
+    gl.uniformMatrix4fv(terrainProg.u.uModel, false, dm);
+    var dv = dropVao(dr.tile);
+    gl.bindVertexArray(dv.vao);
+    gl.drawElements(gl.TRIANGLES, dv.count, gl.UNSIGNED_INT, 0);
+  }
+  gl.uniformMatrix4fv(terrainProg.u.uModel, false, IDENT);
+}
+
+function angleLerp(a, b, t) {
+  var d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+function pickWander(m, tMin, tMax, idleChance) {
+  if (Math.random() < idleChance) { m.moving = false; m.aiT = 0.8 + Math.random() * 2; }
+  else {
+    var a = Math.random() * Math.PI * 2;
+    m.dirX = Math.sin(a); m.dirZ = Math.cos(a);
+    m.moving = true; m.aiT = tMin + Math.random() * (tMax - tMin);
+  }
+}
+function mobMoveAxis(m, axis, d) {
+  if (d === 0) return false;
+  var half = m.def.half, H = m.def.height;
+  m[axis] += d;
+  var x0 = Math.floor(m.x - half), x1 = Math.ceil(m.x + half) - 1;
+  var y0 = Math.floor(m.y), y1 = Math.ceil(m.y + H) - 1;
+  var z0 = Math.floor(m.z - half), z1 = Math.ceil(m.z + half) - 1;
+  var hit = false;
+  for (var iy = y0; iy <= y1; iy++) for (var iz = z0; iz <= z1; iz++) for (var ix = x0; ix <= x1; ix++) {
+    if (!isSolidBlock(ix, iy, iz)) continue;
+    hit = true;
+    if (axis === 'x') { if (d > 0) m.x = Math.min(m.x, ix - half); else m.x = Math.max(m.x, ix + 1 + half); }
+    else if (axis === 'z') { if (d > 0) m.z = Math.min(m.z, iz - half); else m.z = Math.max(m.z, iz + 1 + half); }
+    else {
+      if (d > 0) m.y = Math.min(m.y, iy - H);
+      else { m.y = Math.max(m.y, iy + 1); m.onGround = true; }
+    }
+  }
+  if (hit) {
+    if (axis === 'x') m.vx = 0; else if (axis === 'z') m.vz = 0; else m.vy = 0;
+  }
+  return hit;
+}
+function spawnMob(type, x, y, z, yaw) {
+  var def = MOB_TYPES[type];
+  if (!def) return null;
+  var m = {
+    type: type, def: def, x: x, y: y, z: z, vx: 0, vy: 0, vz: 0,
+    yaw: yaw === undefined ? Math.random() * Math.PI * 2 : yaw,
+    hp: def.hp, maxHp: def.hp, onGround: false, phase: Math.random() * 6,
+    aiT: 0, dirX: 0, dirZ: 0, moving: false, hurt: 0, burn: 0, fuse: 0,
+    attackCd: 0, burnCd: Math.random() * 0.3, panic: 0, age: 0, dead: false
+  };
+  mobs.push(m);
+  return m;
+}
+function countMobs() {
+  var p = 0, h = 0;
+  for (var i = 0; i < mobs.length; i++) {
+    if (mobs[i].dead) continue;
+    if (mobs[i].def.hostile) h++; else p++;
+  }
+  return { passive: p, hostile: h };
+}
+function exposedToSky(x, y, z) {
+  var bx = Math.floor(x), bz = Math.floor(z), by = Math.floor(y) + 1;
+  for (var yy = by; yy < WH; yy++) {
+    var id = getBlock(bx, yy, bz);
+    if (id === AIR) continue;
+    if (id === WATER) return false;
+    if (BLOCKS[id] && BLOCKS[id].opaque) return false;
+  }
+  return true;
+}
+function killMob(m, byPlayer, kx, kz) {
+  if (m.dead) return;
+  m.dead = true;
+  if (byPlayer && m.def.drop) {
+    drops.push({
+      x: m.x + (kx || 0) * 0.3, y: m.y + 0.5, z: m.z + (kz || 0) * 0.3,
+      vx: (Math.random() - 0.5) * 2.2 + (kx || 0) * 1.2, vy: 3.6, vz: (Math.random() - 0.5) * 2.2 + (kz || 0) * 1.2,
+      item: m.def.drop, tile: m.def.dropTile, age: 0, dead: false
+    });
+  }
+}
+function hitMob(m, dmg, kx, kz) {
+  if (!m || m.dead) return;
+  m.hp -= dmg; m.hurt = 0.45; m.panic = 3;
+  m.vx += (kx || 0) * 3.0; m.vz += (kz || 0) * 3.0; m.vy = 2.8; m.onGround = false;
+  if (m.fuse > 0) m.fuse = 0;
+  if (m.hp <= 0) killMob(m, true, kx, kz);
+}
+function damagePlayer(amount, sx, sz, force) {
+  if (state !== 'playing' || player.hp <= 0) return;
+  if (player.invuln > 0 && !force) return;
+  player.hp = Math.max(0, player.hp - amount);
+  player.invuln = 0.5;
+  player.lastHurt = performance.now() / 1000;
+  hurtFlash = Math.max(hurtFlash, 0.85);
+  var dx = player.pos.x - sx, dz = player.pos.z - sz, l = Math.hypot(dx, dz);
+  if (l > 0.001) { player.vel.x += dx / l * 4.5; player.vel.z += dz / l * 4.5; }
+  if (player.onGround) player.vel.y = 4.0;
+  refreshHearts(); scheduleSave();
+  if (player.hp <= 0) {
+    showToast('You died · back to spawn');
+    respawnPlayer();
+    player.hp = player.maxHp; player.invuln = 3;
+    player.lastHurt = performance.now() / 1000; player.regenT = 0;
+    for (var i = mobs.length - 1; i >= 0; i--) {
+      var m = mobs[i];
+      if (!m.def.hostile) continue;
+      var mx = m.x - player.pos.x, mz = m.z - player.pos.z;
+      if (mx * mx + mz * mz < 30 * 30) killMob(m, false);
+    }
+    refreshHearts();
+    saveGame();
+  }
+}
+function creeperExplode(m) {
+  m.dead = true;
+  var ex = m.x, ey = m.y + 0.8, ez = m.z;
+  var dx = player.pos.x - ex, dy = player.pos.y + 0.9 - ey, dz = player.pos.z - ez;
+  var d = Math.hypot(dx, dy, dz);
+  if (d < 4.2) {
+    damagePlayer(Math.max(1, Math.round(9 * (1 - d / 4.8))), ex, ez, true);
+  }
+  if (d < 9) hurtFlash = Math.max(hurtFlash, 0.5 * (1 - d / 9));
+  for (var i = 0; i < mobs.length; i++) {
+    var o = mobs[i];
+    if (o === m || o.dead) continue;
+    var ox = o.x - ex, oz = o.z - ez;
+    if (Math.hypot(ox, o.y + 0.8 - ey, oz) < 3.6) {
+      var ol = Math.hypot(ox, oz) || 1;
+      hitMob(o, 8, ox / ol, oz / ol);
+    }
+  }
+}
+function updateMobs(dt) {
+  var sky = skyState(dayTime);
+  var px = player.pos.x, py = player.pos.y, pz = player.pos.z;
+  for (var i = 0; i < mobs.length; i++) {
+    var m = mobs[i];
+    if (m.dead) continue;
+    m.age += dt;
+    if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt * 2.4);
+    if (m.burn > 0) m.burn = Math.max(0, m.burn - dt);
+    var def = m.def;
+    var dx = px - m.x, dz = pz - m.z, dy = py - m.y;
+    var hd = Math.hypot(dx, dz);
+    if (m.age > 3 && (hd > 64 || (def.hostile && sky.day > 0.6 && hd > 34))) { m.dead = true; continue; }
+    if (def.hostile) {
+      m.burnCd -= dt;
+      if (m.burnCd <= 0) {
+        m.burnCd = 0.3;
+        if (sky.day > 0.55 && exposedToSky(m.x, m.y + 0.4, m.z) && !isWaterAt(m.x, m.y + 0.5, m.z)) {
+          m.hp -= 2.2; m.burn = 0.5;
+          if (m.hp <= 0) { killMob(m, false); continue; }
+        }
+      }
+    }
+    var speed = 0, wantMove = false, chasing = false;
+    if (def.hostile) {
+      if (m.attackCd > 0) m.attackCd -= dt;
+      if (m.type === 'creeper' && m.fuse > 0) {
+        m.fuse += dt; speed = 0;
+        m.vx *= Math.exp(-10 * dt); m.vz *= Math.exp(-10 * dt);
+        m.yaw = angleLerp(m.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 8));
+        if (m.fuse >= 1.4) { creeperExplode(m); continue; }
+        if (hd > 4.2) m.fuse = 0;
+      } else if (hd < 26 && Math.abs(dy) < 14) {
+        chasing = true;
+        var nx = dx / (hd || 1), nz = dz / (hd || 1);
+        m.dirX = nx; m.dirZ = nz;
+        if (m.type === 'creeper') {
+          if (hd < 2.6 && Math.abs(dy) < 2.2) { m.fuse = dt; speed = 0; }
+          else { speed = def.speed; wantMove = true; }
+        } else if (hd < 1.5 && Math.abs(dy) < 1.7) {
+          if (m.attackCd <= 0) { m.attackCd = 1.05; damagePlayer(def.damage, m.x, m.z, false); }
+        } else { speed = def.speed; wantMove = hd > 1.0; }
+      } else {
+        m.aiT -= dt;
+        if (m.aiT <= 0) pickWander(m, 2, 4, 0.5);
+        speed = def.speed * 0.45; wantMove = m.moving;
+      }
+    } else if (m.panic > 0) {
+      m.panic -= dt;
+      var ax = m.x - px, az = m.z - pz, al = Math.hypot(ax, az) || 1;
+      m.dirX = ax / al; m.dirZ = az / al;
+      speed = def.panic; wantMove = true;
+    } else {
+      m.aiT -= dt;
+      if (m.aiT <= 0) pickWander(m, 1.2, 3.5, 0.4);
+      speed = def.speed; wantMove = m.moving;
+    }
+    if (wantMove) m.yaw = angleLerp(m.yaw, Math.atan2(-m.dirX, -m.dirZ), Math.min(1, dt * (chasing ? 8 : 5)));
+    if (wantMove && m.onGround && !chasing && !(m.panic > 0) && speed > 0) {
+      var fx = Math.floor(m.x + m.dirX * 0.6), fz = Math.floor(m.z + m.dirZ * 0.6), fy = Math.floor(m.y) - 1;
+      if (!isSolidBlock(fx, fy, fz) || isWaterAt(m.x + m.dirX * 0.9, m.y + 0.2, m.z + m.dirZ * 0.9)) {
+        m.dirX = -m.dirX; m.dirZ = -m.dirZ;
+        m.aiT = Math.min(m.aiT, 0.9);
+        if (!def.hostile) m.moving = Math.random() < 0.7;
+      }
+    }
+    var tvx = wantMove ? m.dirX * speed : 0, tvz = wantMove ? m.dirZ * speed : 0;
+    var kk = 1 - Math.exp(-(m.onGround ? 12 : 3) * dt);
+    m.vx += (tvx - m.vx) * kk; m.vz += (tvz - m.vz) * kk;
+    if (isWaterAt(m.x, m.y + 0.4, m.z)) {
+      m.vy += 26 * dt; if (m.vy > 2.2) m.vy = 2.2; m.vy *= Math.exp(-2.5 * dt);
+    } else {
+      m.vy -= GRAV * dt; if (m.vy < -50) m.vy = -50;
+    }
+    var steps = Math.max(1, Math.ceil((Math.abs(m.vx) + Math.abs(m.vy) + Math.abs(m.vz)) * dt / 0.3));
+    var sdt = dt / steps, blockedH = false;
+    for (var s = 0; s < steps; s++) {
+      m.onGround = false;
+      if (mobMoveAxis(m, 'x', m.vx * sdt)) blockedH = true;
+      if (mobMoveAxis(m, 'z', m.vz * sdt)) blockedH = true;
+      mobMoveAxis(m, 'y', m.vy * sdt);
+    }
+    if (blockedH && m.onGround && wantMove && speed > 0) {
+      var bx = Math.floor(m.x + m.dirX * 0.55), bz = Math.floor(m.z + m.dirZ * 0.55), by = Math.floor(m.y + 0.1);
+      if (isSolidBlock(bx, by, bz) && !isSolidBlock(bx, by + 1, bz) && !isSolidBlock(bx, by + 2, bz)) { m.vy = 8.4; m.onGround = false; }
+    }
+    m.phase += Math.hypot(m.vx, m.vz) * dt * 3.2;
+    if (m.y < -10) m.dead = true;
+  }
+  for (var j = mobs.length - 1; j >= 0; j--) if (mobs[j].dead) mobs.splice(j, 1);
+}
+function updateDrops(dt) {
+  for (var i = 0; i < drops.length; i++) {
+    var d = drops[i];
+    if (d.dead) continue;
+    d.age += dt;
+    d.vy -= GRAV * dt; if (d.vy < -30) d.vy = -30;
+    var nx = d.x + d.vx * dt, nz = d.z + d.vz * dt;
+    if (!isSolidBlock(Math.floor(nx), Math.floor(d.y + 0.05), Math.floor(d.z))) d.x = nx; else d.vx = 0;
+    if (!isSolidBlock(Math.floor(d.x), Math.floor(d.y + 0.05), Math.floor(nz))) d.z = nz; else d.vz = 0;
+    var ny = d.y + d.vy * dt;
+    if (d.vy <= 0) {
+      var by = Math.floor(ny - 0.02);
+      if (isSolidBlock(Math.floor(d.x), by, Math.floor(d.z))) { d.y = by + 1; d.vy = 0; d.vx *= 0.5; d.vz *= 0.5; }
+      else d.y = ny;
+    } else d.y = ny;
+    if (d.age > 0.25) {
+      var dx = player.pos.x - d.x, dy = player.pos.y + 0.9 - d.y, dz = player.pos.z - d.z;
+      if (dx * dx + dy * dy + dz * dz < 1.8 * 1.8) {
+        d.dead = true;
+        loot[d.item] = (loot[d.item] || 0) + 1;
+        showToast('Picked up ' + d.item + ' (' + loot[d.item] + ')');
+        scheduleSave();
+        continue;
+      }
+    }
+    if (d.age > 180) d.dead = true;
+  }
+  for (i = drops.length - 1; i >= 0; i--) if (drops[i].dead) drops.splice(i, 1);
+}
+function pickChunk(minD, maxD) {
+  var px = player.pos.x, pz = player.pos.z, list = [];
+  chunks.forEach(function (ch) {
+    var dx = ch.cx * CS + 8 - px, dz = ch.cz * CS + 8 - pz;
+    var d = Math.hypot(dx, dz);
+    if (d >= minD && d <= maxD) list.push(ch);
+  });
+  if (!list.length) return null;
+  return list[(Math.random() * list.length) | 0];
+}
+function spawnPassive() {
+  for (var a = 0; a < 14; a++) {
+    var ch = pickChunk(10, 30);
+    if (!ch) return false;
+    var x = ch.cx * CS + ((Math.random() * CS) | 0), z = ch.cz * CS + ((Math.random() * CS) | 0);
+    for (var y = WH - 4; y > 1; y--) {
+      var id = getBlock(x, y, z);
+      if (id === AIR || id === WATER) continue;
+      if (id !== GRASS) break;
+      if (getBlock(x, y + 1, z) !== AIR || getBlock(x, y + 2, z) !== AIR) break;
+      spawnMob(PASSIVE_TYPES[(Math.random() * PASSIVE_TYPES.length) | 0], x + 0.5, y + 1, z + 0.5);
+      return true;
+    }
+  }
+  return false;
+}
+function spawnHostile(sky) {
+  var types = ['zombie', 'zombie', 'creeper'];
+  for (var a = 0; a < 16; a++) {
+    var ch = pickChunk(12, 34);
+    if (!ch) return false;
+    var x = ch.cx * CS + ((Math.random() * CS) | 0), z = ch.cz * CS + ((Math.random() * CS) | 0);
+    if (sky.day >= 0.5 || Math.random() < 0.35) {
+      var maxY = Math.min(WH - 4, Math.max(4, Math.floor(player.pos.y) + 3));
+      var y = 2 + ((Math.random() * Math.max(1, maxY - 2)) | 0);
+      for (var t2 = 0; t2 < 4; t2++) {
+        if (y < 2) break;
+        if (getBlock(x, y, z) === AIR && getBlock(x, y + 1, z) === AIR && isSolidBlock(x, y - 1, z) && !exposedToSky(x, y, z)) {
+          spawnMob(types[(Math.random() * types.length) | 0], x + 0.5, y, z + 0.5);
+          return true;
+        }
+        y -= 1 + ((Math.random() * 4) | 0);
+      }
+    }
+    if (sky.day < 0.5) {
+      for (var yy = WH - 4; yy > 1; yy--) {
+        var id = getBlock(x, yy, z);
+        if (id === AIR || id === WATER) continue;
+        if (id === LEAVES || id === CACTUS || id === GLASS || BLOCKS[id].liquid) break;
+        if (getBlock(x, yy + 1, z) !== AIR || getBlock(x, yy + 2, z) !== AIR) break;
+        spawnMob(types[(Math.random() * types.length) | 0], x + 0.5, yy + 1, z + 0.5);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function updateSpawning(dt) {
+  spawnTimer -= dt;
+  if (spawnTimer > 0) return;
+  spawnTimer = IS_TOUCH ? 2.4 : 1.5;
+  if (mobs.length >= 20) return;
+  var sky = skyState(dayTime);
+  var c = countMobs();
+  var capP = IS_TOUCH ? 5 : 8, capH = IS_TOUCH ? 4 : 6;
+  var r = Math.random();
+  if (c.hostile < capH && (sky.day < 0.5 ? r < 0.8 : r < 0.22)) {
+    if (spawnHostile(sky)) return;
+  }
+  if (c.passive < capP && (sky.day >= 0.5 || c.hostile >= capH)) spawnPassive();
+}
+function rayBox(ox, oy, oz, dx, dy, dz, minx, miny, minz, maxx, maxy, maxz) {
+  var tmin = 0, tmax = 1e9;
+  var o = [ox, oy, oz], d = [dx, dy, dz], mn = [minx, miny, minz], mx = [maxx, maxy, maxz];
+  for (var i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-8) { if (o[i] < mn[i] || o[i] > mx[i]) return -1; continue; }
+    var t1 = (mn[i] - o[i]) / d[i], t2 = (mx[i] - o[i]) / d[i];
+    if (t1 > t2) { var tt = t1; t1 = t2; t2 = tt; }
+    if (t1 > tmin) tmin = t1;
+    if (t2 < tmax) tmax = t2;
+    if (tmin > tmax) return -1;
+  }
+  return tmin;
+}
+function rayMob(origin, dir, maxDist) {
+  var best = null, bestT = maxDist;
+  for (var i = 0; i < mobs.length; i++) {
+    var m = mobs[i];
+    if (m.dead) continue;
+    var hw = m.def.half + 0.14, h = m.def.height + 0.12;
+    var t = rayBox(origin[0], origin[1], origin[2], dir[0], dir[1], dir[2], m.x - hw, m.y - 0.08, m.z - hw, m.x + hw, m.y + h, m.z + hw);
+    if (t >= 0 && t < bestT) { bestT = t; best = m; }
+  }
+  return best ? { mob: best, t: bestT } : null;
 }
 
 /* ======================================================================
@@ -1410,6 +2095,7 @@ function render(now) {
   gl.uniform3fv(terrainProg.u.uFogCol, fogCol);
   gl.uniform2f(terrainProg.u.uFog, fs, fe);
   gl.uniform3f(terrainProg.u.uCam, eye[0], eye[1], eye[2]);
+  gl.uniform4f(terrainProg.u.uTint, 0, 0, 0, 0);
 
   var planes = extractPlanes(vp);
   var transList = [];
@@ -1423,6 +2109,9 @@ function render(now) {
       transList.push({ ch: ch, d: dx * dx + dz * dz });
     }
   });
+  // ---- mobs and dropped items ----
+  drawMobs(vp, sky, eye, planes, fs, fe, fogCol, now);
+
   // transparent pass (water, glass)
   transList.sort(function (a, b) { return b.d - a.d; });
   if (transList.length) {
@@ -1483,7 +2172,7 @@ function render(now) {
   gl.uniform3fv(terrainProg.u.uSunDir, sky.sunDir);
   gl.uniform3fv(terrainProg.u.uSunCol, sky.sunCol);
   gl.uniform3fv(terrainProg.u.uAmbCol, sky.ambCol);
-  var diggingNow = state === 'playing' && target && ((IS_TOUCH ? touchBreak : mouse.left));
+  var diggingNow = state === 'playing' && (target || mobTarget) && ((IS_TOUCH ? touchBreak : mouse.left));
   var swing = 0;
   if (diggingNow) swing = 0.38 + 0.34 * Math.sin(mineSwing);
   else if (placeSwing > 0) swing = Math.sin(placeSwing * Math.PI) * 0.85;
@@ -1541,7 +2230,8 @@ function saveGame() {
     var data = {
       v: 1, seed: seed, edits: ed,
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
-      time: dayTime, sel: sel, tool: tool, hotbar: hotbar.slice()
+      time: dayTime, sel: sel, tool: tool, hotbar: hotbar.slice(),
+      hp: player.hp, loot: loot
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* storage can be blocked */ }
@@ -1584,7 +2274,15 @@ function applySave(d) {
   if (Array.isArray(d.hotbar) && d.hotbar.length === 9) {
     for (var h = 0; h < 9; h++) if (BLOCKS[d.hotbar[h]]) hotbar[h] = d.hotbar[h];
   }
+  if (isFinite(d.hp) && d.hp > 0) player.hp = clamp(Math.round(d.hp), 1, player.maxHp);
+  loot = {};
+  if (d.loot && typeof d.loot === 'object') {
+    for (var lk in d.loot) {
+      if (Object.prototype.hasOwnProperty.call(d.loot, lk) && isFinite(d.loot[lk])) loot[lk] = Math.max(0, Math.floor(d.loot[lk]));
+    }
+  }
   document.body.classList.toggle('flying', player.flying);
+  refreshHearts();
 }
 
 /* ======================================================================
@@ -1593,8 +2291,9 @@ function applySave(d) {
 function clearWorld() {
   chunks.forEach(function (ch) { freeChunkMesh(ch); });
   chunks.clear();
-  target = null;
+  target = null; mobTarget = null;
   digState.key = null; digState.progress = 0;
+  mobs.length = 0; drops.length = 0;
 }
 function generateAround(radius) {
   var pcx = Math.floor(player.pos.x / CS), pcz = Math.floor(player.pos.z / CS);
@@ -1617,6 +2316,9 @@ function newWorld() {
   dayTime = 0.32;
   hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand';
+  player.hp = player.maxHp; player.invuln = 0; player.lastHurt = -100; player.regenT = 0;
+  loot = {};
+  refreshHearts();
   document.body.classList.remove('flying');
   clearWorld();
   respawnPlayer();
@@ -1691,6 +2393,29 @@ function toggleFly() {
   showToast(player.flying ? 'Flying on · Space up, Shift down' : 'Flying off');
   scheduleSave();
 }
+/* ---- hearts & loot ---- */
+var heartEls = [];
+var hurtEl = $('#hurtTint'), lastHurtStyle = '0';
+function buildHearts() {
+  var el = $('#hearts');
+  el.innerHTML = '';
+  heartEls = [];
+  for (var i = 0; i < 10; i++) {
+    var s = document.createElement('span');
+    s.className = 'h';
+    s.textContent = '\u2665';
+    el.appendChild(s);
+    heartEls.push(s);
+  }
+  refreshHearts();
+}
+function refreshHearts() {
+  for (var i = 0; i < heartEls.length; i++) {
+    var v = player.hp - i * 2;
+    heartEls[i].className = 'h ' + (v >= 2 ? 'full' : (v >= 1 ? 'half' : 'empty'));
+  }
+}
+function lootTotal() { var n = 0; for (var k in loot) n += loot[k]; return n; }
 var toastTimer = 0;
 function showToast(msg) {
   var t = $('#toast');
@@ -1701,7 +2426,7 @@ function showToast(msg) {
 }
 function updateMenuInfo() {
   $('#seedLabel').textContent = String(seed);
-  $('#worldStat').textContent = 'EDITS ' + edits.size + ' · XYZ ' + Math.round(player.pos.x) + ', ' + Math.round(player.pos.y) + ', ' + Math.round(player.pos.z);
+  $('#worldStat').textContent = 'EDITS ' + edits.size + ' · LOOT ' + lootTotal() + ' · XYZ ' + Math.round(player.pos.x) + ', ' + Math.round(player.pos.y) + ', ' + Math.round(player.pos.z);
   $('#menuSub').textContent = started ? 'Paused. Resume to keep building, or start a new world with a fresh seed.' : 'Dig, build and explore an endless block world. Your changes save in this browser.';
   $('#btnPlay').textContent = started ? 'RESUME' : 'PLAY';
 }
@@ -2013,7 +2738,9 @@ function updateDebug(dt) {
     'Time: ' + dayTime.toFixed(3) + ' (' + (skyState(dayTime).day > 0.5 ? 'day' : 'night') + ')',
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
     'Tool: ' + (tool === 'hand' ? 'hand' : 'pickaxe') + '  Mode: ' + mode,
-    'Edits: ' + edits.size + '  Chunks: ' + chunks.size
+    'Edits: ' + edits.size + '  Chunks: ' + chunks.size,
+    'Health: ' + player.hp + '/' + player.maxHp + '  Loot: ' + lootTotal(),
+    'Mobs: ' + countMobs().passive + ' passive, ' + countMobs().hostile + ' hostile'
   ];
   $('#debug').textContent = lines.join('\n');
 }
@@ -2030,6 +2757,8 @@ try { buildTiles(); initGL(); } catch (err) {
 
 buildHotbar();
 buildPicker();
+buildMobModels();
+buildHearts();
 
 var saved = loadGame();
 if (saved) {
@@ -2052,9 +2781,17 @@ function frame(now) {
 
   if (state === 'playing') {
     updatePlayer(dt);
+    updateMobs(dt);
+    updateSpawning(dt);
+    updateDrops(dt);
     updateActions(dt);
     dayTime = (dayTime + dt / DAY_LEN) % 1;
     if (now - lastPeriodicSave > 5000) { lastPeriodicSave = now; scheduleSave(); }
+  }
+  if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 2.2);
+  if (hurtEl) {
+    var ho = hurtFlash > 0.01 ? hurtFlash.toFixed(2) : '0';
+    if (ho !== lastHurtStyle) { lastHurtStyle = ho; hurtEl.style.opacity = ho; }
   }
   updateChunks(state === 'playing' ? 5 : 7);
   render(now);
@@ -2077,7 +2814,7 @@ window.__dupe = {
       yaw: yaw, pitch: pitch, flying: player.flying, onGround: player.onGround, inWater: player.inWater,
       sel: sel, tool: tool, hotbar: hotbar.slice(), edits: edits.size, chunks: chunks.size,
       target: target ? { x: target.x, y: target.y, z: target.z, id: target.id, name: target.name, n: target.n } : null,
-      dig: digState.progress, time: dayTime, debug: showDebug
+      hp: player.hp, mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug
     };
   },
   look: function (y, p) { yaw = y; pitch = clamp(p, -1.55, 1.55); },
@@ -2086,7 +2823,16 @@ window.__dupe = {
   breakTime: function (id, tl) { return breakTime(id, tl); },
   save: function () { saveGame(); },
   setTime: function (t) { dayTime = ((t % 1) + 1) % 1; },
-  openMenu: function () { openMenu(); }
+  openMenu: function () { openMenu(); },
+  hp: function () { return player.hp; },
+  mobs: function () { return mobs.map(function (m) { return { type: m.type, x: m.x, y: m.y, z: m.z, hp: m.hp, maxHp: m.maxHp, hostile: m.def.hostile, fuse: m.fuse, dead: m.dead }; }); },
+  drops: function () { return drops.map(function (d) { return { x: d.x, y: d.y, z: d.z, item: d.item, tile: d.tile }; }); },
+  spawnMob: function (type, x, y, z) { return !!spawnMob(type, x, y, z); },
+  hitMob: function (i, dmg) { var m = mobs[i]; if (m) hitMob(m, dmg === undefined ? 2 : dmg, 0, 0); return m ? m.hp : null; },
+  damagePlayer: function (n) { damagePlayer(n === undefined ? 2 : n, player.pos.x + 1, player.pos.z, true); return player.hp; },
+  setHp: function (n) { player.hp = clamp(Math.round(n), 1, player.maxHp); refreshHearts(); return player.hp; },
+  loot: function () { var o = {}; for (var k in loot) o[k] = loot[k]; return o; },
+  clearMobs: function () { mobs.length = 0; drops.length = 0; mobTarget = null; }
 };
 
 requestAnimationFrame(function (t) { lastTime = t; fpsTime = t; requestAnimationFrame(frame); });
