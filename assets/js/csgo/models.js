@@ -25,6 +25,26 @@ function tag(mesh, zone) {
   return mesh;
 }
 
+let blobShadowCache = null;
+function blobShadowTexture(THREE) {
+  if (blobShadowCache) return blobShadowCache;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.5, 'rgba(0,0,0,0.3)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  blobShadowCache = tex;
+  return tex;
+}
+
 function box(THREE, w, h, d, material, x, y, z, zone) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   mesh.position.set(x, y, z);
@@ -49,6 +69,21 @@ export function createBotModel(THREE, variant) {
   root.name = 'bot-root';
   group.add(root);
 
+  // Soft contact shadow so the bot sits on the sand.
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.05, 1.05),
+    new THREE.MeshBasicMaterial({
+      map: blobShadowTexture(THREE), color: 0x000000, transparent: true, opacity: 0.55,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+    })
+  );
+  shadow.name = 'bot-shadow';
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.015;
+  shadow.renderOrder = 1;
+  shadow.raycast = () => {};
+  group.add(shadow);
+
   const matVest = standard(THREE, VEST_SHADES[v], 0.85, 0.06);
   const matVestDark = standard(THREE, 0x333c45, 0.88, 0.04);
   const matPants = standard(THREE, 0xa8946f, 0.9, 0.02);
@@ -59,6 +94,7 @@ export function createBotModel(THREE, variant) {
   const matGun = standard(THREE, 0x191c1f, 0.6, 0.35);
   const matGunWood = standard(THREE, 0x5a3f28, 0.8, 0.05);
   const matPatch = standard(THREE, 0x9aa6b1, 0.85, 0.03);
+  const matPack = standard(THREE, 0x746a50, 0.92, 0.02);
 
   // --- Legs: pivots at the hips so they can swing ---------------------------
   const legs = new THREE.Group();
@@ -75,7 +111,8 @@ export function createBotModel(THREE, variant) {
     pivot.position.set(side * 0.14, 0, 0);
     const legMesh = box(THREE, 0.17, 0.72, 0.2, matPants, 0, -0.36, 0, 'legs');
     const boot = box(THREE, 0.19, 0.13, 0.3, matBoot, 0, -0.715, 0.04, 'legs');
-    pivot.add(legMesh, boot);
+    const knee = box(THREE, 0.18, 0.13, 0.05, matBoot, 0, -0.4, 0.115, 'legs');
+    pivot.add(legMesh, boot, knee);
     legs.add(pivot);
     legPivots.push(pivot);
     legMeshes.push(legMesh);
@@ -95,7 +132,15 @@ export function createBotModel(THREE, variant) {
   const chest = box(THREE, 0.3, 0.2, 0.06, matPatch, 0, 1.24, 0.18, 'body');
   const shoulderL = box(THREE, 0.16, 0.14, 0.24, matVestDark, 0.3, 1.34, 0, 'body');
   const shoulderR = box(THREE, 0.16, 0.14, 0.24, matVestDark, -0.3, 1.34, 0, 'body');
-  body.add(belt, torso, vest, chest, shoulderL, shoulderR);
+  const pack = box(THREE, 0.3, 0.3, 0.1, matPack, 0, 1.16, -0.2, 'body');
+  const packPocket = box(THREE, 0.24, 0.12, 0.05, matVestDark, 0, 1.1, -0.26, 'body');
+  const packStrapL = box(THREE, 0.045, 0.36, 0.03, matBoot, 0.12, 1.18, -0.16, 'body');
+  const packStrapR = box(THREE, 0.045, 0.36, 0.03, matBoot, -0.12, 1.18, -0.16, 'body');
+  const radio = box(THREE, 0.06, 0.13, 0.05, matGun, 0.2, 1.3, -0.22, 'body');
+  const antenna = box(THREE, 0.014, 0.17, 0.014, matGun, 0.2, 1.45, -0.22, 'body');
+  const pouchL = box(THREE, 0.11, 0.11, 0.07, matPack, 0.17, 0.88, -0.16, 'body');
+  const pouchR = box(THREE, 0.11, 0.11, 0.07, matPack, -0.05, 0.88, -0.16, 'body');
+  body.add(belt, torso, vest, chest, shoulderL, shoulderR, pack, packPocket, packStrapL, packStrapR, radio, antenna, pouchL, pouchR);
 
   // --- Arms: angled forward, as if holding a rifle --------------------------
   const armPivots = [];
@@ -311,8 +356,8 @@ function weaponSkinTexture(THREE, type) {
   return texture;
 }
 
-export function createWeaponModel(THREE, kind) {
-  const type = ['pistol', 'smg', 'rifle', 'sniper', 'shotgun', 'lmg'].includes(kind) ? kind : 'rifle';
+export function createWeaponModel(THREE, kind, options = {}) {
+  const type = ['pistol', 'smg', 'rifle', 'sniper', 'shotgun', 'lmg', 'knife'].includes(kind) ? kind : 'rifle';
   const group = new THREE.Group();
   group.name = 'viewmodel-' + type;
 
@@ -412,7 +457,7 @@ export function createWeaponModel(THREE, kind) {
     const hand = box(THREE, 0.065, 0.08, 0.11, matGlove, 0, -0.07, -0.2);
     const hand2 = box(THREE, 0.06, 0.09, 0.1, matGlove, 0, -0.09, 0.06);
     group.add(receiver, barrel, heatShield, pump, stock, butt, grip, sight, hand, hand2);
-  } else {
+  } else if (type === 'lmg') {
     const receiver = box(THREE, 0.1, 0.11, 0.4, matSkin, 0, 0, -0.02);
     const barrel = tube(0.022, 0.36, matMetal, 0, 0.02, -0.4);
     const shroud = box(THREE, 0.08, 0.08, 0.2, matSkin, 0, 0.02, -0.3);
@@ -431,13 +476,27 @@ export function createWeaponModel(THREE, kind) {
     const hand = box(THREE, 0.07, 0.08, 0.11, matGlove, 0, -0.1, -0.18);
     const hand2 = box(THREE, 0.07, 0.09, 0.1, matGlove, 0, -0.1, 0.08);
     group.add(receiver, barrel, shroud, muzzleRing, stock, butt, grip, boxMag, magBand, rail, bipodL, bipodR, hand, hand2);
+  } else if (type === 'knife') {
+    const blade = box(THREE, 0.025, 0.075, 0.3, matMetal, 0, 0.03, -0.18);
+    const edge = box(THREE, 0.012, 0.02, 0.28, matGold, 0.018, 0.02, -0.18);
+    const guard = box(THREE, 0.09, 0.022, 0.035, matGold, 0, -0.01, -0.035);
+    const handle = box(THREE, 0.04, 0.05, 0.16, matPolymer, 0, -0.01, 0.07);
+    const butt = box(THREE, 0.05, 0.06, 0.02, matGold, 0, -0.01, 0.155);
+    const hand = box(THREE, 0.07, 0.09, 0.1, matGlove, 0, -0.02, 0.08);
+    group.add(blade, edge, guard, handle, butt, hand);
   }
 
   const muzzle = new THREE.Object3D();
   muzzle.name = 'muzzle';
-  const muzzleZ = { pistol: -0.3, smg: -0.38, rifle: -0.49, sniper: -0.72, shotgun: -0.66, lmg: -0.63 }[type];
+  const muzzleZ = { pistol: -0.3, smg: -0.38, rifle: -0.49, sniper: -0.72, shotgun: -0.66, lmg: -0.63, knife: -0.34 }[type];
   muzzle.position.set(0, type === 'pistol' ? 0.03 : 0.018, muzzleZ);
   group.add(muzzle);
+
+  if (options.withoutHands) {
+    group.traverse((child) => {
+      if (child.isMesh && child.material === matGlove) child.visible = false;
+    });
+  }
 
   group.userData.kind = type;
   return { group, muzzle };

@@ -2,8 +2,6 @@
 // The caller draws it every frame; it only touches 2D canvas APIs.
 
 const DEFAULT_BOUNDS = { minX: -24, maxX: 24, minZ: -22, maxZ: 18 };
-const DEFAULT_W = 180;
-const DEFAULT_H = 180;
 const PAD = 8;
 const GRID_STEP = 8;
 
@@ -29,12 +27,10 @@ export function createRadar(canvas) {
     if (!canvas || !ctx) return;
 
     const rect = typeof canvas.getBoundingClientRect === 'function' ? canvas.getBoundingClientRect() : null;
-    let width = rect && rect.width ? rect.width : (canvas.clientWidth || 0);
-    let height = rect && rect.height ? rect.height : (canvas.clientHeight || 0);
-    if (!width || !height) {
-      width = canvas.width || DEFAULT_W;
-      height = canvas.height || DEFAULT_H;
-    }
+    const width = rect && rect.width ? rect.width : (canvas.clientWidth || 0);
+    const height = rect && rect.height ? rect.height : (canvas.clientHeight || 0);
+    // Hidden canvases have no layout size. Skip them instead of treating the
+    // backing-store size as CSS pixels, which would grow it every frame.
     if (!width || !height) return;
 
     const dpr = Math.min(Math.max((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1), 2);
@@ -188,10 +184,10 @@ export function createRadar(canvas) {
       const playerX = toX(player.x);
       const playerZ = toZ(player.z);
       const yaw = Number.isFinite(player.yaw) ? player.yaw : 0;
-      const forwardX = Math.sin(yaw);
+      const forwardX = -Math.sin(yaw);
       const forwardZ = -Math.cos(yaw);
       const rightX = Math.cos(yaw);
-      const rightZ = Math.sin(yaw);
+      const rightZ = -Math.sin(yaw);
 
       const coneLength = 26;
       const spread = 0.42;

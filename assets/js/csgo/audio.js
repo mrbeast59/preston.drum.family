@@ -3,6 +3,7 @@
 // Call resume() from a real user gesture before expecting sound.
 
 const clamp01 = (v) => Math.max(0, Math.min(1, Number(v) || 0));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createAudio() {
   let ctx = null;
@@ -12,6 +13,7 @@ export function createAudio() {
   let muted = false;
   let voice = 0;
   let active = 0;
+  const listener = { x: 0, z: 0, yaw: 0 };
 
   const AudioCtor = () => {
     if (typeof window === 'undefined') return null;
@@ -72,10 +74,41 @@ export function createAudio() {
     };
   }
 
+  function setListener(x, z, yaw) {
+    listener.x = x;
+    listener.z = z;
+    listener.yaw = yaw;
+  }
+
+  // Stereo pan and distance gain for a world position. No position means a dry, centered cue.
+  function spatialMix(opts, range, falloff) {
+    if (!opts || !Number.isFinite(opts.x) || !Number.isFinite(opts.z)) return null;
+    const dx = opts.x - listener.x;
+    const dz = opts.z - listener.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist >= range) return { pan: 0, gain: 0 };
+    const right = dx * Math.cos(listener.yaw) - dz * Math.sin(listener.yaw);
+    const pan = dist > 0.05 ? clamp(right / dist, -1, 1) : 0;
+    return { pan, gain: Math.pow(1 - dist / range, falloff) };
+  }
+
+  // One panner per source keeps cleanup simple: disconnect it when the source ends.
+  function outputFor(c, opts) {
+    const base = opts.dest || master;
+    const pan = Number.isFinite(opts.pan) ? clamp(opts.pan, -1, 1) : 0;
+    if (Math.abs(pan) < 0.005 || typeof c.createStereoPanner !== 'function') return { dest: base, extra: null };
+    const panner = c.createStereoPanner();
+    panner.pan.value = pan;
+    panner.connect(base);
+    return { dest: panner, extra: panner };
+  }
+
   function tone(c, opts) {
     const t0 = (opts.at || c.currentTime) + 0.001;
     const dur = Math.max(0.01, opts.dur);
-    const peak = Math.max(0.0002, opts.peak);
+    const scale = Number.isFinite(opts.gain) ? Math.max(0, opts.gain) : 1;
+    const peak = Math.max(0.0002, opts.peak * scale);
+    const out = outputFor(c, opts);
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.type = opts.type || 'sine';
@@ -87,17 +120,19 @@ export function createAudio() {
     gain.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(dur * 0.4, 0.012));
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(gain);
-    gain.connect(opts.dest || master);
+    gain.connect(out.dest);
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
-    track(osc, [gain]);
+    track(osc, out.extra ? [gain, out.extra] : [gain]);
   }
 
   function burst(c, opts) {
     if (!noise) return;
     const t0 = (opts.at || c.currentTime) + 0.001;
     const dur = Math.max(0.01, opts.dur);
-    const peak = Math.max(0.0002, opts.peak);
+    const scale = Number.isFinite(opts.gain) ? Math.max(0, opts.gain) : 1;
+    const peak = Math.max(0.0002, opts.peak * scale);
+    const out = outputFor(c, opts);
     const src = c.createBufferSource();
     src.buffer = noise;
     const filter = c.createBiquadFilter();
@@ -111,10 +146,10 @@ export function createAudio() {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(opts.dest || master);
+    gain.connect(out.dest);
     const offset = Math.random() * Math.max(0, noise.duration - dur - 0.02);
     src.start(t0, offset, dur + 0.02);
-    track(src, [filter, gain]);
+    track(src, out.extra ? [filter, gain, out.extra] : [filter, gain]);
   }
 
   function click(c, freq, dur, peak, at) {
@@ -138,20 +173,31 @@ export function createAudio() {
     applyVolume();
   }
 
-  function shot(kind) {
+  function shot(kind, opts) {
     const c = live();
     if (!c || active > 56) return;
-    const rifle = kind !== 'pistol';
+    const mix = spatialMix(opts, 68, 1.35);
+    if (mix && mix.gain < 0.015) return;
+    const fx = mix ? { pan: mix.pan, gain: mix.gain } : null;
     const vary = (voice++ % 5) * 0.015;
     const now = c.currentTime + 0.001;
-    if (rifle) {
-      burst(c, { dur: 0.13, f0: 2200 + vary * 8000, f1: 500, peak: 0.52, at: now });
-      burst(c, { dur: 0.035, f0: 5200, filter: 'highpass', peak: 0.22, at: now });
-      tone(c, { type: 'sine', f0: 110, f1: 42, dur: 0.19, peak: 0.5, at: now });
+    if (kind === 'sniper') {
+      burst(c, { dur: 0.24, f0: 2600 + vary * 7000, f1: 260, peak: 0.72, at: now, ...fx });
+      burst(c, { dur: 0.06, f0: 5600, filter: 'highpass', peak: 0.3, at: now, ...fx });
+      tone(c, { type: 'sine', f0: 86, f1: 28, dur: 0.34, peak: 0.68, at: now, ...fx });
+      tone(c, { type: 'triangle', f0: 180, f1: 50, dur: 0.22, peak: 0.24, at: now + 0.02, ...fx });
+    } else if (kind === 'shotgun') {
+      burst(c, { dur: 0.2, f0: 1700 + vary * 6000, f1: 220, peak: 0.68, at: now, ...fx });
+      burst(c, { dur: 0.05, f0: 4200, filter: 'highpass', peak: 0.24, at: now, ...fx });
+      tone(c, { type: 'sine', f0: 78, f1: 30, dur: 0.28, peak: 0.62, at: now, ...fx });
+    } else if (kind === 'pistol') {
+      burst(c, { dur: 0.075, f0: 3800 + vary * 9000, f1: 900, peak: 0.4, at: now, ...fx });
+      burst(c, { dur: 0.022, f0: 6200, filter: 'highpass', peak: 0.16, at: now, ...fx });
+      tone(c, { type: 'triangle', f0: 190, f1: 70, dur: 0.1, peak: 0.32, at: now, ...fx });
     } else {
-      burst(c, { dur: 0.075, f0: 3800 + vary * 9000, f1: 900, peak: 0.4, at: now });
-      burst(c, { dur: 0.022, f0: 6200, filter: 'highpass', peak: 0.16, at: now });
-      tone(c, { type: 'triangle', f0: 190, f1: 70, dur: 0.1, peak: 0.32, at: now });
+      burst(c, { dur: 0.13, f0: 2200 + vary * 8000, f1: 500, peak: 0.52, at: now, ...fx });
+      burst(c, { dur: 0.035, f0: 5200, filter: 'highpass', peak: 0.22, at: now, ...fx });
+      tone(c, { type: 'sine', f0: 110, f1: 42, dur: 0.19, peak: 0.5, at: now, ...fx });
     }
   }
 
@@ -179,12 +225,15 @@ export function createAudio() {
     burst(c, { dur: 0.06, f0: 1400, peak: 0.05, at: t + 0.93 });
   }
 
-  function footstep(running) {
+  function footstep(running, opts) {
     const c = live();
     if (!c) return;
+    const mix = spatialMix(opts, 26, 1.15);
+    if (mix && mix.gain < 0.015) return;
+    const fx = mix ? { pan: mix.pan, gain: mix.gain } : null;
     const now = c.currentTime + 0.001;
-    burst(c, { dur: 0.07, f0: running ? 900 : 650, filter: 'bandpass', peak: running ? 0.12 : 0.06, q: 1.1, at: now });
-    tone(c, { type: 'sine', f0: running ? 95 : 80, f1: 55, dur: 0.07, peak: running ? 0.08 : 0.04, at: now });
+    burst(c, { dur: 0.07, f0: running ? 900 : 650, filter: 'bandpass', peak: running ? 0.12 : 0.06, q: 1.1, at: now, ...fx });
+    tone(c, { type: 'sine', f0: running ? 95 : 80, f1: 55, dur: 0.07, peak: running ? 0.08 : 0.04, at: now, ...fx });
   }
 
   function jump() {
@@ -315,6 +364,7 @@ export function createAudio() {
     resume,
     setVolume,
     setMuted,
+    setListener,
     shot,
     dryFire,
     reload,

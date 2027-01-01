@@ -8,18 +8,18 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
 
 <style>
   :root {
-    --ink: #f4efe5;
-    --muted: #9aa3a1;
-    --dim: #6f7876;
-    --line: rgba(255, 255, 255, .14);
-    --line-soft: rgba(255, 255, 255, .07);
-    --panel: rgba(11, 13, 12, .74);
+    --ink: #f6f1e7;
+    --muted: #a7afac;
+    --dim: #7c8582;
+    --line: rgba(255, 255, 255, .13);
+    --line-soft: rgba(255, 255, 255, .065);
+    --panel: rgba(10, 12, 12, .66);
     --panel-strong: rgba(9, 10, 10, .93);
-    --t: #f0a03c;
-    --ct: #57a8e0;
+    --t: #f2a541;
+    --ct: #5fb0e8;
     --danger: #e5534b;
     --good: #7fbf4d;
-    --sand: #c9ae82;
+    --sand: #d3b98c;
     --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
     --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   }
@@ -62,6 +62,14 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
 
   /* ---------------------------------------------------------------- HUD --- */
   #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  #grade {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(4, 6, 8, .22) 0%, transparent 16%, transparent 82%, rgba(4, 6, 8, .26) 100%),
+      radial-gradient(ellipse at 50% 46%, transparent 50%, rgba(5, 7, 9, .4) 100%);
+  }
   :root { --hud-scale: 1; }
   #topbar { scale: var(--hud-scale); transform-origin: 50% 0; }
   #radarWrap { scale: var(--hud-scale); transform-origin: 0 0; }
@@ -72,7 +80,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   #fps { scale: var(--hud-scale); transform-origin: 100% 0; }
   #objective { scale: var(--hud-scale); transform-origin: 50% 0; }
   #bombBanner { scale: var(--hud-scale); transform-origin: 50% 0; }
-  #plantPrompt, #defusePrompt, #toast { scale: var(--hud-scale); transform-origin: 50% 100%; }
+  #plantPrompt, #defusePrompt, #pickupPrompt, #toast { scale: var(--hud-scale); transform-origin: 50% 100%; }
   body.hide-radar #radarWrap { display: none; }
   body.hide-killfeed #killfeed { display: none; }
   body.hide-fps #fps { display: none; }
@@ -109,12 +117,12 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     gap: 9px;
     min-width: 78px;
     padding: 7px 11px;
-    background: var(--panel);
+    background: linear-gradient(180deg, rgba(22, 24, 23, .72), rgba(8, 10, 9, .78));
     border: 1px solid var(--line);
     border-top: 2px solid var(--line);
-    border-radius: 4px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .05);
+    border-radius: 7px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   .team b { font-size: 19px; font-weight: 800; line-height: 1; }
   .team-t { border-top-color: var(--t); }
@@ -137,11 +145,11 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     min-width: 112px;
     padding: 6px 14px 7px;
     text-align: center;
-    background: var(--panel);
+    background: linear-gradient(180deg, rgba(22, 24, 23, .72), rgba(8, 10, 9, .78));
     border: 1px solid var(--line);
-    border-radius: 4px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+    border-radius: 7px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   .round-clock span {
     display: block;
@@ -182,9 +190,10 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   #killfeed > * {
     padding: 4px 9px;
     color: #e8e3d8;
-    background: rgba(10, 12, 11, .72);
-    border: 1px solid var(--line-soft);
-    border-radius: 3px;
+    background: rgba(10, 12, 11, .66);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 5px;
+    backdrop-filter: blur(8px);
     font: 600 10px/1.35 var(--sans);
     letter-spacing: .02em;
     white-space: nowrap;
@@ -275,16 +284,46 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     100% { opacity: 0; transform: scale(.9); }
   }
 
+  #hitArc {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 14;
+    width: clamp(170px, 32vmin, 236px);
+    height: clamp(170px, 32vmin, 236px);
+    pointer-events: none;
+    transform: rotate(var(--hit-angle, 0deg));
+    filter: drop-shadow(0 0 5px rgba(255, 55, 40, .7));
+    will-change: transform;
+  }
+  #hitArc svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0;
+    transform-origin: 50% 50%;
+  }
+  #hitArc .arc { fill: none; stroke: #ff3f33; stroke-width: 6; stroke-linecap: round; }
+  #hitArc .tip { fill: #ff3f33; }
+  #hitArc.on svg { animation: hitarc .95s ease-out both; }
+  @keyframes hitarc {
+    0% { opacity: 0; transform: scale(.86); }
+    10% { opacity: 1; transform: scale(1); }
+    55% { opacity: .95; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.05); }
+  }
+
   #vitals { position: absolute; left: 20px; bottom: 20px; display: flex; gap: 6px; }
   .vital {
     min-width: 84px;
     padding: 7px 11px 8px;
-    background: var(--panel);
+    background: linear-gradient(180deg, rgba(22, 24, 23, .72), rgba(8, 10, 9, .78));
     border: 1px solid var(--line);
     border-left: 2px solid var(--line);
-    border-radius: 4px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, .32);
+    border-radius: 7px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   .vital:first-child { border-left-color: var(--good); }
   .vital:last-child { border-left-color: var(--ct); }
@@ -300,10 +339,14 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   .vital { position: relative; }
   .helmet-badge {
     position: absolute;
-    right: 7px;
-    top: 6px;
-    color: #9fc6df;
-    font: 800 7px/1 var(--mono);
+    right: 8px;
+    bottom: 9px;
+    padding: 2px 4px;
+    color: #cfe6f7;
+    background: rgba(95, 176, 232, .16);
+    border: 1px solid rgba(95, 176, 232, .4);
+    border-radius: 3px;
+    font: 800 6px/1 var(--mono);
     letter-spacing: .1em;
   }
 
@@ -318,11 +361,11 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     gap: 3px;
     padding: 6px 11px;
     color: var(--good);
-    background: var(--panel);
+    background: linear-gradient(180deg, rgba(22, 24, 23, .72), rgba(8, 10, 9, .78));
     border: 1px solid var(--line);
-    border-radius: 4px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, .3);
+    border-radius: 7px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   #money .vital-label { color: #6f8a5a; font-size: 9px; letter-spacing: 0; }
   #money b { font-size: 17px; font-weight: 800; letter-spacing: .02em; }
@@ -334,12 +377,12 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     min-width: 150px;
     padding: 8px 13px 9px;
     text-align: right;
-    background: var(--panel);
+    background: linear-gradient(180deg, rgba(22, 24, 23, .72), rgba(8, 10, 9, .78));
     border: 1px solid var(--line);
     border-right: 2px solid var(--t);
-    border-radius: 4px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, .32);
+    border-radius: 7px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   #weaponName {
     display: block;
@@ -354,6 +397,8 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   #reserve { color: #9b9486; font-size: 15px; font-weight: 700; }
   #ammoBox.low #ammo { color: var(--danger); }
   #ammoBox.reloading #ammo { color: var(--t); }
+  #ammoBox.grenade-mode #weaponName,
+  #ammoBox.grenade-mode #ammo { color: var(--t); }
   #grenadeHud {
     display: flex;
     justify-content: flex-end;
@@ -371,12 +416,12 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     bottom: auto;
     width: 180px;
     height: 180px;
-    padding: 5px;
-    background: rgba(10, 12, 11, .62);
+    padding: 6px;
+    background: linear-gradient(180deg, rgba(20, 22, 21, .7), rgba(8, 10, 9, .78));
     border: 1px solid var(--line);
-    border-radius: 4px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, .3);
+    border-radius: 9px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   #radar { display: block; width: 100%; height: 100%; }
   #radarLabel {
@@ -392,11 +437,12 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     position: absolute;
     top: 76px;
     left: 50%;
-    padding: 4px 10px;
-    color: #d9d2c4;
-    background: rgba(10, 12, 11, .5);
-    border: 1px solid var(--line-soft);
-    border-radius: 3px;
+    padding: 5px 13px;
+    color: #e6dfd2;
+    background: rgba(10, 12, 11, .55);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 99px;
+    backdrop-filter: blur(10px);
     font: 600 10px/1.5 var(--sans);
     letter-spacing: .06em;
     transform: translateX(-50%);
@@ -431,7 +477,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   #bombTimer { display: block; margin: 2px 0; font-size: 26px; font-weight: 800; line-height: 1; color: #ffd9d4; }
   #bombLabel { display: block; color: #b9938e; font: 600 9px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
 
-  #plantPrompt, #defusePrompt {
+  #plantPrompt, #defusePrompt, #pickupPrompt {
     position: absolute;
     left: 50%;
     bottom: 132px;
@@ -448,7 +494,9 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     backdrop-filter: blur(6px);
   }
   #defusePrompt { bottom: 176px; color: #cfe6f5; border-color: rgba(87, 168, 224, .4); }
-  #plantPrompt span, #defusePrompt span { display: block; }
+  #pickupPrompt { bottom: 132px; color: #e9d7a8; border-color: rgba(217, 164, 65, .45); }
+  #plantPrompt span, #defusePrompt span, #pickupPrompt span { display: block; }
+  #pickupPrompt b { color: var(--t); }
   .plant-bar, .defuse-bar {
     height: 4px;
     margin-top: 6px;
@@ -677,16 +725,16 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     padding: 24px;
     overflow: auto;
     background:
-      radial-gradient(120% 90% at 50% -10%, rgba(240, 160, 60, .16), transparent 56%),
-      radial-gradient(90% 70% at 88% 104%, rgba(87, 168, 224, .1), transparent 62%),
-      linear-gradient(180deg, #1b1a16 0%, #131310 44%, #090a09 100%);
+      radial-gradient(120% 90% at 50% -10%, rgba(242, 165, 65, .1), transparent 55%),
+      radial-gradient(90% 70% at 88% 104%, rgba(95, 176, 232, .08), transparent 62%),
+      linear-gradient(180deg, rgba(8, 10, 10, .3) 0%, rgba(8, 9, 9, .5) 46%, rgba(5, 6, 6, .84) 100%);
   }
   .screen::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
-    opacity: .5;
+    opacity: .24;
     background-image:
       repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 96px),
       repeating-linear-gradient(0deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 96px);
@@ -700,7 +748,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     bottom: 0;
     height: 34vh;
     pointer-events: none;
-    background: linear-gradient(0deg, rgba(201, 174, 130, .14), transparent);
+    background: linear-gradient(0deg, rgba(211, 185, 140, .1), transparent);
     mask-image: linear-gradient(0deg, #000, transparent);
   }
   .screen-dim {
@@ -739,10 +787,16 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     margin: auto;
     padding: clamp(22px, 4vw, 42px);
     text-align: center;
-    background: linear-gradient(160deg, rgba(22, 23, 21, .95), rgba(9, 10, 9, .97));
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: 0 34px 90px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
+    background: linear-gradient(165deg, rgba(24, 25, 23, .82), rgba(8, 9, 9, .9));
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 18px;
+    backdrop-filter: blur(18px) saturate(1.15);
+    box-shadow: 0 34px 90px rgba(0, 0, 0, .62), 0 0 0 1px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .09);
+    animation: cardin .45s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  @keyframes cardin {
+    from { opacity: 0; transform: translateY(10px) scale(.985); }
+    to { opacity: 1; transform: none; }
   }
   .start-card::before, .buy-card::before, .panel-card::before {
     content: "";
@@ -766,11 +820,11 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     font-style: italic;
     letter-spacing: -.055em;
     text-transform: uppercase;
-    background: linear-gradient(100deg, #fff 5%, #f7e8c8 26%, var(--t) 60%, #b98b4f 100%);
+    background: linear-gradient(100deg, #fffaf0 4%, #ffe9c2 24%, #f5ad4c 58%, #c08a3e 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 12px 34px rgba(0, 0, 0, .55));
+    filter: drop-shadow(0 14px 38px rgba(0, 0, 0, .6));
   }
   .tagline {
     max-width: 540px;
@@ -810,20 +864,20 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     min-height: 74px;
     padding: 11px 12px;
     color: #e9e3d6;
-    background: rgba(255, 255, 255, .045);
-    border: 1px solid var(--line);
-    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .025));
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 10px;
     cursor: pointer;
-    transition: border-color .16s, background .16s, transform .16s;
+    transition: border-color .16s, background .16s, transform .16s, box-shadow .16s;
   }
   .diff b { display: block; font: 800 11px/1.3 var(--mono); letter-spacing: .12em; }
   .diff span { display: block; margin-top: 3px; color: #8e968f; font-size: 10px; line-height: 1.4; }
-  .diff:hover { border-color: rgba(240, 160, 60, .5); background: rgba(240, 160, 60, .08); transform: translateY(-1px); }
+  .diff:hover { border-color: rgba(242, 165, 65, .55); background: rgba(242, 165, 65, .09); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .28); }
   .diff[aria-pressed="true"] {
     color: #1a1207;
-    border-color: var(--t);
-    background: linear-gradient(180deg, #f5b45c, var(--t));
-    box-shadow: 0 0 0 1px rgba(240, 160, 60, .35), 0 10px 26px rgba(240, 160, 60, .18);
+    border-color: #ffc46a;
+    background: linear-gradient(180deg, #ffc46a, #ee9a33);
+    box-shadow: 0 0 0 1px rgba(242, 165, 65, .35), 0 12px 28px rgba(242, 165, 65, .22), inset 0 1px 0 rgba(255, 255, 255, .35);
   }
   .diff[aria-pressed="true"] span { color: rgba(26, 18, 7, .72); }
   .diff:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -834,34 +888,34 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     margin-top: 18px;
     padding: 14px 22px;
     color: #1a1207;
-    background: linear-gradient(180deg, #ffbd5c, var(--t) 58%, #d08324);
+    background: linear-gradient(180deg, #ffc873, #f2a541 56%, #dc8a2a);
     border: 0;
-    border-radius: 6px;
-    box-shadow: 0 5px 0 #965d1c, 0 16px 30px rgba(0, 0, 0, .35);
+    border-radius: 9px;
+    box-shadow: 0 4px 0 #9a611f, 0 16px 32px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .4);
     cursor: pointer;
     font: 800 13px/1 var(--sans);
     letter-spacing: .18em;
     text-transform: uppercase;
     transition: filter .15s, transform .12s, box-shadow .12s;
   }
-  .primary:hover, .primary:focus-visible { filter: brightness(1.08); outline: 2px solid #fff; outline-offset: 3px; }
-  .primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #965d1c; }
+  .primary:hover, .primary:focus-visible { filter: brightness(1.07); transform: translateY(-1px); outline: 2px solid #fff; outline-offset: 3px; }
+  .primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a611f, inset 0 1px 0 rgba(255, 255, 255, .3); }
   .primary[disabled] { color: #6f685c; background: #2a2b27; box-shadow: none; cursor: not-allowed; }
   .primary[disabled]:hover { filter: none; }
   .ghost {
     min-height: 42px;
     padding: 11px 18px;
     color: #dcd5c7;
-    background: rgba(255, 255, 255, .04);
-    border: 1px solid var(--line);
-    border-radius: 6px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 9px;
     cursor: pointer;
     font: 700 10px/1 var(--mono);
     letter-spacing: .16em;
     text-transform: uppercase;
-    transition: background .16s, border-color .16s;
+    transition: background .16s, border-color .16s, transform .16s;
   }
-  .ghost:hover, .ghost:focus-visible { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .3); outline: 2px solid #fff; outline-offset: 2px; }
+  .ghost:hover, .ghost:focus-visible { background: rgba(255, 255, 255, .1); border-color: rgba(242, 165, 65, .5); transform: translateY(-1px); outline: 2px solid #fff; outline-offset: 2px; }
   .start-note {
     max-width: 600px;
     margin: 18px auto 0;
@@ -1247,12 +1301,13 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     #ammoBox { min-width: 118px; padding: 7px 10px; bottom: 12px; }
     #ammo { font-size: 24px; }
     #money { top: auto; left: auto; right: 12px; bottom: 78px; }
-    #plantPrompt, #defusePrompt { width: 190px; bottom: 118px; }
+    #plantPrompt, #defusePrompt, #pickupPrompt { width: 190px; bottom: 118px; }
     #toast { bottom: 64px; }
     .start-note { font-size: 9px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    #hitArc.on svg { animation: none !important; opacity: 1; transform: none; }
   }
 
   /* -------------------------------------------------------- aim range --- */
@@ -1327,11 +1382,42 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     border: 2px solid rgba(0, 0, 0, .8);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
   }
+  #scoreboard {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(560px, 92vw);
+    transform: translate(-50%, -50%);
+    z-index: 13;
+    padding: 14px 16px 10px;
+    color: #e8e2d5;
+    background: rgba(12, 13, 12, .94);
+    border: 1px solid rgba(240, 160, 60, .35);
+    border-radius: 5px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+    font: 700 11px/1.35 var(--mono);
+    letter-spacing: .04em;
+  }
+  #scoreboard .sb-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(240, 160, 60, .25); text-transform: uppercase; letter-spacing: .12em; }
+  #scoreboard .sb-head span { color: var(--t); }
+  #scoreboard .sb-head b { color: #fff; font-size: 13px; }
+  #scoreboard .sb-cols, #scoreboard .sb-row { display: grid; grid-template-columns: minmax(0, 1fr) 34px 34px 34px 64px; gap: 4px; align-items: center; }
+  #scoreboard .sb-cols { color: #8a8579; font-size: 8px; letter-spacing: .14em; padding: 3px 2px; }
+  #scoreboard .sb-cols span:not(:first-child), #scoreboard .sb-row span:not(.sb-name) { text-align: right; }
+  #scoreboard .sb-team { margin: 7px 0 2px; font-size: 8px; letter-spacing: .16em; }
+  #scoreboard .sb-team.t { color: #e8b974; }
+  #scoreboard .sb-team.ct { color: #8db7d6; }
+  #scoreboard .sb-row { padding: 4px 2px; border-top: 1px solid rgba(255, 255, 255, .05); }
+  #scoreboard .sb-row.me { color: var(--t); background: rgba(240, 160, 60, .08); }
+  #scoreboard .sb-row.dead { opacity: .42; }
+  #scoreboard .sb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #scoreboard .sb-foot { margin-top: 8px; color: #6f6a60; font-size: 8px; letter-spacing: .14em; text-align: right; }
 </style>
 
 <canvas id="game" aria-label="CSGO game view"></canvas>
 
 <div id="hud" hidden>
+  <div id="grade"></div>
   <div id="damage"></div>
   <div id="topbar">
     <div class="team team-t"><span class="team-tag">T</span><b id="scoreT">0</b></div>
@@ -1341,6 +1427,12 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <div id="killfeed"></div>
   <div id="crosshair"><i class="ch-line ch-up"></i><i class="ch-line ch-down"></i><i class="ch-line ch-left"></i><i class="ch-line ch-right"></i><i class="ch-dot"></i></div>
   <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+  <div id="hitArc" aria-hidden="true">
+    <svg viewBox="0 0 120 120" focusable="false">
+      <path class="arc" d="M 36 18.4 A 48 48 0 0 1 84 18.4"/>
+      <path class="tip" d="M 60 0.5 L 51 12.5 L 69 12.5 Z"/>
+    </svg>
+  </div>
   <div id="vitals">
     <div class="vital"><span class="vital-label">HP</span><b id="health">100</b></div>
     <div class="vital"><span class="vital-label">ARMOR</span><b id="armor">0</b><span id="helmetBadge" class="helmet-badge" hidden>HELMET</span></div>
@@ -1356,9 +1448,16 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <div id="bombBanner" hidden><span class="bomb-kicker">BOMB PLANTED</span><b id="bombTimer">40.0</b><span id="bombLabel">Defend the site</span></div>
   <div id="plantPrompt" hidden><span>HOLD <kbd>E</kbd> TO PLANT</span><div class="plant-bar"><i id="plantBar"></i></div></div>
   <div id="defusePrompt" hidden><span>BOMB BEING DEFUSED</span><div class="defuse-bar"><i id="defuseBar"></i></div></div>
+  <div id="pickupPrompt" hidden><span><kbd>E</kbd> PICK UP <b id="pickupName">WEAPON</b></span></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="lockHint" hidden>CLICK TO CAPTURE MOUSE</div>
   <div id="fps">60 FPS</div>
+  <div id="scoreboard" hidden>
+    <div class="sb-head"><span>DUST PROTOCOL</span><b id="sbScore">T 0 — 0 CT</b></div>
+    <div class="sb-cols"><span>PLAYER</span><span>K</span><span>D</span><span>A</span><span>$</span></div>
+    <div id="sbBody"></div>
+    <div class="sb-foot">HOLD TAB</div>
+  </div>
 </div>
 
 <div id="scopeOverlay" hidden aria-hidden="true"></div>
@@ -1387,7 +1486,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div><span>Best</span><b id="rangeDrillBest">—</b></div>
   </div>
   <button id="rangeDrillBtn" class="range-drill-btn" type="button">START RANGE RUSH · 30S</button>
-  <p class="range-note drill-note">30 seconds · plate 10 · bullseye 25 · chain ×2 · <kbd>G</kbd> starts or stops.</p>
+  <p class="range-note drill-note">30 seconds · plate 10 · bullseye 25 · chain ×2 · <kbd>T</kbd> starts or stops.</p>
   <label class="range-row"><span>DPI</span><input id="rangeDpi" type="number" min="100" max="32000" step="50" value="800"></label>
   <label class="range-row"><span>Sens</span><input id="rangeSens" type="range" min="0.2" max="3" step="0.01" value="1"><output id="rangeSensVal">1.00</output></label>
   <label class="range-row"><span>Scoped</span><input id="rangeScoped" type="range" min="0.4" max="2" step="0.01" value="1"><output id="rangeScopedVal">1.00×</output></label>
@@ -1422,7 +1521,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <div class="start-card">
     <p class="kicker">Dust Protocol · Browser Tactical FPS</p>
     <h1 class="logo">CSGO</h1>
-    <p class="tagline">One operative, three sites, one bomb. Buy your kit, take the compound, and hold the site until it blows.</p>
+    <p class="tagline">One operative, two sites, one bomb. Buy your kit, take the compound, and hold the site until it blows.</p>
     <div class="rank-card" aria-live="polite">
       <span class="rank-kicker">RANKED</span>
       <b id="rankName">Gold Nova II</b>
@@ -1440,7 +1539,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
       <button id="practiceBtnMenu" class="ghost" type="button">AIM RANGE</button>
       <button id="settingsBtnStart" class="ghost" type="button">SETTINGS</button>
     </div>
-    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>G</kbd> grenade · <kbd>E</kbd> plant · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
+    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>G</kbd> drop · <kbd>4</kbd> grenade · <kbd>E</kbd> plant/pick up · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
     <p class="fan-note">A fan-made browser shooter inspired by Counter-Strike. Not affiliated with Valve.</p>
   </div>
 </section>
@@ -1495,7 +1594,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
           <div class="setting-row"><div class="setting-label">Refresh rate</div><div class="setting-control"><span id="refreshInfo" class="setting-value">Browser managed</span></div></div>
           <div class="setting-row"><div class="setting-label">Aspect ratio<small>4:3 renders at 4:3 and stretches to fill the window.</small></div><div class="setting-control"><select id="aspectSelect"><option value="native">Native (window)</option><option value="stretched43">4:3 stretched</option></select></div></div>
           <div class="setting-row"><div class="setting-label">Render scale<small>Lower values can improve performance.</small></div><div class="setting-control"><select id="renderScaleSelect"><option value="1">100%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option></select></div></div>
-          <div class="setting-row"><div class="setting-label">Draw distance<small>High keeps more distance visible; low fades the far scene sooner and may help performance.</small></div><div class="setting-control"><select id="graphicsSelect"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div></div>
+          <div class="setting-row"><div class="setting-label">Graphics quality<small>High adds more wall detail, palm leaves, pebbles, dust, clouds, bump detail and draw distance. Lower levels trim these and fade the far scene sooner.</small></div><div class="setting-control"><select id="graphicsSelect"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div></div>
           <div class="setting-row"><div class="setting-label">Brightness</div><div class="setting-control"><input id="brightness" type="range" min="70" max="130" step="1" value="100"><output id="brightnessVal">100%</output></div></div>
           <p class="settings-note">Fullscreen uses the browser API where allowed; if the browser blocks it, the page switches to in-page fullscreen with an Exit control. The browser cannot set the monitor refresh rate or true resolution; render scale changes the internal 3D buffer and the HUD stays at native resolution.</p>
         </section>
