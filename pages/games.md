@@ -141,6 +141,7 @@ permalink: /games/
   .games-hub .gh-devices b { color: var(--gh-ink); font-weight: 700; }
   .games-hub .gh-card--chess    { --gh-accent: #5f9134; --gh-tint: #eef6e7; }
   .games-hub .gh-card--csgo     { --gh-accent: #c97a1c; --gh-tint: #fdf1e3; }
+  .games-hub .gh-card--dupe     { --gh-accent: #4f8f22; --gh-tint: #eef7e2; }
   .games-hub .gh-card--beatwake { --gh-accent: #6f57e8; --gh-tint: #f0edff; }
   .games-hub .gh-card--aero     { --gh-accent: #1f9bd3; --gh-tint: #e7f5fc; }
   .games-hub .gh-card--shibuya  { --gh-accent: #df3f76; --gh-tint: #fdebf2; }
@@ -409,6 +410,27 @@ permalink: /games/
         <span class="gh-best">Best: —</span>
       </span>
       <span class="gh-play"><span>Play CSGO</span><span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="gh-card gh-card--dupe" href="{{ '/minecraft/' | relative_url }}">
+      <span class="gh-art" aria-hidden="true">
+        <svg viewBox="0 0 160 120" fill="none">
+          <path d="M28 96 44 58l34-16 38 14 16 40z" fill="#7fbf4d" opacity=".16"/>
+          <path d="M44 96V70h20v26M84 96V62h22v34" stroke="#4f8f22" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M28 96h104" stroke="#4f8f22" stroke-width="3" stroke-linecap="round"/>
+          <path d="M44 70 60 58h30l16 14" stroke="#4f8f22" stroke-width="3" stroke-linejoin="round" opacity=".55"/>
+          <rect x="48" y="42" width="16" height="16" rx="2" fill="#7fbf4d" opacity=".55"/>
+          <rect x="64" y="26" width="16" height="16" rx="2" fill="#7fbf4d"/>
+          <rect x="80" y="42" width="16" height="16" rx="2" fill="#7fbf4d" opacity=".55"/>
+          <path d="M104 34v14M111 34l-7 7 7 7" stroke="#4f8f22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="gh-copy">
+        <span class="gh-kicker">Block world · Mouse or touch</span>
+        <span class="gh-title">DUPE <em>Block World</em></span>
+        <span class="gh-sub">Dig, build and explore an endless world of blocks. It saves in your browser.</span>
+      </span>
+      <span class="gh-play"><span>Play DUPE</span><span aria-hidden="true">→</span></span>
     </a>
 
     <a class="gh-card gh-card--chess" href="{{ '/chess/' | relative_url }}">
