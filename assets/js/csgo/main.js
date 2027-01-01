@@ -137,10 +137,12 @@ const MAX_GRENADES = 4;
 const ARMOR_PRICE = 650;
 const HELMET_PRICE = 1000;
 const HELMET_UPGRADE = 350;
+const DEFUSE_KIT_PRICE = 400;
 const AMMO_PRICE = 100;
 const BUY_GEAR = [
   { id: 'armor', name: 'Kevlar', sub: 'Gear · 100 armor', price: ARMOR_PRICE, category: 'Gear' },
   { id: 'helmet', name: 'Kevlar + Helmet', sub: 'Gear · head protection', price: HELMET_PRICE, category: 'Gear' },
+  { id: 'kit', name: 'Defuse Kit', sub: 'Gear · 5 s defuse · CT only', price: DEFUSE_KIT_PRICE, category: 'Gear' },
   { id: 'ammo', name: 'Ammo', sub: 'Gear · refill reserve', price: AMMO_PRICE, category: 'Gear' }
 ];
 const DIFFICULTY = {
@@ -199,13 +201,21 @@ function botDifficulty() {
   };
 }
 
-const ROUND_TIME = 110;
+// CS:GO competitive rules (gamemode_competitive): MR12 (12-round halves, first
+// to 13), MR3 overtime at 12-12 (first to 4 overtime rounds, sides swap every
+// 3 rounds, $10,000 restocked each overtime half), 1:55 round time, 40 s bomb,
+// 3.2 s plant, 10 s defuse (5 s with kit), $800 start money, $16,000 cap.
+const ROUND_TIME = 115;
 const BUY_TIME = 20;
 const BOMB_TIME = 40;
 const DEFUSE_TIME = 10;
 const PLANT_TIME = 3.2;
-const WIN_SCORE = 5;
-const START_MONEY = 4000;
+const WIN_SCORE = 13;
+const REGULATION_ROUNDS = 24;
+const OT_WINS = 4;
+const OT_PERIOD_ROUNDS = 6;
+const OT_START_MONEY = 10000;
+const START_MONEY = 800;
 const MAX_MONEY = 16000;
 const WIN_REWARD_ELIM = 3250;
 const WIN_REWARD_OBJECTIVE = 3500;
@@ -213,8 +223,14 @@ const LOSS_BONUS_BASE = 1400;
 const LOSS_BONUS_STEP = 500;
 const LOSS_BONUS_MAX_STEP = 4;
 const PLANT_REWARD = 300;
-const PLANT_LOSS_BONUS = 600;
+const PLANT_LOSS_BONUS = 800;
+const DEFUSE_REWARD = 300;
 const DEFAULT_KILL_REWARD = 300;
+// CS:GO C4: 500 damage at the centre, 1750-unit (44.45 m) radius, Gaussian
+// falloff with the radius at 3 sigma, walls do not block it, kevlar halves it.
+const C4_DAMAGE = 500;
+const C4_RADIUS = 1750 * 0.0254;
+const C4_SIGMA = C4_RADIUS / 3;
 const DROP_PICKUP_RADIUS = 1.75;
 const MAX_DROPPED_WEAPONS = 12;
 const AUTO_PICKUP_RADIUS = 0.9;
@@ -227,6 +243,7 @@ const ui = {
   health: $('#health'),
   armor: $('#armor'),
   helmetBadge: $('#helmetBadge'),
+  kitBadge: $('#kitBadge'),
   money: $('#moneyValue'),
   ammo: $('#ammo'),
   reserve: $('#reserve'),
@@ -612,6 +629,10 @@ const state = {
   grenade: null,
   matchSettled: false,
   round: 1,
+  playerSide: 'T',
+  otPeriod: 0,
+  otBaseT: 0,
+  otBaseCT: 0,
   scoreT: 0,
   scoreCT: 0,
   money: START_MONEY,
@@ -750,6 +771,7 @@ const player = {
   primary: null,
   secondary: 'pistol',
   helmet: false,
+  hasKit: false,
   grenades: { he: 0, flash: 0, smoke: 0, molotov: 0, decoy: 0 },
   mag: Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, 0])),
   reserve: Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, 0])),
@@ -1039,6 +1061,7 @@ function killPlayer(source) {
   if (ui.pickupPrompt) ui.pickupPrompt.hidden = true;
   player.armor = 0;
   player.helmet = false;
+  player.hasKit = false;
   clearGrenadeInventory();
   updateUtilityHud();
   updateAmmo();
@@ -1046,14 +1069,12 @@ function killPlayer(source) {
   document.exitPointerLock?.();
   ui.deathScreen.hidden = false;
   audio.hurt();
-  addKillFeed({ attacker: source?.name || 'CT', victim: 'YOU' }, !!source?.lastHeadshot, true);
+  addKillFeed({ attacker: source?.name || (state.playerSide === 'T' ? 'CT' : 'T'), victim: 'YOU' }, !!source?.lastHeadshot, true);
   updateVitals();
-  if (bomb.state === 'planted' || tAliveBots().length > 0) {
+  checkEliminations();
+  if (state.phase === 'live') {
     state.spectating = true;
     showSpectate();
-    checkEliminations();
-  } else {
-    endRound('CT', 'Operative down');
   }
 }
 
@@ -1237,7 +1258,7 @@ function updatePlantPrompt() {
 function updatePickupPrompt() {
   if (!ui.pickupPrompt) return;
   const target = nearestDroppedWeapon();
-  const canPlant = state.phase === 'live' && bomb.state === 'carried' && !!nearSite();
+  const canPlant = state.phase === 'live' && state.playerSide === 'T' && bomb.state === 'carried' && !!nearSite();
   const show = !!target && !canPlant && player.alive
     && (state.phase === 'live' || state.phase === 'practice')
     && !state.paused && !state.spectating;
@@ -1742,7 +1763,7 @@ document.addEventListener('keydown', (event) => {
   else if (binding.action === 'grenade') cycleGrenade();
   else if (binding.action === 'drop') dropActiveWeapon();
   else if (binding.action === 'plant') {
-    if (!(state.phase === 'live' && bomb.state === 'carried' && nearSite())) tryPickupDroppedWeapon();
+    if (!(state.phase === 'live' && state.playerSide === 'T' && bomb.state === 'carried' && nearSite())) tryPickupDroppedWeapon();
   } else if (binding.action === 'buy') toast('Buying is only available between rounds.');
 });
 
@@ -1766,19 +1787,27 @@ function addMoney(amount) {
   return state.money;
 }
 
+// CS:GO KillAward values from the weapon scripts: knife $1500, CZ75-Auto $100,
+// AWP $100, P90 $300, other SMGs $600, shotguns $900, everything else $300.
 function killRewardFor(name) {
   const def = WEAPONS[name];
   if (!def) return DEFAULT_KILL_REWARD;
   if (def.melee) return 1500;
+  if (name === 'cz75') return 100;
   if (def.slot !== 'primary') return DEFAULT_KILL_REWARD;
-  if (def.model === 'smg') return 600;
+  if (def.model === 'smg') return name === 'p90' ? 300 : 600;
   if (def.model === 'shotgun') return 900;
-  if (def.model === 'sniper') return name === 'awp' ? 100 : DEFAULT_KILL_REWARD;
+  if (name === 'awp') return 100;
   return DEFAULT_KILL_REWARD;
 }
 
+function buyZoneCenter() {
+  return state.playerSide === 'CT' && world.botSpawns.length ? world.botSpawns[0] : world.spawn;
+}
+
 function inBuyZone() {
-  return Math.hypot(player.pos.x - world.spawn.x, player.pos.z - world.spawn.z) <= 10;
+  const center = buyZoneCenter();
+  return Math.hypot(player.pos.x - center.x, player.pos.z - center.z) <= 10;
 }
 
 function startInspect() {
@@ -2040,15 +2069,84 @@ function finishReload() {
   updateAmmo();
 }
 
+function playerNoise(position, radius) {
+  // The player's noise goes to the enemy team only: T noises alert CT bots,
+  // CT noises alert T bots.
+  if (state.playerSide === 'T') noise(position, radius);
+  else tNoise(position, radius);
+}
+
+function sideForRound(round) {
+  if (round <= 12) return 'T';
+  if (round <= REGULATION_ROUNDS) return 'CT';
+  // Overtime: stay on the second-half side for 3 rounds, then swap every 3.
+  return Math.floor((round - 25) / 3) % 2 === 0 ? 'CT' : 'T';
+}
+
+function enemyBotsForPlayer() {
+  return state.playerSide === 'T' ? bots : tBots;
+}
+
+function allyBotsForPlayer() {
+  return state.playerSide === 'T' ? tBots : bots;
+}
+
+function teamAlive(team) {
+  if (state.playerSide === team && player.alive) return true;
+  return (team === 'T' ? tBots : bots).some((bot) => bot.alive);
+}
+
+function defaultPistol() {
+  // CS:GO pistol rounds: Terrorists start with the Glock-18, CTs with the USP-S.
+  return state.playerSide === 'CT' ? 'pistol' : 'glock';
+}
+
+function sideLockedWeapon(id) {
+  if (id === 'pistol') return state.playerSide !== 'CT';
+  if (id === 'glock') return state.playerSide !== 'T';
+  return false;
+}
+
+function playerScoreDiff() {
+  return state.playerSide === 'T' ? state.scoreT - state.scoreCT : state.scoreCT - state.scoreT;
+}
+
+function resetLoadoutForHalf() {
+  // CS:GO matches start each half and each overtime half from pistols and the
+  // half's start money, with no carried weapons, armor, kit or grenades.
+  const starter = defaultPistol();
+  player.primary = null;
+  player.secondary = starter;
+  player.weapon = starter;
+  player.armor = 0;
+  player.helmet = false;
+  player.hasKit = false;
+  resetAmmo();
+  fillWeapon(starter);
+  clearGrenadeInventory();
+}
+
+function halfLabel() {
+  if (state.round <= 12) return 'HALF 1';
+  if (state.round <= REGULATION_ROUNDS) return 'HALF 2';
+  return `OT ${Math.max(1, state.otPeriod || 1)}`;
+}
+
+function roundLabelText() {
+  return `ROUND ${state.round} · ${halfLabel()}`;
+}
+
 function meleeAttack(heavy) {
   if (!player.alive || (state.phase !== 'live' && state.phase !== 'practice') || state.paused) return;
   if (player.switching > 0 || player.fireCooldown > 0) return;
   const angles = aimAngles();
   const dir = forwardFrom(angles.yaw, angles.pitch);
   const origin = camera.position.clone();
-  for (const bot of bots) if (bot.alive) bot.model.group.updateMatrixWorld(true);
+  const enemies = enemyBotsForPlayer();
+  const enemyKey = state.playerSide === 'T' ? 'botIndex' : 'tBotIndex';
+  for (const bot of enemies) if (bot.alive) bot.model.group.updateMatrixWorld(true);
   const ray = new THREE.Raycaster(origin, dir, 0.1, WEAPONS.knife.range);
-  const groups = bots.filter((bot) => bot.alive).map((bot) => bot.model.group);
+  const groups = enemies.filter((bot) => bot.alive).map((bot) => bot.model.group);
   const hit = ray.intersectObjects(groups, true)[0];
   player.fireCooldown = heavy ? 0.9 : 0.42;
   firingHeld = false;
@@ -2057,10 +2155,10 @@ function meleeAttack(heavy) {
   let node = hit.object;
   let index = null;
   while (node) {
-    if (node.userData && Number.isInteger(node.userData.botIndex)) { index = node.userData.botIndex; break; }
+    if (node.userData && Number.isInteger(node.userData[enemyKey])) { index = node.userData[enemyKey]; break; }
     node = node.parent;
   }
-  const bot = index === null ? null : bots[index];
+  const bot = index === null ? null : enemies[index];
   if (!bot || !bot.alive) return;
   const dx = player.pos.x - bot.pos.x;
   const dz = player.pos.z - bot.pos.z;
@@ -2068,7 +2166,11 @@ function meleeAttack(heavy) {
   const behind = (Math.sin(bot.yaw) * dx + Math.cos(bot.yaw) * dz) / len < -0.35;
   const damage = behind ? 200 : heavy ? 65 : 40;
   state.inspect = 0;
-  damageBot(bot, damage, false);
+  if (state.playerSide === 'T') {
+    damageBot(bot, damage, false);
+  } else {
+    damageTBot(bot, damage, false, { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT' });
+  }
   spawnImpact(hit.point, behind);
   audio.hit(behind);
   announceHit(behind);
@@ -2097,7 +2199,7 @@ function tryFire() {
   player.fireCooldown = 60 / w.rpm;
   const shotKind = w.model === 'pistol' ? 'pistol' : w.model === 'sniper' ? 'sniper' : w.model === 'shotgun' ? 'shotgun' : 'rifle';
   audio.shot(shotKind);
-  noise(player.pos, w.model === 'sniper' ? 70 : w.model === 'shotgun' ? 52 : 46);
+  playerNoise(player.pos, w.model === 'sniper' ? 70 : w.model === 'shotgun' ? 52 : 46);
   flashTime = 0.045;
   const vm = viewmodelFor(name);
   vm.kick = 1;
@@ -2128,7 +2230,7 @@ function tryFire() {
   const pellets = Math.max(1, Math.round(w.pellets || 1));
   const budget = Math.max(0, w.penetration || 0);
   const muzzle = new THREE.Vector3(0.18, -0.12, -0.5).applyMatrix4(camera.matrixWorld);
-  for (const bot of bots) if (bot.alive) bot.model.group.updateMatrixWorld(true);
+  for (const bot of enemyBotsForPlayer()) if (bot.alive) bot.model.group.updateMatrixWorld(true);
   for (const target of targets) target.group.updateMatrixWorld(true);
   let anyBotHit = false;
   let anyHeadshot = false;
@@ -2144,7 +2246,9 @@ function tryFire() {
     const impactPoint = (t) => new THREE.Vector3(origin.x + dir.x * t, origin.y + dir.y * t, origin.z + dir.z * t);
 
     const ray = new THREE.Raycaster(origin, dir, 0.1, reach);
-    const groups = bots.filter((b) => b.alive).map((b) => b.model.group);
+    const enemies = enemyBotsForPlayer();
+    const enemyKey = state.playerSide === 'T' ? 'botIndex' : 'tBotIndex';
+    const groups = enemies.filter((b) => b.alive).map((b) => b.model.group);
     const hits = ray.intersectObjects(groups, true);
     let botHit = null;
     let botDistance = Infinity;
@@ -2152,11 +2256,11 @@ function tryFire() {
       let node = hit.object;
       let index = null;
       while (node) {
-        if (node.userData && Number.isInteger(node.userData.botIndex)) { index = node.userData.botIndex; break; }
+        if (node.userData && Number.isInteger(node.userData[enemyKey])) { index = node.userData[enemyKey]; break; }
         node = node.parent;
       }
       if (index === null) continue;
-      const bot = bots[index];
+      const bot = enemies[index];
       if (!bot || !bot.alive) continue;
       if (hit.distance < botDistance) {
         botDistance = hit.distance;
@@ -2203,7 +2307,12 @@ function tryFire() {
       const falloff = clamp(1 - Math.max(0, botDistance - falloffStart) * falloffRate, falloffFloor, 1);
       const wallCost = trace.costAt(botDistance);
       const wallMult = clamp(1 - wallCost * 0.55, 0.25, 1);
-      damageBot(botHit.bot, w.damage * mult * falloff * wallMult, zone === 'head');
+      const hitDamage = w.damage * mult * falloff * wallMult;
+      if (state.playerSide === 'T') {
+        damageBot(botHit.bot, hitDamage, zone === 'head');
+      } else {
+        damageTBot(botHit.bot, hitDamage, zone === 'head', { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT' });
+      }
       spawnImpact(botHit.point, zone === 'head');
       anyBotHit = true;
       if (zone === 'head') anyHeadshot = true;
@@ -2316,8 +2425,7 @@ function updatePlayer(dt) {
       player.stepDist = 0;
       audio.footstep(horizSpeed > 4 && !player.crouching);
       const footRadius = player.crouching ? 4 : keys.ShiftLeft ? 8 : 16;
-      noise(player.pos, footRadius);
-      tNoise(player.pos, footRadius);
+      playerNoise(player.pos, footRadius);
     }
   } else {
     player.stepDist = 0;
@@ -2360,7 +2468,7 @@ function updatePlayer(dt) {
 
   if (WEAPONS[player.weapon]?.auto && firingHeld && !state.paused && !state.grenade) tryFire();
 
-  if (keys.KeyE && bomb.state === 'carried' && state.phase === 'live') {
+  if (keys.KeyE && bomb.state === 'carried' && state.phase === 'live' && state.playerSide === 'T') {
     tryPlant(dt);
   } else if (bomb.plant > 0 && bomb.state === 'carried') {
     bomb.plant = Math.max(0, bomb.plant - dt * 1.6);
@@ -2442,7 +2550,7 @@ function nearSite() {
 }
 
 function tryPlant(dt) {
-  if (!player.alive || bomb.state !== 'carried') return;
+  if (!player.alive || state.playerSide !== 'T' || bomb.state !== 'carried') return;
   const site = nearSite();
   const canPlant = !!site && player.onGround && Math.hypot(player.vel.x, player.vel.z) < 3.2;
   ui.plantPrompt.hidden = !(!!site && bomb.state === 'carried');
@@ -2458,7 +2566,7 @@ function tryPlant(dt) {
   }
 }
 
-function plantBomb(site, x = player.pos.x, z = player.pos.z) {
+function plantBomb(site, x = player.pos.x, z = player.pos.z, planter = 'player') {
   bomb.state = 'planted';
   bomb.site = site;
   bomb.x = x;
@@ -2474,17 +2582,22 @@ function plantBomb(site, x = player.pos.x, z = player.pos.z) {
   scene.add(model.group);
   model.group.position.set(bomb.x, 0, bomb.z);
   bomb.model = model;
+  const byPlayer = planter === 'player' && state.playerSide === 'T';
+  const defender = state.playerSide === 'T';
   ui.bombBanner.hidden = false;
   ui.bombTimer.textContent = bomb.timer.toFixed(1);
-  ui.bombLabel.textContent = 'Defend the site';
-  ui.objective.textContent = `Bomb planted at ${site.name} — defend it`;
+  ui.bombLabel.textContent = defender ? 'Defend the site' : 'Defuse the bomb';
+  ui.objective.textContent = defender
+    ? `Bomb planted at ${site.name} — defend it`
+    : `Bomb planted at ${site.name} — defuse it`;
   ui.plantPrompt.hidden = true;
   addKillFeed({ attacker: 'BOMB', victim: `SITE ${site.name}` });
-  addMoney(PLANT_REWARD);
+  // Only the planter gets the $300 CS:GO plant reward.
+  if (byPlayer) addMoney(PLANT_REWARD);
   updateHud();
   alertBotsToBomb();
   tAssignPostPlant();
-  toast(`Bomb planted at ${site.name}. Hold the site.`, 3200);
+  toast(defender ? `Bomb planted at ${site.name}. Hold the site.` : `Bomb planted at ${site.name}! Defuse it.`, 3200);
 }
 
 // ---------------------------------------------------------------- range
@@ -3524,7 +3637,7 @@ function botExecuteLead() {
         lead = { x, z, name, movingState };
       }
     };
-    consider(player.pos.x, player.pos.z, player.alive, 'player', null);
+    if (state.playerSide === 'T') consider(player.pos.x, player.pos.z, player.alive, 'player', null);
     for (const tBot of tBots) consider(tBot.pos.x, tBot.pos.z, tBot.alive, tBot.name, tBot.state);
     if (near >= 2) {
       lead.siteX = site.x;
@@ -3543,7 +3656,7 @@ function plantingTarget() {
       return { x: tBot.pos.x, z: tBot.pos.z };
     }
   }
-  if (player.alive && bomb.plant > 0.35 && nearSite()) return { x: player.pos.x, z: player.pos.z };
+  if (state.playerSide === 'T' && player.alive && bomb.plant > 0.35 && nearSite()) return { x: player.pos.x, z: player.pos.z };
   return null;
 }
 
@@ -3624,7 +3737,7 @@ function tryBotRetakeFlash(bot) {
     bot.utilityOrder.flash = 0;
     return false;
   }
-  const threat = (player.alive && Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) < 13.5)
+  const threat = (state.playerSide === 'T' && player.alive && Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) < 13.5)
     || tBots.some((tBot) => tBot.alive && Math.hypot(tBot.pos.x - bomb.x, tBot.pos.z - bomb.z) < 13.5);
   if (!threat) {
     bot.utilityOrder.flash = 0;
@@ -3777,13 +3890,18 @@ function botCanSeePoint(bot, x, z, eyeY) {
 }
 
 function findVisibleEnemy(bot) {
-  const candidates = bot.team === 'T' ? bots : [player, ...tBots];
+  // The player joins T in the first half and CT in the second half, so the
+  // candidate list depends on the current side, not on the bot's team alone.
+  const playerTeam = state.playerSide;
+  let candidates;
+  if (bot.team === 'T') candidates = playerTeam === 'CT' ? [player, ...bots] : bots;
+  else candidates = playerTeam === 'T' ? [player, ...tBots] : tBots;
   let best = null;
   let bestDist = Infinity;
   for (const entity of candidates) {
     if (!entity || !entity.alive) continue;
     const isPlayer = entity === player;
-    if (isPlayer && bomb.state === 'planted'
+    if (isPlayer && playerTeam === 'T' && bomb.state === 'planted'
       && Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) > 23) continue;
     const x = isPlayer ? player.pos.x : entity.pos.x;
     const z = isPlayer ? player.pos.z : entity.pos.z;
@@ -3797,7 +3915,7 @@ function findVisibleEnemy(bot) {
       entity,
       x,
       z,
-      team: isPlayer ? 'T' : entity.team
+      team: isPlayer ? playerTeam : entity.team
     };
   }
   return best;
@@ -3835,6 +3953,12 @@ function botLineBlockedByAlly(bot, enemy) {
     if (along <= 0.6 || along >= len - 0.6) continue;
     const perp = Math.abs(ax * nz - az * nx);
     if (perp < 0.55) return true;
+  }
+  if (state.playerSide === bot.team && player.alive) {
+    const ax = player.pos.x - bot.pos.x;
+    const az = player.pos.z - bot.pos.z;
+    const along = ax * nx + az * nz;
+    if (along > 0.6 && along < len - 0.6 && Math.abs(ax * nz - az * nx) < 0.55) return true;
   }
   return false;
 }
@@ -4058,7 +4182,7 @@ function updateBots(dt) {
 // Enemy steps are positional: audio.js handles reach, pan and distance.
 function updateEnemyFootsteps(dt) {
   if (!player.alive || state.phase !== 'live') return;
-  for (const bot of bots) {
+  for (const bot of enemyBotsForPlayer()) {
     if (!bot.alive) { bot.stepDist = 0; continue; }
     const speed = Math.hypot(bot.velX || 0, bot.velZ || 0);
     if (speed < 1.4 || speed > 9) { bot.stepDist = 0; continue; }
@@ -4081,6 +4205,8 @@ function tCarrier() {
 
 function tSiteClear(site) {
   if (!site) return false;
+  if (state.playerSide === 'CT' && player.alive
+    && Math.hypot(player.pos.x - site.x, player.pos.z - site.z) < site.r + 1) return false;
   return !bots.some((bot) => bot.alive
     && Math.hypot(bot.pos.x - site.x, bot.pos.z - site.z) < site.r + 9.5);
 }
@@ -4134,7 +4260,7 @@ function tUpdatePlant(bot, dt, diff) {
   bot.plantProgress += dt;
   if (bot.plantProgress >= PLANT_TIME) {
     bot.hasBomb = false;
-    plantBomb(site, bot.pos.x, bot.pos.z);
+    plantBomb(site, bot.pos.x, bot.pos.z, bot);
   }
 }
 
@@ -4602,11 +4728,20 @@ function killTBot(bot, headshot, source) {
   bot.state = 'dead';
   bot.plantProgress = 0;
   bot.deaths = (bot.deaths || 0) + 1;
-  if (source && typeof source.roundKills === 'number') source.roundKills++;
-  if (source && typeof source.kills === 'number') source.kills++;
+  const byPlayer = !!source && source.name === 'YOU';
+  if (byPlayer) {
+    state.kills++;
+    state.roundKills++;
+    if (headshot) state.headshots++;
+    addMoney(killRewardFor(player.weapon));
+    updateAmmo();
+  } else if (source && typeof source.roundKills === 'number') {
+    source.roundKills++;
+    if (typeof source.kills === 'number') source.kills++;
+  }
   bot.model.setDead();
   dropBotWeapon(bot);
-  addKillFeed({ attacker: source && source.name ? source.name : 'CT', victim: bot.name }, headshot, false);
+  addKillFeed({ attacker: byPlayer ? 'YOU' : (source && source.name ? source.name : 'CT'), victim: bot.name }, headshot, byPlayer);
   if (source && source.team === 'CT') tScheduleTrade(bot, source);
   transferTBomb(bot);
   checkEliminations();
@@ -4614,11 +4749,11 @@ function killTBot(bot, headshot, source) {
 
 function checkEliminations() {
   if (state.phase !== 'live') return;
-  if (bots.every((bot) => !bot.alive)) {
+  if (!teamAlive('CT')) {
     endRound('T', 'Enemy team eliminated');
     return;
   }
-  if (!player.alive && tBots.every((bot) => !bot.alive) && bomb.state !== 'planted') {
+  if (!teamAlive('T') && bomb.state !== 'planted') {
     endRound('CT', 'T team eliminated');
   }
 }
@@ -4723,7 +4858,7 @@ function throwGrenade(underhand = false) {
   scene.add(group);
   utilityProjectiles.push({
     type,
-    team: 'T',
+    team: state.playerSide,
     underhand,
     group,
     vel: dir.clone().multiplyScalar(underhand ? 9.7 : 18.4).add(new THREE.Vector3(0, underhand ? 2.2 : 3.5, 0)),
@@ -4860,35 +4995,44 @@ function detonateGrenade(item) {
     audio.explode();
     state.shake = Math.max(state.shake, 0.7);
     flashScreen(0.4, 220);
-    for (const bot of bots) {
+    const throwTeam = item.team === 'CT' ? 'CT' : 'T';
+    const ownerName = item.owner && item.owner.name ? item.owner.name : 'YOU';
+    const source = {
+      name: ownerName,
+      x: item.owner ? item.owner.pos.x : player.pos.x,
+      z: item.owner ? item.owner.pos.z : player.pos.z,
+      team: throwTeam
+    };
+    for (const bot of (throwTeam === 'T' ? bots : tBots)) {
       if (!bot.alive) continue;
       const dist = Math.hypot(bot.pos.x - center.x, bot.pos.z - center.z);
       if (dist > 10) continue;
       if (!world.canSee(center.x, center.z, bot.pos.x, bot.pos.z, 1.2, 1.4)) continue;
-      damageBot(bot, 70 * (1 - dist / 10), false, { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'T' });
+      const dmg = 70 * (1 - dist / 10);
+      if (throwTeam === 'T') damageBot(bot, dmg, false, source);
+      else damageTBot(bot, dmg, false, source);
     }
     const playerDist = Math.hypot(player.pos.x - center.x, player.pos.z - center.z);
-    if (playerDist < 8) damagePlayer(52 * (1 - playerDist / 8), { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false });
+    if (throwTeam !== state.playerSide && playerDist < 8) {
+      damagePlayer(52 * (1 - playerDist / 8), { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false });
+    } else if (throwTeam === state.playerSide && !item.owner && playerDist < 4) {
+      damagePlayer(40 * (1 - playerDist / 4), { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false });
+    }
   } else if (item.type === 'flash') {
     spawnUtilityBurst(center, 0xffffff, 5, 0.3);
     const flashTeam = item.team === 'CT' ? 'CT' : 'T';
-    const targets = flashTeam === 'CT' ? [player, ...tBots] : bots;
+    const targets = flashTeam === 'T' ? bots : tBots;
     const blindSeconds = flashTeam === 'CT' ? 2.6 : 3.2;
     for (const entity of targets) {
       if (!entity || !entity.alive) continue;
-      const x = entity === player ? player.pos.x : entity.pos.x;
-      const z = entity === player ? player.pos.z : entity.pos.z;
-      if (Math.hypot(x - center.x, z - center.z) > 18) continue;
-      if (!world.canSee(center.x, center.z, x, z, 1.2, entity === player ? 1.5 : 1.4)) continue;
-      if (entity === player) {
-        flashScreen(flashTeam === 'CT' ? 0.95 : 0.9, flashTeam === 'CT' ? 1100 : 650);
-      } else {
-        entity.blindUntil = state.time + blindSeconds;
-        entity.reactionAt = Math.max(entity.reactionAt || 0, state.time + 0.55);
-      }
+      if (Math.hypot(entity.pos.x - center.x, entity.pos.z - center.z) > 18) continue;
+      if (!world.canSee(center.x, center.z, entity.pos.x, entity.pos.z, 1.2, 1.4)) continue;
+      entity.blindUntil = state.time + blindSeconds;
+      entity.reactionAt = Math.max(entity.reactionAt || 0, state.time + 0.55);
     }
-    if (flashTeam === 'T' && player.alive && Math.hypot(player.pos.x - center.x, player.pos.z - center.z) < 15) {
-      flashScreen(0.9, 650);
+    if (player.alive && Math.hypot(player.pos.x - center.x, player.pos.z - center.z) < 15
+      && world.canSee(center.x, center.z, player.pos.x, player.pos.z, 1.2, 1.5)) {
+      flashScreen(flashTeam === 'CT' ? 0.95 : 0.9, flashTeam === 'CT' ? 1100 : 650);
     }
     audio.beep(true);
   } else if (item.type === 'smoke') {
@@ -4964,7 +5108,7 @@ function updateUtility(dt) {
       zone.tick = 0.25;
       const fireTeam = zone.team === 'CT' ? 'CT' : 'T';
       const source = {
-        name: zone.ownerName || (fireTeam === 'CT' ? 'CT MOLOTOV' : 'YOU'),
+        name: zone.ownerName || 'YOU',
         x: zone.x,
         z: zone.z,
         team: fireTeam
@@ -4991,7 +5135,7 @@ function updateUtility(dt) {
     if (decoy.next <= 0) {
       decoy.next = rand(0.55, 0.9);
       audio.shot('pistol');
-      noise({ x: decoy.x, z: decoy.z }, 44);
+      playerNoise({ x: decoy.x, z: decoy.z }, 44);
     }
     if (state.time > decoy.until) {
       disposeUtilityGroup(decoy.group);
@@ -5049,6 +5193,10 @@ function startMatch(difficulty) {
   state.scoreT = 0;
   state.scoreCT = 0;
   state.round = 1;
+  state.playerSide = 'T';
+  state.otPeriod = 0;
+  state.otBaseT = 0;
+  state.otBaseCT = 0;
   state.money = START_MONEY;
   state.lossStreak = 1;
   state.assists = 0;
@@ -5067,13 +5215,15 @@ function startMatch(difficulty) {
   state.lastEloDelta = 0;
   state.paused = false;
   state.spectating = false;
+  const starter = defaultPistol();
   player.primary = null;
-  player.secondary = 'pistol';
-  player.weapon = 'pistol';
+  player.secondary = starter;
+  player.weapon = starter;
   player.helmet = false;
   player.armor = 0;
+  player.hasKit = false;
   resetAmmo();
-  fillWeapon('pistol');
+  fillWeapon(starter);
   clearGrenadeInventory();
   clearUtility();
   updateUtilityHud();
@@ -5109,9 +5259,13 @@ function startBuyPhase() {
   state.scoreboardOpen = false;
   player.alive = true;
   player.health = 100;
-  player.pos.set(world.spawn.x, 0, world.spawn.z);
+  // CT spawn: stand in front of the CT bots' spawn points, clear of their models.
+  const spawnPoint = state.playerSide === 'CT' && world.botSpawns.length
+    ? { x: world.botSpawns[0].x - 1.15, z: world.botSpawns[0].z + 4.2, yaw: world.botSpawns[0].yaw }
+    : world.spawn;
+  player.pos.set(spawnPoint.x, 0, spawnPoint.z);
   player.vel.set(0, 0, 0);
-  player.yaw = 0;
+  player.yaw = Number.isFinite(spawnPoint.yaw) ? spawnPoint.yaw : 0;
   player.pitch = 0;
   player.recoilPitch = 0;
   player.recoilYaw = 0;
@@ -5126,7 +5280,7 @@ function startBuyPhase() {
   player.switching = 0;
   player.fireCooldown = 0;
   player.firing = false;
-  if (!player.secondary) player.secondary = 'pistol';
+  if (!player.secondary) player.secondary = defaultPistol();
   player.weapon = player.primary || player.secondary;
   fillWeapon(player.primary);
   fillWeapon(player.secondary);
@@ -5151,8 +5305,10 @@ function startBuyPhase() {
   ui.buyMenu.hidden = false;
   if (ui.scoreboard) ui.scoreboard.hidden = true;
   ui.lockHint.hidden = true;
-  ui.objective.textContent = `Buy gear · T ${strategyLabel(state.tStrategy)} / CT ${strategyLabel(state.ctStrategy)}`;
-  ui.roundLabel.textContent = `ROUND ${state.round}`;
+  ui.objective.textContent = state.playerSide === 'CT'
+    ? `You are CT · Buy gear · ${strategyLabel(state.ctStrategy)} · defuse kit available`
+    : `You are T · Buy gear · ${strategyLabel(state.tStrategy)} / CT ${strategyLabel(state.ctStrategy)}`;
+  ui.roundLabel.textContent = roundLabelText();
   ui.bombTimer.textContent = BOMB_TIME.toFixed(1);
 
   spawnBots();
@@ -5172,11 +5328,17 @@ function deploy() {
   state.timer = ROUND_TIME;
   tTeam.executeAt = state.time + (state.tStrategy === 'rush' ? rand(3.5, 5.2) : rand(8, 11));
   ui.buyMenu.hidden = true;
-  ui.objective.textContent = 'Plant the bomb at A or B before the clock runs out';
+  if (state.playerSide === 'CT') {
+    ui.objective.textContent = 'Defend sites A and B — defuse the bomb if it is planted';
+  } else {
+    ui.objective.textContent = 'Plant the bomb at A or B before the clock runs out';
+  }
   audio.roundStart();
   requestLock();
   updateLockHint();
-  toast('Round live — take the site and plant the bomb.', 2600);
+  toast(state.playerSide === 'CT'
+    ? 'Round live — hold the sites and stop the plant.'
+    : 'Round live — take the site and plant the bomb.', 2600);
 }
 
 function equipWeapon(id) {
@@ -5208,6 +5370,10 @@ function buy(item) {
   if (!inBuyZone()) { toast('Return to the buy zone to purchase.'); return false; }
   const weapon = WEAPONS[item];
   if (weapon) {
+    if (sideLockedWeapon(item)) {
+      toast(item === 'pistol' ? 'The USP-S is the Counter-Terrorist starting pistol.' : 'The Glock-18 is the Terrorist starting pistol.');
+      return false;
+    }
     if (player[weapon.slot] === item) { toast(`${weapon.name} already equipped.`); return false; }
     if (state.money < weapon.price) { toast(`Not enough credits for the ${weapon.name}.`); return false; }
     state.money -= weapon.price;
@@ -5230,7 +5396,14 @@ function buy(item) {
     finishBuy();
     return true;
   }
-  if (item === 'armor') {
+  if (item === 'kit') {
+    if (state.playerSide !== 'CT') { toast('Defuse kits are only for Counter-Terrorists.'); return false; }
+    if (player.hasKit) { toast('Defuse kit already equipped.'); return false; }
+    if (state.money < DEFUSE_KIT_PRICE) { toast('Not enough credits for the defuse kit.'); return false; }
+    state.money -= DEFUSE_KIT_PRICE;
+    player.hasKit = true;
+    toast('Defuse kit equipped — 5 second defuse.');
+  } else if (item === 'armor') {
     if (player.armor >= 100) { toast('Kevlar already at full condition.'); return false; }
     if (state.money < ARMOR_PRICE) { toast('Not enough credits for kevlar.'); return false; }
     state.money -= ARMOR_PRICE;
@@ -5265,7 +5438,7 @@ function endRound(winner, reason) {
   if (state.phase !== 'live') return;
   state.phase = 'roundover';
   state.roundWinner = winner;
-  state.phaseTimer = 5.2;
+  state.phaseTimer = 7;
   state.spectating = false;
   firingHeld = false;
   state.grenade = null;
@@ -5277,43 +5450,82 @@ function endRound(winner, reason) {
   if (ui.pickupPrompt) ui.pickupPrompt.hidden = true;
   ui.bombBanner.hidden = true;
   document.exitPointerLock?.();
-  if (winner === 'T') {
-    state.scoreT++;
-    addMoney(reason === 'Bomb detonated' ? WIN_REWARD_OBJECTIVE : WIN_REWARD_ELIM);
+  // CS:GO money rules, from the player's side of the swap:
+  // win by elimination/time +$3250, win by bomb (detonated or defused) +$3500;
+  // loss pays the loss-bonus ladder ($1400 + $500 per loss count, cap $3400)
+  // and Terrorists add $800 when the bomb was planted. A win removes one loss
+  // count, a loss adds one.
+  const playerTeam = state.playerSide;
+  const playerWon = winner === playerTeam;
+  if (winner === 'T') state.scoreT++; else state.scoreCT++;
+  if (playerWon) {
+    const objective = reason === 'Bomb detonated' || reason === 'Bomb defused';
+    addMoney(objective ? WIN_REWARD_OBJECTIVE : WIN_REWARD_ELIM);
     state.lossStreak = Math.max(0, state.lossStreak - 1);
   } else {
-    state.scoreCT++;
-    const planted = bomb.state === 'planted' || bomb.state === 'defused';
+    const planted = playerTeam === 'T'
+      && (bomb.state === 'planted' || bomb.state === 'defused' || bomb.state === 'exploded');
     addMoney(LOSS_BONUS_BASE + LOSS_BONUS_STEP * state.lossStreak + (planted ? PLANT_LOSS_BONUS : 0));
     state.lossStreak = Math.min(LOSS_BONUS_MAX_STEP, state.lossStreak + 1);
   }
   pickRoundMvp(winner);
   state.lastRoundWinner = winner;
   const adaptBefore = state.botAdapt || 0;
-  state.botAdapt = clamp(adaptBefore + (winner === 'T' ? 1 : -1), -2, 3);
+  state.botAdapt = clamp(adaptBefore + (playerWon ? 1 : -1), -2, 3);
   if (ui.roundRankNote) {
     const level = state.botAdapt > 0 ? `+${state.botAdapt}` : String(state.botAdapt);
-    const atLimit = winner === 'T' ? state.botAdapt === 3 && adaptBefore === 3 : state.botAdapt === -2 && adaptBefore === -2;
+    const atLimit = playerWon ? state.botAdapt === 3 && adaptBefore === 3 : state.botAdapt === -2 && adaptBefore === -2;
     if (atLimit) {
-      ui.roundRankNote.textContent = `BOTS AT ${winner === 'T' ? 'MAX' : 'MIN'} LEVEL ${level} · STRATEGY STILL SHIFTS`;
+      ui.roundRankNote.textContent = `BOTS AT ${playerWon ? 'MAX' : 'MIN'} LEVEL ${level} · STRATEGY STILL SHIFTS`;
     } else {
-      ui.roundRankNote.textContent = `BOTS ${winner === 'T' ? 'ADAPTING UP' : 'EASING DOWN'} · LEVEL ${level} · NEXT ROUND STRATEGY SHIFTS`;
+      ui.roundRankNote.textContent = `BOTS ${playerWon ? 'ADAPTING UP' : 'EASING DOWN'} · LEVEL ${level} · NEXT ROUND STRATEGY SHIFTS`;
     }
   }
-  if (winner === 'T') audio.roundWin(); else audio.roundLose();
-  ui.roundResultTitle.textContent = winner === 'T' ? 'ROUND WON' : 'ROUND LOST';
+  if (playerWon) audio.roundWin(); else audio.roundLose();
+  ui.roundResultTitle.textContent = playerWon ? 'ROUND WON' : 'ROUND LOST';
   ui.roundResultSub.textContent = reason;
   ui.roundScore.textContent = `T ${state.scoreT} — ${state.scoreCT} CT`;
-  ui.roundBanner.classList.toggle('win', winner === 'T');
-  ui.roundBanner.classList.toggle('lose', winner !== 'T');
+  ui.roundBanner.classList.toggle('win', playerWon);
+  ui.roundBanner.classList.toggle('lose', !playerWon);
   ui.roundBanner.hidden = false;
-  state.matchPending = state.scoreT >= WIN_SCORE || state.scoreCT >= WIN_SCORE;
+  // MR12: first to 13 in regulation; at 12-12, MR3 overtime is first to 4
+  // overtime rounds (a 3-3 overtime starts a new overtime).
+  if (state.round <= REGULATION_ROUNDS) {
+    state.matchPending = state.scoreT >= WIN_SCORE || state.scoreCT >= WIN_SCORE;
+  } else {
+    const otT = state.scoreT - (state.otBaseT || 0);
+    const otCT = state.scoreCT - (state.otBaseCT || 0);
+    state.matchPending = otT >= OT_WINS || otCT >= OT_WINS;
+  }
   updateHud(true);
 }
 
 function nextRound() {
-  state.round++;
+  const next = state.round + 1;
+  state.round = next;
+  const overtime = next > REGULATION_ROUNDS;
+  state.playerSide = sideForRound(next);
+  // Every half start restocks: $800 + pistols at halftime, $10,000 + pistols
+  // at the start of overtime and at each overtime side swap.
+  const halfStart = next === 13 || (overtime && (next - 25) % 3 === 0);
+  if (halfStart) {
+    if (overtime && (next - 25) % OT_PERIOD_ROUNDS === 0) {
+      state.otPeriod = (state.otPeriod || 0) + 1;
+      state.otBaseT = state.scoreT;
+      state.otBaseCT = state.scoreCT;
+    }
+    state.money = overtime ? OT_START_MONEY : START_MONEY;
+    state.lossStreak = 1;
+    resetLoadoutForHalf();
+  }
   startBuyPhase();
+  if (next === 13) {
+    toast('HALFTIME — sides swapped. You are now Counter-Terrorist. $800 and pistols.', 5200);
+  } else if (overtime && (next - 25) % OT_PERIOD_ROUNDS === 0) {
+    toast(`OVERTIME ${state.otPeriod} — MR3, first to ${OT_WINS}. You are now ${state.playerSide}. $10,000 restocked.`, 5200);
+  } else if (overtime && halfStart) {
+    toast(`Overtime side swap. You are now ${state.playerSide}. $10,000 restocked.`, 5200);
+  }
 }
 
 function matchInProgress() {
@@ -5326,8 +5538,10 @@ function activeRankedMatch() {
 }
 
 function rankedMatchResult() {
-  const completed = state.matchPending || state.scoreT >= WIN_SCORE || state.scoreCT >= WIN_SCORE;
-  return { completed, won: completed && state.scoreT > state.scoreCT };
+  // A match is only complete once endRound has decided it (score 13 in MR12,
+  // or 4 overtime wins). Leaving during a live overtime is still a forfeit.
+  const completed = !!state.matchPending;
+  return { completed, won: completed && playerScoreDiff() > 0 };
 }
 
 function forfeitRankedMatch(reason) {
@@ -5365,7 +5579,7 @@ function settleRankedMatch(won, forfeit = false) {
   const before = ranked.elo;
   const opponent = before + (DIFFICULTY_ELO[state.difficulty] || 0) + state.botAdapt * 20;
   const expected = 1 / (1 + Math.pow(10, (opponent - before) / 400));
-  const margin = forfeit ? -8 : clamp((state.scoreT - state.scoreCT) * 2, -8, 8);
+  const margin = forfeit ? -8 : clamp(playerScoreDiff() * 2, -8, 8);
   const delta = clamp(Math.round(32 * ((won ? 1 : 0) - expected) + margin), -40, 40);
   ranked.elo = Math.max(100, before + delta);
   ranked.matches += 1;
@@ -5381,7 +5595,7 @@ function endMatch() {
   state.phase = 'matchover';
   closeScoreboard();
   document.exitPointerLock?.();
-  const won = state.scoreT > state.scoreCT;
+  const won = playerScoreDiff() > 0;
   const delta = settleRankedMatch(won);
   const accuracy = state.shots > 0 ? Math.round((state.hits / state.shots) * 100) : 0;
   const rank = rankFor(ranked.elo);
@@ -5426,7 +5640,7 @@ function updateBomb(dt) {
   if (state.phase !== 'live') return;
   if (bomb.state === 'carried') {
     const site = nearSite();
-    const show = !!site && player.alive;
+    const show = !!site && player.alive && state.playerSide === 'T';
     ui.plantPrompt.hidden = !show;
     if (!show && bomb.plant > 0) {
       bomb.plant = Math.max(0, bomb.plant - dt * 1.6);
@@ -5449,24 +5663,39 @@ function updateBomb(dt) {
       explodeBomb();
       return;
     }
+    // CT defuse: the player holds E next to the bomb (10 s, 5 s with a kit)
+    // and must stand still; otherwise an alive CT bot defuses 10 s (5 s kit).
+    const playerDist = Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z);
+    const playerNearBomb = player.alive && state.playerSide === 'CT' && playerDist < 2.0;
+    const playerDefusing = playerNearBomb && !!keys.KeyE && Math.hypot(player.vel.x, player.vel.z) < 1.1;
     let defuser = null;
-    let best = 2.2;
-    for (const bot of bots) {
-      if (!bot.alive || bot.canSeeEnemy) continue;
-      const d = Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z);
-      if (d < best) { best = d; defuser = bot; }
+    if (!playerDefusing) {
+      let best = 2.2;
+      for (const bot of bots) {
+        if (!bot.alive || bot.canSeeEnemy) continue;
+        const d = Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z);
+        if (d < best) { best = d; defuser = bot; }
+      }
     }
     bomb.defuseBot = defuser;
-    const defusing = !!defuser;
-    const defuseTime = defuser && defuser.hasKit ? DEFUSE_TIME / 2 : DEFUSE_TIME;
-    ui.defusePrompt.hidden = !defusing;
+    const defusing = playerDefusing || !!defuser;
+    const defuseTime = playerDefusing
+      ? (player.hasKit ? DEFUSE_TIME / 2 : DEFUSE_TIME)
+      : (defuser && defuser.hasKit ? DEFUSE_TIME / 2 : DEFUSE_TIME);
+    const label = ui.defusePrompt && ui.defusePrompt.querySelector('span');
+    const showPrompt = defusing || playerNearBomb;
+    ui.defusePrompt.hidden = !showPrompt;
+    if (showPrompt && label) {
+      if (playerDefusing) label.textContent = player.hasKit ? 'DEFUSING · KIT · HOLD STILL' : 'DEFUSING · HOLD STILL';
+      else if (defuser) label.textContent = defuser.hasKit ? 'BOMB BEING DEFUSED · KIT' : 'BOMB BEING DEFUSED';
+      else label.textContent = player.hasKit ? 'HOLD E TO DEFUSE · KIT' : 'HOLD E TO DEFUSE';
+    }
     if (!defusing && bomb.defuse > 0) {
-      bomb.defuse = Math.max(0, bomb.defuse - dt * 4);
-      ui.defuseBar.style.width = `${(bomb.defuse / DEFUSE_TIME) * 100}%`;
+      // Like CS:GO, an interrupted defuse restarts from zero.
+      bomb.defuse = 0;
+      ui.defuseBar.style.width = '0%';
     }
     if (defusing) {
-      const label = ui.defusePrompt && ui.defusePrompt.querySelector('span');
-      if (label) label.textContent = defuser.hasKit ? 'BOMB BEING DEFUSED · KIT' : 'BOMB BEING DEFUSED';
       bomb.defuse = Math.min(defuseTime, bomb.defuse + dt);
       ui.defuseBar.style.width = `${(bomb.defuse / defuseTime) * 100}%`;
       state.defuseTick -= dt;
@@ -5475,14 +5704,28 @@ function updateBomb(dt) {
         state.defuseTick = 0.55;
       }
       if (bomb.defuse >= defuseTime) {
+        // CS:GO pays the defuser $300 on top of the $3500 CT round win.
+        if (playerDefusing) addMoney(DEFUSE_REWARD);
         defuseBomb();
         return;
       }
     }
-    ui.objective.textContent = defusing
-      ? `Defuse in progress at ${bomb.site ? bomb.site.name : 'the site'} — stop it!`
-      : `Bomb ticking at ${bomb.site ? bomb.site.name : 'the site'} — defend it`;
+    const playerIsT = state.playerSide === 'T';
+    const siteName = bomb.site ? bomb.site.name : 'the site';
+    ui.objective.textContent = playerDefusing
+      ? `Defusing the bomb at ${siteName} — hold still`
+      : defusing
+        ? `Defuse in progress at ${siteName} — stop it!`
+        : playerIsT
+          ? `Bomb ticking at ${siteName} — defend it`
+          : `Bomb ticking at ${siteName} — defuse it!`;
   }
+}
+
+function c4DamageAt(x, z) {
+  const dist = Math.hypot(x - bomb.x, z - bomb.z);
+  if (dist >= C4_RADIUS) return 0;
+  return C4_DAMAGE * Math.exp(-(dist * dist) / (2 * C4_SIGMA * C4_SIGMA));
 }
 
 function explodeBomb() {
@@ -5497,24 +5740,54 @@ function explodeBomb() {
     flash.style.opacity = '0';
   });
   if (bomb.model) bomb.model.group.visible = false;
-  if (player.alive) {
-    player.alive = false;
-    player.health = 0;
-    dropEquippedWeapons();
-    player.armor = 0;
-    player.helmet = false;
-    clearGrenadeInventory();
-    updateUtilityHud();
-    setScoped(false);
-    updateVitals();
-  }
-  for (const bot of tBots) {
+  // CS:GO C4 blast: 500 damage at the centre, 1750-unit (44.45 m) radius,
+  // Gaussian falloff (radius = 3 sigma), walls do not block it, kevlar
+  // halves the damage. At 788 units with kevlar or 1046 without, 100 HP
+  // survives with 1 HP, which is the known CS:GO survival threshold.
+  for (const bot of [...bots, ...tBots]) {
     if (!bot.alive) continue;
-    bot.alive = false;
-    bot.hp = 0;
-    bot.state = 'dead';
-    bot.plantProgress = 0;
-    bot.model.setDead();
+    const dmg = c4DamageAt(bot.pos.x, bot.pos.z);
+    if (dmg <= 0) continue;
+    if (bot.hp - dmg <= 0) {
+      bot.hp = 0;
+      bot.alive = false;
+      bot.state = 'dead';
+      bot.plantProgress = 0;
+      bot.deaths = (bot.deaths || 0) + 1;
+      bot.model.setDead();
+    } else {
+      bot.hp -= dmg;
+    }
+  }
+  const playerDmg = player.alive ? c4DamageAt(player.pos.x, player.pos.z) : 0;
+  if (player.alive && playerDmg > 0) {
+    let remaining = playerDmg;
+    if (player.armor > 0) {
+      // CS:GO kevlar halves C4 damage while any armor remains.
+      const absorbed = remaining * 0.5;
+      player.armor = Math.max(0, player.armor - absorbed);
+      remaining -= absorbed;
+    }
+    player.health = Math.max(0, player.health - remaining);
+    if (player.health <= 0) {
+      player.alive = false;
+      state.deaths++;
+      player.health = 0;
+      player.firing = false;
+      player.reloading = 0;
+      dropEquippedWeapons();
+      if (ui.pickupPrompt) ui.pickupPrompt.hidden = true;
+      player.armor = 0;
+      player.helmet = false;
+      player.hasKit = false;
+      clearGrenadeInventory();
+      updateUtilityHud();
+      updateAmmo();
+      setScoped(false);
+      document.exitPointerLock?.();
+      ui.deathScreen.hidden = false;
+    }
+    updateVitals();
   }
   endRound('T', 'Bomb detonated');
 }
@@ -5532,6 +5805,7 @@ function updateVitals() {
   ui.health.textContent = String(Math.max(0, Math.round(player.health)));
   ui.armor.textContent = String(Math.max(0, Math.round(player.armor)));
   if (ui.helmetBadge) ui.helmetBadge.hidden = !player.helmet;
+  if (ui.kitBadge) ui.kitBadge.hidden = !player.hasKit;
   ui.firstVital?.classList.toggle('low', player.alive && player.health <= 30);
   ui.damage.classList.toggle('low', player.alive && player.health <= 30);
 }
@@ -5652,6 +5926,9 @@ function updateBuyUI() {
     if (weapon) {
       owned = player.primary === item || player.secondary === item;
       price = weapon.price;
+    } else if (item === 'kit') {
+      owned = player.hasKit;
+      price = DEFUSE_KIT_PRICE;
     } else if (item === 'armor') {
       owned = player.armor >= 100;
       price = ARMOR_PRICE;
@@ -5670,10 +5947,14 @@ function updateBuyUI() {
     button.dataset.price = String(price);
     const priceNode = button.querySelector('.bi-price');
     if (priceNode) priceNode.textContent = price ? `$${price}` : 'INCLUDED';
+    const kitLocked = item === 'kit' && state.playerSide !== 'CT';
+    const locked = kitLocked || !!weapon && sideLockedWeapon(item);
     button.classList.toggle('owned', owned);
-    button.disabled = owned || slotsFull || state.money < price || state.phase !== 'buy';
+    button.disabled = owned || slotsFull || locked || state.money < price || state.phase !== 'buy';
     if (slotsFull) button.title = 'All 4 grenade slots are full';
     else if (owned) button.title = 'Already equipped';
+    else if (kitLocked) button.title = 'Counter-Terrorists only';
+    else if (locked) button.title = item === 'pistol' ? 'Counter-Terrorists only' : 'Terrorists only';
     else button.removeAttribute('title');
   });
 }
@@ -5683,7 +5964,7 @@ function updateHud() {
   ui.money.textContent = String(Math.round(state.money));
   ui.scoreT.textContent = String(state.scoreT);
   ui.scoreCT.textContent = String(state.scoreCT);
-  ui.roundLabel.textContent = `ROUND ${state.round}`;
+  ui.roundLabel.textContent = roundLabelText();
   const remaining = state.phase === 'buy' ? Math.max(0, state.buyTimer) : Math.max(0, state.timer);
   const minutes = Math.floor(remaining / 60);
   const seconds = String(Math.floor(remaining % 60)).padStart(2, '0');
@@ -5701,12 +5982,9 @@ function pickRoundMvp(winner) {
   const consider = (name, kills) => {
     if (!best || kills > best.kills) best = { name, kills };
   };
-  if (winner === 'T') {
-    consider('YOU', state.roundKills);
-    for (const bot of tBots) consider(bot.name, bot.roundKills || 0);
-  } else {
-    for (const bot of bots) consider(bot.name, bot.roundKills || 0);
-  }
+  if (winner === state.playerSide) consider('YOU', state.roundKills);
+  const teamBots = winner === 'T' ? tBots : bots;
+  for (const bot of teamBots) consider(bot.name, bot.roundKills || 0);
   state.lastMvp = best && best.kills > 0 ? best.name : null;
 }
 
@@ -5733,11 +6011,16 @@ function renderScoreboard() {
     </div>`;
   };
   const rows = ['<div class="sb-team t">TERRORISTS</div>'];
-  rows.push(row('YOU', state.kills, state.deaths, state.assists, `$${Math.round(state.money)}`, player.alive));
+  if (state.playerSide === 'T') {
+    rows.push(row('YOU', state.kills, state.deaths, state.assists, `$${Math.round(state.money)}`, player.alive));
+  }
   for (const bot of tBots) {
     rows.push(row(bot.name, bot.kills || 0, bot.deaths || 0, 0, '—', bot.alive));
   }
   rows.push('<div class="sb-team ct">COUNTER-TERRORISTS</div>');
+  if (state.playerSide === 'CT') {
+    rows.push(row('YOU', state.kills, state.deaths, state.assists, `$${Math.round(state.money)}`, player.alive));
+  }
   for (const bot of bots) {
     rows.push(row(bot.name, bot.kills || 0, bot.deaths || 0, 0, '—', bot.alive));
   }
@@ -5745,7 +6028,9 @@ function renderScoreboard() {
 }
 
 function updateRadar() {
-  const botState = bots.map((bot) => {
+  const enemies = enemyBotsForPlayer();
+  const allies = allyBotsForPlayer();
+  const botState = enemies.map((bot) => {
     let visible = false;
     if (bot.alive && player.alive) {
       const distance = Math.hypot(bot.pos.x - player.pos.x, bot.pos.z - player.pos.z);
@@ -5755,20 +6040,25 @@ function updateRadar() {
     }
     return { x: bot.pos.x, z: bot.pos.z, alive: bot.alive, visible };
   });
+  const allyState = allies.map((bot) => ({ x: bot.pos.x, z: bot.pos.z, alive: bot.alive }));
   const planted = bomb.state === 'planted';
+  const carriesVisible = bomb.state === 'carried' && player.alive && state.playerSide === 'T';
   radar.draw({
     bounds: world.bounds,
     walls: world.wallRects,
     sites: world.sites,
     player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw },
     bots: botState,
+    allies: allyState,
     bomb: {
-      x: planted ? bomb.x : player.pos.x,
-      z: planted ? bomb.z : player.pos.z,
+      x: planted ? bomb.x : (carriesVisible ? player.pos.x : NaN),
+      z: planted ? bomb.z : (carriesVisible ? player.pos.z : NaN),
       planted,
-      carried: bomb.state === 'carried' && player.alive
+      carried: carriesVisible
     },
-    objective: state.phase === 'buy' ? 'BUY PHASE' : state.phase === 'live' ? (planted ? 'DEFEND' : 'PLANT') : '',
+    objective: state.phase === 'buy' ? 'BUY PHASE' : state.phase === 'live'
+      ? (planted ? (state.playerSide === 'T' ? 'DEFEND' : 'DEFUSE') : (state.playerSide === 'T' ? 'PLANT' : 'DEFEND'))
+      : '',
     blink: Math.floor(state.time * 2) % 2 === 0
   });
 }
@@ -6106,6 +6396,8 @@ function playerSnapshot() {
     lossStreak: state.lossStreak,
     tagSlow: +state.tagSlow.toFixed(2),
     helmet: player.helmet,
+    hasKit: !!player.hasKit,
+    side: state.playerSide,
     grenades: { ...player.grenades },
     crouching: player.crouching
   };
@@ -6116,14 +6408,20 @@ function stateSnapshot() {
     phase: state.phase,
     paused: state.paused,
     round: state.round,
+    side: state.playerSide,
     scoreT: state.scoreT,
     scoreCT: state.scoreCT,
+    otPeriod: state.otPeriod || 0,
+    otBaseT: state.otBaseT || 0,
+    otBaseCT: state.otBaseCT || 0,
+    matchPending: !!state.matchPending,
     timer: state.timer,
     phaseTimer: state.phaseTimer,
     clock: state.time,
     buyTimer: state.buyTimer,
     money: state.money,
     kills: state.kills,
+    deaths: state.deaths,
     assists: state.assists,
     lossStreak: state.lossStreak,
     lastMvp: state.lastMvp,
@@ -6445,6 +6743,28 @@ function installDebugApi() {
     explodeNow() {
       explodeBomb();
       return true;
+    },
+    plantAt(siteName = 'A', planter = 'bot') {
+      const site = world.sites.find((entry) => entry.name === siteName) || world.sites[0];
+      if (!site || bomb.state === 'planted') return false;
+      if (state.phase !== 'live') return false;
+      plantBomb(site, site.x, site.z, planter === 'player' ? 'player' : 'T-BOT');
+      return true;
+    },
+    jumpToRound(round, scoreT = state.scoreT, scoreCT = state.scoreCT) {
+      if (!state.started || state.practice) return false;
+      state.scoreT = Math.max(0, Math.round(Number(scoreT) || 0));
+      state.scoreCT = Math.max(0, Math.round(Number(scoreCT) || 0));
+      state.round = Math.max(1, Math.round(Number(round) || 1)) - 1;
+      state.matchPending = false;
+      state.phase = 'roundover';
+      nextRound();
+      return stateSnapshot();
+    },
+    c4Damage(distance) {
+      const d = Math.max(0, Number(distance) || 0);
+      if (d >= C4_RADIUS) return 0;
+      return C4_DAMAGE * Math.exp(-(d * d) / (2 * C4_SIGMA * C4_SIGMA));
     },
     kill(index) {
       const bot = bots[index];

@@ -3,7 +3,7 @@ layout: game
 title: "CSGO - Dust Protocol"
 permalink: /csgo/
 desktop_only: true
-desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to jump, reload, plant and buy."
+desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to jump, reload, plant, defuse and buy."
 ---
 
 <style>
@@ -157,6 +157,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     font: 700 8px/1.3 var(--mono);
     letter-spacing: .18em;
     text-transform: uppercase;
+    white-space: nowrap;
   }
   .round-clock b {
     display: block;
@@ -334,14 +335,13 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     letter-spacing: .18em;
     text-transform: uppercase;
   }
-  .vital b { display: block; margin-top: 1px; font-size: 24px; font-weight: 800; line-height: 1; }
+  .vital b { display: inline-block; margin-top: 1px; font-size: 24px; font-weight: 800; line-height: 1; }
   .vital.low b { color: var(--danger); }
-  .vital { position: relative; }
   .helmet-badge {
-    position: absolute;
-    right: 8px;
-    bottom: 9px;
+    display: inline-block;
+    margin-left: 4px;
     padding: 2px 4px;
+    vertical-align: 3px;
     color: #cfe6f7;
     background: rgba(95, 176, 232, .16);
     border: 1px solid rgba(95, 176, 232, .4);
@@ -349,6 +349,8 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     font: 800 6px/1 var(--mono);
     letter-spacing: .1em;
   }
+  .helmet-badge[hidden] { display: none !important; }
+  #kitBadge { color: #ffe3a8; background: rgba(240, 170, 70, .16); border-color: rgba(240, 170, 70, .45); }
 
   #money {
     position: absolute;
@@ -1421,7 +1423,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <div id="damage"></div>
   <div id="topbar">
     <div class="team team-t"><span class="team-tag">T</span><b id="scoreT">0</b></div>
-    <div class="round-clock"><span id="roundLabel">ROUND 1</span><b id="timer">1:30</b><small id="rankHud">GN2 · 1000</small></div>
+    <div class="round-clock"><span id="roundLabel">ROUND 1 · HALF 1</span><b id="timer">1:55</b><small id="rankHud">GN2 · 1000</small></div>
     <div class="team team-ct"><b id="scoreCT">0</b><span class="team-tag">CT</span></div>
   </div>
   <div id="killfeed"></div>
@@ -1435,9 +1437,9 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   </div>
   <div id="vitals">
     <div class="vital"><span class="vital-label">HP</span><b id="health">100</b></div>
-    <div class="vital"><span class="vital-label">ARMOR</span><b id="armor">0</b><span id="helmetBadge" class="helmet-badge" hidden>HELMET</span></div>
+    <div class="vital"><span class="vital-label">ARMOR</span><b id="armor">0</b><span id="helmetBadge" class="helmet-badge" hidden>HELMET</span><span id="kitBadge" class="helmet-badge" hidden>KIT</span></div>
   </div>
-  <div id="money"><span class="vital-label">$</span><b id="moneyValue">4000</b></div>
+  <div id="money"><span class="vital-label">$</span><b id="moneyValue">800</b></div>
   <div id="ammoBox">
     <span id="weaponName">USP-S</span>
     <div class="ammo-line"><b id="ammo">12</b><span class="ammo-sep">/</span><span id="reserve">36</span></div>
@@ -1511,7 +1513,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div class="load-meta"><span>Deploying operatives</span><span>3 CT bots</span><span>Bomb sites A + B</span></div>
     <div class="load-progress" role="progressbar" aria-label="Loading game" aria-valuemin="0" aria-valuemax="100"><i id="loadBar"></i></div>
     <p id="loadStatus" class="load-status" role="status">Preparing the compound…</p>
-    <p class="load-tip"><b>TIP</b> Hold E inside a bombsite to plant. Buy your rifle before you deploy — the CTs will not wait.</p>
+    <p class="load-tip"><b>TIP</b> As T, hold E inside a bombsite to plant. As CT, hold E next to the planted bomb to defuse. Buy before you deploy — the enemy will not wait.</p>
     <p class="load-fine">Fan-made · Not affiliated with Valve</p>
   </div>
 </section>
@@ -1521,7 +1523,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <div class="start-card">
     <p class="kicker">Dust Protocol · Browser Tactical FPS</p>
     <h1 class="logo">CSGO</h1>
-    <p class="tagline">One operative, two sites, one bomb. Buy your kit, take the compound, and hold the site until it blows.</p>
+    <p class="tagline">One operative, two sites, one bomb. Play both sides across two halves — plant, defend and defuse to win 13 rounds.</p>
     <div class="rank-card" aria-live="polite">
       <span class="rank-kicker">RANKED</span>
       <b id="rankName">Gold Nova II</b>
@@ -1539,7 +1541,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
       <button id="practiceBtnMenu" class="ghost" type="button">AIM RANGE</button>
       <button id="settingsBtnStart" class="ghost" type="button">SETTINGS</button>
     </div>
-    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>G</kbd> drop · <kbd>4</kbd> grenade · <kbd>E</kbd> plant/pick up · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
+    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>G</kbd> drop · <kbd>4</kbd> grenade · <kbd>E</kbd> plant/defuse/pick up · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
     <p class="fan-note">A fan-made browser shooter inspired by Counter-Strike. Not affiliated with Valve.</p>
   </div>
 </section>
@@ -1547,10 +1549,10 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
 <section id="buyMenu" class="screen screen-dim" hidden aria-label="Buy phase">
   <a class="all-games" href="{{ '/games/' | relative_url }}">← All games</a>
   <div class="buy-card">
-    <div class="buy-head"><div><p class="kicker">Buy phase</p><h2>Kit up</h2></div><div class="buy-meta"><span>BANK</span><b id="buyMoney">$4000</b><span id="buyTimer">20</span></div></div>
+    <div class="buy-head"><div><p class="kicker">Buy phase</p><h2>Kit up</h2></div><div class="buy-meta"><span>BANK</span><b id="buyMoney">$800</b><span id="buyTimer">20</span></div></div>
     <div class="buy-tabs" id="buyTabs" role="tablist" aria-label="Buy categories"></div>
     <div class="buy-grid" id="buyGrid"></div>
-    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades. Your primary, armor, helmet and grenades are lost if you die.</p>
+    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
     <button id="buyDeploy" class="primary" type="button">START ROUND</button>
   </div>
 </section>
@@ -1662,7 +1664,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
 
 <section id="matchOver" class="screen" hidden>
   <a class="all-games" href="{{ '/games/' | relative_url }}">← All games</a>
-  <div class="panel-card"><p class="kicker">Match complete</p><h2 id="matchTitle">Victory</h2><p id="matchScore">T 5 — 3 CT</p><p id="matchStats"></p><p id="matchRank"></p><button id="playAgainBtn" class="primary" type="button">PLAY AGAIN</button></div>
+  <div class="panel-card"><p class="kicker">Match complete</p><h2 id="matchTitle">Victory</h2><p id="matchScore">T 13 — 9 CT</p><p id="matchStats"></p><p id="matchRank"></p><button id="playAgainBtn" class="primary" type="button">PLAY AGAIN</button></div>
 </section>
 
 <div id="errorBox" hidden><b>CSGO could not start</b><span id="errorText">The 3D engine failed to load.</span></div>

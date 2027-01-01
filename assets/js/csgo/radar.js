@@ -178,6 +178,23 @@ export function createRadar(canvas) {
       ctx.stroke();
     }
 
+    // Teammates (always shown, like the real radar).
+    const allies = Array.isArray(state.allies) ? state.allies : [];
+    for (let i = 0; i < allies.length; i++) {
+      const ally = allies[i];
+      if (!ally || !ally.alive) continue;
+      const allyX = toX(Number(ally.x));
+      const allyZ = toZ(Number(ally.z));
+      if (!Number.isFinite(allyX) || !Number.isFinite(allyZ)) continue;
+      ctx.beginPath();
+      ctx.arc(allyX, allyZ, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = '#5aa9e6';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(10, 18, 24, .72)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
     // Player arrow and view cone.
     const player = state.player;
     if (player && Number.isFinite(player.x) && Number.isFinite(player.z)) {
