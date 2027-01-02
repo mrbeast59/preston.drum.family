@@ -1389,7 +1389,39 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     transform: translate(-50%, -50%);
     border-radius: 50%;
     border: 2px solid rgba(0, 0, 0, .92);
-    box-shadow: inset 0 0 7vh 3vh rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .05);
+    /* Coated-glass tint inside the lens and a soft shadow under the ring. */
+    background: radial-gradient(circle at 50% 44%, rgba(196, 224, 244, .06), transparent 58%);
+    box-shadow: inset 0 0 7vh 3vh rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 0 0 1vh rgba(0, 0, 0, .4);
+  }
+  /* CS:GO duplex reticle: thick outer posts, fine cross hairs and mil dots. */
+  #scopeOverlay::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--scope-lens) * 2);
+    height: calc(var(--scope-lens) * 2);
+    transform: translate(-50%, -50%);
+    background-repeat: no-repeat;
+    background-image:
+      linear-gradient(to right, rgba(0, 0, 0, .92) 0 13%, transparent 13%),
+      linear-gradient(to left, rgba(0, 0, 0, .92) 0 13%, transparent 13%),
+      linear-gradient(to bottom, rgba(0, 0, 0, .92) 0 15%, transparent 15%),
+      linear-gradient(to top, rgba(0, 0, 0, .92) 0 15%, transparent 15%),
+      radial-gradient(circle at 44% 50%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 38% 50%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 32% 50%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 56% 50%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 62% 50%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 68% 50%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 50% 44%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 50% 38%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 50% 32%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 50% 56%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 50% 62%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px),
+      radial-gradient(circle at 50% 68%, rgba(0, 0, 0, .8) 0 1.3px, transparent 1.8px);
+    background-size: 100% 100%;
+    background-position: center;
   }
   body.scoped #crosshair { display: none; }
   #scoreboard {
@@ -2040,7 +2072,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
           <div class="setting-row"><div class="setting-label">Refresh rate</div><div class="setting-control"><span id="refreshInfo" class="setting-value">Browser managed</span></div></div>
           <div class="setting-row"><div class="setting-label">Aspect ratio<small>4:3 renders at 4:3 and stretches to fill the window.</small></div><div class="setting-control"><select id="aspectSelect"><option value="native">Native (window)</option><option value="stretched43">4:3 stretched</option></select></div></div>
           <div class="setting-row"><div class="setting-label">Render scale<small>Lower values can improve performance.</small></div><div class="setting-control"><select id="renderScaleSelect"><option value="1">100%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option></select></div></div>
-          <div class="setting-row"><div class="setting-label">Graphics quality<small>High adds more wall detail, palm leaves, pebbles, dust, clouds, bump detail and draw distance. Lower levels trim these and fade the far scene sooner.</small></div><div class="setting-control"><select id="graphicsSelect"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div></div>
+          <div class="setting-row"><div class="setting-label">Graphics quality<small>High adds wall detail, palm leaves, pebbles, dust, clouds, the town skyline, sun shadows, bullet tracers, impact dust, shell casings and muzzle lights. Low turns those extra effects off and fades the far scene sooner, for the fastest phone play.</small></div><div class="setting-control"><select id="graphicsSelect"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div></div>
           <div class="setting-row"><div class="setting-label">Brightness</div><div class="setting-control"><input id="brightness" type="range" min="70" max="130" step="1" value="100"><output id="brightnessVal">100%</output></div></div>
           <p class="settings-note">Fullscreen uses the browser API where allowed; if the browser blocks it, the page switches to in-page fullscreen with an Exit control. The browser cannot set the monitor refresh rate or true resolution; render scale changes the internal 3D buffer and the HUD stays at native resolution.</p>
         </section>

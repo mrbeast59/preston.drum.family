@@ -60,12 +60,12 @@ const WEAPONS = {
   bizon: gun({ name: 'PP-Bizon', category: 'SMGs', slot: 'primary', model: 'smg', auto: true, price: 1400, magSize: 64, reserveMax: 120, rpm: 750, damage: 27, reload: 2.2, penetration: 0.6 }),
   // Rifles
   galil: gun({ name: 'Galil AR', side: 'T', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 1800, magSize: 35, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
-  famas: gun({ name: 'FAMAS', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2050, magSize: 25, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
+  famas: gun({ name: 'FAMAS', side: 'CT', category: 'Rifles', slot: 'primary', model: 'm4', auto: true, price: 2050, magSize: 25, reserveMax: 90, rpm: 666, damage: 30, reload: 2.3, penetration: 0.85 }),
   rifle: gun({ name: 'AK-47', displayName: 'AK-47 | SOLAR STRIKE', side: 'T', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2700, magSize: 30, reserveMax: 90, rpm: 600, damage: 33, legMult: 0.72, reload: 2.35, penetration: 1.05 }),
-  m4a4: gun({ name: 'M4A4', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 3100, magSize: 30, reserveMax: 90, rpm: 666, damage: 33, reload: 2.4, penetration: 1 }),
-  m4a1s: gun({ name: 'M4A1-S', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, price: 2900, magSize: 20, reserveMax: 80, rpm: 600, damage: 38, reload: 2.5, penetration: 1 }),
+  m4a4: gun({ name: 'M4A4', side: 'CT', category: 'Rifles', slot: 'primary', model: 'm4', auto: true, price: 3100, magSize: 30, reserveMax: 90, rpm: 666, damage: 33, reload: 2.4, penetration: 1 }),
+  m4a1s: gun({ name: 'M4A1-S', side: 'CT', category: 'Rifles', slot: 'primary', model: 'm4', auto: true, price: 2900, magSize: 20, reserveMax: 80, rpm: 600, damage: 38, reload: 2.5, penetration: 1 }),
   sg553: gun({ name: 'SG 553', side: 'T', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3000, magSize: 30, reserveMax: 90, rpm: 545, damage: 30, reload: 2.4, penetration: 1.05 }),
-  aug: gun({ name: 'AUG', side: 'CT', category: 'Rifles', slot: 'primary', model: 'rifle', auto: true, scope: true, price: 3300, magSize: 30, reserveMax: 90, rpm: 666, damage: 28, reload: 2.4, penetration: 1.05 }),
+  aug: gun({ name: 'AUG', side: 'CT', category: 'Rifles', slot: 'primary', model: 'm4', auto: true, scope: true, price: 3300, magSize: 30, reserveMax: 90, rpm: 666, damage: 28, reload: 2.4, penetration: 1.05 }),
   // Snipers
   ssg08: gun({ name: 'SSG 08', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 1700, magSize: 10, reserveMax: 90, rpm: 48, damage: 88, reload: 2.6, penetration: 1.1 }),
   awp: gun({ name: 'AWP', category: 'Snipers', slot: 'primary', model: 'sniper', scope: true, price: 4750, magSize: 10, reserveMax: 30, rpm: 41, damage: 115, reload: 3, penetration: 1.6 }),
@@ -680,33 +680,36 @@ try {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.1;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xe0c7a1, 80, 330);
+// Warm desert haze: distant walls, plateaus and rooftops fade into pale sand.
+scene.fog = new THREE.Fog(0xe6d2b0, 85, 340);
 
 const camera = new THREE.PerspectiveCamera(74, 1, 0.05, 520);
 camera.rotation.order = 'YXZ';
 
 const gunScene = new THREE.Scene();
 const gunCamera = new THREE.PerspectiveCamera(58, 1, 0.01, 6);
-gunScene.add(new THREE.AmbientLight(0xfff2dc, 1.5));
-const gunSun = new THREE.DirectionalLight(0xffe3b8, 2.1);
+gunScene.add(new THREE.AmbientLight(0xfff2dc, 0.9));
+const gunSun = new THREE.DirectionalLight(0xffe3b8, 1.5);
 gunSun.position.set(-1.5, 2, 1.2);
 gunScene.add(gunSun);
-const gunFill = new THREE.PointLight(0xfff1da, 9, 5);
+const gunFill = new THREE.PointLight(0xfff1da, 4.5, 5);
 gunFill.position.set(0.7, 0.8, 0.45);
 gunScene.add(gunFill);
-const gunRim = new THREE.DirectionalLight(0xa9c8ee, 1.1);
+const gunRim = new THREE.DirectionalLight(0xa9c8ee, 0.85);
 gunRim.position.set(1.4, -0.6, -0.8);
 gunScene.add(gunRim);
 
-scene.add(new THREE.HemisphereLight(0xd4e6ff, 0x9a7448, 0.82));
+// Cool sky light and a neutral ground bounce keep shaded walls blue-grey and
+// readable instead of muddy brown. The sun does the warm Desert 2 colouring.
+scene.add(new THREE.HemisphereLight(0xc4dcff, 0x8f8778, 1.0));
 // Warm desert sun with a soft shadow map that follows the player.
 const SUN_DIR = new THREE.Vector3(60, 68, -85).normalize();
-const sunLight = new THREE.DirectionalLight(0xffe4ba, 3.05);
+const sunLight = new THREE.DirectionalLight(0xffe8c2, 3.3);
 sunLight.position.copy(SUN_DIR).multiplyScalar(80);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
@@ -723,10 +726,10 @@ const sunTarget = new THREE.Object3D();
 scene.add(sunTarget);
 sunLight.target = sunTarget;
 scene.add(sunLight);
-const fillLight = new THREE.DirectionalLight(0x9fc4e8, 0.32);
+const fillLight = new THREE.DirectionalLight(0xa9c9f2, 0.52);
 fillLight.position.set(-50, 30, 60);
 scene.add(fillLight);
-scene.add(new THREE.AmbientLight(0xfff2e0, 0.12));
+scene.add(new THREE.AmbientLight(0xe9eef8, 0.15));
 
 const world = createWorld(THREE);
 scene.add(world.group);
@@ -750,6 +753,7 @@ for (let i = 0; i < 20; i++) {
 let tracerIndex = 0;
 
 function spawnTracer(from, to, color = 0xffd9a0, width = 1) {
+  if (lowFx) return;
   const t = tracers[tracerIndex++ % tracers.length];
   t.from.copy(from);
   t.to.copy(to);
@@ -888,6 +892,7 @@ function createParticleSystem(count, opts) {
 const dustFx = createParticleSystem(110, { size: 0.17, opacity: 0.55, core: 'rgba(255,250,240,.9)', mid: 'rgba(255,244,224,.45)' });
 const sparkFx = createParticleSystem(70, { size: 0.08, opacity: 1, additive: true, core: 'rgba(255,250,220,1)', mid: 'rgba(255,170,60,.85)' });
 function emitParticle(sys, x, y, z, vx, vy, vz, life, r, g, b, gravity = 7, drag = 1.2) {
+  if (lowFx) return;
   const i = sys.next;
   sys.next = (sys.next + 1) % sys.items.length;
   const p = sys.items[i];
@@ -982,8 +987,8 @@ function updateImpacts(dt) {
 // Spent brass casings that eject, spin, drop and bounce on the ground.
 const casings = [];
 {
-  const geo = new THREE.CylinderGeometry(0.0065, 0.0065, 0.024, 6);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xc8a24e, roughness: 0.3, metalness: 0.8, emissive: 0x2a1c06, emissiveIntensity: 0.25 });
+  const geo = new THREE.CylinderGeometry(0.008, 0.008, 0.03, 6);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xe2b95c, roughness: 0.34, metalness: 0.25, emissive: 0x3a2909, emissiveIntensity: 0.4 });
   for (let i = 0; i < 20; i++) {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.visible = false;
@@ -994,14 +999,15 @@ const casings = [];
 }
 let casingIndex = 0;
 function ejectCasing() {
+  if (lowFx) return;
   const c = casings[casingIndex++ % casings.length];
   const right = rightFrom(player.yaw);
   const fwd = forwardFrom(player.yaw, player.pitch);
-  c.mesh.position.copy(camera.position).addScaledVector(right, 0.15).addScaledVector(fwd, 0.34);
-  c.mesh.position.y -= 0.13;
+  c.mesh.position.copy(camera.position).addScaledVector(right, 0.17).addScaledVector(fwd, 0.46);
+  c.mesh.position.y -= 0.1;
   c.mesh.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-  c.vel.copy(player.vel).addScaledVector(right, rand(1.5, 2.3)).addScaledVector(fwd, rand(-0.2, 0.25));
-  c.vel.y += rand(1.1, 1.8);
+  c.vel.copy(player.vel).addScaledVector(right, rand(1.2, 1.9)).addScaledVector(fwd, rand(-0.2, 0.25));
+  c.vel.y += rand(1.0, 1.6);
   c.spin.set(rand(-20, 20), rand(-16, 16), rand(-20, 20));
   c.life = 7;
   c.rest = false;
@@ -1048,13 +1054,15 @@ document.body.appendChild(flash);
 let flashTimer = 0;
 
 // ---------------------------------------------------------------- viewmodels
-const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x514c39, roughness: 0.94, metalness: 0.02 });
-const cuffMat = new THREE.MeshStandardMaterial({ color: 0x2a281f, roughness: 0.9, metalness: 0.04 });
-const gloveMat = new THREE.MeshStandardMaterial({ color: 0x4a3c2c, roughness: 0.86, metalness: 0.02 });
-const glovePadMat = new THREE.MeshStandardMaterial({ color: 0x2f3237, roughness: 0.8, metalness: 0.03 });
+const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x7a6a4a, roughness: 0.94, metalness: 0.02 });
+const cuffMat = new THREE.MeshStandardMaterial({ color: 0x3a3123, roughness: 0.9, metalness: 0.04 });
+const gloveMat = new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.86, metalness: 0.02 });
+const glovePadMat = new THREE.MeshStandardMaterial({ color: 0x2b2925, roughness: 0.8, metalness: 0.03 });
+// T: dusty tan shirt sleeve with brown leather gloves. CT: navy sleeve with
+// black tactical gloves and slate knuckle guards.
 const PALETTE = {
-  T: { sleeve: 0x4b4634, cuff: 0x211f18, glove: 0x33291f, pad: 0x24272b },
-  CT: { sleeve: 0x1f2934, cuff: 0x11151a, glove: 0x15181c, pad: 0x2c3239 }
+  T: { sleeve: 0x7a6a4a, cuff: 0x3a3123, glove: 0x523f2d, pad: 0x3b352c },
+  CT: { sleeve: 0x24344a, cuff: 0x121923, glove: 0x1f252b, pad: 0x3a444f }
 };
 let paletteSide = '';
 function applyViewmodelPalette() {
@@ -1067,76 +1075,111 @@ function applyViewmodelPalette() {
   gloveMat.color.setHex(c.glove);
   glovePadMat.color.setHex(c.pad);
 }
-function makeGlovedHand() {
+// Gloved right hand wrapped round a vertical pistol grip. Origin = grip axis:
+// palm on the right, four fingers round the front, knuckle guards facing the
+// camera and the thumb curled over the near side.
+function makeGripHand() {
   const hand = new THREE.Group();
-  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.046, 0.086), gloveMat);
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.016, 0.058), glovePadMat);
-  pad.position.set(0, 0.028, -0.004);
-  hand.add(palm, pad);
-  // Four curled fingers wrap round the grip or handguard.
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.084, 0.076), gloveMat);
+  palm.position.set(0.03, -0.006, 0.004);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.064, 0.018), glovePadMat);
+  back.position.set(0.028, -0.006, 0.044);
+  hand.add(palm, back);
   for (let i = 0; i < 4; i++) {
-    const finger = new THREE.Group();
-    const prox = new THREE.Mesh(new THREE.BoxGeometry(0.0145, 0.022, 0.046), gloveMat);
-    prox.position.set(0, 0, 0.022);
-    const dist = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.02, 0.036), gloveMat);
-    dist.position.set(0, -0.019, 0.048);
-    dist.rotation.x = 0.78;
-    const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.0155, 0.024, 0.02), glovePadMat);
-    knuckle.position.set(0, 0.004, 0.002);
-    finger.add(prox, knuckle, dist);
-    finger.position.set(-0.023 + i * 0.0155, -0.03, 0.006);
-    finger.rotation.x = -0.5;
-    hand.add(finger);
+    const y = 0.03 - i * 0.021;
+    const prox = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.018, 0.028), gloveMat);
+    prox.position.set(0.0, y, -0.04);
+    const dist = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.0175, 0.036), gloveMat);
+    dist.position.set(-0.028, y, -0.023);
+    dist.rotation.y = 0.25;
+    // Separate small knuckle pads with a gap, so they read as fingers.
+    const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.014, 0.011), glovePadMat);
+    knuckle.position.set(0.034, y, 0.04);
+    hand.add(prox, dist, knuckle);
   }
-  const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.02, 0.05), gloveMat);
-  thumb.position.set(0.035, 0.012, 0.014);
-  thumb.rotation.set(-0.35, 0.55, 0.2);
+  const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.019, 0.052, 0.022), gloveMat);
+  thumb.position.set(0.05, 0.034, -0.016);
+  thumb.rotation.set(-0.35, 0, -0.3);
+  const wrist = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.058, 0.066), gloveMat);
+  wrist.position.set(0.05, -0.055, 0.048);
+  hand.add(thumb, wrist);
+  return hand;
+}
+// Left support hand cupping a handguard from below: palm underneath, four
+// gloved fingers wrapping up the camera side with armour pads, thumb on the
+// near side.
+function makeSupportHand() {
+  const hand = new THREE.Group();
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.028, 0.088), gloveMat);
+  palm.position.set(-0.006, -0.058, 0.004);
+  const heel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.034, 0.04), glovePadMat);
+  heel.position.set(-0.03, -0.07, 0.042);
+  hand.add(palm, heel);
+  for (let i = 0; i < 4; i++) {
+    const z = -0.036 + i * 0.024;
+    const finger = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.07, 0.019), gloveMat);
+    finger.position.set(0.043, -0.022, z);
+    finger.rotation.z = -0.16;
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.02, 0.026), gloveMat);
+    tip.position.set(0.036, 0.02, z);
+    const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.024, 0.02), glovePadMat);
+    knuckle.position.set(0.057, -0.034, z);
+    hand.add(finger, tip, knuckle);
+  }
+  const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.026, 0.06), gloveMat);
+  thumb.position.set(-0.05, -0.03, -0.006);
+  thumb.rotation.z = 0.35;
   hand.add(thumb);
   return hand;
 }
+// Where each hand meets the weapon, in gun-model space (barrel along -Z).
+const VIEW_GRIPS = {
+  rifle: { right: [0.004, -0.088, 0.07], left: [0, -0.006, -0.29] },
+  m4: { right: [0.004, -0.088, 0.07], left: [0, 0.0, -0.31] },
+  smg: { right: [0.004, -0.088, 0.055], left: [0, -0.006, -0.22] },
+  sniper: { right: [0.004, -0.088, 0.065], left: [0, -0.006, -0.34] },
+  shotgun: { right: [0.004, -0.075, 0.085], left: [0, -0.025, -0.34] },
+  lmg: { right: [0.004, -0.1, 0.085], left: [0, -0.02, -0.3] },
+  pistol: { right: [0.006, -0.088, 0.06], left: [-0.03, -0.1, 0.04] },
+  knife: { right: [0.0, -0.004, 0.08] }
+};
 function addViewmodelArms(group, kind) {
   const arms = new THREE.Group();
   arms.name = 'viewmodel-arms';
-  const forearm = (x, y, z, rx, ry, rz, length, hand, handRot) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, y, z);
-    pivot.rotation.set(rx, ry, rz);
-    // Slim tapered sleeves angle down toward the bottom corners, so the
-    // weapon stays the focus and the arms read as CS:GO glove and sleeve.
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.064, length, 10), sleeveMat);
-    sleeve.rotation.x = Math.PI / 2;
-    sleeve.position.set(0, 0, length / 2 + 0.02);
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.058, 0.052, 10), cuffMat);
-    cuff.rotation.x = Math.PI / 2;
-    cuff.position.set(0, 0, 0.036);
-    pivot.add(sleeve, cuff);
-    if (hand) {
-      hand.position.set(0, 0, -0.018);
-      if (handRot) hand.rotation.set(handRot[0], handRot[1], handRot[2]);
-      pivot.add(hand);
-    }
-    arms.add(pivot);
-    return pivot;
+  // A tapered sleeve that runs from a wrist point back to the elbow, with a
+  // cuff ring at the glove.
+  const sleeve = (from, to, rWrist = 0.05, rElbow = 0.07) => {
+    const a = new THREE.Vector3(from[0], from[1], from[2]);
+    const b = new THREE.Vector3(to[0], to[1], to[2]);
+    const dir = b.clone().sub(a);
+    const len = dir.length();
+    dir.multiplyScalar(1 / len);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rElbow, rWrist, len, 12, 1), sleeveMat);
+    mesh.position.copy(a).addScaledVector(dir, len / 2);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    arms.add(mesh);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(rWrist + 0.006, rWrist + 0.011, 0.07, 12), cuffMat);
+    cuff.position.copy(a).addScaledVector(dir, 0.036);
+    cuff.quaternion.copy(mesh.quaternion);
+    arms.add(cuff);
   };
-  // Right hand wraps the grip; left hand supports the grip or handguard.
-  if (kind === 'pistol') {
-    const right = makeGlovedHand();
-    right.rotation.set(-0.2, 0, 0.06);
-    forearm(0.025, -0.1, 0.055, 0.92, 0.3, 0, 0.34, right, null);
-    const left = makeGlovedHand();
-    left.rotation.set(0.15, 0.35, 0.55);
-    forearm(-0.042, -0.112, 0.03, 0.88, -0.38, 0.1, 0.34, left, null);
-  } else if (kind === 'knife') {
-    const right = makeGlovedHand();
-    right.rotation.set(-0.15, 0, 0.1);
-    forearm(0.018, -0.05, 0.09, 0.92, 0.3, 0, 0.34, right, null);
-  } else {
-    const right = makeGlovedHand();
-    right.rotation.set(-0.25, 0, 0.06);
-    forearm(0.015, -0.102, 0.07, 0.93, 0.3, 0, 0.36, right, null);
-    const left = makeGlovedHand();
-    left.rotation.set(0.35, -1.05, 0.15);
-    forearm(-0.025, -0.107, -0.26, 0.95, -0.45, 0.12, 0.38, left, null);
+  const grips = VIEW_GRIPS[kind] || VIEW_GRIPS.rifle;
+  // Right hand on the grip, sleeve down to the bottom-right corner.
+  const right = makeGripHand();
+  right.position.set(grips.right[0], grips.right[1] - (kind === 'knife' ? 0.012 : 0), grips.right[2]);
+  right.scale.setScalar(kind === 'knife' ? 0.82 : 0.92);
+  arms.add(right);
+  sleeve([grips.right[0] + 0.05, grips.right[1] - 0.06, grips.right[2] + 0.055], [0.46, -0.42, 0.3]);
+  // Left hand supporting the weapon, sleeve from the bottom-left.
+  if (grips.left) {
+    const left = kind === 'pistol' ? makeGripHand() : makeSupportHand();
+    left.position.set(grips.left[0], grips.left[1], grips.left[2]);
+    left.scale.setScalar(0.94);
+    if (kind === 'pistol') left.rotation.set(0, -0.55, 0.2);
+    else left.rotation.set(0.06, -0.12, 0.14);
+    arms.add(left);
+    const off = kind === 'pistol' ? [0.0, -0.06, 0.05] : [-0.06, -0.062, 0.035];
+    sleeve([grips.left[0] + off[0], grips.left[1] + off[1], grips.left[2] + off[2]], [-0.22, -0.58, 0.3]);
   }
   group.add(arms);
 }
@@ -1149,17 +1192,29 @@ function makeViewmodel(kind) {
   sprite.position.set(0, 0, 0);
   model.muzzle.add(sprite);
   gunScene.add(model.group);
-  const base = kind === 'pistol' ? new THREE.Vector3(0.2, -0.175, -0.56)
-    : kind === 'knife' ? new THREE.Vector3(0.21, -0.2, -0.52)
-      : new THREE.Vector3(0.23, -0.215, -0.52);
+  // Pose per class, in gun-camera space. The gun sits low and to the right,
+  // angled in toward the crosshair like the CS:GO viewmodel.
+  const POSES = {
+    rifle:   { base: [0.265, -0.245, -0.60], rot: [0.02, 0.15, -0.02], scale: 0.95 },
+    m4:      { base: [0.265, -0.245, -0.60], rot: [0.02, 0.15, -0.02], scale: 0.95 },
+    smg:     { base: [0.255, -0.235, -0.58], rot: [0.02, 0.14, -0.01], scale: 0.95 },
+    sniper:  { base: [0.26, -0.24, -0.62], rot: [0.01, 0.13, 0.0], scale: 0.93 },
+    shotgun: { base: [0.26, -0.245, -0.60], rot: [0.02, 0.14, -0.01], scale: 0.95 },
+    lmg:     { base: [0.27, -0.255, -0.62], rot: [0.02, 0.16, -0.02], scale: 0.92 },
+    pistol:  { base: [0.215, -0.2, -0.6], rot: [0.02, 0.1, 0.0], scale: 0.95 },
+    knife:   { base: [0.235, -0.205, -0.56], rot: [0.33, 0.5, -0.22], scale: 0.95 }
+  };
+  const pose = POSES[kind] || POSES.rifle;
+  const base = new THREE.Vector3(pose.base[0], pose.base[1], pose.base[2]);
+  const baseRot = { x: pose.rot[0], y: pose.rot[1], z: pose.rot[2] };
   const baseX = base.x;
-  const baseScale = kind === 'pistol' || kind === 'knife' ? 0.9 : 0.92;
+  const baseScale = pose.scale;
   model.group.position.copy(base);
-  model.group.rotation.set(0, 0, 0);
+  model.group.rotation.set(baseRot.x, baseRot.y, baseRot.z);
   model.group.scale.setScalar(baseScale);
   const magBaseY = model.mag ? model.mag.position.y : 0;
   const magBaseZ = model.mag ? model.mag.position.z : 0;
-  return { ...model, base, baseX, baseScale, flash: sprite, kick: 0, lower: 0, magBaseY, magBaseZ };
+  return { ...model, base, baseX, baseRot, baseScale, flash: sprite, kick: 0, lower: 0, magBaseY, magBaseZ };
 }
 const viewmodels = {};
 for (const kind of new Set(Object.values(WEAPONS).map((weapon) => weapon.model))) {
@@ -2010,6 +2065,9 @@ function applyHudSettings() {
 
 let renderBaseW = 1280;
 let renderBaseH = 720;
+// Low graphics turns off the extra effects as well as the scenery trims: no
+// tracers, particles, shell casings or muzzle lights, and no shadows.
+let lowFx = false;
 let adaptiveScale = 1;
 let adaptiveCooldown = 0;
 let shadowTick = 0;
@@ -2028,6 +2086,16 @@ function applyCanvasSize() {
 
 function applyRenderSettings() {
   const quality = world.setQuality(settings.video.quality);
+  lowFx = settings.video.quality === 'low';
+  muzzleShotLight.visible = !lowFx;
+  muzzleLight.visible = !lowFx;
+  if (lowFx) {
+    muzzleShotLight.intensity = 0;
+    muzzleLight.intensity = 0;
+    flashTime = 0;
+    for (const t of tracers) t.mesh.visible = false;
+    for (const c of casings) c.mesh.visible = false;
+  }
   scene.fog.near = quality.fog[0];
   scene.fog.far = quality.fog[1];
   sunLight.castShadow = quality.shadows !== false;
@@ -3239,7 +3307,7 @@ function tryFire() {
   const fireFwd = forwardFrom(player.yaw, player.pitch);
   muzzleShotLight.position.copy(camera.position).addScaledVector(fireFwd, 0.85).addScaledVector(rightFrom(player.yaw), 0.14);
   muzzleShotLight.position.y -= 0.12;
-  muzzleShotLight.intensity = 30;
+  if (!lowFx) muzzleShotLight.intensity = 30;
   ejectCasing();
   if (w.model === 'sniper' || w.model === 'shotgun') state.shake = Math.max(state.shake, 0.16);
 
@@ -3655,15 +3723,18 @@ function updateCamera(dt) {
   const boltRack = reloading && rp > 0.78 ? Math.sin(((rp - 0.78) / 0.22) * Math.PI) : 0;
   const switchT = player.switching > 0 ? player.switching / 0.42 : 0;
   const kick = vm.kick;
+  // A landing dips the gun with the camera; hard falls dip it further.
+  const landDip = Math.min(0.1, player.landDip || 0);
+  const br = vm.baseRot || { x: 0, y: 0.13, z: 0 };
   vm.group.position.set(
-    vm.base.x + swayX + kick * 0.012,
-    vm.base.y + swayY - switchT * 0.34 - reloadT * 0.1 - boltRack * 0.012,
+    vm.base.x + swayX + kick * 0.012 - landDip * 0.25,
+    vm.base.y + swayY - switchT * 0.34 - reloadT * 0.1 - boltRack * 0.012 - landDip * 1.25,
     vm.base.z + kick * 0.062 + swayY * 0.4
   );
   vm.group.rotation.set(
-    -kick * 0.085 + switchT * 0.55 + inspectT * 0.32 + reloadT * 0.22 + boltRack * 0.025,
-    swayX * 2.2 + 0.11 + reloadT * 0.34 + inspectT * 0.9,
-    swayR + reloadT * 0.42 - switchT * 0.25 + inspectT * 0.4
+    br.x - kick * 0.085 + switchT * 0.55 + inspectT * 0.32 + reloadT * 0.22 + boltRack * 0.025 + landDip * 1.3,
+    br.y + swayX * 2.2 + reloadT * 0.34 + inspectT * 0.9,
+    br.z + swayR + reloadT * 0.42 - switchT * 0.25 + inspectT * 0.4
   );
   if (vm.mag) {
     vm.mag.position.y = vm.magBaseY - magDrop * 0.26;
@@ -3677,7 +3748,7 @@ function updateCamera(dt) {
     vm.flash.scale.set(fs * rand(0.82, 1.15), fs * rand(0.82, 1.15), 1);
     vm.flash.material.rotation = rand(0, Math.PI * 2);
   }
-  muzzleLight.intensity = flashTime > 0 ? 6 : Math.max(0, muzzleLight.intensity - dt * 90);
+  muzzleLight.intensity = !lowFx && flashTime > 0 ? 6 : Math.max(0, muzzleLight.intensity - dt * 90);
 }
 
 function updateCrosshair() {
@@ -9175,6 +9246,14 @@ function installDebugApi() {
         triangles: renderer.info.render.triangles,
         fps: state.fps,
         quality: settings.video.quality,
+        lowFx,
+        fx: {
+          casings: casings.filter((c) => c.mesh.visible).length,
+          tracers: tracers.filter((t) => t.mesh.visible).length,
+          muzzleLight: muzzleLight.visible && muzzleLight.intensity > 0,
+          muzzleShotLight: muzzleShotLight.visible && muzzleShotLight.intensity > 0,
+          decals: impacts.filter((imp) => imp.mesh.visible).length
+        },
         scenery: world.sceneryInfo(),
         hudScale: getComputedStyle(document.documentElement).getPropertyValue('--hud-scale').trim()
       };

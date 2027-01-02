@@ -21,6 +21,51 @@ function tag(mesh, zone) {
   return mesh;
 }
 
+// One shared vertex-coloured material for merged bot parts keeps the draw-call
+// count low: a bot is about nine meshes instead of fifty.
+let botBodyMatCache = null;
+function botBodyMaterial(THREE) {
+  if (botBodyMatCache) return botBodyMatCache;
+  botBodyMatCache = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.76, metalness: 0.05 });
+  return botBodyMatCache;
+}
+
+// Merge the direct mesh children of `group` into one vertex-coloured mesh.
+// Geometry keeps its zone tag so raycast hits still tell head, body and legs apart.
+function mergeGroupMeshes(THREE, group, zone) {
+  const pos = [], norm = [], col = [];
+  const sources = [];
+  for (const child of group.children) {
+    if (!child.isMesh || child.userData.keepSeparate) continue;
+    child.updateMatrix();
+    const geo = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone();
+    geo.applyMatrix4(child.matrix);
+    const p = geo.attributes.position;
+    const n = geo.attributes.normal;
+    const c = child.material && child.material.color ? child.material.color : { r: 1, g: 1, b: 1 };
+    for (let i = 0; i < p.count; i++) {
+      pos.push(p.getX(i), p.getY(i), p.getZ(i));
+      norm.push(n.getX(i), n.getY(i), n.getZ(i));
+      col.push(c.r, c.g, c.b);
+    }
+    sources.push(child);
+    geo.dispose();
+  }
+  if (!sources.length) return null;
+  for (const child of sources) group.remove(child);
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  merged.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+  merged.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  merged.computeBoundingSphere();
+  const mesh = new THREE.Mesh(merged, botBodyMaterial(THREE));
+  mesh.castShadow = true;
+  mesh.receiveShadow = false;
+  mesh.userData.zone = zone;
+  group.add(mesh);
+  return mesh;
+}
+
 let blobShadowCache = null;
 function blobShadowTexture(THREE) {
   if (blobShadowCache) return blobShadowCache;
@@ -111,25 +156,26 @@ export function createBotModel(THREE, variant) {
   shadow.raycast = () => {};
   group.add(shadow);
 
-  // Team palettes.
-  const coatShades = isT ? [0x8f7c5a, 0x97845f, 0x857250] : [0x2f3c4a, 0x344250, 0x2b3743];
-  const vestShades = isT ? [0x3d3527, 0x453c2c, 0x372f22] : [0x1d242b, 0x222a32, 0x1a2027];
-  const trouserShades = isT ? [0x4c4534, 0x534b39, 0x463f2f] : [0x252d35, 0x2a323c, 0x212830];
+  // Team palettes. T wears dusty tan and brown, CT wears navy blue and slate.
+  // Colours stay light enough to read as players against sunlit sandstone.
+  const coatShades = isT ? [0xd0b07c, 0xd9b985, 0xc4a471] : [0x4f6c8f, 0x577698, 0x486485];
+  const vestShades = isT ? [0x86714e, 0x8f7a55, 0x7c6847] : [0x364a62, 0x3d526b, 0x314359];
+  const trouserShades = isT ? [0x817357, 0x897a5e, 0x786b51] : [0x3f5069, 0x465873, 0x39485f];
   const matCoat = standard(THREE, coatShades[v], 0.9, 0.02);
   const matVest = standard(THREE, vestShades[v], 0.86, 0.06);
-  const matVestDark = standard(THREE, isT ? 0x2a241a : 0x14191e, 0.9, 0.04);
-  const matPants = standard(THREE, trouserShades[v], 0.92, 0.02);
-  const matBoot = standard(THREE, isT ? 0x3a2a1c : 0x141619, 0.92, 0.03);
-  const matSkin = standard(THREE, isT ? 0xb98d6b : 0xc39a7a, 0.88, 0.0);
-  const matGlove = standard(THREE, isT ? 0x6d5c45 : 0x14171b, 0.9, 0.02);
-  const matHelmet = standard(THREE, 0x222a32, 0.55, 0.22);
-  const matMask = standard(THREE, isT ? 0x1d1f1d : 0x111417, 0.95, 0.02);
-  const matVisor = standard(THREE, 0xd9a13d, 0.3, 0.25, { emissive: 0x8a5a12, emissiveIntensity: 0.9 });
-  const matGun = standard(THREE, 0x1a1d20, 0.45, 0.55);
-  const matGunWood = standard(THREE, 0x7a4a24, 0.62, 0.05);
-  const matPatch = standard(THREE, isT ? 0x6f6650 : 0x9aa6b1, 0.85, 0.03);
-  const matPack = standard(THREE, isT ? 0x5d5038 : 0x4b5148, 0.92, 0.02);
-  const matKnee = standard(THREE, isT ? 0x2a251d : 0x12161a, 0.85, 0.05);
+  const matVestDark = standard(THREE, isT ? 0x4a3e2c : 0x233042, 0.9, 0.04);
+  const matPants = standard(THREE, trouserShades[v], 0.86, 0.02);
+  const matBoot = standard(THREE, isT ? 0x5c4630 : 0x262c34, 0.9, 0.03);
+  const matSkin = standard(THREE, isT ? 0xd0a882 : 0xd6ae8c, 0.88, 0.0);
+  const matGlove = standard(THREE, isT ? 0x6e5a40 : 0x2a323b, 0.9, 0.02);
+  const matHelmet = standard(THREE, 0x4b6079, 0.55, 0.22);
+  const matMask = standard(THREE, isT ? 0x33322c : 0x222b34, 0.95, 0.02);
+  const matVisor = standard(THREE, 0xd9a544, 0.32, 0.22, { emissive: 0x8a5c14, emissiveIntensity: 0.35 });
+  const matGun = standard(THREE, 0x3a4148, 0.45, 0.4);
+  const matGunWood = standard(THREE, 0x98622f, 0.62, 0.05);
+  const matPatch = standard(THREE, isT ? 0xe0b56e : 0x9fc4e8, 0.85, 0.03);
+  const matPack = standard(THREE, isT ? 0x8a7654 : 0x506478, 0.9, 0.02);
+  const matKnee = standard(THREE, isT ? 0x463c2e : 0x26303b, 0.85, 0.05);
 
   // --- Legs: pivots at the hips so they can swing ---------------------------
   const legs = new THREE.Group();
@@ -138,8 +184,6 @@ export function createBotModel(THREE, variant) {
   legs.userData.zone = 'legs';
 
   const legPivots = [];
-  const legMeshes = [];
-  const bootMeshes = [];
   for (let i = 0; i < 2; i++) {
     const side = i === 0 ? 1 : -1;
     const pivot = new THREE.Group();
@@ -154,10 +198,9 @@ export function createBotModel(THREE, variant) {
     if (holster) pivot.add(holster);
     legs.add(pivot);
     legPivots.push(pivot);
-    legMeshes.push(thigh);
-    bootMeshes.push(boot);
   }
   root.add(legs);
+  for (const pivot of legPivots) mergeGroupMeshes(THREE, pivot, 'legs');
 
   // --- Hips, torso, plate carrier / chest rig -------------------------------
   const body = new THREE.Group();
@@ -226,6 +269,9 @@ export function createBotModel(THREE, variant) {
   }
   rifle.add(rifleBody, rifleStock, rifleHandguard, rifleBarrel, rifleMag);
   body.add(rifle);
+  for (const pivot of armPivots) mergeGroupMeshes(THREE, pivot, 'body');
+  mergeGroupMeshes(THREE, rifle, 'body');
+  mergeGroupMeshes(THREE, body, 'body');
   root.add(body);
 
   // --- Head: neck, face, team-specific head gear -----------------------------
@@ -255,6 +301,7 @@ export function createBotModel(THREE, variant) {
     tag(helmet, 'head');
     const brim = box(THREE, 0.27, 0.035, 0.29, matHelmet, 0, 0.085, 0.015, 'head');
     const goggles = box(THREE, 0.2, 0.065, 0.045, matVisor, 0, 0.17, 0.13, 'head');
+    goggles.userData.keepSeparate = true;
     const strap = box(THREE, 0.26, 0.03, 0.25, matVestDark, 0, 0.13, 0, 'head');
     const mask = box(THREE, 0.17, 0.11, 0.08, matVestDark, 0, 0.075, 0.105, 'head');
     const filterL = cyl(THREE, 0.035, 0.035, 0.05, matHelmet, 0.06, 0.07, 0.15, 'head', 8);
@@ -265,6 +312,7 @@ export function createBotModel(THREE, variant) {
     head.add(neck, face, helmet, brim, goggles, strap, mask, filterL, filterR, nvg);
   }
   root.add(head);
+  mergeGroupMeshes(THREE, head, 'head');
 
   // Keep the original transform values so animation can restore them.
   const baseHeadY = head.position.y;
@@ -422,7 +470,7 @@ function gunGrainTexture(THREE) {
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#8a5226';
+    ctx.fillStyle = '#704322';
     ctx.fillRect(0, 0, 128, 128);
     let seed = 77;
     const rnd = () => {
@@ -460,20 +508,24 @@ function gunGrainTexture(THREE) {
  * Hands and arms are added by the game (addViewmodelArms in main.js).
  */
 export function createWeaponModel(THREE, kind) {
-  const type = ['pistol', 'smg', 'rifle', 'sniper', 'shotgun', 'lmg', 'knife'].includes(kind) ? kind : 'rifle';
+  const type = ['pistol', 'smg', 'rifle', 'm4', 'sniper', 'shotgun', 'lmg', 'knife'].includes(kind) ? kind : 'rifle';
   const group = new THREE.Group();
   group.name = 'viewmodel-' + type;
 
-  const steel = new THREE.MeshStandardMaterial({ color: 0x2b3036, roughness: 0.4, metalness: 0.62 });
-  const steelWorn = new THREE.MeshStandardMaterial({ color: 0x454c54, roughness: 0.46, metalness: 0.6 });
-  const steelDark = new THREE.MeshStandardMaterial({ color: 0x1a1d21, roughness: 0.52, metalness: 0.5 });
-  const polymer = new THREE.MeshStandardMaterial({ color: 0x1e2226, roughness: 0.82, metalness: 0.05 });
-  const wood = new THREE.MeshStandardMaterial({ map: gunGrainTexture(THREE), color: 0xffffff, roughness: 0.58, metalness: 0.03 });
-  const woodDark = new THREE.MeshStandardMaterial({ map: gunGrainTexture(THREE), color: 0xb08a66, roughness: 0.6, metalness: 0.03 });
-  const olive = new THREE.MeshStandardMaterial({ color: 0x53603f, roughness: 0.62, metalness: 0.06 });
-  const brass = new THREE.MeshStandardMaterial({ color: 0xb9924a, roughness: 0.32, metalness: 0.75 });
-  const lens = new THREE.MeshStandardMaterial({ color: 0x152836, roughness: 0.12, metalness: 0.6, emissive: 0x0b1a26, emissiveIntensity: 0.6 });
+  // Low metalness on purpose: the gun scene has no environment map, so a high
+  // metalness value just renders black. Lighter base colours and worn-steel
+  // highlights give the parkerised, sun-lit CS:GO look instead.
+  const steel = new THREE.MeshStandardMaterial({ color: 0x3d464f, roughness: 0.42, metalness: 0.3 });
+  const steelWorn = new THREE.MeshStandardMaterial({ color: 0x5f6b77, roughness: 0.38, metalness: 0.32 });
+  const steelDark = new THREE.MeshStandardMaterial({ color: 0x262c31, roughness: 0.5, metalness: 0.24 });
+  const polymer = new THREE.MeshStandardMaterial({ color: 0x31373d, roughness: 0.8, metalness: 0.04 });
+  const wood = new THREE.MeshStandardMaterial({ map: gunGrainTexture(THREE), color: 0xcfa984, roughness: 0.6, metalness: 0.03 });
+  const woodDark = new THREE.MeshStandardMaterial({ map: gunGrainTexture(THREE), color: 0xa9825f, roughness: 0.62, metalness: 0.03 });
+  const olive = new THREE.MeshStandardMaterial({ color: 0x6a7a4f, roughness: 0.62, metalness: 0.05 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xd9b25f, roughness: 0.3, metalness: 0.45 });
+  const lens = new THREE.MeshStandardMaterial({ color: 0x27506b, roughness: 0.12, metalness: 0.4, emissive: 0x173b52, emissiveIntensity: 0.7 });
   const redDot = new THREE.MeshStandardMaterial({ color: 0xff3b30, roughness: 0.3, metalness: 0.2, emissive: 0xff1e14, emissiveIntensity: 1.4 });
+  const sightWhite = new THREE.MeshStandardMaterial({ color: 0xf4f2e6, roughness: 0.5, metalness: 0.0, emissive: 0x6a685c, emissiveIntensity: 0.35 });
 
   const add = (mesh) => { group.add(mesh); return mesh; };
   const tube = (radius, length, material, x, y, z, seg = 10) => {
@@ -487,10 +539,16 @@ export function createWeaponModel(THREE, kind) {
 
   if (type === 'rifle') {
     // AK-pattern rifle: dark receiver, wood furniture, curved magazine.
-    add(box(THREE, 0.062, 0.085, 0.33, steel, 0, 0.005, -0.05));
+    add(box(THREE, 0.06, 0.082, 0.33, steel, 0, 0.005, -0.05));
     add(box(THREE, 0.05, 0.032, 0.2, steelDark, 0, 0.062, -0.07));
-    add(box(THREE, 0.064, 0.024, 0.035, steelWorn, 0, 0.085, -0.17));
-    add(box(THREE, 0.044, 0.05, 0.032, steelWorn, 0, 0.085, 0.01));
+    // Ribbed dust cover and the bolt carrier on the camera side.
+    add(box(THREE, 0.02, 0.009, 0.17, steelDark, 0, 0.081, -0.07));
+    add(box(THREE, 0.008, 0.024, 0.115, steelWorn, 0.032, 0.03, -0.06));
+    add(box(THREE, 0.018, 0.026, 0.03, steelWorn, 0.042, 0.02, 0.02));
+    // Rear sight block with a small worn top, and the low dust-cover tang.
+    add(box(THREE, 0.056, 0.02, 0.03, steel, 0, 0.08, -0.18));
+    add(box(THREE, 0.02, 0.008, 0.016, steelWorn, 0, 0.092, -0.18));
+    add(box(THREE, 0.04, 0.024, 0.028, steelDark, 0, 0.075, 0.02));
     const stock = box(THREE, 0.052, 0.1, 0.26, wood, 0, -0.03, 0.23);
     stock.rotation.x = -0.07;
     add(stock);
@@ -503,7 +561,6 @@ export function createWeaponModel(THREE, kind) {
     add(box(THREE, 0.02, 0.06, 0.022, steel, 0, 0.065, -0.6));
     add(box(THREE, 0.05, 0.115, 0.06, polymer, 0, -0.09, 0.07)).rotation.x = -0.2;
     add(box(THREE, 0.012, 0.012, 0.075, steelDark, 0, -0.055, -0.005));
-    add(box(THREE, 0.024, 0.03, 0.03, steelWorn, 0.04, 0.02, 0.02));
     // Two-part curved magazine.
     mag = new THREE.Group();
     const m1 = box(THREE, 0.042, 0.11, 0.07, steelDark, 0, -0.04, 0);
@@ -518,6 +575,49 @@ export function createWeaponModel(THREE, kind) {
     // Trigger guard.
     add(box(THREE, 0.02, 0.008, 0.07, steelDark, 0, -0.078, 0.005));
     void brake;
+  } else if (type === 'm4') {
+    // M4-pattern carbine: black polymer furniture, flat-top rail, round
+    // ribbed handguard and a straight box magazine.
+    add(box(THREE, 0.056, 0.085, 0.3, steel, 0, 0.0, -0.03));
+    add(box(THREE, 0.034, 0.02, 0.26, steelDark, 0, 0.06, -0.07));
+    // Carry handle rear sight and the T-shaped charging handle.
+    add(box(THREE, 0.03, 0.034, 0.06, steelDark, 0, 0.078, 0.055));
+    add(box(THREE, 0.02, 0.014, 0.03, steelWorn, 0, 0.098, 0.055));
+    add(box(THREE, 0.052, 0.016, 0.03, steelWorn, 0, 0.05, 0.115));
+    // Ejection port cover, bolt catch and forward assist on the camera side.
+    add(box(THREE, 0.008, 0.026, 0.085, steelWorn, 0.031, 0.022, -0.05));
+    add(box(THREE, 0.012, 0.03, 0.03, steelDark, 0.031, -0.01, 0.03));
+    add(box(THREE, 0.02, 0.02, 0.03, steelDark, 0.03, 0.03, 0.055));
+    // Lower receiver, trigger guard and polymer pistol grip.
+    add(box(THREE, 0.05, 0.045, 0.13, steelDark, 0, -0.045, -0.02));
+    add(box(THREE, 0.03, 0.008, 0.07, steelDark, 0, -0.062, 0.005));
+    add(box(THREE, 0.044, 0.11, 0.056, polymer, 0, -0.088, 0.07)).rotation.x = -0.22;
+    // Buffer tube and adjustable polymer stock.
+    add(box(THREE, 0.036, 0.036, 0.16, steelDark, 0, 0.02, 0.19));
+    add(box(THREE, 0.052, 0.1, 0.15, polymer, 0, -0.005, 0.29));
+    add(box(THREE, 0.056, 0.115, 0.024, steelDark, 0, -0.012, 0.375));
+    add(box(THREE, 0.046, 0.03, 0.09, steelDark, 0, 0.046, 0.3));
+    // Ribbed round handguard with a bright delta ring and its steel heat rings.
+    tube(0.032, 0.2, polymer, 0, 0.022, -0.33, 10);
+    tube(0.036, 0.028, steelWorn, 0, 0.022, -0.235);
+    for (let i = 0; i < 4; i++) tube(0.034, 0.008, steelDark, 0, 0.022, -0.27 - i * 0.04);
+    // Barrel, gas block, front sight tower and muzzle device.
+    tube(0.011, 0.3, steelDark, 0, 0.022, -0.5);
+    add(box(THREE, 0.024, 0.05, 0.03, steel, 0, 0.04, -0.47));
+    add(box(THREE, 0.016, 0.058, 0.02, steel, 0, 0.074, -0.5));
+    add(box(THREE, 0.03, 0.012, 0.028, steelWorn, 0, 0.03, -0.47));
+    tube(0.019, 0.075, steelDark, 0, 0.022, -0.635);
+    // Straight box magazine with a worn floor plate.
+    mag = new THREE.Group();
+    const mUp = box(THREE, 0.036, 0.13, 0.062, steelDark, 0, -0.035, 0);
+    mUp.rotation.x = 0.06;
+    const mLow = box(THREE, 0.035, 0.075, 0.06, steelDark, 0, -0.125, -0.012);
+    mLow.rotation.x = 0.14;
+    const mFloor = box(THREE, 0.04, 0.02, 0.066, steelWorn, 0, -0.165, -0.018);
+    mFloor.rotation.x = 0.14;
+    mag.add(mUp, mLow, mFloor);
+    mag.position.set(0, -0.05, -0.075);
+    group.add(mag);
   } else if (type === 'pistol') {
     // Compact polymer-frame pistol (Glock silhouette, no suppressor).
     add(box(THREE, 0.046, 0.058, 0.2, steel, 0, 0.035, -0.06));
@@ -536,6 +636,10 @@ export function createWeaponModel(THREE, kind) {
     for (let i = 0; i < 4; i++) add(box(THREE, 0.048, 0.05, 0.007, steelDark, 0, 0.036, 0.002 + i * 0.011));
     add(box(THREE, 0.03, 0.01, 0.05, steelDark, 0, 0.066, -0.05));
     add(box(THREE, 0.05, 0.012, 0.03, steelWorn, 0, 0.052, -0.012));
+    // White three-dot sights.
+    add(box(THREE, 0.008, 0.008, 0.006, sightWhite, -0.012, 0.078, 0.028));
+    add(box(THREE, 0.008, 0.008, 0.006, sightWhite, 0.012, 0.078, 0.028));
+    add(box(THREE, 0.006, 0.009, 0.006, sightWhite, 0, 0.084, -0.152));
     // Magazine base plate sits at the bottom of the grip.
     mag = box(THREE, 0.04, 0.022, 0.058, steelDark, 0, -0.158, 0.06);
     mag.rotation.x = -0.22;
@@ -546,7 +650,7 @@ export function createWeaponModel(THREE, kind) {
     add(box(THREE, 0.055, 0.06, 0.14, polymer, 0, 0.0, -0.22));
     tube(0.013, 0.16, steel, 0, 0.02, -0.34);
     tube(0.02, 0.05, steelDark, 0, 0.02, -0.42);
-    add(box(THREE, 0.03, 0.03, 0.09, steelWorn, 0, 0.062, -0.2));
+    add(box(THREE, 0.03, 0.03, 0.09, polymer, 0, 0.062, -0.2));
     add(box(THREE, 0.024, 0.034, 0.03, steelDark, 0, 0.092, -0.2));
     add(box(THREE, 0.014, 0.014, 0.012, redDot, 0, 0.092, -0.183));
     const stock = box(THREE, 0.035, 0.055, 0.17, steelDark, 0, 0.012, 0.19);
@@ -560,7 +664,8 @@ export function createWeaponModel(THREE, kind) {
     add(box(THREE, 0.038, 0.02, 0.056, steelWorn, 0, -0.048, -0.04));
   } else if (type === 'sniper') {
     // Bolt-action sniper rifle with scope and olive stock.
-    add(box(THREE, 0.075, 0.09, 0.38, steelWorn, 0, 0.005, -0.04));
+    add(box(THREE, 0.075, 0.09, 0.38, steel, 0, 0.005, -0.04));
+    add(box(THREE, 0.05, 0.022, 0.28, steelWorn, 0, 0.058, -0.06));
     add(box(THREE, 0.05, 0.055, 0.26, olive, 0, 0.012, -0.36));
     tube(0.015, 0.5, steel, 0, 0.02, -0.55);
     tube(0.023, 0.06, steelDark, 0, 0.02, -0.8);
@@ -571,16 +676,20 @@ export function createWeaponModel(THREE, kind) {
     add(box(THREE, 0.062, 0.045, 0.16, polymer, 0, 0.06, 0.2));
     add(box(THREE, 0.05, 0.12, 0.07, polymer, 0, -0.09, 0.06)).rotation.x = -0.2;
     add(box(THREE, 0.046, 0.012, 0.08, steelDark, 0, -0.075, -0.01));
-    // Scope.
-    tube(0.038, 0.3, steelDark, 0, 0.115, -0.08);
-    tube(0.048, 0.05, steelDark, 0, 0.115, -0.24);
-    tube(0.043, 0.04, steelDark, 0, 0.115, 0.08);
-    const lensFront = new THREE.Mesh(new THREE.CircleGeometry(0.043, 16), lens);
-    lensFront.position.set(0, 0.115, -0.261);
+    // Scope: slim steel tube, bright objective ring, turrets and rings.
+    tube(0.03, 0.32, steel, 0, 0.115, -0.08);
+    tube(0.039, 0.05, steel, 0, 0.115, -0.24);
+    tube(0.035, 0.045, steel, 0, 0.115, 0.08);
+    tube(0.041, 0.012, steelWorn, 0, 0.115, -0.264);
+    tube(0.033, 0.016, steelDark, 0, 0.115, -0.14);
+    tube(0.033, 0.016, steelDark, 0, 0.115, -0.02);
+    const lensFront = new THREE.Mesh(new THREE.CircleGeometry(0.034, 16), lens);
+    lensFront.position.set(0, 0.115, -0.266);
     group.add(lensFront);
     add(box(THREE, 0.03, 0.045, 0.04, steelDark, 0, 0.085, -0.06));
     add(box(THREE, 0.03, 0.045, 0.04, steelDark, 0, 0.085, 0.02));
-    add(box(THREE, 0.03, 0.012, 0.012, steelWorn, 0.012, 0.13, -0.08));
+    add(box(THREE, 0.03, 0.014, 0.03, steelWorn, 0, 0.152, -0.08));
+    add(box(THREE, 0.02, 0.02, 0.03, steelWorn, 0.04, 0.115, -0.08));
     const bolt = box(THREE, 0.09, 0.016, 0.016, steelWorn, 0.07, 0.035, 0.05);
     add(bolt);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 6), steelDark);
@@ -604,14 +713,29 @@ export function createWeaponModel(THREE, kind) {
     add(box(THREE, 0.048, 0.09, 0.06, polymer, 0, -0.075, 0.08)).rotation.x = -0.2;
     add(box(THREE, 0.014, 0.024, 0.02, brass, 0, 0.075, -0.26));
     add(box(THREE, 0.045, 0.012, 0.06, steelDark, 0, -0.062, 0.02));
-    add(box(THREE, 0.012, 0.08, 0.08, steelDark, 0.05, 0.02, -0.02));
+    // Subtle worn strip along the top edge of the receiver.
+    add(box(THREE, 0.01, 0.012, 0.1, steel, 0.034, 0.041, -0.05));
   } else if (type === 'lmg') {
-    add(box(THREE, 0.095, 0.11, 0.4, steelDark, 0, 0, -0.02));
-    add(box(THREE, 0.07, 0.07, 0.22, steel, 0, 0.02, -0.3));
+    // Machine gun: slimmer receiver with a feed cover, carry handle, cooling
+    // vents, side charging handle and an olive ammo box and stock.
+    add(box(THREE, 0.086, 0.104, 0.38, steel, 0, 0, -0.02));
+    add(box(THREE, 0.07, 0.03, 0.3, steelWorn, 0, 0.06, -0.06));
+    // Carry handle above the feed cover.
+    add(box(THREE, 0.022, 0.018, 0.2, steelDark, 0, 0.115, -0.12));
+    add(box(THREE, 0.022, 0.045, 0.026, steelDark, 0, 0.09, -0.03));
+    add(box(THREE, 0.022, 0.045, 0.026, steelDark, 0, 0.09, -0.21));
+    // Cooling vents along the camera side and a bright charging handle.
+    for (let i = 0; i < 4; i++) add(box(THREE, 0.008, 0.018, 0.045, steelDark, 0.044, 0.022, -0.32 + i * 0.05));
+    add(box(THREE, 0.014, 0.03, 0.1, steelWorn, 0.05, 0.01, -0.02));
+    add(box(THREE, 0.026, 0.028, 0.03, steelWorn, 0.058, 0.01, 0.02));
+    add(box(THREE, 0.07, 0.07, 0.22, steelDark, 0, 0.02, -0.3));
+    for (let i = 0; i < 4; i++) tube(0.024, 0.012, steelWorn, 0, 0.022, -0.24 - i * 0.04);
     tube(0.018, 0.36, steelDark, 0, 0.022, -0.46);
     tube(0.026, 0.06, steel, 0, 0.022, -0.65);
-    add(box(THREE, 0.06, 0.1, 0.24, polymer, 0, 0, 0.25));
-    add(box(THREE, 0.065, 0.13, 0.035, polymer, 0, 0, 0.39));
+    // Olive fixed stock with a cheek comb and a rubber butt pad.
+    add(box(THREE, 0.06, 0.1, 0.24, olive, 0, 0.005, 0.25));
+    add(box(THREE, 0.064, 0.032, 0.14, steelDark, 0, 0.07, 0.23));
+    add(box(THREE, 0.065, 0.13, 0.035, polymer, 0, 0.0, 0.385));
     add(box(THREE, 0.048, 0.12, 0.065, polymer, 0, -0.1, 0.08)).rotation.x = -0.2;
     add(box(THREE, 0.05, 0.012, 0.07, steelDark, 0, -0.07, -0.02));
     mag = new THREE.Group();
@@ -620,28 +744,39 @@ export function createWeaponModel(THREE, kind) {
     mag.add(box(THREE, 0.11, 0.022, 0.135, steelWorn, 0, -0.06, 0));
     mag.position.set(0, -0.14, -0.09);
     group.add(mag);
-    add(box(THREE, 0.06, 0.022, 0.34, steelDark, 0, 0.07, -0.14));
-    add(box(THREE, 0.022, 0.13, 0.022, steelDark, -0.06, -0.03, -0.36)).rotation.z = -0.35;
-    add(box(THREE, 0.022, 0.13, 0.022, steelDark, 0.06, -0.03, -0.36)).rotation.z = 0.35;
-    add(box(THREE, 0.015, 0.035, 0.03, steelDark, 0, 0.09, -0.3));
+    add(box(THREE, 0.03, 0.024, 0.22, steelDark, 0, 0.092, -0.2));
+    add(box(THREE, 0.018, 0.03, 0.03, steelDark, -0.045, 0.075, -0.12));
+    add(box(THREE, 0.018, 0.03, 0.03, steelDark, 0.045, 0.075, -0.12));
+    add(box(THREE, 0.022, 0.13, 0.022, steelWorn, -0.06, -0.03, -0.36)).rotation.z = -0.35;
+    add(box(THREE, 0.022, 0.13, 0.022, steelWorn, 0.06, -0.03, -0.36)).rotation.z = 0.35;
+    add(box(THREE, 0.015, 0.035, 0.03, steelWorn, 0, 0.09, -0.3));
   } else {
-    // Knife: clip-point steel blade, guard, polymer handle.
-    add(box(THREE, 0.024, 0.07, 0.2, steelWorn, 0, 0.03, -0.13));
-    const tip = box(THREE, 0.022, 0.055, 0.07, steelWorn, 0, 0.042, -0.262);
-    tip.rotation.x = -0.22;
+    // Knife: clip-point satin blade with a bright cutting edge, guard and
+    // ribbed polymer handle.
+    const blade = new THREE.MeshStandardMaterial({ color: 0x8f9ca8, roughness: 0.28, metalness: 0.35 });
+    add(box(THREE, 0.016, 0.058, 0.23, blade, 0, 0.026, -0.145));
+    // Clip-point tip: a flattened four-sided cone that narrows to the point.
+    const tipGeo = new THREE.ConeGeometry(0.034, 0.11, 4);
+    tipGeo.rotateY(Math.PI / 4);
+    tipGeo.rotateX(-Math.PI / 2);
+    const tip = new THREE.Mesh(tipGeo, blade);
+    tip.scale.set(0.28, 0.86, 1);
+    tip.position.set(0, 0.034, -0.313);
     add(tip);
-    add(box(THREE, 0.015, 0.018, 0.18, steel, 0.013, 0.018, -0.14));
-    add(box(THREE, 0.075, 0.022, 0.03, steelDark, 0, 0.0, -0.02));
-    const handle = box(THREE, 0.036, 0.05, 0.16, polymer, 0, -0.004, 0.075);
+    // Bright bevel along the cutting edge and a dark fuller line above it.
+    add(box(THREE, 0.006, 0.012, 0.26, steelWorn, 0.01, 0.004, -0.155));
+    add(box(THREE, 0.018, 0.006, 0.2, steelDark, 0, 0.026, -0.135));
+    add(box(THREE, 0.072, 0.016, 0.024, steelDark, 0, 0.0, -0.024));
+    const handle = box(THREE, 0.034, 0.048, 0.16, polymer, 0, -0.004, 0.075);
     handle.rotation.x = 0.06;
     add(handle);
-    for (let i = 0; i < 4; i++) add(box(THREE, 0.04, 0.052, 0.01, steelDark, 0, -0.004, 0.02 + i * 0.035));
-    add(box(THREE, 0.045, 0.06, 0.02, steelWorn, 0, -0.006, 0.165));
+    for (let i = 0; i < 4; i++) add(box(THREE, 0.038, 0.05, 0.01, steelDark, 0, -0.004, 0.02 + i * 0.035));
+    add(box(THREE, 0.042, 0.056, 0.02, steelWorn, 0, -0.006, 0.165));
   }
 
   const muzzle = new THREE.Object3D();
   muzzle.name = 'muzzle';
-  const muzzleZ = { pistol: -0.335, smg: -0.46, rifle: -0.735, sniper: -0.845, shotgun: -0.75, lmg: -0.69, knife: -0.3 }[type];
+  const muzzleZ = { pistol: -0.335, smg: -0.46, rifle: -0.735, m4: -0.685, sniper: -0.845, shotgun: -0.75, lmg: -0.69, knife: -0.3 }[type];
   muzzle.position.set(0, type === 'pistol' ? 0.035 : type === 'sniper' ? 0.02 : 0.022, muzzleZ);
   group.add(muzzle);
 

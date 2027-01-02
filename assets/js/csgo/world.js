@@ -71,22 +71,24 @@ function seeded(seed) {
 }
 
 // Shared block layout so the colour and bump maps line up.
+// Six courses of hand-cut sandstone per tile: with a 3.0 m tile each block is
+// about 0.5 m tall and 0.45-1.0 m wide, the real Dust 2 wall scale.
 function stoneBlocks() {
   const rnd = seeded(20261218);
-  const rows = 5;
+  const rows = 6;
   const blocks = [];
   const bh = 1 / rows;
   for (let row = 0; row < rows; row++) {
-    let x = -rnd() * 0.4;
+    let x = -rnd() * 0.45;
     const rowBlocks = [];
     while (x < 1) {
-      const w = 0.17 + rnd() * 0.22;
+      const w = 0.15 + rnd() * 0.21;
       rowBlocks.push({ row, x, w, bh, tone: rnd(), warm: rnd() });
       x += w;
     }
     // Stretch the last block so every row tiles evenly across the seam.
     const last = rowBlocks[rowBlocks.length - 1];
-    if (last) last.w = Math.max(0.06, 1 - last.x);
+    if (last) last.w = Math.max(0.07, 1 - last.x);
     blocks.push(...rowBlocks);
   }
   return { rows, blocks };
@@ -167,91 +169,105 @@ function sandBumpTexture(THREE) {
   }, 28, 30);
 }
 
-// Warm Dust 2 sandstone plaster: soft ochre plaster, faint stone courses,
-// chipped patches, hairline cracks and sun bleaching. Tiles seamlessly.
+// Warm Dust 2 sandstone: pale cut blocks with lime mortar joints, lit bevels,
+// chipped corners, faded plaster skins, sand grain and hairline cracks.
+// The pattern wraps on both axes so the 3 m wall tile never shows a seam.
 function brickTexture(THREE) {
   const layout = stoneBlocks();
   return makeTexture(THREE, 512, (ctx, s) => {
     const rnd = seeded(77012);
-    const base = ctx.createLinearGradient(0, 0, s, s);
-    base.addColorStop(0, '#d9b989');
-    base.addColorStop(0.5, '#cfa977');
-    base.addColorStop(1, '#d4b07c');
-    ctx.fillStyle = base;
+    // Recessed lime mortar behind the blocks.
+    ctx.fillStyle = '#a8895d';
     ctx.fillRect(0, 0, s, s);
-    // Large sun-bleached and shaded plaster patches.
-    for (let i = 0; i < 46; i++) {
-      const x = rnd() * s, y = rnd() * s, r = 30 + rnd() * 90;
+    // Course the blocks, each shifted left and right so edge blocks wrap.
+    for (const b of layout.blocks) {
+      const w = b.w * s, h = b.bh * s, y = b.row * b.bh * s, x = b.x * s;
+      const r = Math.round(214 + (b.tone - 0.5) * 30 + (b.warm - 0.5) * 12);
+      const g = Math.round(187 + (b.tone - 0.5) * 28 + (b.warm - 0.5) * 5);
+      const bl = Math.round(145 + (b.tone - 0.5) * 26 - (b.warm - 0.5) * 10);
+      for (const ox of [0, s, -s]) {
+        const bx = x + ox;
+        if (bx > s || bx + w < 0) continue;
+        ctx.fillStyle = `rgb(${r},${g},${bl})`;
+        ctx.fillRect(bx + 1.5, y + 1.5, w - 3, h - 3);
+        // Sunlit top and left bevel, shaded bottom and right bevel.
+        ctx.fillStyle = 'rgba(255,248,228,.42)';
+        ctx.fillRect(bx + 2, y + 2, w - 4, 2.6);
+        ctx.fillRect(bx + 2, y + 2, 2.6, h - 4);
+        ctx.fillStyle = 'rgba(72,50,26,.38)';
+        ctx.fillRect(bx + 2, y + h - 4.6, w - 4, 2.6);
+        ctx.fillRect(bx + w - 4.6, y + 2, 2.6, h - 4);
+        // Soft top-to-bottom modelling inside the block.
+        const grad = ctx.createLinearGradient(0, y, 0, y + h);
+        grad.addColorStop(0, 'rgba(255,246,224,.15)');
+        grad.addColorStop(0.45, 'rgba(255,246,224,0)');
+        grad.addColorStop(0.72, 'rgba(70,46,22,0)');
+        grad.addColorStop(1, 'rgba(70,46,22,.15)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(bx + 3, y + 3, w - 6, h - 6);
+      }
+    }
+    // Faded plaster skins left on a few blocks.
+    for (let i = 0; i < 8; i++) {
+      const b = layout.blocks[Math.floor(rnd() * layout.blocks.length)];
+      const w = b.w * s - 9;
+      if (w < 26) continue;
+      const x = b.x * s + 4.5, y = b.row * b.bh * s + 4.5, h = b.bh * s - 9;
+      ctx.fillStyle = `rgba(238,218,182,${(0.28 + rnd() * 0.22).toFixed(3)})`;
+      ctx.fillRect(x, y, w * (0.55 + rnd() * 0.45), h * (0.5 + rnd() * 0.34));
+    }
+    // Chipped corners showing the darker stone behind the face.
+    for (let i = 0; i < 36; i++) {
+      const b = layout.blocks[Math.floor(rnd() * layout.blocks.length)];
+      const x = (b.x + (rnd() > 0.5 ? 0 : b.w)) * s;
+      const y = (b.row + (rnd() > 0.5 ? 0 : 1)) * b.bh * s;
+      const cw = 3 + rnd() * 8, ch = 3 + rnd() * 6;
+      ctx.fillStyle = `rgba(112,82,48,${(0.32 + rnd() * 0.25).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(x + (rnd() - 0.5) * cw, y + (rnd() - 0.5) * ch);
+      ctx.lineTo(x + cw * (rnd() - 0.3), y + ch * rnd() * 0.6);
+      ctx.lineTo(x + cw * rnd() * 0.5, y + ch * (0.6 + rnd() * 0.4));
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Low-contrast sun-bleach and grime drift so walls still feel weathered.
+    for (let i = 0; i < 16; i++) {
+      const x = rnd() * s, y = rnd() * s, r = 50 + rnd() * 90;
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, rnd() > 0.5 ? `rgba(248,230,194,${0.08 + rnd() * 0.1})` : `rgba(136,100,58,${0.05 + rnd() * 0.08})`);
+      g.addColorStop(0, rnd() > 0.5 ? `rgba(255,242,212,${(0.05 + rnd() * 0.05).toFixed(3)})` : `rgba(118,86,48,${(0.035 + rnd() * 0.045).toFixed(3)})`);
       g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    // Faint sandstone block courses.
-    for (const b of layout.blocks) {
-      const x = b.x * s, y = b.row * b.bh * s, w = b.w * s, h = b.bh * s;
-      const shade = (b.tone - 0.5) * 16;
-      ctx.fillStyle = shade > 0 ? `rgba(255,238,204,${(shade / 140).toFixed(3)})` : `rgba(98,68,38,${(-shade / 150).toFixed(3)})`;
-      ctx.fillRect(x + 1.5, y + 1.5, w - 3, h - 3);
-      const grad = ctx.createLinearGradient(0, y, 0, y + h);
-      grad.addColorStop(0, 'rgba(255,246,220,.14)');
-      grad.addColorStop(0.18, 'rgba(255,246,220,0)');
-      grad.addColorStop(0.84, 'rgba(84,58,30,0)');
-      grad.addColorStop(1, 'rgba(84,58,30,.16)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-      // Shallow recessed joint, not a heavy black grid.
-      ctx.strokeStyle = 'rgba(104,74,42,.34)';
-      ctx.lineWidth = 1.3;
-      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    // Sand grain speckle.
+    for (let i = 0; i < 6500; i++) {
+      const a = 0.04 + rnd() * 0.09;
+      ctx.fillStyle = rnd() > 0.5 ? `rgba(255,246,220,${a})` : `rgba(84,58,32,${a})`;
+      ctx.fillRect(rnd() * s, rnd() * s, 1 + rnd() * 1.8, 1 + rnd() * 1.8);
     }
-    // Worn plaster falling away in a few places to show the stone beneath.
-    for (let i = 0; i < 5; i++) {
-      const x = rnd() * s, y = rnd() * s, w = 18 + rnd() * 36, h = 10 + rnd() * 20;
-      ctx.fillStyle = 'rgba(166,120,74,.3)';
-
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + w, y + h * 0.2);
-      ctx.lineTo(x + w * 0.8, y + h);
-      ctx.lineTo(x + w * 0.15, y + h * 0.85);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,238,206,.3)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-    // Vertical weathering streaks.
+    // Weather streaks running down from joints.
     for (let i = 0; i < 22; i++) {
-      const x = rnd() * s, y = rnd() * s * 0.8;
-      const h = 40 + rnd() * 140;
+      const x = rnd() * s, y = rnd() * s, h = 30 + rnd() * 110;
       const grad = ctx.createLinearGradient(0, y, 0, y + h);
-      grad.addColorStop(0, `rgba(104,76,42,${0.05 + rnd() * 0.08})`);
-      grad.addColorStop(1, 'rgba(104,76,42,0)');
+      grad.addColorStop(0, `rgba(94,66,36,${(0.06 + rnd() * 0.08).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(94,66,36,0)');
       ctx.fillStyle = grad;
-      ctx.fillRect(x, y, 4 + rnd() * 14, h);
+      ctx.fillRect(x, y, 2 + rnd() * 10, h);
     }
     // Hairline cracks.
     ctx.lineCap = 'round';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 11; i++) {
       let x = rnd() * s, y = rnd() * s;
-      ctx.strokeStyle = `rgba(78,56,32,${0.14 + rnd() * 0.14})`;
-      ctx.lineWidth = 0.8 + rnd() * 0.8;
+      ctx.strokeStyle = `rgba(68,46,24,${(0.2 + rnd() * 0.18).toFixed(3)})`;
+      ctx.lineWidth = 0.9 + rnd() * 0.9;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      for (let k = 0; k < 4; k++) {
-        x += (rnd() - 0.5) * 26;
-        y += 8 + rnd() * 22;
+      for (let k = 0; k < 5; k++) {
+        x += (rnd() - 0.5) * 24;
+        y += 7 + rnd() * 20;
         ctx.lineTo(x, y);
       }
       ctx.stroke();
-    }
-    // Sand grain.
-    for (let i = 0; i < 5200; i++) {
-      const a = 0.03 + rnd() * 0.08;
-      ctx.fillStyle = rnd() > 0.5 ? `rgba(255,240,208,${a})` : `rgba(92,66,38,${a})`;
-      ctx.fillRect(rnd() * s, rnd() * s, 1 + rnd() * 1.6, 1 + rnd() * 1.6);
     }
   }, 1, 1);
 }
@@ -260,22 +276,30 @@ function brickBumpTexture(THREE) {
   const layout = stoneBlocks();
   return makeBumpTexture(THREE, 512, (ctx, s) => {
     const rnd = seeded(55109);
-    ctx.fillStyle = '#8a8a8a';
+    // Deep mortar joints, raised block faces, rough grain on top.
+    ctx.fillStyle = '#4a4a4a';
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 900; i++) {
-      const v = 118 + rnd() * 36 | 0;
-      ctx.fillStyle = `rgba(${v},${v},${v},.5)`;
-      const r = 4 + rnd() * 22;
-      ctx.beginPath(); ctx.arc(rnd() * s, rnd() * s, r, 0, Math.PI * 2); ctx.fill();
-    }
     for (const b of layout.blocks) {
-      const x = b.x * s, y = b.row * b.bh * s, w = b.w * s, h = b.bh * s;
-      const v = 150 + Math.round(b.tone * 40);
-      ctx.fillStyle = `rgb(${v},${v},${v})`;
-      ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-      ctx.strokeStyle = '#565656';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+      const w = b.w * s, h = b.bh * s, y = b.row * b.bh * s, x = b.x * s;
+      const v = 142 + Math.round(b.tone * 46);
+      for (const ox of [0, s, -s]) {
+        const bx = x + ox;
+        if (bx > s || bx + w < 0) continue;
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(bx + 2, y + 2, w - 4, h - 4);
+        ctx.fillStyle = 'rgba(255,255,255,.3)';
+        ctx.fillRect(bx + 2, y + 2, w - 4, 2.4);
+        ctx.fillRect(bx + 2, y + 2, 2.4, h - 4);
+        ctx.fillStyle = 'rgba(0,0,0,.32)';
+        ctx.fillRect(bx + 2, y + h - 4.4, w - 4, 2.4);
+        ctx.fillRect(bx + w - 4.4, y + 2, 2.4, h - 4);
+      }
+    }
+    for (let i = 0; i < 1800; i++) {
+      const v = 104 + rnd() * 96 | 0;
+      ctx.fillStyle = `rgba(${v},${v},${v},.3)`;
+      const r = 1 + rnd() * 5;
+      ctx.beginPath(); ctx.arc(rnd() * s, rnd() * s, r, 0, Math.PI * 2); ctx.fill();
     }
   }, 1, 1);
 }
@@ -466,6 +490,86 @@ function blueRoofTexture(THREE) {
       ctx.fillRect(rnd() * s, rnd() * 150, 3 + rnd() * 8, 40 + rnd() * 110);
     }
   }, 1, 1);
+}
+
+// Distant town houses: sand plaster with shuttered windows and sills, tiled
+// two by two so a 9 x 20 m landmark reads as a four-storey block.
+function townFacadeTexture(THREE) {
+  return makeTexture(THREE, 256, (ctx, s) => {
+    const rnd = seeded(9173);
+    ctx.fillStyle = '#d9c29c';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 70; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? `rgba(255,244,220,${0.04 + rnd() * 0.1})` : `rgba(120,92,58,${0.04 + rnd() * 0.1})`;
+      ctx.beginPath();
+      ctx.ellipse(rnd() * s, rnd() * s, 10 + rnd() * 34, 8 + rnd() * 22, rnd() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Floor bands and faint plaster cracks.
+    for (let r = 0; r < 2; r++) {
+      ctx.fillStyle = 'rgba(122,96,62,.16)';
+      ctx.fillRect(0, r * 128 + 6, s, 5);
+      ctx.fillStyle = 'rgba(120,90,58,.14)';
+      ctx.fillRect(0, r * 128 + 118, s, 6);
+    }
+    for (let i = 0; i < 5; i++) {
+      ctx.strokeStyle = 'rgba(108,84,54,.25)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      let x = rnd() * s, y = rnd() * s;
+      ctx.moveTo(x, y);
+      for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 20; y += 8 + rnd() * 14; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    const shutterCols = ['#3e6667', '#3b5c7c', '#6b4a2d', '#5d6a52'];
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        const wx = c * 128 + 34, wy = r * 128 + 32, ww = 60, wh = 68;
+        // Recess shadow, then the dark room.
+        ctx.fillStyle = 'rgba(70,52,32,.5)';
+        ctx.fillRect(wx - 5, wy - 5, ww + 10, wh + 10);
+        const g = ctx.createLinearGradient(0, wy, 0, wy + wh);
+        g.addColorStop(0, '#3a2f24');
+        g.addColorStop(1, '#15110d');
+        ctx.fillStyle = g;
+        ctx.fillRect(wx, wy, ww, wh);
+        // Wooden shutters: both open, or one closed in sun-faded paint.
+        const col = shutterCols[Math.floor(rnd() * shutterCols.length)];
+        const closed = rnd() < 0.3;
+        ctx.fillStyle = col;
+        if (closed) {
+          ctx.fillRect(wx, wy, ww, wh);
+          ctx.fillStyle = 'rgba(0,0,0,.28)';
+          ctx.fillRect(wx + ww / 2 - 1, wy, 2, wh);
+        } else {
+          ctx.fillRect(wx - 16, wy, 15, wh);
+          ctx.fillRect(wx + ww + 1, wy, 15, wh);
+          ctx.fillStyle = 'rgba(0,0,0,.22)';
+          for (let k = 1; k < 6; k++) {
+            ctx.fillRect(wx - 16, wy + k * 11, 15, 2);
+            ctx.fillRect(wx + ww + 1, wy + k * 11, 15, 2);
+          }
+        }
+        // Sill: lit top face and dark underside.
+        ctx.fillStyle = 'rgba(246,228,196,.85)';
+        ctx.fillRect(wx - 8, wy + wh + 4, ww + 16, 5);
+        ctx.fillStyle = 'rgba(84,60,36,.5)';
+        ctx.fillRect(wx - 8, wy + wh + 9, ww + 16, 4);
+        // Dusty awning on some windows.
+        if (rnd() < 0.45) {
+          ctx.fillStyle = rnd() < 0.5 ? '#c4a253' : '#9c6a48';
+          ctx.fillRect(wx - 12, wy - 16, ww + 24, 12);
+          ctx.fillStyle = 'rgba(40,26,14,.35)';
+          ctx.fillRect(wx - 12, wy - 5, ww + 24, 4);
+        }
+      }
+    }
+    // Grime streaks down from the top edge.
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = `rgba(110,84,52,${0.08 + rnd() * 0.1})`;
+      ctx.fillRect(rnd() * s, 0, 3 + rnd() * 9, 24 + rnd() * 70);
+    }
+  }, 2, 2);
 }
 
 function barrelTexture(THREE, base, band) {
@@ -1173,7 +1277,7 @@ export function createWorld(THREE) {
   const brickBump = brickBumpTexture(THREE);
   const wallTop = new THREE.MeshStandardMaterial({ color: 0xcbb086, roughness: 1 });
   const bumpEntries = [];
-  const WALL_TILE = 3.6; // metres covered by one sandstone texture tile
+  const WALL_TILE = 3.0; // metres covered by one sandstone texture tile (six 0.5 m courses)
   const wallMat = new THREE.MeshStandardMaterial({
     map: brick, bumpMap: brickBump, bumpScale: 0.32, color: 0xffffff,
     roughness: 0.95, metalness: 0, vertexColors: true
@@ -1205,7 +1309,7 @@ export function createWorld(THREE) {
     wallRects.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, w, d });
     const tone = tintSeed();
     const warm = tintSeed();
-    const tint = [0.94 + warm * 0.11, 0.9 + warm * 0.08, 0.83 + tone * 0.09];
+    const tint = [1.0 + warm * 0.09, 0.95 + warm * 0.07, 0.84 + tone * 0.09];
     const v0 = 0, v1 = WALL_H / WALL_TILE;
     pushWallQuad([x1, 0, z1], [x1, 0, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], 1, 0, 0,
       z1 / WALL_TILE, v0, z0 / WALL_TILE, v0, z0 / WALL_TILE, v1, z1 / WALL_TILE, v1, tint);
@@ -1422,11 +1526,25 @@ export function createWorld(THREE) {
     dustPositions[i * 3 + 2] = MAP_CZ + (Math.random() - 0.5) * 180;
   }
   dustGeom.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+  // Soft round mote sprite, so far specks never show as hard white squares.
+  const dustSprite = document.createElement('canvas');
+  dustSprite.width = dustSprite.height = 32;
+  const dustCtx = dustSprite.getContext('2d');
+  if (dustCtx) {
+    const g = dustCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,244,218,1)');
+    g.addColorStop(0.45, 'rgba(255,236,198,.55)');
+    g.addColorStop(1, 'rgba(255,230,190,0)');
+    dustCtx.fillStyle = g;
+    dustCtx.fillRect(0, 0, 32, 32);
+  }
+  const dustTex = new THREE.CanvasTexture(dustSprite);
   const dust = new THREE.Points(dustGeom, new THREE.PointsMaterial({
     color: 0xfff1cf,
-    size: 0.075,
+    map: dustTex,
+    size: 0.09,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.45,
     depthWrite: false,
     sizeAttenuation: true
   }));
@@ -1434,8 +1552,7 @@ export function createWorld(THREE) {
   group.add(dust);
 
   // Distant mesas break up the skyline. Each part is one instanced draw.
-  const mesaMat = new THREE.MeshStandardMaterial({ color: 0xb9956c, roughness: 1, flatShading: true });
-  const mesaCapMat = new THREE.MeshStandardMaterial({ color: 0xd0ac80, roughness: 1, flatShading: true });
+  const mesaMat = new THREE.MeshStandardMaterial({ color: 0xbf9d72, roughness: 1, flatShading: true });
   // Rock-plateau silhouette: jittered vertices give broken, layered cliffs
   // instead of clean cones.
   const mesaGeo = (() => {
@@ -1456,18 +1573,21 @@ export function createWorld(THREE) {
     geo.computeVertexNormals();
     return geo;
   })();
+  // Tall plateaus: high enough to peek over the 5.6 m walls from mid-map and
+  // softened by the horizon haze, so the desert reads as open on all sides.
   const mesas = [
-    [MAP_CX - 96, 9, MAP_CZ - 150, 70, 19, 48],
-    [MAP_CX + 30, 8, MAP_CZ - 172, 54, 15, 40],
-    [MAP_CX + 126, 9, MAP_CZ - 106, 68, 19, 50],
-    [MAP_CX + 162, 7, MAP_CZ + 6, 56, 15, 66],
-    [MAP_CX + 128, 8, MAP_CZ + 106, 74, 17, 54],
-    [MAP_CX + 18, 9, MAP_CZ + 164, 86, 19, 48],
-    [MAP_CX - 102, 8, MAP_CZ + 144, 66, 16, 56],
-    [MAP_CX - 162, 7, MAP_CZ + 10, 58, 14, 70]
+    [MAP_CX - 96, 16, MAP_CZ - 132, 76, 34, 52],
+    [MAP_CX + 24, 15, MAP_CZ - 150, 66, 30, 46],
+    [MAP_CX + 116, 16, MAP_CZ - 96, 74, 34, 56],
+    [MAP_CX + 142, 14, MAP_CZ + 8, 64, 29, 72],
+    [MAP_CX + 112, 15, MAP_CZ + 98, 80, 32, 60],
+    [MAP_CX + 14, 16, MAP_CZ + 144, 92, 34, 54],
+    [MAP_CX - 100, 15, MAP_CZ + 126, 72, 30, 60],
+    [MAP_CX - 142, 14, MAP_CZ + 8, 64, 28, 76],
+    [MAP_CX - 38, 15, MAP_CZ - 156, 58, 28, 44],
+    [MAP_CX + 58, 15, MAP_CZ + 152, 60, 29, 46]
   ];
   const mesaBodies = new THREE.InstancedMesh(mesaGeo, mesaMat, mesas.length);
-  const mesaCaps = new THREE.InstancedMesh(mesaGeo, mesaCapMat, mesas.length);
   {
     const dummy = new THREE.Object3D();
     for (let i = 0; i < mesas.length; i++) {
@@ -1478,17 +1598,71 @@ export function createWorld(THREE) {
       dummy.scale.set(w, h, d);
       dummy.updateMatrix();
       mesaBodies.setMatrixAt(i, dummy.matrix);
-      dummy.position.set(x, h - 2 + h * 0.03, z);
-      dummy.rotation.y = rot + 0.2;
-      dummy.scale.set(w, h * 0.14, d);
-      dummy.updateMatrix();
-      mesaCaps.setMatrixAt(i, dummy.matrix);
     }
     mesaBodies.instanceMatrix.needsUpdate = true;
-    mesaCaps.instanceMatrix.needsUpdate = true;
     mesaBodies.name = 'mesas';
-    mesaCaps.name = 'mesa-caps';
-    group.add(mesaBodies, mesaCaps);
+    group.add(mesaBodies);
+  }
+
+  // A ring of pale town buildings and watch towers just outside the compound
+  // walls. Their tops rise above the 5.6 m battlements, so every skyline ends
+  // in rooftops and haze instead of empty sky. Two instanced draws in total.
+  const townMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: townFacadeTexture(THREE), roughness: 1 });
+  const townRoofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+  const townSlots = [];
+  {
+    const west = MIN_X - 9, east = MAX_X + 9, north = MIN_Z - 9, south = MAX_Z + 9;
+    // Tall landmarks: [x, z, width, height, depth]
+    const landmarks = [
+      [east + 1.5, -66, 9, 20, 9], [east + 1.0, -34, 8, 14, 10], [east + 1.5, 10, 10, 13, 9],
+      [west - 1.5, -80, 9, 21, 9], [west - 1.0, -46, 8, 15, 10], [west - 1.0, 4, 9, 13, 9],
+      [8, north - 2.0, 10, 19, 9], [-32, north - 1.5, 9, 16, 10], [30, north - 2.0, 9, 15, 10],
+      [-12, south + 2.0, 11, 15, 9], [20, south + 1.5, 9, 13, 9], [-42, south + 2.0, 8, 12, 8],
+      [east + 1.5, -92, 8, 12, 8], [west - 1.5, 24, 8, 13, 9]
+    ];
+    const townRnd = seeded(5150);
+    for (const [x, z, w, h, d] of landmarks) {
+      townSlots.push({ x, z, w, h, d, ry: ((x * 7 + z * 3) % 5) * 0.035, tone: townRnd(), roof: 0.55 + townRnd() * 0.2 });
+    }
+    // Low flat-roofed houses fill the gaps between the towers.
+    for (let i = 0; i < 26; i++) {
+      const side = i % 4;
+      const t = townRnd();
+      let x, z;
+      if (side === 0) { x = east + 3 + townRnd() * 9; z = north - 8 + t * (south - north + 16); }
+      else if (side === 1) { x = west - 3 - townRnd() * 9; z = north - 8 + t * (south - north + 16); }
+      else if (side === 2) { z = north - 3 - townRnd() * 8; x = west - 8 + t * (east - west + 16); }
+      else { z = south + 3 + townRnd() * 8; x = west - 8 + t * (east - west + 16); }
+      townSlots.push({ x, z, w: 6 + townRnd() * 8, h: 6.5 + townRnd() * 5.5, d: 6 + townRnd() * 8, ry: (townRnd() - 0.5) * 0.3, tone: townRnd(), roof: 0.7 + townRnd() * 0.15 });
+    }
+  }
+  const townBodies = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), townMat, townSlots.length);
+  const townRoofs = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), townRoofMat, townSlots.length);
+  {
+    const dummy = new THREE.Object3D();
+    const c = new THREE.Color();
+    townSlots.forEach((s, i) => {
+      dummy.position.set(s.x, s.h / 2, s.z);
+      dummy.rotation.set(0, s.ry, 0);
+      dummy.scale.set(s.w, s.h, s.d);
+      dummy.updateMatrix();
+      townBodies.setMatrixAt(i, dummy.matrix);
+      c.setRGB(0.86 + s.tone * 0.1, 0.75 + s.tone * 0.09, 0.57 + s.tone * 0.08);
+      townBodies.setColorAt(i, c);
+      dummy.position.set(s.x, s.h + 0.22, s.z);
+      dummy.scale.set(s.w + 0.5, 0.45, s.d + 0.5);
+      dummy.updateMatrix();
+      townRoofs.setMatrixAt(i, dummy.matrix);
+      c.setRGB(0.86 * s.roof + 0.08, 0.74 * s.roof + 0.06, 0.55 * s.roof + 0.03);
+      townRoofs.setColorAt(i, c);
+    });
+    townBodies.instanceMatrix.needsUpdate = true;
+    townRoofs.instanceMatrix.needsUpdate = true;
+    if (townBodies.instanceColor) townBodies.instanceColor.needsUpdate = true;
+    if (townRoofs.instanceColor) townRoofs.instanceColor.needsUpdate = true;
+    townBodies.name = 'town-buildings';
+    townRoofs.name = 'town-roofs';
+    group.add(townBodies, townRoofs);
   }
 
   // Date palms outside the compound walls. Each part is one instanced draw, and
@@ -1499,11 +1673,13 @@ export function createWorld(THREE) {
   const TRUNK_LIGHT = new THREE.Color(0x9a7449);
   const LEAF_DARK = new THREE.Color(0x44652f);
   const LEAF_LIGHT = new THREE.Color(0x6d8f45);
+  // Tall date palms just outside the walls: their crowns show over the
+  // battlements the way Dust 2's palms do from T spawn and both sites.
   const PALMS = [
-    [MAP_CX - 70, MAP_CZ - 76, 1.1], [MAP_CX + 64, MAP_CZ - 82, 1.15],
-    [MAP_CX - 72, MAP_CZ + 62, 1.05], [MAP_CX + 66, MAP_CZ + 58, 1.1],
-    [MAP_CX - 84, MAP_CZ - 10, 1.0], [MAP_CX + 76, MAP_CZ + 10, 1.05],
-    [MAP_CX - 6, MAP_CZ - 98, 1.1], [MAP_CX + 10, MAP_CZ + 86, 1.0]
+    [MAP_CX - 66, MAP_CZ - 72, 1.65], [MAP_CX + 60, MAP_CZ - 78, 1.72],
+    [MAP_CX - 70, MAP_CZ + 58, 1.58], [MAP_CX + 63, MAP_CZ + 54, 1.66],
+    [MAP_CX - 80, MAP_CZ - 10, 1.52], [MAP_CX + 72, MAP_CZ + 10, 1.58],
+    [MAP_CX - 6, MAP_CZ - 94, 1.68], [MAP_CX + 10, MAP_CZ + 82, 1.56]
   ];
   const PALM_SEGMENTS = 6;
   const PALM_FRONDS = 9;
@@ -1589,6 +1765,8 @@ export function createWorld(THREE) {
     { x: 21.3, z: -29.5, w: 1.6, d: 2.4, h: 1.5, kind: 'crate' },
     { x: 11.1, z: -36.0, w: 1.5, d: 1.5, h: 1.5, kind: 'crate' }
   ];
+  const crateSlots = [];
+  const cratePostSlots = [];
   for (const def of PROP_DEFS) {
     if (def.kind === 'metal') {
       // Dusty A-site car: body, cabin with dark glass, wheels, bumpers and lamps.
@@ -1619,19 +1797,13 @@ export function createWorld(THREE) {
       }
       group.add(car);
     } else {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(def.w, def.h, def.d), crateMat);
-      mesh.position.set(def.x, def.h / 2, def.z);
-      mesh.name = 'crate';
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      group.add(mesh);
+      crateSlots.push(def);
       // Steel corner posts give the crate a solid silhouette.
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, def.h + 0.02, 0.09), hubMat);
-          post.position.set(def.x + sx * (def.w / 2 - 0.03), def.h / 2, def.z + sz * (def.d / 2 - 0.03));
-          post.castShadow = true;
-          group.add(post);
+          cratePostSlots.push({
+            x: def.x + sx * (def.w / 2 - 0.03), y: def.h / 2, z: def.z + sz * (def.d / 2 - 0.03), h: def.h + 0.02
+          });
         }
       }
     }
@@ -1650,6 +1822,33 @@ export function createWorld(THREE) {
     };
     propBoxes.push(box);
     blockNavBox(def.x, def.z, def.w, def.d, 0.5);
+  }
+  // All wooden crates in one instanced draw, and all their steel posts in another.
+  if (crateSlots.length) {
+    const crates = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), crateMat, crateSlots.length);
+    const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), hubMat, cratePostSlots.length);
+    const dummy = new THREE.Object3D();
+    crateSlots.forEach((def, i) => {
+      dummy.position.set(def.x, def.h / 2, def.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(def.w, def.h, def.d);
+      dummy.updateMatrix();
+      crates.setMatrixAt(i, dummy.matrix);
+    });
+    cratePostSlots.forEach((slot, i) => {
+      dummy.position.set(slot.x, slot.y, slot.z);
+      dummy.scale.set(0.09, slot.h, 0.09);
+      dummy.updateMatrix();
+      posts.setMatrixAt(i, dummy.matrix);
+    });
+    crates.instanceMatrix.needsUpdate = true;
+    posts.instanceMatrix.needsUpdate = true;
+    crates.name = 'crates';
+    posts.name = 'crate-posts';
+    crates.castShadow = true;
+    crates.receiveShadow = true;
+    posts.castShadow = true;
+    group.add(crates, posts);
   }
 
   // --- Spawns and bomb sites (real Dust 2 coordinates) ------------------------
@@ -2064,6 +2263,197 @@ export function createWorld(THREE) {
       if (placed >= 2) break;
       f.used = true;
       if (addBarrel(f.px, f.pz, f.rotY, barrelCount)) { barrelCount++; placed++; }
+    }
+  }
+
+  // --- Small site set dressing: sandbags, leaning planks, overhead wires -----
+  // Everything here is instanced or a single line batch, so the whole set adds
+  // only a few draw calls even on a phone.
+  const propStats = { sandbagStacks: 0, sandbags: 0, planks: 0, wires: 0 };
+  {
+    // Sandbag wall: fat canvas bags laid 3 + 2 + 1 against the wall.
+    const bagMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
+    const bagGeo = new THREE.IcosahedronGeometry(1, 1);
+    {
+      const p = bagGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i);
+        const squish = 1 - Math.min(1, Math.abs(y)) * 0.22;
+        p.setXYZ(i, p.getX(i) * 0.34 * squish, y * 0.145, p.getZ(i) * 0.22 * squish);
+      }
+      bagGeo.computeVertexNormals();
+    }
+    const bagSlots = [];
+    const bagRnd = seeded(6217);
+    const stackAnchors = [
+      { x: 28.2, z: -63.0, r: 5.8, n: 2 },
+      { x: -39.0, z: -68.0, r: 6.8, n: 2 },
+      { x: -9.8, z: -31.0, r: 6.5, n: 1 },
+      { x: 8.9, z: -55.8, r: 7.5, n: 2 },
+      { x: 35.0, z: -44.0, r: 7.5, n: 1 },
+      { x: -17.4, z: 21.9, r: 6.5, n: 1 }
+    ];
+    for (const anchor of stackAnchors) {
+      const cand = faces
+        .filter((f) => !f.used)
+        .map((f) => ({ f, d: Math.hypot(f.px - anchor.x, f.pz - anchor.z) }))
+        .filter((e) => e.d > 2.8 && e.d < anchor.r)
+        .sort((a, b) => a.d - b.d);
+      let placed = 0;
+      for (const { f } of cand) {
+        if (placed >= anchor.n) break;
+        const nx = Math.sin(f.rotY), nz = Math.cos(f.rotY);
+        const tx = Math.cos(f.rotY), tz = -Math.sin(f.rotY);
+        const cx = f.px + nx * 0.52, cz = f.pz + nz * 0.52;
+        // The lane in front of the stack must stay open.
+        if (solidAt(cx + nx * 0.7, cz + nz * 0.7)) continue;
+        if (Math.hypot(cx - anchor.x, cz - anchor.z) < 2.6) continue;
+        f.used = true;
+        const rows = [
+          [-0.47, 0, 0], [0, 0, 0], [0.47, 0, 0],
+          [-0.235, 1, 0.015], [0.235, 1, 0.015],
+          [0, 2, 0.03]
+        ];
+        for (const [across, row, back] of rows) {
+          const jitter = (bagRnd() - 0.5) * 0.05;
+          bagSlots.push({
+            x: cx + tx * (across + jitter) + nx * back,
+            y: 0.135 + row * 0.235,
+            z: cz + tz * (across + jitter) + nz * back,
+            ry: f.rotY + (bagRnd() - 0.5) * 0.14,
+            rz: (bagRnd() - 0.5) * 0.08,
+            sx: 0.94 + bagRnd() * 0.12,
+            tone: 0.82 + bagRnd() * 0.2
+          });
+        }
+        const halfW = 0.85;
+        const hx = Math.abs(tx) * halfW + Math.abs(nx) * 0.34;
+        const hz = Math.abs(tz) * halfW + Math.abs(nz) * 0.34;
+        propBoxes.push({
+          minX: cx - hx, maxX: cx + hx, minY: 0, maxY: 0.72, minZ: cz - hz, maxZ: cz + hz,
+          prop: true, kind: 'sand', penScale: 0.25
+        });
+        blockNavBox(cx, cz, hx * 2 + 0.2, hz * 2 + 0.2, 0.12);
+        propStats.sandbagStacks++;
+        placed++;
+      }
+    }
+    propStats.sandbags = bagSlots.length;
+    if (bagSlots.length) {
+      const bags = new THREE.InstancedMesh(bagGeo, bagMat, bagSlots.length);
+      const dummy = new THREE.Object3D();
+      const col = new THREE.Color();
+      bagSlots.forEach((b, i) => {
+        dummy.position.set(b.x, b.y, b.z);
+        dummy.rotation.set(0, b.ry, b.rz);
+        dummy.scale.set(b.sx, 1, 1.04);
+        dummy.updateMatrix();
+        bags.setMatrixAt(i, dummy.matrix);
+        col.setRGB(0.63 * b.tone, 0.55 * b.tone, 0.41 * b.tone);
+        bags.setColorAt(i, col);
+      });
+      bags.instanceMatrix.needsUpdate = true;
+      if (bags.instanceColor) bags.instanceColor.needsUpdate = true;
+      bags.name = 'sandbags';
+      bags.castShadow = true;
+      bags.receiveShadow = true;
+      group.add(bags);
+    }
+
+    // Loose planks: some leaning on the walls, a few lying flat on the sand.
+    const plankMat = new THREE.MeshStandardMaterial({ map: woodTexture(THREE), color: 0xd8b98c, roughness: 0.93 });
+    const plankSlots = [];
+    const plankRnd = seeded(8123);
+    for (const f of faces) {
+      if (plankSlots.length >= 14) break;
+      if (f.used || plankRnd() > 0.1) continue;
+      const nx = Math.sin(f.rotY), nz = Math.cos(f.rotY);
+      const tx = Math.cos(f.rotY), tz = -Math.sin(f.rotY);
+      const h = 1.5 + plankRnd() * 0.7;
+      const lean = 0.16 + plankRnd() * 0.1;
+      const side = (plankRnd() - 0.5) * 2.2;
+      const cx = f.px + nx * (0.06 + Math.sin(lean) * h / 2) + tx * side;
+      const cz = f.pz + nz * (0.06 + Math.sin(lean) * h / 2) + tz * side;
+      if (solidAt(cx + nx * 0.3, cz + nz * 0.3)) continue;
+      f.used = true;
+      plankSlots.push({ x: cx, z: cz, ry: f.rotY + (plankRnd() - 0.5) * 0.5, h, w: 0.16 + plankRnd() * 0.08, lean, roll: (plankRnd() - 0.5) * 0.1 });
+    }
+    for (const anchor of [tSpawn, { x: 28.2, z: -63.0 }, { x: -39.0, z: -68.0 }, { x: 8.9, z: -55.8 }]) {
+      if (plankSlots.length >= 20) break;
+      const cand = faces.filter((f) => !f.used)
+        .map((f) => ({ f, d: Math.hypot(f.px - anchor.x, f.pz - anchor.z) }))
+        .filter((e) => e.d > 2.2 && e.d < 6).sort((a, b) => a.d - b.d)[0];
+      if (!cand) continue;
+      const f = cand.f;
+      f.used = true;
+      const nx = Math.sin(f.rotY), nz = Math.cos(f.rotY);
+      const tx = Math.cos(f.rotY), tz = -Math.sin(f.rotY);
+      plankSlots.push({ x: f.px + nx * 1.15 + tx * 0.5, z: f.pz + nz * 1.15 + tz * 0.5, ry: f.rotY + 1.3, h: 1.6 + plankRnd() * 0.5, w: 0.17 + plankRnd() * 0.07, lean: 0, roll: 0, flat: true });
+    }
+    propStats.planks = plankSlots.length;
+    if (plankSlots.length) {
+      const planks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), plankMat, plankSlots.length);
+      const dummy = new THREE.Object3D();
+      plankSlots.forEach((pl, i) => {
+        dummy.position.set(pl.x, pl.flat ? 0.024 : pl.h / 2 - 0.03, pl.z);
+        dummy.rotation.set(0, pl.ry, 0);
+        if (pl.flat) {
+          dummy.scale.set(pl.w, 0.045, pl.h);
+        } else {
+          dummy.rotateX(-pl.lean);
+          dummy.rotateZ(pl.roll);
+          dummy.scale.set(pl.w, pl.h, 0.045);
+        }
+        dummy.updateMatrix();
+        planks.setMatrixAt(i, dummy.matrix);
+      });
+      planks.instanceMatrix.needsUpdate = true;
+      planks.name = 'planks';
+      planks.castShadow = true;
+      planks.receiveShadow = true;
+      group.add(planks);
+    }
+
+    // Sagging utility cables strung wall to wall across the lanes.
+    const wirePts = [];
+    const wireRnd = seeded(4499);
+    const seenPair = new Set();
+    const wireFaces = faces.slice().sort((a, b) => a.h - b.h);
+    for (const f of wireFaces) {
+      if (propStats.wires >= 16) break;
+      const nx = Math.sin(f.rotY), nz = Math.cos(f.rotY);
+      let len = 0;
+      for (let t = 0.7; t <= 16; t += 0.35) {
+        if (solidAt(f.px + nx * t, f.pz + nz * t)) { len = t - 0.06; break; }
+      }
+      if (len < 4.4) continue;
+      const sx = f.px + nx * 0.08, sz = f.pz + nz * 0.08;
+      const ex = f.px + nx * len, ez = f.pz + nz * len;
+      const key = [`${Math.round(sx)},${Math.round(sz)}`, `${Math.round(ex)},${Math.round(ez)}`].sort().join('|');
+      if (seenPair.has(key)) continue;
+      seenPair.add(key);
+      propStats.wires++;
+      const yA = 3.5 + wireRnd() * 0.9, yB = 3.5 + wireRnd() * 0.9;
+      const sag = 0.45 + wireRnd() * 0.5;
+      const segs = 8;
+      for (let i = 0; i < segs; i++) {
+        const t0 = i / segs, t1 = (i + 1) / segs;
+        for (const t of [t0, t1]) {
+          wirePts.push(
+            sx + (ex - sx) * t,
+            yA + (yB - yA) * t - sag * 4 * t * (1 - t),
+            sz + (ez - sz) * t
+          );
+        }
+      }
+    }
+    if (wirePts.length) {
+      const wireGeo = new THREE.BufferGeometry();
+      wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wirePts, 3));
+      const wires = new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: 0x1d1a16, transparent: true, opacity: 0.8 }));
+      wires.name = 'wires';
+      wires.frustumCulled = false;
+      group.add(wires);
     }
   }
 
@@ -2545,9 +2935,9 @@ export function createWorld(THREE) {
   // Graphics quality trims the scenery. Fog lives here too so every visual
   // tier value has one home.
   const QUALITY = {
-    high:   { dress: 40, pebbles: 110, fronds: 9, mesas: 8, bump: true,  clouds: 1,   dust: 420, fog: [80, 330], shadows: true },
-    medium: { dress: 18, pebbles: 50,  fronds: 7, mesas: 6, bump: false, clouds: 0.5, dust: 150, fog: [72, 250], shadows: false },
-    low:    { dress: 6,  pebbles: 0,   fronds: 5, mesas: 4, bump: false, clouds: 0,   dust: 0,   fog: [60, 190], shadows: false }
+    high:   { dress: 40, pebbles: 110, fronds: 9, mesas: 8,  towers: 40, bump: true,  clouds: 1,   dust: 420, fog: [85, 340], shadows: true },
+    medium: { dress: 18, pebbles: 50,  fronds: 7, mesas: 6,  towers: 24, bump: false, clouds: 0.5, dust: 150, fog: [75, 260], shadows: false },
+    low:    { dress: 6,  pebbles: 0,   fronds: 5, mesas: 4,  towers: 12, bump: false, clouds: 0,   dust: 0,   fog: [62, 200], shadows: false }
   };
   let currentQuality = null;
   function setQuality(quality) {
@@ -2559,7 +2949,8 @@ export function createWorld(THREE) {
     rocks.count = Math.min(rockPlaced, tier.pebbles);
     palmFronds.count = tier.fronds * PALMS.length;
     mesaBodies.count = tier.mesas;
-    mesaCaps.count = tier.mesas;
+    townBodies.count = Math.min(townSlots.length, tier.towers);
+    townRoofs.count = Math.min(townSlots.length, tier.towers);
     for (const entry of bumpEntries) {
       const next = tier.bump ? entry.map : null;
       if (entry.mat.bumpMap !== next) {
@@ -2579,6 +2970,8 @@ export function createWorld(THREE) {
       pebbles: rocks.count,
       palmFronds: palmFronds.count / PALMS.length,
       mesas: mesaBodies.count,
+      towers: townBodies.count,
+      props: propStats,
       bump: bumpEntries.every((entry) => !!entry.mat.bumpMap),
       clouds: sky.material.uniforms.clouds.value,
       dust: dust.visible ? dust.geometry.drawRange.count : 0
