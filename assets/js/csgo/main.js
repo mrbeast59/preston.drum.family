@@ -156,6 +156,14 @@ const FIRE_DURATION = 7;
 const FIRE_TICK = 0.2;
 const FIRE_TICK_DAMAGE = 8;
 const FIRE_RADIUS = 3.8;
+// Grenade throw physics shared by the player and the bots: overhand launch
+// speed and lift, the collision radius, and the floor bounce and friction.
+const GRENADE_THROW_SPEED = 18.4;
+const GRENADE_THROW_UP = 3.5;
+const GRENADE_RADIUS = 0.09;
+const GRENADE_FLOOR_OFFSET = 0.09;
+const GRENADE_BOUNCE_Y = 0.38;
+const GRENADE_GROUND_FRICTION = 0.68;
 const ARMOR_PRICE = 650;
 const HELMET_PRICE = 1000;
 const HELMET_UPGRADE = 350;
@@ -523,35 +531,42 @@ function buyBotLoadout(team, index) {
   // No primary means the bot is on an eco: it saves the rest of its money
   // instead of burning it on armor or utility with a pistol.
   if (hasPrimary) {
-    if (loadout.armor < 100) {
-      if (!loadout.helmet && can(HELMET_PRICE)) {
-        pay(HELMET_PRICE, 'Kevlar + Helmet');
-        loadout.armor = 100;
-        loadout.helmet = true;
-      } else if (can(ARMOR_PRICE)) {
-        pay(ARMOR_PRICE, 'Kevlar');
-        loadout.armor = 100;
+    // Kevlar first, then the defuse kit, then grenades, and only then the
+    // helmet upgrade. A bot with $4050 gets a rifle, Kevlar, a smoke and a
+    // flashbang instead of skipping utility for a helmet.
+    if (loadout.armor < 100 && can(ARMOR_PRICE)) {
+      pay(ARMOR_PRICE, 'Kevlar');
+      loadout.armor = 100;
+    }
+    // Each bot owns the grenades it pays for: only that bot can throw them,
+    // survivors keep unused ones, and a dead bot's grenades are gone. Entry
+    // bots buy the execute smoke first; the others buy their flashbang first.
+    // Both teams buy from the same GRENADES prices as the player. A CT buys
+    // its defuse kit only after its first flashbang or smoke, so a tight buy
+    // still gives it utility.
+    if (loadout.grenades) {
+      const order = team === 'T'
+        ? (index === 0 ? ['smoke', 'flash'] : ['flash', 'smoke'])
+        : (index === 0 ? ['smoke', 'flash', 'molotov'] : ['flash', 'smoke', 'molotov']);
+      for (let step = 0; step < order.length; step++) {
+        const type = order[step];
+        if (!loadout.grenades[type]) {
+          const id = type === 'molotov' ? (team === 'CT' ? 'incendiary' : 'molotov') : type;
+          const def = GRENADES[id];
+          if (def && sideAllowsGrenade(id, team) && can(def.price)) {
+            pay(def.price, def.name);
+            loadout.grenades[type] = true;
+          }
+        }
+        if (step === 0 && team === 'CT' && !loadout.hasKit && can(DEFUSE_KIT_PRICE)) {
+          pay(DEFUSE_KIT_PRICE, 'Defuse Kit');
+          loadout.hasKit = true;
+        }
       }
-    } else if (!loadout.helmet && can(HELMET_UPGRADE)) {
+    }
+    if (loadout.armor >= 100 && !loadout.helmet && can(HELMET_UPGRADE)) {
       pay(HELMET_UPGRADE, 'Helmet');
       loadout.helmet = true;
-    }
-    if (team === 'CT' && !loadout.hasKit && can(DEFUSE_KIT_PRICE)) {
-      pay(DEFUSE_KIT_PRICE, 'Defuse Kit');
-      loadout.hasKit = true;
-    }
-    // Each CT bot owns the grenades it pays for: only that bot can throw them,
-    // survivors keep unused ones, and a dead bot's grenades are gone.
-    if (team === 'CT' && loadout.grenades) {
-      const order = index === 0 ? ['smoke', 'flash'] : index === 1 ? ['flash', 'smoke'] : ['molotov', 'flash'];
-      for (const type of order) {
-        if (loadout.grenades[type]) continue;
-        const id = type === 'molotov' ? 'incendiary' : type;
-        const def = GRENADES[id];
-        if (!def || !sideAllowsGrenade(id, team) || !can(def.price)) continue;
-        pay(def.price, def.name);
-        loadout.grenades[type] = true;
-      }
     }
   }
   profile.lastBuy = {
@@ -1605,6 +1620,8 @@ const player = {
   switching: 0,
   fireCooldown: 0,
   firing: false,
+  blindUntil: -99,
+  flashFactor: 0,
   bob: 0,
   stepDist: 0,
   crouchT: 0,
@@ -1634,7 +1651,10 @@ const tTeam = {
   lastKnown: null,
   lastKnownAt: -99,
   executeAt: 0,
-  tradeAt: -99
+  tradeAt: -99,
+  executeSmokeDone: false,
+  executeFlashDone: false,
+  executeFlashAt: 0
 };
 const botTeam = {
   lastKnown: null,
@@ -1649,7 +1669,8 @@ const botTeam = {
   retakeDefuser: null,
   retakeEta: null,
   call: null,
-  smokeLead: null,
+  retakeSmokeAt: -99,
+  retakeFlashAt: -99,
   utility: { smoke: true, flash: true, molotov: true }
 };
 
@@ -2148,9 +2169,16 @@ function updateSpectateHud() {
   if (ui.spectateLabel) {
     const list = spectateCandidates();
     const target = list.length ? list[((state.spectateIndex % list.length) + list.length) % list.length] : null;
-    ui.spectateLabel.textContent = target
-      ? `Spectating ${target.name} · A / D or click to change`
-      : 'No teammates left · watching the site';
+    if (target) {
+      const weaponName = WEAPONS[target.weapon] ? WEAPONS[target.weapon].name : target.weapon;
+      const carried = [];
+      if (target.grenades && target.grenades.smoke) carried.push('Smoke');
+      if (target.grenades && target.grenades.flash) carried.push('Flashbang');
+      if (target.grenades && target.grenades.molotov) carried.push(target.team === 'CT' ? 'Incendiary' : 'Molotov');
+      ui.spectateLabel.textContent = `Spectating ${target.name} · ${weaponName} · ${carried.length ? carried.join(', ') : 'no grenades'} · A/D change`;
+    } else {
+      ui.spectateLabel.textContent = 'No teammates left · watching the site';
+    }
   }
 }
 
@@ -4753,7 +4781,6 @@ function spawnBots() {
       grenades: { ...(loadout.grenades || { smoke: false, flash: false, molotov: false }) },
       money: profile.money,
       routeName: holdRole === 'mid' ? 'Mid doors' : `${holdRole} site`,
-      utilityOrder: { smoke: 0, flash: 0, molotov: 0 },
       kills: profile.kills,
       deaths: profile.deaths,
       assists: profile.assists || 0,
@@ -4835,7 +4862,8 @@ function spawnBots() {
   botTeam.retakeEta = null;
   botTeam.call = null;
   botTeam.callAt = {};
-  botTeam.smokeLead = null;
+  botTeam.retakeSmokeAt = -99;
+  botTeam.retakeFlashAt = -99;
   botTeam.utility = { smoke: false, flash: false, molotov: false };
 
   const tStrategy = state.tStrategy || 'split';
@@ -4867,6 +4895,7 @@ function spawnBots() {
       weapon: loadout.weapon,
       armor: loadout.armor,
       helmet: loadout.helmet,
+      grenades: { ...(loadout.grenades || { smoke: false, flash: false, molotov: false }) },
       money: profile.money,
       routeName,
       kills: profile.kills,
@@ -4940,6 +4969,9 @@ function spawnBots() {
   tTeam.lastKnownAt = -99;
   tTeam.executeAt = 0;
   tTeam.tradeAt = -99;
+  tTeam.executeSmokeDone = false;
+  tTeam.executeFlashDone = false;
+  tTeam.executeFlashAt = 0;
   botTeam.lastRotate = null;
 
   // The round plan is fixed for both sides: T calls a site to hit, CT spreads
@@ -5560,56 +5592,9 @@ function updateBotRetake(bot, dt, diff) {
   }
 }
 
-function trackSmokeLead(lead) {
-  const prev = botTeam.smokeLead;
-  if (!prev || prev.name !== lead.name) {
-    botTeam.smokeLead = { name: lead.name, x: lead.x, z: lead.z, at: state.time, vx: 0, vz: 0 };
-    return botTeam.smokeLead;
-  }
-  const dt = state.time - prev.at;
-  if (dt < 0.12) return prev;
-  // Smooth short strafes so the prediction follows the execute, not one frame.
-  prev.vx = lerp(prev.vx, clamp((lead.x - prev.x) / dt, -6, 6), 0.45);
-  prev.vz = lerp(prev.vz, clamp((lead.z - prev.z) / dt, -6, 6), 0.45);
-  prev.x = lead.x;
-  prev.z = lead.z;
-  prev.at = state.time;
-  return prev;
-}
-
-function botExecuteLead() {
-  if (bomb.state !== 'carried' || !botTeam.lastKnown) return null;
-  if (state.time - botTeam.lastKnownAt > 9) return null;
-  for (const site of world.sites) {
-    const radius = site.r + 38;
-    if (Math.hypot(botTeam.lastKnown.x - site.x, botTeam.lastKnown.z - site.z) > radius) continue;
-    let near = 0;
-    let lead = null;
-    let leadDist = Infinity;
-    const consider = (x, z, alive, name, movingState) => {
-      if (!alive) return;
-      const dist = Math.hypot(x - site.x, z - site.z);
-      if (dist > radius) return;
-      near++;
-      if (dist < leadDist) {
-        leadDist = dist;
-        lead = { x, z, name, movingState };
-      }
-    };
-    if (state.playerSide === 'T') consider(player.pos.x, player.pos.z, player.alive, 'player', null);
-    for (const tBot of tBots) consider(tBot.pos.x, tBot.pos.z, tBot.alive, tBot.name, tBot.state);
-    if (near >= 2) {
-      lead.siteX = site.x;
-      lead.siteZ = site.z;
-      trackSmokeLead(lead);
-      return lead;
-    }
-  }
-  return null;
-}
-
 function plantingTarget() {
-  if (bomb.state !== 'carried') return null;
+  // The C4 is on the ground and counting down to the plant.
+  if (bomb.state !== 'planting') return null;
   for (const tBot of tBots) {
     if (tBot.alive && tBot.state === 'plant' && tBot.plantProgress > 0.25) {
       return { x: tBot.pos.x, z: tBot.pos.z };
@@ -5619,13 +5604,227 @@ function plantingTarget() {
   return null;
 }
 
-function botUtilityReady(bot, type, delay) {
-  const order = bot.utilityOrder[type];
-  if (!order) {
-    bot.utilityOrder[type] = state.time + rand(delay[0], delay[1]);
-    return false;
+// ---- Bot grenades: the same overhand launch (18.4 m/s, +3.5 m/s up),
+// gravity, fuse and bounce rules as the player's throw. A throw is only made
+// when the whole arc is clear of walls and props, so bots never bounce one
+// off a wall next to themselves.
+const BOT_THROW_ORIGIN_Y = 1.45;
+const FLASH_MAX_DIST = 18;
+const FLASH_FULL_DIST = 5;
+const FLASH_MAX_BOT_BLIND = 3.2;
+const FLASH_MAX_PLAYER_BLIND_MS = 1800;
+let flashClassTimer = 0;
+
+// How hard one flashbang hits an observer: 0..1 from distance (full within
+// 5 m, 0 at 18 m) and from the angle he faces (full within ~37 degrees,
+// nothing beyond ~84 degrees). Shared by bots and the player.
+function flashBlindFactor(cx, cy, cz, ex, ey, ez, fx, fy, fz) {
+  // Direction from the observer's eye to the burst.
+  const dx = cx - ex;
+  const dy = cy - ey;
+  const dz = cz - ez;
+  const dist = Math.hypot(dx, dy, dz);
+  if (dist >= FLASH_MAX_DIST) return 0;
+  if (dist < 0.01) return 1;
+  const fl = Math.hypot(fx, fy, fz) || 1;
+  const dot = clamp((dx * fx + dy * fy + dz * fz) / (dist * fl), -1, 1);
+  const ang = clamp((dot - 0.1) / 0.7, 0, 1);
+  const angFactor = ang * ang * (3 - 2 * ang);
+  const distFactor = dist <= FLASH_FULL_DIST ? 1
+    : Math.sqrt(clamp(1 - (dist - FLASH_FULL_DIST) / (FLASH_MAX_DIST - FLASH_FULL_DIST), 0, 1));
+  return angFactor * distFactor;
+}
+
+// Ballistic flight for the player's overhand launch to land on (tx, tz, y).
+// Returns the short arc and (when it exists) the high lob, or [] if out of range.
+function solveBotFlights(origin, tx, tz, targetY, gravity) {
+  const dx = tx - origin.x;
+  const dz = tz - origin.z;
+  const d = Math.hypot(dx, dz);
+  const h = targetY - origin.y;
+  if (d < 1.2) return [];
+  const f = (t) => {
+    const vh = d / t;
+    const vy = (h + 0.5 * gravity * t * t) / t;
+    return vh * vh + (vy - GRENADE_THROW_UP) * (vy - GRENADE_THROW_UP) - GRENADE_THROW_SPEED * GRENADE_THROW_SPEED;
+  };
+  const out = [];
+  let prevT = 0.08;
+  let prevV = f(prevT);
+  if (prevV <= 0) return out;
+  for (let t = 0.1; t <= 3.6 && out.length < 2; t += 0.02) {
+    const v = f(t);
+    if ((prevV > 0 && v <= 0) || (prevV <= 0 && v > 0)) {
+      let lo = prevT;
+      let hi = t;
+      const loSign = prevV > 0;
+      for (let i = 0; i < 20; i++) {
+        const mid = (lo + hi) / 2;
+        if ((f(mid) > 0) === loSign) lo = mid;
+        else hi = mid;
+      }
+      const tt = (lo + hi) / 2;
+      out.push({ t: tt, vx: dx / tt, vy: (h + 0.5 * gravity * tt * tt) / tt, vz: dz / tt });
+    }
+    prevT = t;
+    prevV = v;
   }
-  return state.time >= order;
+  return out;
+}
+
+// Step a landed grenade with the rules of updateUtility() (floor bounce
+// 0.38, ground friction 0.68, gravity 20.32) so smoke and fire land where the
+// plan says. The 0.033 s step matches the game's fixed simulation step.
+function simulateBotThrow(origin, vel, type, fuse) {
+  const pos = { x: origin.x, y: origin.y, z: origin.z };
+  const v = { x: vel.vx, y: vel.vy, z: vel.vz };
+  const dt = 0.033;
+  const smoke = type === 'smoke';
+  const fire = isFireGrenade(type);
+  let t = 0;
+  for (let steps = 0; steps < 240; steps++) {
+    t += dt;
+    v.y -= PLAYER.gravity * dt;
+    pos.x += v.x * dt;
+    pos.z += v.z * dt;
+    let y = pos.y + v.y * dt;
+    const ground = world.groundAt(pos.x, pos.z, y + 1.2);
+    let onGround = false;
+    if (y <= ground + GRENADE_FLOOR_OFFSET) {
+      y = ground + GRENADE_FLOOR_OFFSET;
+      onGround = true;
+      v.y = v.y < -0.6 ? v.y * -GRENADE_BOUNCE_Y : 0;
+      v.x *= GRENADE_GROUND_FRICTION;
+      v.z *= GRENADE_GROUND_FRICTION;
+    }
+    pos.y = y;
+    if (smoke && ((onGround && Math.hypot(v.x, v.z) < 0.9 && Math.abs(v.y) < 0.9) || t >= fuse)) return { x: pos.x, y: pos.y, z: pos.z, t };
+    if (fire && ((onGround && Math.abs(v.y) < 0.1) || t >= fuse)) return { x: pos.x, y: pos.y, z: pos.z, t };
+  }
+  return null;
+}
+
+// Sweep the free-flight arc with rays (centre plus two side rays for the
+// grenade's width). Any wall or prop in the way means there is no room for
+// the throw, so the bot keeps its grenade and walks in instead.
+function botThrowClear(origin, vel, total) {
+  const dt = 0.05;
+  const nx = -vel.vz;
+  const nz = vel.vx;
+  const nh = Math.hypot(nx, nz) || 1;
+  const ux = (nx / nh) * 0.13;
+  const uz = (nz / nh) * 0.13;
+  let px = origin.x;
+  let py = origin.y;
+  let pz = origin.z;
+  for (let t = dt; ; t += dt) {
+    const tt = Math.min(t, total);
+    const qx = origin.x + vel.vx * tt;
+    const qy = origin.y + vel.vy * tt - 0.5 * PLAYER.gravity * tt * tt;
+    const qz = origin.z + vel.vz * tt;
+    const dx = qx - px;
+    const dy = qy - py;
+    const dz = qz - pz;
+    const len = Math.hypot(dx, dy, dz);
+    if (len > 1e-4) {
+      const ix = dx / len;
+      const iy = dy / len;
+      const iz = dz / len;
+      for (const off of [-1, 0, 1]) {
+        if (world.raycast(px + ux * off, py, pz + uz * off, ix, iy, iz, len, false)) return false;
+      }
+    }
+    px = qx;
+    py = qy;
+    pz = qz;
+    if (tt >= total - 1e-6) break;
+  }
+  return true;
+}
+
+// Work out a legal bot throw to a spot, with the player's overhand launch,
+// fuse and bounce rules. Smoke (6 s) and fire (2.2 s) are aimed to land on the
+// target. A flashbang (1.7 s fuse) is thrown so that it bursts right over the
+// target at 1.7 s: steeper at short range, flatter at long range.
+function planBotThrow(bot, type, target) {
+  const actualType = type === 'molotov' && bot.team === 'CT' ? 'incendiary' : type;
+  const fuse = actualType === 'smoke' ? 6 : isFireGrenade(actualType) ? 2.2 : 1.7;
+  const origin = { x: bot.pos.x, y: BOT_THROW_ORIGIN_Y, z: bot.pos.z };
+  const tx = target.x;
+  const tz = target.z;
+  const tdx = tx - origin.x;
+  const tdz = tz - origin.z;
+  const tdist = Math.hypot(tdx, tdz);
+  if (tdist < 4.2 || tdist > 21.5) return null;
+  if (world.solidAt(tx, tz)) return null;
+  if (actualType === 'flash') {
+    const vh = tdist / fuse;
+    if (vh > GRENADE_THROW_SPEED * 0.97) return null;
+    const vy = GRENADE_THROW_UP + Math.sqrt(GRENADE_THROW_SPEED * GRENADE_THROW_SPEED - vh * vh);
+    const vel = { vx: (tdx / tdist) * vh, vy, vz: (tdz / tdist) * vh };
+    if (!botThrowClear(origin, vel, fuse)) return null;
+    const by = origin.y + vy * fuse - 0.5 * PLAYER.gravity * fuse * fuse;
+    const above = by - world.groundAt(tx, tz, 2);
+    if (above < 1.2 || above > 11) return null;
+    return { type: actualType, fuse, vel, det: { x: tx, y: by, z: tz, t: fuse }, flight: fuse };
+  }
+  // Smoke and fire roll a little after landing, so try landing on the target
+  // and a little short of it, and keep the arc that finishes closest.
+  const ux = tdx / tdist;
+  const uz = tdz / tdist;
+  const allow = actualType === 'smoke' ? 2.4 : 1.8;
+  const backs = actualType === 'smoke' ? [0, 1.5, 3, 4.5, 6] : [0, 1, 2, 3, 4.5];
+  let best = null;
+  for (const back of backs) {
+    const lx = tx - ux * back;
+    const lz = tz - uz * back;
+    if (Math.hypot(lx - origin.x, lz - origin.z) < 4.2) continue;
+    if (world.solidAt(lx, lz)) continue;
+    const ly = world.groundAt(lx, lz, 2) + 0.09;
+    for (const flight of solveBotFlights(origin, lx, lz, ly, PLAYER.gravity)) {
+      const det = simulateBotThrow(origin, flight, actualType, fuse);
+      if (!det) continue;
+      const off = Math.hypot(det.x - tx, det.z - tz);
+      if (off > allow || (best && off >= best.off - 0.05)) continue;
+      if (!botThrowClear(origin, flight, flight.t)) continue;
+      best = { vel: flight, det, off, flight: flight.t };
+    }
+  }
+  if (!best) return null;
+  return { type: actualType, fuse, vel: best.vel, det: best.det, flight: best.flight };
+}
+
+// A teammate must not be caught by the blast: no mate (or same-side player)
+// that would be blinded by a flash, and nobody inside a fire's burn area.
+function botThrowSafe(bot, type, det) {
+  const mates = (bot.team === 'CT' ? bots : tBots).filter((mate) => mate !== bot && mate.alive);
+  const sameSidePlayer = state.playerSide === bot.team && player.alive;
+  const selfDist = Math.hypot(bot.pos.x - det.x, bot.pos.z - det.z);
+  if (type === 'flash') {
+    if (selfDist < 8) return false;
+    const pAngles = aimAngles();
+    const pFwd = forwardFrom(pAngles.yaw, pAngles.pitch);
+    const danger = (x, y, z, fx, fy, fz) => {
+      const d = Math.hypot(x - det.x, z - det.z);
+      if (d > FLASH_MAX_DIST || !world.canSee(det.x, det.z, x, z, det.y, y)) return false;
+      if (d < 6) return true;
+      return flashBlindFactor(det.x, det.y, det.z, x, y, z, fx, fy, fz) > 0.08;
+    };
+    for (const mate of mates) {
+      const my = world.groundAt(mate.pos.x, mate.pos.z, 2) + 1.45;
+      if (danger(mate.pos.x, my, mate.pos.z, Math.sin(mate.yaw || 0), 0.12, Math.cos(mate.yaw || 0))) return false;
+    }
+    if (sameSidePlayer && danger(player.pos.x, camera.position.y, player.pos.z, pFwd.x, pFwd.y, pFwd.z)) return false;
+    return true;
+  }
+  if (isFireGrenade(type)) {
+    const r = FIRE_RADIUS + 1.0;
+    if (selfDist < r + 2) return false;
+    for (const mate of mates) if (Math.hypot(mate.pos.x - det.x, mate.pos.z - det.z) < r) return false;
+    if (sameSidePlayer && Math.hypot(player.pos.x - det.x, player.pos.z - det.z) < r) return false;
+    return true;
+  }
+  return true;
 }
 
 function syncBotTeamUtility() {
@@ -5640,120 +5839,147 @@ function consumeBotGrenade(bot, type) {
   if (bot.grenades) bot.grenades[type] = false;
   if (bot.profile && bot.profile.loadout && bot.profile.loadout.grenades) bot.profile.loadout.grenades[type] = false;
   syncBotTeamUtility();
+  if (state.spectating && state.phase === 'live') updateSpectateHud();
 }
 
-function tryBotSmoke(bot) {
+// Where the execute utility lands on each site: the smoke covers the CT
+// sightlines into the site, the flash bursts over the site centre.
+function tExecuteSpots(site) {
+  const cx = site ? site.x : 28.05;
+  const cz = site ? site.z : -63.02;
+  // The smoke sits a little toward the CT side of the site so it covers the
+  // sightlines onto the bomb; the flash bursts right over the site centre.
+  if (site && site.name === 'B') return { smoke: { x: cx + 0.95, z: cz - 0.98 }, flash: { x: cx, z: cz } };
+  return { smoke: { x: cx + 1.95, z: cz + 0.02 }, flash: { x: cx, z: cz } };
+}
+
+// T execute: once the push is called, the entry buys the site with a smoke
+// and then a flashbang. He throws each one once and keeps walking in. If the
+// arc has no room he simply walks in without throwing, and a dead entry passes
+// the throw to the next T in the push.
+function tryTBotExecuteUtility(bot) {
+  if (state.phase !== 'live' || state.time < tTeam.executeAt) return false;
+  if (!bot.grenades || bot.state !== 'execute' || state.time < (bot.blindUntil || 0)) return false;
+  if (state.time < (bot.utilityNextAt || 0)) return false;
+  const site = tSite();
+  const spots = tExecuteSpots(site);
+  const pool = (type) => tBots.filter((b) => b.alive && b.state === 'execute' && b.role !== 'lurk' && b.grenades && b.grenades[type]);
+  const isThrower = (type) => {
+    const list = pool(type);
+    if (!list.length) return false;
+    list.sort((a, b) => (a.role === 'entry' ? 0 : 1) - (b.role === 'entry' ? 0 : 1));
+    return list[0] === bot;
+  };
+  bot.utilityNextAt = state.time + 0.2;
+  if (!tTeam.executeSmokeDone) {
+    // Smoke first, then the flashbang 0.35 s later.
+    if (pool('smoke').length) {
+      if (!isThrower('smoke')) return false;
+      const target = spots.smoke;
+      const dist = Math.hypot(bot.pos.x - target.x, bot.pos.z - target.z);
+      if (dist > 21.5) return false;
+      if (dist < 5.5) {
+        tTeam.executeSmokeDone = true;
+        return false;
+      }
+      if (smokeClouds.some((cloud) => Math.hypot(cloud.x - target.x, cloud.z - target.z) < SMOKE_RADIUS)) {
+        tTeam.executeSmokeDone = true;
+        return false;
+      }
+      const plan = planBotThrow(bot, 'smoke', target);
+      if (!plan) return false;
+      if (!throwBotUtility(bot, 'smoke', target, plan)) return false;
+      consumeBotGrenade(bot, 'smoke');
+      tTeam.executeSmokeDone = true;
+      tTeam.executeFlashAt = state.time + 0.35;
+      logBotEvent('bot_utility', `${bot.name} throws a smoke into site ${site.name}`, bot, { kind: 'smoke', team: 'T', site: site.name, x: +plan.det.x.toFixed(2), z: +plan.det.z.toFixed(2), flight: +plan.flight.toFixed(2) });
+      return true;
+    }
+    // Nobody carries a smoke: go straight to the flashbang.
+    if (!pool('flash').length) return false;
+    tTeam.executeSmokeDone = true;
+  }
+  if (tTeam.executeFlashDone || !bot.grenades.flash) return false;
+  if (!isThrower('flash')) return false;
+  if (state.time < (tTeam.executeFlashAt || 0)) return false;
+  const target = spots.flash;
+  const dist = Math.hypot(bot.pos.x - target.x, bot.pos.z - target.z);
+  if (dist > 21.5) return false;
+  const plan = planBotThrow(bot, 'flash', target);
+  if (!plan || !botThrowSafe(bot, 'flash', plan.det)) return false;
+  if (!throwBotUtility(bot, 'flash', target, plan)) return false;
+  consumeBotGrenade(bot, 'flash');
+  tTeam.executeFlashDone = true;
+  logBotEvent('bot_utility', `${bot.name} throws a flashbang over site ${site.name}`, bot, { kind: 'flash', team: 'T', site: site.name, x: +plan.det.x.toFixed(2), z: +plan.det.z.toFixed(2), flight: +plan.flight.toFixed(2) });
+  return true;
+}
+
+// CT retake smoke: a cloud on the bomb so the CT can reach it unseen.
+function tryBotRetakeSmoke(bot) {
   if (!bot.grenades || !bot.grenades.smoke) return false;
-  const lead = botExecuteLead();
-  if (!lead) {
-    bot.utilityOrder.smoke = 0;
-    return false;
-  }
-  // Aim where the lead will be when the cloud blooms, then push 1.5 m toward
-  // the thrower so the centre stays between them instead of behind the T.
-  const track = botTeam.smokeLead;
-  const lineX = bot.pos.x - lead.x;
-  const lineZ = bot.pos.z - lead.z;
-  const line = Math.hypot(lineX, lineZ) || 1;
-  const ux = lineX / line;
-  const uz = lineZ / line;
-  // Only the closing speed matters: extrapolating a strafe sideways would push
-  // the cloud off the line instead of keeping it in front of the lead.
-  let closing = track ? Math.max(0, track.vx * ux + track.vz * uz) : 0;
-  if (lead.movingState === 'execute' || lead.movingState === 'advance') {
-    const siteX = lead.siteX - lead.x;
-    const siteZ = lead.siteZ - lead.z;
-    const siteDist = Math.hypot(siteX, siteZ) || 1;
-    const towardSite = Math.max(0, (siteX / siteDist) * ux + (siteZ / siteDist) * uz);
-    closing = Math.max(closing, botDifficultyFor(bot).speed * towardSite);
-  }
-  let forecast = clamp(line / 20, 1.0, 1.8);
-  let target = { x: lead.x, z: lead.z };
-  let dist = 0;
-  for (let pass = 0; pass < 2; pass++) {
-    // The cloud blooms 1.5 s after landing, so lead the push by that extra time.
-    const ahead = 1.5 + closing * (forecast + SMOKE_DEPLOY_TIME);
-    target = { x: lead.x + ux * ahead, z: lead.z + uz * ahead };
-    dist = Math.hypot(target.x - bot.pos.x, target.z - bot.pos.z);
-    const flight = clamp(dist / 20, 1.0, 1.8);
-    if (Math.abs(flight - forecast) < 0.02) break;
-    forecast = flight;
-  }
-  if (dist < 4 || dist > 46 || !world.canSee(bot.pos.x, bot.pos.z, target.x, target.z, 1.5, 1.1)) {
-    bot.utilityOrder.smoke = 0;
-    return false;
-  }
-  if (smokeClouds.some((cloud) => Math.hypot(cloud.x - target.x, cloud.z - target.z) < SMOKE_RADIUS + 1.5)) {
-    bot.utilityOrder.smoke = 0;
-    return false;
-  }
-  if (!botUtilityReady(bot, 'smoke', [0.8, 1.4])) return false;
-  const ground = world.groundAt(target.x, target.z, 2);
-  const flight = clamp(dist / 20, 1.0, 1.8);
-  const thrown = throwBotUtility(bot, 'smoke', target, {
-    flight,
-    targetY: ground + 0.1,
-    fuse: flight
-  });
-  if (thrown) consumeBotGrenade(bot, 'smoke');
-  return thrown;
+  if (bomb.state !== 'planted' || !bot.retakeRole) return false;
+  if (state.time - (bomb.plantedAt || 0) < 1.0) return false;
+  // One retake smoke per push: the first CT with one throws it for the team.
+  if (state.time - (botTeam.retakeSmokeAt ?? -99) < 5) return false;
+  const target = { x: bomb.x, z: bomb.z };
+  const dist = Math.hypot(target.x - bot.pos.x, target.z - bot.pos.z);
+  if (dist < 5.5 || dist > 21.5) return false;
+  if (smokeClouds.some((cloud) => Math.hypot(cloud.x - target.x, cloud.z - target.z) < SMOKE_RADIUS)) return false;
+  if (utilityProjectiles.some((p) => p.type === 'smoke' && p.team === bot.team && Math.hypot(p.group.position.x - target.x, p.group.position.z - target.z) < 7)) return false;
+  const plan = planBotThrow(bot, 'smoke', target);
+  if (!plan || Math.hypot(plan.det.x - target.x, plan.det.z - target.z) > 3.2) return false;
+  if (!throwBotUtility(bot, 'smoke', target, plan)) return false;
+  botTeam.retakeSmokeAt = state.time;
+  consumeBotGrenade(bot, 'smoke');
+  logBotEvent('bot_utility', `${bot.name} throws a smoke on the bomb`, bot, { kind: 'smoke', team: 'CT', site: bomb.site ? bomb.site.name : null, x: +plan.det.x.toFixed(2), z: +plan.det.z.toFixed(2), flight: +plan.flight.toFixed(2) });
+  return true;
 }
 
+// CT retake flash: burst over the bomb before the defuser walks in.
 function tryBotRetakeFlash(bot) {
   if (!bot.grenades || !bot.grenades.flash) return false;
-  if (bomb.state !== 'planted' || !bot.retakeRole) {
-    bot.utilityOrder.flash = 0;
-    return false;
-  }
-  if (state.time - (bomb.plantedAt || 0) < 1.1) return false;
-  const dist = Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z);
-  if (dist < 6.5 || dist > 36 || !world.canSee(bot.pos.x, bot.pos.z, bomb.x, bomb.z, 1.5, 1.35)) {
-    bot.utilityOrder.flash = 0;
-    return false;
-  }
-  const threat = (state.playerSide === 'T' && player.alive && Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) < 13.5)
-    || tBots.some((tBot) => tBot.alive && Math.hypot(tBot.pos.x - bomb.x, tBot.pos.z - bomb.z) < 13.5);
-  if (!threat) {
-    bot.utilityOrder.flash = 0;
-    return false;
-  }
-  if (!botUtilityReady(bot, 'flash', [0.45, 0.9])) return false;
-  const flight = clamp(dist / 25, 0.55, 1.4);
-  const thrown = throwBotUtility(bot, 'flash', { x: bomb.x, z: bomb.z }, { flight, targetY: 1.55, fuse: flight });
-  if (thrown) consumeBotGrenade(bot, 'flash');
-  return thrown;
+  if (bomb.state !== 'planted' || !bot.retakeRole) return false;
+  if (state.time - (bomb.plantedAt || 0) < 1.2) return false;
+  if (state.time - (botTeam.retakeFlashAt ?? -99) < 6) return false;
+  const threat = (state.playerSide === 'T' && player.alive && Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) < 14)
+    || tBots.some((tBot) => tBot.alive && Math.hypot(tBot.pos.x - bomb.x, tBot.pos.z - bomb.z) < 14);
+  if (!threat) return false;
+  const target = { x: bomb.x, z: bomb.z };
+  const dist = Math.hypot(target.x - bot.pos.x, target.z - bot.pos.z);
+  if (dist < 6 || dist > 21.5) return false;
+  const plan = planBotThrow(bot, 'flash', target);
+  if (!plan || Math.hypot(plan.det.x - target.x, plan.det.z - target.z) > 5) return false;
+  if (!botThrowSafe(bot, 'flash', plan.det)) return false;
+  if (!throwBotUtility(bot, 'flash', target, plan)) return false;
+  botTeam.retakeFlashAt = state.time;
+  consumeBotGrenade(bot, 'flash');
+  logBotEvent('bot_utility', `${bot.name} throws a flashbang on the retake`, bot, { kind: 'flash', team: 'CT', site: bomb.site ? bomb.site.name : null, x: +plan.det.x.toFixed(2), z: +plan.det.z.toFixed(2), flight: +plan.flight.toFixed(2) });
+  return true;
 }
 
+// CT molotov / incendiary: burn a T who is planting the bomb.
 function tryBotMolotov(bot) {
   if (!bot.grenades || !bot.grenades.molotov) return false;
   const target = plantingTarget();
-  if (!target) {
-    bot.utilityOrder.molotov = 0;
-    return false;
-  }
+  if (!target) return false;
   const dist = Math.hypot(target.x - bot.pos.x, target.z - bot.pos.z);
-  if (dist < 6.5 || dist > 38 || !world.canSee(bot.pos.x, bot.pos.z, target.x, target.z, 1.5, 0.9)) {
-    bot.utilityOrder.molotov = 0;
-    return false;
-  }
-  if (!botUtilityReady(bot, 'molotov', [0.35, 0.7])) return false;
-  const ground = world.groundAt(target.x, target.z, 2);
-  const thrown = throwBotUtility(bot, 'molotov', target, {
-    flight: clamp(dist / 23, 0.7, 1.5),
-    targetY: ground + 0.05
-  });
-  if (thrown) consumeBotGrenade(bot, 'molotov');
-  return thrown;
+  if (dist < 6 || dist > 21.5) return false;
+  const plan = planBotThrow(bot, 'molotov', target);
+  if (!plan || Math.hypot(plan.det.x - target.x, plan.det.z - target.z) > 2.2) return false;
+  if (!botThrowSafe(bot, 'molotov', plan.det)) return false;
+  if (!throwBotUtility(bot, 'molotov', target, plan)) return false;
+  consumeBotGrenade(bot, 'molotov');
+  logBotEvent('bot_utility', `${bot.name} throws a molotov to stop the plant`, bot, { kind: 'molotov', team: 'CT', x: +plan.det.x.toFixed(2), z: +plan.det.z.toFixed(2), flight: +plan.flight.toFixed(2) });
+  return true;
 }
 
 function updateBotUtility(bot) {
-  if (state.time < (bot.blindUntil || 0) || bot.state === 'defuse') {
-    bot.utilityOrder = { smoke: 0, flash: 0, molotov: 0 };
-    return;
-  }
-  tryBotSmoke(bot);
+  if (state.time < (bot.blindUntil || 0) || bot.state === 'defuse') return;
+  if (state.time < (bot.utilityNextAt || 0)) return;
+  bot.utilityNextAt = state.time + 0.2;
+  if (tryBotMolotov(bot)) return;
+  if (tryBotRetakeSmoke(bot)) return;
   tryBotRetakeFlash(bot);
-  tryBotMolotov(bot);
 }
 
 function botFindCover(bot, enemy) {
@@ -6401,6 +6627,26 @@ function tUpdateRecover(bot, dt, diff) {
     }
     return;
   }
+  // Flames on the C4: step out of them, and wait for them to burn out
+  // before walking back to pick the bomb up.
+  const inFire = fireZones.find((zone) => Math.hypot(bot.pos.x - zone.x, bot.pos.z - zone.z) < zone.r + 0.8);
+  if (inFire) {
+    const ax = bot.pos.x - inFire.x;
+    const az = bot.pos.z - inFire.z;
+    const d = Math.hypot(ax, az) || 1;
+    const tx = inFire.x + (ax / d) * (inFire.r + 2.6);
+    const tz = inFire.z + (az / d) * (inFire.r + 2.6);
+    if (!bot.fireEscape || Math.hypot(bot.fireEscape.x - tx, bot.fireEscape.z - tz) > 0.8) {
+      bot.fireEscape = { x: tx, z: tz };
+      botSetObjective(bot, tx, tz, 'recover');
+    }
+    botAdvanceObjective(bot, dt, diff.speed * 1.08);
+    return;
+  }
+  if (fireZones.some((zone) => Math.hypot(bomb.x - zone.x, bomb.z - zone.z) < zone.r + 0.6)) {
+    bot.model.update(dt, 0);
+    return;
+  }
   if (state.time - (bomb.droppedAt || 0) < BOMB_DROP_SETTLE) {
     bot.model.update(dt, 0);
     return;
@@ -6514,6 +6760,11 @@ function tUpdatePlant(bot, dt, diff) {
       botSetObjective(bot, bomb.x, bomb.z, 'plant');
     }
     if (!botAdvanceObjective(bot, dt, diff.speed * 0.95)) return;
+  }
+  // Fire on the C4: stop the plant, leave the bomb on the ground and step off.
+  if (fireZones.some((zone) => Math.hypot(bot.pos.x - zone.x, bot.pos.z - zone.z) < zone.r)) {
+    cancelBombPlant(bot, 'fire on the bomb');
+    return;
   }
   bot.model.update(dt, 0);
   botFace(bot, site.x, site.z);
@@ -6892,6 +7143,10 @@ function updateTBots(dt) {
     } else {
       tUpdateSetup(bot, dt, diff);
     }
+
+    // Execute utility: the entry (or the next T in the push) throws one smoke
+    // into the site and one flashbang over it, then keeps walking in.
+    if (bot.state === 'execute' && bomb.state === 'carried') tryTBotExecuteUtility(bot);
 
     if (bot.enemy && bot.state !== 'engage' && bot.state !== 'plant') tFire(bot, diff, dt);
 
@@ -7364,7 +7619,7 @@ function releaseGrenadeThrow({ type, underhand }) {
     group,
     originX: origin.x,
     originZ: origin.z,
-    vel: dir.clone().multiplyScalar(underhand ? 9.7 : 18.4).add(new THREE.Vector3(0, underhand ? 2.2 : 3.5, 0)),
+    vel: dir.clone().multiplyScalar(underhand ? 9.7 : GRENADE_THROW_SPEED).add(new THREE.Vector3(0, underhand ? 2.2 : GRENADE_THROW_UP, 0)),
     fuse: type === 'smoke' ? 6 : isFireGrenade(type) ? 2.2 : 1.7
   });
   const remaining = availableGrenadeTypes();
@@ -7377,15 +7632,11 @@ function releaseGrenadeThrow({ type, underhand }) {
   return true;
 }
 
-function throwBotUtility(bot, type, target, { flight = 1.2, targetY = 1.2, fuse = 1.7 } = {}) {
+function throwBotUtility(bot, type, target, plan) {
+  if (!plan || !plan.vel) return false;
   // CT bots carry the Incendiary Grenade; T bots carry the Molotov.
-  const actualType = type === 'molotov' && bot.team === 'CT' ? 'incendiary' : type;
-  const origin = new THREE.Vector3(bot.pos.x, 1.45, bot.pos.z);
-  const dx = target.x - origin.x;
-  const dz = target.z - origin.z;
-  const dist = Math.hypot(dx, dz);
-  if (dist < 3.2) return false;
-  const time = clamp(flight, 0.5, 1.8);
+  const actualType = plan.type || (type === 'molotov' && bot.team === 'CT' ? 'incendiary' : type);
+  const origin = new THREE.Vector3(bot.pos.x, BOT_THROW_ORIGIN_Y, bot.pos.z);
   const group = new THREE.Group();
   group.add(new THREE.Mesh(
     new THREE.SphereGeometry(0.09, 8, 6),
@@ -7401,10 +7652,9 @@ function throwBotUtility(bot, type, target, { flight = 1.2, targetY = 1.2, fuse 
     group,
     originX: origin.x,
     originZ: origin.z,
-    vel: new THREE.Vector3(dx / time, (targetY - origin.y + 0.5 * PLAYER.gravity * time * time) / time, dz / time),
-    fuse
+    vel: new THREE.Vector3(plan.vel.vx, plan.vel.vy, plan.vel.vz),
+    fuse: plan.fuse
   });
-  bot.utilityOrder = { smoke: 0, flash: 0, molotov: 0 };
   botFace(bot, target.x, target.z);
   return true;
 }
@@ -7566,28 +7816,56 @@ function detonateGrenade(item) {
     }
   } else if (item.type === 'flash') {
     spawnUtilityBurst(center, 0xffffff, 5, 0.3);
-    const flashTeam = item.team === 'CT' ? 'CT' : 'T';
-    const targets = flashTeam === 'T' ? bots : tBots;
-    const blindSeconds = flashTeam === 'CT' ? 2.6 : 3.2;
-    const playerBlindMs = flashTeam === 'CT' ? 1100 : 650;
-    for (const entity of targets) {
+    // One rule for every flashbang, whether the player or a bot threw it:
+    // it blinds anyone who can see it, by distance and by how much the
+    // observer faces the burst. Bots and the player use the same factors.
+    for (const entity of [...bots, ...tBots]) {
       if (!entity || !entity.alive) continue;
-      if (Math.hypot(entity.pos.x - center.x, entity.pos.z - center.z) > 18) continue;
-      if (!world.canSee(center.x, center.z, entity.pos.x, entity.pos.z, 1.2, 1.4)) continue;
-      entity.blindUntil = state.time + blindSeconds;
-      entity.reactionAt = Math.max(entity.reactionAt || 0, state.time + 0.55);
+      // A bot that threw the flashbang looks away from it, so it never blinds
+      // itself; the player still has to turn away from his own flash.
+      if (item.owner && entity === item.owner) continue;
+      const ex = entity.pos.x;
+      const ez = entity.pos.z;
+      if (Math.hypot(ex - center.x, ez - center.z) > FLASH_MAX_DIST) continue;
+      const ey = world.groundAt(ex, ez, 2) + 1.45;
+      if (!world.canSee(center.x, center.z, ex, ez, center.y, ey)) continue;
+      const fx = Math.sin(entity.yaw || 0);
+      const fz = Math.cos(entity.yaw || 0);
+      const factor = flashBlindFactor(center.x, center.y, center.z, ex, ey, ez, fx, 0.12, fz);
+      if (factor < 0.06) continue;
+      const seconds = FLASH_MAX_BOT_BLIND * factor;
+      if (state.time + seconds > (entity.blindUntil || 0)) {
+        entity.blindUntil = state.time + seconds;
+        entity.reactionAt = Math.max(entity.reactionAt || 0, state.time + 0.35 + 0.4 * factor);
+      }
     }
     let playerFlashed = false;
-    if (player.alive && Math.hypot(player.pos.x - center.x, player.pos.z - center.z) < 15
-      && world.canSee(center.x, center.z, player.pos.x, player.pos.z, 1.2, 1.5)) {
-      // Same timing as the original blind: whiteout and soft HUD fade together.
-      playerFlashed = true;
-      flashScreen(1, playerBlindMs);
-      document.body.classList.add('flashed');
-      setTimeout(() => document.body.classList.remove('flashed'), playerBlindMs);
+    let blindMs = 0;
+    if (player.alive) {
+      const pAngles = aimAngles();
+      const pFwd = forwardFrom(pAngles.yaw, pAngles.pitch);
+      if (Math.hypot(player.pos.x - center.x, player.pos.z - center.z) <= FLASH_MAX_DIST
+        && world.canSee(center.x, center.z, player.pos.x, player.pos.z, center.y, camera.position.y)) {
+        const factor = flashBlindFactor(center.x, center.y, center.z, camera.position.x, camera.position.y, camera.position.z, pFwd.x, pFwd.y, pFwd.z);
+        if (factor >= 0.06) {
+          blindMs = Math.round(FLASH_MAX_PLAYER_BLIND_MS * factor);
+          player.blindUntil = state.time + blindMs / 1000;
+          player.flashFactor = factor;
+          playerFlashed = true;
+          // Same fade as the original blind: whiteout and soft HUD fade together.
+          flashScreen(clamp(0.55 + 0.45 * factor, 0, 1), blindMs);
+          document.body.classList.add('flashed');
+          clearTimeout(flashClassTimer);
+          flashClassTimer = setTimeout(() => document.body.classList.remove('flashed'), blindMs);
+        } else {
+          player.flashFactor = 0;
+        }
+      } else {
+        player.flashFactor = 0;
+      }
     }
     audio.flashBang({ x: center.x, z: center.z });
-    if (playerFlashed) audio.flashRing(playerBlindMs / 1000 + 1.1);
+    if (playerFlashed) audio.flashRing(blindMs / 1000 + 1.0);
   } else if (item.type === 'smoke') {
     spawnSmokeCloud(center);
     audio.smokeHiss({ x: center.x, z: center.z });
@@ -7606,7 +7884,7 @@ function updateUtility(dt) {
     const item = utilityProjectiles[i];
     item.fuse -= dt;
     item.vel.y -= PLAYER.gravity * dt;
-    const res = world.move(item.group.position, item.vel.x * dt, item.vel.z * dt, 0.09, 0.2);
+    const res = world.move(item.group.position, item.vel.x * dt, item.vel.z * dt, GRENADE_RADIUS, 0.2);
     item.group.position.x = res.x;
     item.group.position.z = res.z;
     let bounceSpeed = 0;
@@ -7615,13 +7893,13 @@ function updateUtility(dt) {
     let y = item.group.position.y + item.vel.y * dt;
     const ground = world.groundAt(item.group.position.x, item.group.position.z, y + 1.2);
     let onGround = false;
-    if (y <= ground + 0.09) {
-      y = ground + 0.09;
+    if (y <= ground + GRENADE_FLOOR_OFFSET) {
+      y = ground + GRENADE_FLOOR_OFFSET;
       onGround = true;
       if (item.vel.y < -0.6) bounceSpeed = Math.max(bounceSpeed, -item.vel.y);
-      item.vel.y = item.vel.y < -0.6 ? item.vel.y * -0.38 : 0;
-      item.vel.x *= 0.68;
-      item.vel.z *= 0.68;
+      item.vel.y = item.vel.y < -0.6 ? item.vel.y * -GRENADE_BOUNCE_Y : 0;
+      item.vel.x *= GRENADE_GROUND_FRICTION;
+      item.vel.z *= GRENADE_GROUND_FRICTION;
     }
     item.group.position.y = y;
     if (bounceSpeed > 1.1 && state.time - (item.lastBounceSound || -9) > 0.07) {
@@ -9263,6 +9541,8 @@ function playerSnapshot() {
     hasBomb: !!player.hasBomb,
     side: state.playerSide,
     grenades: { ...player.grenades },
+    blinded: +Math.max(0, (player.blindUntil || 0) - state.time).toFixed(2),
+    flashFactor: +(player.flashFactor || 0).toFixed(2),
     crouching: player.crouching
   };
 }
@@ -9324,7 +9604,7 @@ function botsSnapshot() {
     hp: bot.hp,
     alive: bot.alive,
     hasKit: !!bot.hasKit,
-    utilityOrders: { ...bot.utilityOrder },
+    grenades: { ...(bot.grenades || {}) },
     blindUntil: +(bot.blindUntil || 0).toFixed(2),
     kills: bot.kills || 0,
     deaths: bot.deaths || 0,
@@ -9408,6 +9688,7 @@ function tBotsSnapshot() {
     modelWeapon: bot.model && bot.model.weaponId ? bot.model.weaponId : null,
     weaponClass: bot.model && bot.model.weaponClass ? bot.model.weaponClass : null,
     plantProgress: bot.plantProgress || 0,
+    grenades: { ...(bot.grenades || {}) },
     blindUntil: +(bot.blindUntil || 0).toFixed(2),
     target: bot.target ? { x: +bot.target.x.toFixed(2), z: +bot.target.z.toFixed(2) } : null,
     pathLength: bot.path.length,
@@ -9722,6 +10003,17 @@ function installDebugApi() {
     },
     heDamage(distanceMeters) {
       return +heGrenadeDamage(Math.max(0, Number(distanceMeters) || 0)).toFixed(2);
+    },
+    planThrow(team, index, type, x, z) {
+      const bot = (team === 'T' ? tBots : bots)[Number(index)];
+      if (!bot || !GRENADES[type === 'molotov' && team === 'CT' ? 'incendiary' : type]) return null;
+      const plan = planBotThrow(bot, type, { x: Number(x), z: Number(z) });
+      if (!plan) return null;
+      return {
+        type: plan.type, fuse: plan.fuse, flight: +plan.flight.toFixed(2),
+        det: { x: +plan.det.x.toFixed(2), y: +plan.det.y.toFixed(2), z: +plan.det.z.toFixed(2) },
+        safe: botThrowSafe(bot, plan.type, plan.det)
+      };
     },
     heStats() {
       return {
