@@ -1702,6 +1702,155 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     #btnGrenadeIco { font-size: 18px; line-height: 1; }
     body.range-mode #btnGrenade { display: none; }
   }
+
+  /* ================================================= HUD FEEDBACK PASS === */
+  /* Killfeed: side colours, red headshot mark, weapon icons, fade-out. */
+  #killfeed > * { animation: feedin .18s ease-out, feedout .6s ease-in 4.4s both; }
+  #killfeed .kf .hs {
+    color: #ff6558; border-color: rgba(255, 90, 77, .6); background: rgba(255, 60, 45, .16);
+    font: 800 8px/1 var(--mono); letter-spacing: .06em; padding: 1px 3px; border-radius: 2px;
+  }
+  #killfeed .kf .kf-ico { width: 26px; height: 12px; flex: none; fill: #e2dccd; opacity: .92; }
+  #killfeed .kf .kf-ico.kf-knife { width: 24px; fill: #d7dde0; }
+  #killfeed .kf .kf-ico.kf-he, #killfeed .kf .kf-ico.kf-fire, #killfeed .kf .kf-ico.kf-c4 { fill: #f0b35c; }
+  #killfeed .kf.bomb { border-left-color: #e6a23c; }
+  @keyframes feedout { to { opacity: 0; transform: translateX(8px); } }
+
+  /* Hit marker: sharp orange headshot, bigger red kill mark. */
+  #hitmarker.head i { background: #ff8a3d; box-shadow: 0 0 8px rgba(255, 110, 45, .9); width: 11px; height: 3px; }
+  #hitmarker.head.on { animation: hitpophead .3s ease-out; }
+  #hitmarker.kill i { background: #ff3f33; box-shadow: 0 0 10px rgba(255, 63, 51, .95); width: 12px; height: 3px; }
+  #hitmarker.kill.on { animation: killpop .42s ease-out; }
+  @keyframes hitpophead {
+    0% { opacity: 1; transform: scale(1.6); }
+    60% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0; transform: scale(.9); }
+  }
+  @keyframes killpop {
+    0% { opacity: 1; transform: scale(1.75); }
+    55% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0; transform: scale(.85); }
+  }
+
+  #hitPop {
+    position: fixed; left: 50%; top: calc(50% + 28px); z-index: 15;
+    transform: translateX(-50%); pointer-events: none; text-align: center; opacity: 0;
+    font-family: var(--mono); text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  }
+  #hitPop.on { animation: hitpopup .85s ease-out both; }
+  #hitPop b { display: block; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: .04em; }
+  #hitPop b.head { color: #ff8a3d; }
+  #hitPop b.kill { color: #ff5a4d; }
+  #hitPop span { display: block; margin-top: 1px; font: 700 9px/1.2 var(--mono); color: #cdd7dd; letter-spacing: .06em; }
+  @keyframes hitpopup {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(.92); }
+    12% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+    70% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -8px); }
+  }
+
+  #hurtPop {
+    position: fixed; left: 20px; bottom: 74px; z-index: 15; pointer-events: none; opacity: 0;
+    display: flex; align-items: baseline; gap: 5px;
+    font-family: var(--mono); font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  }
+  #hurtPop.on { animation: hurtpopup 1.1s ease-out both; }
+  #hurtPop b { font-size: 16px; color: #ff5a4d; }
+  #hurtPop span { font-size: 9px; color: #e3bdb8; letter-spacing: .05em; }
+  @keyframes hurtpopup {
+    0% { opacity: 0; transform: translateY(6px); }
+    12% { opacity: 1; transform: none; }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-6px); }
+  }
+  .vital.hit b { animation: hpflash .38s ease-out; }
+  @keyframes hpflash { 0% { color: #ff5a4d; transform: scale(1.18); } 100% { color: inherit; transform: none; } }
+
+  /* Money changes with the reason. */
+  #moneyFeed {
+    position: absolute; right: 18px; bottom: 138px; z-index: 13;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 2px; pointer-events: none;
+  }
+  #moneyFeed .mf {
+    display: flex; align-items: baseline; gap: 4px; padding: 2px 6px; white-space: nowrap;
+    background: rgba(10, 13, 15, .68); border: 1px solid rgba(255, 255, 255, .06); border-radius: 2px;
+    font: 700 9px/1.35 var(--mono); letter-spacing: .04em;
+    animation: feedin .16s ease-out, feedout .5s ease-in 4.4s both;
+  }
+  .mf b { font-size: 10px; font-weight: 800; }
+  .mf.up b { color: #a9e884; }
+  .mf.down b { color: #ff8a7e; }
+  .mf span { color: #b9b2a2; overflow: hidden; text-overflow: ellipsis; }
+  #moneyFeed .mf span { max-width: 190px; }
+  /* Spend ledger inside the buy card: the shop overlay covers the HUD feed. */
+  #buyFeed { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  #buyFeed:empty { display: none; }
+  #buyFeed .mf {
+    display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 7px; max-width: 100%;
+    background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09); border-radius: 3px;
+    font: 700 9px/1.4 var(--mono); letter-spacing: .03em;
+    animation: feedin .16s ease-out both;
+  }
+  #buyFeed .mf span { white-space: nowrap; }
+  #money.bump b { animation: moneybump .3s ease-out; }
+  @keyframes moneybump { 0% { transform: scale(1.16); } 100% { transform: none; } }
+
+  /* Top clock states: buy phase, planted bomb. */
+  .round-clock.buying b { color: #e6a23c; }
+  .round-clock.bomb b { color: #ff6a5e; text-shadow: 0 0 12px rgba(255, 60, 45, .55); }
+  .round-clock.bomb.urgent b { animation: bombtick .5s steps(2, end) infinite; }
+  @keyframes bombtick { 50% { opacity: .55; } }
+
+  /* Round end banner: winning side colour and money line. */
+  .banner { border-top-color: #e6a23c; }
+  .banner.ct { border-top-color: #5aa9e6; }
+  .banner.t #roundResultTitle { color: #f0ad45; }
+  .banner.ct #roundResultTitle { color: #6fb9ee; }
+  #roundResultYou { margin-top: 6px; color: #a9e884; font: 800 9px/1.4 var(--mono); letter-spacing: .1em; }
+  .banner.lose #roundResultYou { color: #e6c07a; }
+
+  /* Death / spectate panel. */
+  #spectateLabel { color: #ffd9a0 !important; font: 800 9px/1.4 var(--mono) !important; letter-spacing: .08em !important; }
+
+  /* Phone layout: keep feed, banners and messages clear of touch controls. */
+  @media (max-width: 980px) {
+    #moneyFeed { right: 14px; bottom: 134px; }
+    #hurtPop { left: 14px; bottom: 74px; }
+  }
+  @media (max-width: 780px) {
+    #killfeed { top: 152px; }
+    #moneyFeed { right: auto; left: 14px; bottom: 98px; align-items: flex-start; }
+    #hurtPop { left: 14px; bottom: 74px; }
+    #toast { bottom: 244px; max-width: min(420px, calc(100% - 24px)); }
+  }
+  @media (max-width: 620px) {
+    #radarWrap { left: 10px; top: 66px; width: 84px; height: 84px; }
+    #freezeBanner {
+      top: 66px; left: 100px; right: 10px; transform: none; max-width: none; min-width: 0;
+      justify-content: center; overflow: hidden;
+    }
+    #bombBanner {
+      top: 66px; left: 100px; right: 10px; min-width: 0; transform: none; padding: 5px 8px 6px;
+    }
+    #bombBanner .bomb-kicker { font-size: 7px; letter-spacing: .12em; }
+    #bombTimer { font-size: 21px; margin: 1px 0; }
+    #bombLabel { font-size: 8px; letter-spacing: .05em; }
+    #killfeed { top: 158px; right: 10px; max-width: 64vw; }
+    #killfeed > * { padding: 3px 7px; font-size: 9px; }
+    #moneyFeed { left: 10px; right: auto; top: 156px; bottom: auto; align-items: flex-start; max-width: 112px; }
+    #hurtPop { left: 12px; bottom: 70px; }
+    #toast { bottom: 244px; font-size: 10px; }
+    .banner { top: 34%; min-width: 260px; max-width: calc(100% - 20px); padding: 12px 16px; }
+    #roundResultTitle { font-size: 19px; letter-spacing: .06em; }
+    .death { top: 34%; max-width: calc(100% - 20px); padding: 11px 16px; }
+    .death p { font-size: 18px; }
+    /* In-page fullscreen fallback keeps its top strip above the topbar. */
+    body.fs-fallback #topbar { top: 60px; }
+    body.fs-fallback #radarWrap { top: 120px; }
+    body.fs-fallback #freezeBanner, body.fs-fallback #bombBanner { top: 120px; }
+    body.fs-fallback #killfeed { top: 214px; }
+    body.fs-fallback #moneyFeed { top: 212px; }
+  }
 </style>
 
 <canvas id="game" aria-label="CSGO game view"></canvas>
@@ -1718,6 +1867,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <div id="killfeed"></div>
   <div id="crosshair"><i class="ch-line ch-up"></i><i class="ch-line ch-down"></i><i class="ch-line ch-left"></i><i class="ch-line ch-right"></i><i class="ch-dot"></i></div>
   <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+  <div id="hitPop" aria-hidden="true"></div>
   <div id="hitArc" aria-hidden="true">
     <svg viewBox="0 0 120 120" focusable="false">
       <path class="arc" d="M 36 18.4 A 48 48 0 0 1 84 18.4"/>
@@ -1728,7 +1878,9 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div class="vital"><span class="vital-label">HP</span><b id="health">100</b></div>
     <div class="vital"><span class="vital-label">ARMOR</span><b id="armor">0</b><span id="helmetBadge" class="helmet-badge" hidden>HELMET</span><span id="kitBadge" class="helmet-badge" hidden>KIT</span></div>
   </div>
+  <div id="hurtPop" aria-hidden="true"></div>
   <div id="money"><span class="vital-label">$</span><b id="moneyValue">800</b></div>
+  <div id="moneyFeed" aria-live="polite"></div>
   <div id="ammoBox">
     <span id="weaponName">USP-S</span>
     <div class="ammo-line"><b id="ammo">12</b><span class="ammo-sep">/</span><span id="reserve">36</span></div>
@@ -1737,7 +1889,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <button id="btnGrenade" type="button" aria-label="Grenade"><span id="btnGrenadeIco" aria-hidden="true">◉</span><span id="btnGrenadeLabel">GRENADE</span></button>
   <div id="radarWrap"><canvas id="radar" width="360" height="360" aria-label="Tactical radar"></canvas><span id="radarLabel">DUST II</span></div>
   <div id="objective">Plant the bomb at A or B</div>
-  <div id="bombBanner" hidden><span class="bomb-kicker">BOMB PLANTED</span><b id="bombTimer">40.0</b><span id="bombLabel">Defend the site</span></div>
+  <div id="bombBanner" hidden><span class="bomb-kicker" id="bombKicker">BOMB PLANTED · SITE A</span><b id="bombTimer">40.0</b><span id="bombLabel">Defend site A</span></div>
   <div id="plantPrompt" hidden><span>HOLD <kbd>E</kbd> TO PLANT</span><div class="plant-bar"><i id="plantBar"></i></div></div>
   <div id="defusePrompt" hidden><span>BOMB BEING DEFUSED</span><div class="defuse-bar"><i id="defuseBar"></i></div></div>
   <div id="pickupPrompt" hidden><span><kbd>E</kbd> PICK UP <b id="pickupName">WEAPON</b></span></div>
@@ -1840,6 +1992,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <a class="all-games" href="{{ '/games/' | relative_url }}">← All games</a>
   <div class="buy-card">
     <div class="buy-head"><div><p class="kicker">Buy phase</p><h2>Kit up</h2></div><div class="buy-meta"><span>BANK</span><b id="buyMoney">$800</b><span id="buyTimer">20</span></div></div>
+    <div id="buyFeed" aria-live="polite" aria-label="Recent purchases"></div>
     <div class="buy-tabs" id="buyTabs" role="tablist" aria-label="Buy categories"></div>
     <div class="buy-grid" id="buyGrid"></div>
     <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades (1 of each type). Press 1–9 to quick-buy in the open tab. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
@@ -1949,9 +2102,9 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <button id="fullscreenFallbackExit" class="ghost small" type="button">EXIT FULLSCREEN</button>
 </div>
 
-<section id="roundBanner" class="banner" hidden><p id="roundResultTitle">ROUND WON</p><p id="roundResultSub">Site secured</p><p id="roundScore">T 1 — 0 CT</p><p id="roundRankNote"></p></section>
+<section id="roundBanner" class="banner" hidden><p id="roundResultTitle">TERRORISTS WIN</p><p id="roundResultSub">The bomb exploded</p><p id="roundResultYou"></p><p id="roundScore">T 1 — 0 CT</p><p id="roundRankNote"></p></section>
 
-<section id="deathScreen" class="death" hidden><p>ELIMINATED</p><span>Spectating · the round continues</span></section>
+<section id="deathScreen" class="death" hidden><p>ELIMINATED</p><span id="deathSub">You were eliminated</span><span id="spectateLabel">Spectating · the round continues</span></section>
 
 <section id="matchOver" class="screen" hidden>
   <a class="all-games" href="{{ '/games/' | relative_url }}">← All games</a>

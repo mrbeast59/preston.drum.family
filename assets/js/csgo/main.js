@@ -252,6 +252,7 @@ function makeBotProfile(team, index, tierId, startMoney = START_MONEY) {
     skill: BOT_SKILL_TIERS[tierId] || BOT_SKILL_TIERS.solid,
     kills: 0,
     deaths: 0,
+    assists: 0,
     plants: 0,
     defuses: 0,
     money: startMoney,
@@ -522,6 +523,7 @@ const ui = {
   bombBanner: $('#bombBanner'),
   bombTimer: $('#bombTimer'),
   bombLabel: $('#bombLabel'),
+  bombKicker: $('#bombKicker'),
   plantPrompt: $('#plantPrompt'),
   plantBar: $('#plantBar'),
   defusePrompt: $('#defusePrompt'),
@@ -530,9 +532,13 @@ const ui = {
   pickupName: $('#pickupName'),
   crosshair: $('#crosshair'),
   hitmarker: $('#hitmarker'),
+  hitPop: $('#hitPop'),
+  hurtPop: $('#hurtPop'),
   hitArc: $('#hitArc'),
   damage: $('#damage'),
   killfeed: $('#killfeed'),
+  moneyFeed: $('#moneyFeed'),
+  buyFeed: $('#buyFeed'),
   toast: $('#toast'),
   lockHint: $('#lockHint'),
   fps: $('#fps'),
@@ -556,8 +562,11 @@ const ui = {
   roundBanner: $('#roundBanner'),
   roundResultTitle: $('#roundResultTitle'),
   roundResultSub: $('#roundResultSub'),
+  roundResultYou: $('#roundResultYou'),
   roundScore: $('#roundScore'),
   deathScreen: $('#deathScreen'),
+  deathSub: $('#deathSub'),
+  spectateLabel: $('#spectateLabel'),
   matchOver: $('#matchOver'),
   matchTitle: $('#matchTitle'),
   matchScore: $('#matchScore'),
@@ -1229,6 +1238,8 @@ const state = {
   phaseTimer: 0,
   roundWinner: null,
   spectating: false,
+  spectateIndex: 0,
+  deathInfo: null,
   kills: 0,
   deaths: 0,
   headshots: 0,
@@ -1374,7 +1385,9 @@ const player = {
   firing: false,
   bob: 0,
   stepDist: 0,
-  crouchT: 0
+  crouchT: 0,
+  // Damage each attacker dealt to the player this round (for assists).
+  roundDamageBy: {}
 };
 player.mag.pistol = WEAPONS.pistol.magSize;
 player.reserve.pistol = WEAPONS.pistol.reserveMax;
@@ -1579,13 +1592,60 @@ function toast(message, ms = 2200) {
   toast._timer = setTimeout(() => ui.toast.classList.remove('on'), ms);
 }
 
-function announceHit(headshot) {
+function announceHit(headshot = false, kill = false) {
   const hm = ui.hitmarker;
-  hm.classList.remove('on', 'head');
+  if (!hm) return;
+  hm.classList.remove('on', 'head', 'kill');
+  hm.dataset.headshot = headshot ? 'true' : 'false';
+  hm.dataset.kill = kill ? 'true' : 'false';
   void hm.offsetWidth;
   hm.classList.add('on');
-  if (headshot) hm.classList.add('head');
-  setTimeout(() => hm.classList.remove('on', 'head'), 220);
+  if (kill) hm.classList.add('kill');
+  else if (headshot) hm.classList.add('head');
+  clearTimeout(announceHit._timer);
+  announceHit._timer = setTimeout(() => hm.classList.remove('on', 'head', 'kill'), kill ? 420 : 260);
+}
+
+let hitPopTimer = 0;
+function showHitPop(info) {
+  const el = ui.hitPop;
+  if (!el || !info) return;
+  const dealt = Math.max(1, Math.round(info.dealt || 0));
+  const blocked = Math.max(0, Math.round(info.blocked || 0));
+  const label = info.kill ? ' · KILL' : info.headshot ? ' · HEADSHOT' : '';
+  el.innerHTML = `<b class="${info.kill ? 'kill' : info.headshot ? 'head' : ''}">+${dealt} DMG${label}</b><span>${blocked} blocked by armor</span>`;
+  el.dataset.dmg = String(dealt);
+  el.dataset.blocked = String(blocked);
+  el.dataset.headshot = info.headshot ? 'true' : 'false';
+  el.dataset.kill = info.kill ? 'true' : 'false';
+  el.classList.remove('on');
+  void el.offsetWidth;
+  el.classList.add('on');
+  clearTimeout(hitPopTimer);
+  hitPopTimer = setTimeout(() => el.classList.remove('on'), 900);
+}
+
+let hurtPopTimer = 0;
+function showHurtPop(lost, blocked) {
+  const el = ui.hurtPop;
+  if (!el) return;
+  const dmg = Math.max(1, Math.round(lost || 0));
+  const arm = Math.max(0, Math.round(blocked || 0));
+  el.innerHTML = `<b>−${dmg}</b><span>HP${arm > 0 ? ` · ${arm} blocked` : ''}</span>`;
+  el.dataset.dmg = String(dmg);
+  el.dataset.blocked = String(arm);
+  el.classList.remove('on');
+  void el.offsetWidth;
+  el.classList.add('on');
+  clearTimeout(hurtPopTimer);
+  hurtPopTimer = setTimeout(() => el.classList.remove('on'), 1150);
+  if (ui.firstVital) {
+    ui.firstVital.classList.remove('hit');
+    void ui.firstVital.offsetWidth;
+    ui.firstVital.classList.add('hit');
+    clearTimeout(showHurtPop._flash);
+    showHurtPop._flash = setTimeout(() => ui.firstVital.classList.remove('hit'), 420);
+  }
 }
 
 function feedSideClass(name) {
@@ -1596,19 +1656,56 @@ function feedSideClass(name) {
   return '';
 }
 
-function addKillFeed(text, headshot = false, isPlayer = false) {
-  const row = document.createElement('div');
-  row.className = 'kf' + (isPlayer ? ' me' : '');
-  const a = feedSideClass(text.attacker);
-  const v = feedSideClass(text.victim);
-  row.innerHTML = `<b class="${a}">${text.attacker}</b><svg class="kf-ico" viewBox="0 0 34 14" aria-hidden="true"><path d="M1 6h9l2-2h8V1h3v3h4l2 2h4v3h-5l-1 2h-4v3h-3v-3h-4l-2-2H6V6H1z"/></svg>${headshot ? '<span class="hs">HS</span>' : ''}<span class="vic ${v}">${text.victim}</span>`;
-  if (text.weapon) {
-    row.dataset.weapon = text.weapon;
-    row.title = text.weapon;
+// Killfeed weapon icons, one shape per weapon family. Knife, grenade, fire
+// and C4 kills get their own mark instead of the rifle line.
+const FEED_ICONS = {
+  rifle: '<path d="M1 6h9l2-2h8V1h3v3h4l2 2h4v3h-5l-1 2h-4v3h-3v-3h-4l-2-2H6V6H1z"/>',
+  pistol: '<path d="M7 2h21v5h-3l-1 2h-2l-1 5h-6l-1-5h-3l-1-2H7z"/>',
+  smg: '<path d="M2 5h8l2-2h7l2 2h6l2-2h3v3h3v4h-4l-2 3h-5v3h-3v-3H9l-2-2H2z"/>',
+  sniper: '<path d="M1 6h7l2-2h9V1h3v3h8l3 3h3v2h-6l-2 2h-5v3h-3v-3H8L6 9H1z"/>',
+  shotgun: '<path d="M1 6h11l2-2h6v3h9l2 2h4v3h-6l-2 2h-6v3h-3v-3H7L5 12H1z"/>',
+  lmg: '<path d="M1 6h8l2-2h9V2h3v2h6l2 3h4v3h-5l-2 2h-5v3h-3v-3h-8l-2-2H1z"/>',
+  knife: '<path d="M2 12l7-5 13-6 11-2-3 5-12 5-9 5-5 1z"/>',
+  he: '<circle cx="18" cy="8.5" r="4.6"/><rect x="16" y="1.5" width="4" height="2.6"/><rect x="19.5" y="1.8" width="7" height="1.5"/>',
+  fire: '<path d="M18 1c3 4 6 5 6 8.5A6 6 0 0112 9.5C12 6 15 5 18 1z"/><path d="M18 7c1.4 2 2.6 2.5 2.6 4.2A2.6 2.6 0 0115.4 11c0-1.7 1.2-2.2 2.6-4z" fill="#ffd27a"/>',
+  c4: '<rect x="9" y="3" width="18" height="8" rx="1"/><rect x="12" y="1.5" width="5" height="2"/><rect x="22" y="5" width="2.4" height="2.4" fill="#ff6a5a"/><path d="M13 6h5v2h-5z" fill="#2a2f2a"/>'
+};
+
+function killFeedWeaponInfo(id) {
+  if (id && GRENADES[id]) {
+    return {
+      id,
+      name: GRENADES[id].name,
+      kind: id === 'he' ? 'he' : (id === 'molotov' || id === 'incendiary') ? 'fire' : 'rifle'
+    };
   }
+  if (id === 'c4') return { id, name: 'C4 Explosive', kind: 'c4' };
+  const def = id && WEAPONS[id];
+  if (def) return { id, name: def.name, kind: def.melee ? 'knife' : (def.model || 'pistol') };
+  return { id: id || '', name: '', kind: 'rifle' };
+}
+
+function addKillFeed(entry, headshot = false, isPlayer = false) {
+  const attacker = entry && entry.attacker ? entry.attacker : '?';
+  const victim = entry && entry.victim ? entry.victim : '?';
+  const weapon = killFeedWeaponInfo(entry && entry.weapon);
+  const row = document.createElement('div');
+  row.className = 'kf' + (isPlayer ? ' me' : '') + (weapon.kind === 'c4' ? ' bomb' : '');
+  const a = feedSideClass(attacker);
+  const v = feedSideClass(victim);
+  const icon = `<svg class="kf-ico kf-${weapon.kind}" viewBox="0 0 36 14" aria-hidden="true" focusable="false">${FEED_ICONS[weapon.kind] || FEED_ICONS.rifle}</svg>`;
+  row.innerHTML = `<b class="${a}">${attacker}</b>${icon}${headshot ? '<span class="hs" title="Headshot">HS</span>' : ''}<span class="vic ${v}">${victim}</span>`;
+  row.dataset.weapon = weapon.name;
+  row.dataset.kind = weapon.kind;
+  row.dataset.headshot = headshot ? 'true' : 'false';
+  row.dataset.attacker = attacker;
+  row.dataset.victim = victim;
+  row.title = weapon.name || '';
+  row.setAttribute('aria-label', `${attacker}${weapon.name ? ` with ${weapon.name}` : ''} killed ${victim}${headshot ? ' (headshot)' : ''}`);
   ui.killfeed.prepend(row);
   while (ui.killfeed.children.length > 5) ui.killfeed.lastElementChild.remove();
   setTimeout(() => row.remove(), 5200);
+  return row;
 }
 
 let hitArcSource = null;
@@ -1655,6 +1752,7 @@ function damagePlayer(amount, source) {
     state.tagSlow = Math.max(state.tagSlow, tag.time);
     state.tagScale = Math.min(state.tagScale || 1, tag.scale);
   }
+  const raw = amount;
   let remaining = amount;
   if (source?.lastHeadshot) {
     // A helmet softens headshots; Kevlar alone does not protect the head.
@@ -1675,10 +1773,19 @@ function damagePlayer(amount, source) {
       remaining -= absorbed;
     }
   }
+  const blocked = Math.max(0, raw - remaining);
+  const hpBefore = player.health;
   player.health = Math.max(0, player.health - remaining);
+  const lost = hpBefore - player.health;
+  // Tick who hurt the player this round so assists can be credited on death.
+  if (source && source.bot && source.name && source.name !== 'YOU') {
+    if (!player.roundDamageBy) player.roundDamageBy = {};
+    player.roundDamageBy[source.name] = (player.roundDamageBy[source.name] || 0) + lost;
+  }
   state.hurt = clamp(state.hurt + amount / 55 + 0.18, 0, 1);
-  audio.hurt();
+  if (player.health > 0) audio.hurt();
   showHitArc(source);
+  showHurtPop(lost, blocked);
   if (player.health <= 0) killPlayer(source);
   updateVitals();
 }
@@ -1688,7 +1795,13 @@ function killPlayer(source) {
   player.alive = false;
   player.health = 0;
   state.deaths++;
+  const attacker = source?.name || (state.playerSide === 'T' ? 'CT' : 'T');
+  const weapon = source?.weapon || '';
   if (source && source.bot) creditBotKill(source);
+  creditAssists(player.roundDamageBy, attacker);
+  player.roundDamageBy = {};
+  const weaponInfo = killFeedWeaponInfo(weapon);
+  state.deathInfo = { attacker, weapon: weaponInfo.name, headshot: !!source?.lastHeadshot };
   player.firing = false;
   player.reloading = 0;
   dropEquippedWeapons();
@@ -1703,19 +1816,62 @@ function killPlayer(source) {
   document.exitPointerLock?.();
   ui.deathScreen.hidden = false;
   audio.hurt();
-  addKillFeed({ attacker: source?.name || (state.playerSide === 'T' ? 'CT' : 'T'), victim: 'YOU' }, !!source?.lastHeadshot, true);
+  addKillFeed({ attacker, victim: 'YOU', weapon }, !!source?.lastHeadshot, true);
   updateVitals();
   checkEliminations();
   if (state.phase === 'live') {
     state.spectating = true;
+    state.spectateIndex = 0;
     showSpectate();
   }
+}
+
+// Alive teammates the player can watch after dying. A and D (or a click)
+// cycle through them while the round continues.
+function spectateCandidates() {
+  return (state.playerSide === 'T' ? tBots : bots).filter((bot) => bot.alive);
+}
+
+function currentSpectateTarget() {
+  const list = spectateCandidates();
+  if (!list.length) return null;
+  state.spectateIndex = ((state.spectateIndex % list.length) + list.length) % list.length;
+  return list[state.spectateIndex];
+}
+
+function updateSpectateHud() {
+  const info = state.deathInfo || {};
+  if (ui.deathSub) {
+    ui.deathSub.textContent = info.attacker
+      ? `Killed by ${info.attacker}${info.weapon ? ` · ${info.weapon}` : ''}${info.headshot ? ' · headshot' : ''}`
+      : 'You were eliminated';
+  }
+  if (ui.spectateLabel) {
+    const list = spectateCandidates();
+    const target = list.length ? list[((state.spectateIndex % list.length) + list.length) % list.length] : null;
+    ui.spectateLabel.textContent = target
+      ? `Spectating ${target.name} · A / D or click to change`
+      : 'No teammates left · watching the site';
+  }
+}
+
+function cycleSpectate(dir = 1) {
+  if (!state.spectating || state.phase !== 'live') return false;
+  const list = spectateCandidates();
+  if (!list.length) {
+    updateSpectateHud();
+    return false;
+  }
+  state.spectateIndex = ((state.spectateIndex + (dir < 0 ? -1 : 1)) % list.length + list.length) % list.length;
+  updateSpectateHud();
+  return true;
 }
 
 function showSpectate() {
   state.spectating = true;
   ui.deathScreen.hidden = false;
   ui.lockHint.hidden = true;
+  updateSpectateHud();
 }
 
 // ---------------------------------------------------------------- settings state
@@ -2304,7 +2460,7 @@ document.addEventListener('pointerlockchange', () => {
   state.locked = pointerLocked();
   canvas.style.cursor = state.locked ? 'none' : '';
   if (state.locked) state.dragLook = false;
-  if (!state.locked && state.started && state.phase === 'live' && !state.paused && !state.testMode && !settingsOpen) {
+  if (!state.locked && state.started && state.phase === 'live' && !state.paused && !state.testMode && !settingsOpen && player.alive && !state.spectating) {
     openPause();
   }
   updateLockHint();
@@ -2332,6 +2488,10 @@ canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
 canvas.addEventListener('mousedown', (event) => {
   if (settingsOpen) return;
+  if (state.spectating && event.button === 0) {
+    if (state.phase === 'live' && !state.paused) cycleSpectate(1);
+    return;
+  }
   if (event.button === 2) {
     if (state.grenade) { throwGrenade(true); return; }
     if (player.weapon === 'knife') meleeAttack(true);
@@ -2406,6 +2566,18 @@ document.addEventListener('keydown', (event) => {
     toggleScope();
     return;
   }
+  if (state.spectating && state.phase === 'live' && !state.paused && !event.repeat) {
+    if (code === 'KeyA' || code === 'ArrowLeft') {
+      event.preventDefault();
+      cycleSpectate(-1);
+      return;
+    }
+    if (code === 'KeyD' || code === 'ArrowRight' || code === 'Space') {
+      event.preventDefault();
+      cycleSpectate(1);
+      return;
+    }
+  }
   if (state.practice) {
     if (code === 'KeyT' && !event.repeat) {
       event.preventDefault();
@@ -2459,8 +2631,46 @@ function weaponState(name) {
   return WEAPONS[name];
 }
 
-function addMoney(amount) {
+function logMoney(amount, reason = '') {
+  const delta = Math.round(amount);
+  if (!delta) return;
+  const label = reason || (delta > 0 ? 'Income' : 'Purchase');
+  // The HUD ledger is hidden behind the shop overlay, so mirror every entry
+  // inside the buy card while the player is spending.
+  const pushRow = (el, cap) => {
+    if (!el) return;
+    const row = document.createElement('div');
+    row.className = 'mf ' + (delta > 0 ? 'up' : 'down');
+    row.innerHTML = `<b>${delta > 0 ? '+' : '−'}$${Math.abs(delta)}</b><span></span>`;
+    row.querySelector('span').textContent = label;
+    row.dataset.amount = String(delta);
+    row.dataset.reason = reason;
+    el.prepend(row);
+    while (el.children.length > cap) el.lastElementChild.remove();
+    setTimeout(() => row.remove(), 5200);
+  };
+  pushRow(ui.moneyFeed, 4);
+  pushRow(ui.buyFeed, 3);
+  if (ui.money) {
+    ui.money.classList.remove('bump');
+    void ui.money.offsetWidth;
+    ui.money.classList.add('bump');
+  }
+}
+
+function addMoney(amount, reason = '') {
+  const before = state.money;
   state.money = clamp(state.money + Math.round(amount), 0, MAX_MONEY);
+  const applied = state.money - before;
+  if (applied) logMoney(applied, reason);
+  return state.money;
+}
+
+function spendMoney(amount, reason = '') {
+  const before = state.money;
+  state.money = Math.max(0, state.money - Math.round(amount));
+  const applied = state.money - before;
+  if (applied) logMoney(applied, reason);
   return state.money;
 }
 
@@ -2597,16 +2807,6 @@ function dropBotWeapon(bot) {
   const name = bot.weapon && WEAPONS[bot.weapon] && sideAllowsWeapon(bot.weapon, bot.team) ? bot.weapon : fallback;
   const def = WEAPONS[name];
   spawnDroppedWeapon(name, def.slot, def.magSize, def.reserveMax, bot.pos.x, bot.pos.z);
-}
-
-function killFeedWeaponFor(source, byPlayer) {
-  if (source && source.weapon && GRENADES[source.weapon]) return GRENADES[source.weapon].name;
-  if (byPlayer) {
-    const held = WEAPONS[player.weapon];
-    return held ? (held.displayName || held.name) : '';
-  }
-  if (source && source.weapon && WEAPONS[source.weapon]) return WEAPONS[source.weapon].name;
-  return '';
 }
 
 function nearestDroppedWeapon() {
@@ -2987,14 +3187,14 @@ function meleeAttack(heavy) {
   const behind = (Math.sin(bot.yaw) * dx + Math.cos(bot.yaw) * dz) / len < -0.35;
   const damage = behind ? 200 : heavy ? 65 : 40;
   state.inspect = 0;
-  if (state.playerSide === 'T') {
-    damageBot(bot, damage, false);
-  } else {
-    damageTBot(bot, damage, false, { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT' });
-  }
+  const meleeSource = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: state.playerSide, weapon: 'knife' };
+  const meleeResult = state.playerSide === 'T'
+    ? damageBot(bot, damage, false, meleeSource)
+    : damageTBot(bot, damage, false, meleeSource);
   spawnImpact(hit.point, false, null, 'flesh');
   audio.hit(behind);
-  announceHit(behind);
+  announceHit(behind, !!(meleeResult && meleeResult.killed));
+  if (meleeResult) showHitPop({ dealt: meleeResult.dealt, blocked: meleeResult.blocked, headshot: false, kill: meleeResult.killed });
 }
 
 // Weapon classes each get their own gunshot voice.
@@ -3071,6 +3271,9 @@ function tryFire() {
   for (const target of targets) target.group.updateMatrixWorld(true);
   let anyBotHit = false;
   let anyHeadshot = false;
+  let anyKill = false;
+  let shotDealt = 0;
+  let shotBlocked = 0;
   let anyTargetHit = false;
 
   for (let pellet = 0; pellet < pellets; pellet++) {
@@ -3148,10 +3351,13 @@ function tryFire() {
       const wallMult = clamp(1 - wallCost * 0.55, 0.25, 1);
       const hitDamage = w.damage * mult * falloff * wallMult;
       const hitSource = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: state.playerSide, zone, weapon: name };
-      if (state.playerSide === 'T') {
-        damageBot(botHit.bot, hitDamage, zone === 'head', hitSource);
-      } else {
-        damageTBot(botHit.bot, hitDamage, zone === 'head', hitSource);
+      const hitResult = state.playerSide === 'T'
+        ? damageBot(botHit.bot, hitDamage, zone === 'head', hitSource)
+        : damageTBot(botHit.bot, hitDamage, zone === 'head', hitSource);
+      if (hitResult) {
+        shotDealt += hitResult.dealt;
+        shotBlocked += hitResult.blocked;
+        if (hitResult.killed) anyKill = true;
       }
       spawnImpact(botHit.point, zone === 'head', null, 'flesh');
       anyBotHit = true;
@@ -3172,8 +3378,9 @@ function tryFire() {
 
   if (anyBotHit) {
     state.hits++;
-    announceHit(anyHeadshot);
+    announceHit(anyHeadshot, anyKill);
     audio.hit(anyHeadshot);
+    showHitPop({ dealt: shotDealt, blocked: shotBlocked, headshot: anyHeadshot, kill: anyKill });
   } else if (anyTargetHit) {
     state.rangeHits++;
     announceHit(false);
@@ -3381,10 +3588,20 @@ function updateCamera(dt) {
   player.viewKick = Math.max(0, (player.viewKick || 0) - dt * 6);
 
   if (state.spectating) {
-    const target = bomb.state === 'planted' ? new THREE.Vector3(bomb.x, 0, bomb.z) : new THREE.Vector3(world.spawn.x, 0, world.spawn.z);
-    const t = state.time * 0.35;
-    camera.position.set(target.x + Math.cos(t) * 7.5, 6.4, target.z + Math.sin(t) * 7.5);
-    camera.lookAt(target.x, 0.4, target.z);
+    const mate = currentSpectateTarget();
+    if (mate) {
+      // Watch an alive teammate from behind the shoulder; bots face (sin yaw, cos yaw).
+      const fx = Math.sin(mate.yaw);
+      const fz = Math.cos(mate.yaw);
+      const baseY = mate.pos.y || 0;
+      camera.position.set(mate.pos.x - fx * 3.3, baseY + 2.35, mate.pos.z - fz * 3.3);
+      camera.lookAt(mate.pos.x + fx * 3.4, baseY + 1.35, mate.pos.z + fz * 3.4);
+    } else {
+      const point = bomb.state === 'planted' ? new THREE.Vector3(bomb.x, 0, bomb.z) : new THREE.Vector3(world.spawn.x, 0, world.spawn.z);
+      const t = state.time * 0.35;
+      camera.position.set(point.x + Math.cos(t) * 7.5, 6.4, point.z + Math.sin(t) * 7.5);
+      camera.lookAt(point.x, 0.4, point.z);
+    }
   }
 
   // Muzzle light sits in front of the barrel and dies away in about 0.06 s.
@@ -3514,16 +3731,17 @@ function plantBomb(site, x = player.pos.x, z = player.pos.z, planter = 'player')
   const byPlayer = planter === 'player' && state.playerSide === 'T';
   const defender = state.playerSide === 'T';
   ui.bombBanner.hidden = false;
+  ui.bombBanner.dataset.site = site.name;
   ui.bombTimer.textContent = bomb.timer.toFixed(1);
-  ui.bombLabel.textContent = defender ? 'Defend the site' : 'Defuse the bomb';
+  if (ui.bombKicker) ui.bombKicker.textContent = `BOMB PLANTED · SITE ${site.name}`;
+  ui.bombLabel.textContent = defender ? `Defend site ${site.name}` : `Defuse at site ${site.name}`;
   ui.objective.textContent = defender
     ? `Bomb planted at ${site.name} — defend it`
     : `Bomb planted at ${site.name} — defuse it`;
   ui.plantPrompt.hidden = true;
-  addKillFeed({ attacker: 'BOMB', victim: `SITE ${site.name}` });
   // Only the planter gets the $300 CS:GO plant reward.
   if (byPlayer) {
-    addMoney(PLANT_REWARD);
+    addMoney(PLANT_REWARD, 'Bomb planted');
   } else if (planter && typeof planter === 'object' && planter.profile) {
     planter.profile.money = clamp(planter.profile.money + PLANT_REWARD, 0, MAX_MONEY);
     planter.profile.plants = (planter.profile.plants || 0) + 1;
@@ -3869,6 +4087,9 @@ function   startPractice() {
   state.paused = false;
   state.started = true;
   state.spectating = false;
+  state.spectateIndex = 0;
+  state.deathInfo = null;
+  player.roundDamageBy = {};
   state.matchPending = false;
   state.matchSettled = false;
   state.rangeShots = 0;
@@ -4046,8 +4267,10 @@ function spawnBots() {
       utilityOrder: { smoke: 0, flash: 0, molotov: 0 },
       kills: profile.kills,
       deaths: profile.deaths,
+      assists: profile.assists || 0,
       roundKills: 0,
       playerDamage: 0,
+      roundDamageBy: {},
       role: holdRole,
       enemy: null,
       canSeeEnemy: false,
@@ -4151,7 +4374,9 @@ function spawnBots() {
       routeName,
       kills: profile.kills,
       deaths: profile.deaths,
+      assists: profile.assists || 0,
       roundKills: 0,
+      roundDamageBy: {},
       role,
       site: tSite,
       plan: tPlan,
@@ -5056,6 +5281,7 @@ function damageTarget(enemy, amount, headshot, source) {
       lastHeadshot: headshot,
       bot: source?.bot || null,
       team: source?.team,
+      weapon: source?.weapon,
       zone: source?.zone || (headshot ? 'head' : 'body')
     });
   } else if (enemy.team === 'T') {
@@ -5923,13 +6149,21 @@ function transferTBomb(bot) {
 }
 
 function damageBot(bot, amount, headshot, source) {
-  if (!bot.alive) return;
+  if (!bot.alive) return null;
+  const raw = amount;
   if (source && source.zone) applyBotTag(bot, source.zone);
   amount = botArmorDamage(bot, amount, headshot, source || {});
   const sourceName = source && source.name ? source.name : 'YOU';
   const sourceX = source && typeof source.x === 'number' ? source.x : player.pos.x;
   const sourceZ = source && typeof source.z === 'number' ? source.z : player.pos.z;
+  const hpBefore = bot.hp;
   bot.hp -= amount;
+  const dealt = Math.max(0, Math.min(hpBefore, amount));
+  const blocked = Math.max(0, raw - amount);
+  if (sourceName !== bot.name) {
+    if (!bot.roundDamageBy) bot.roundDamageBy = {};
+    bot.roundDamageBy[sourceName] = (bot.roundDamageBy[sourceName] || 0) + dealt;
+  }
   bot.lastHurtAt = state.time;
   if (sourceName === 'YOU') bot.playerDamage = (bot.playerDamage || 0) + amount;
   bot.lastKnown = { x: sourceX, z: sourceZ };
@@ -5947,7 +6181,12 @@ function damageBot(bot, amount, headshot, source) {
   }
   registerTeamContact(sourceX, sourceZ, bot, { sound: true });
   if (sourceName !== 'YOU') tNoise(bot.pos, 38);
-  if (bot.hp <= 0) killBot(bot, headshot, source);
+  let killed = false;
+  if (bot.hp <= 0) {
+    killBot(bot, headshot, source);
+    killed = true;
+  }
+  return { dealt, blocked, killed };
 }
 
 function teamAliveCount(team) {
@@ -5994,10 +6233,35 @@ function creditBotKill(source) {
   if (bot.profile) bot.profile.kills = (bot.profile.kills || 0) + 1;
 }
 
+function findBotProfile(name) {
+  for (const team of ['CT', 'T']) {
+    for (const profile of botProfiles[team] || []) if (profile.name === name) return profile;
+  }
+  return null;
+}
+
+// An assist goes to every other attacker who dealt 40+ damage to the victim
+// (the same threshold CS:GO uses). Works for the player and for bots.
+function creditAssists(record, killerName) {
+  if (!record) return;
+  for (const [name, damage] of Object.entries(record)) {
+    if (name === killerName || !(damage >= 40)) continue;
+    if (name === 'YOU') {
+      state.assists++;
+      continue;
+    }
+    const profile = findBotProfile(name);
+    if (profile) profile.assists = (profile.assists || 0) + 1;
+    for (const entity of bots) if (entity.name === name) entity.assists = (entity.assists || 0) + 1;
+    for (const entity of tBots) if (entity.name === name) entity.assists = (entity.assists || 0) + 1;
+  }
+}
+
 function killBot(bot, headshot, source) {
   if (!bot.alive) return;
   const byPlayer = !source || source.name === 'YOU';
   const attacker = source && source.name ? source.name : 'YOU';
+  const weaponId = (source && source.weapon) || (byPlayer ? player.weapon : '');
   bot.alive = false;
   bot.hp = 0;
   bot.state = 'dead';
@@ -6013,14 +6277,16 @@ function killBot(bot, headshot, source) {
     state.roundKills++;
     if (headshot) state.headshots++;
     const rewardWeapon = source && source.weapon && (WEAPONS[source.weapon] || GRENADES[source.weapon]) ? source.weapon : player.weapon;
-    addMoney(killRewardFor(rewardWeapon));
+    addMoney(killRewardFor(rewardWeapon), 'Kill');
     updateAmmo();
   } else if (source && source.team === 'T') {
-    if ((bot.playerDamage || 0) >= 40) state.assists++;
     creditBotKill(source);
   }
+  creditAssists(bot.roundDamageBy, attacker);
+  bot.roundDamageBy = {};
   audio.kill(byPlayer && headshot);
-  addKillFeed({ attacker, victim: bot.name, weapon: killFeedWeaponFor(source, byPlayer) }, headshot, byPlayer);
+  addKillFeed({ attacker, victim: bot.name, weapon: weaponId }, headshot, byPlayer);
+  if (state.spectating) updateSpectateHud();
   if (bomb.state === 'planted') {
     assignRetakeRoles();
   } else {
@@ -6033,10 +6299,19 @@ function killBot(bot, headshot, source) {
 }
 
 function damageTBot(bot, amount, headshot, source) {
-  if (!bot.alive) return;
+  if (!bot.alive) return null;
+  const raw = amount;
   if (source && source.zone) applyBotTag(bot, source.zone);
   amount = botArmorDamage(bot, amount, headshot, source || {});
+  const sourceName = source && source.name ? source.name : '';
+  const hpBefore = bot.hp;
   bot.hp -= amount;
+  const dealt = Math.max(0, Math.min(hpBefore, amount));
+  const blocked = Math.max(0, raw - amount);
+  if (sourceName && sourceName !== bot.name) {
+    if (!bot.roundDamageBy) bot.roundDamageBy = {};
+    bot.roundDamageBy[sourceName] = (bot.roundDamageBy[sourceName] || 0) + dealt;
+  }
   bot.lastHurtAt = state.time;
   const sourceX = source && typeof source.x === 'number' ? source.x : bot.pos.x;
   const sourceZ = source && typeof source.z === 'number' ? source.z : bot.pos.z;
@@ -6055,7 +6330,12 @@ function damageTBot(bot, amount, headshot, source) {
   tTeam.lastKnown = { x: sourceX, z: sourceZ };
   tTeam.lastKnownAt = state.time;
   tNoise({ x: sourceX, z: sourceZ }, 38);
-  if (bot.hp <= 0) killTBot(bot, headshot, source);
+  let killed = false;
+  if (bot.hp <= 0) {
+    killTBot(bot, headshot, source);
+    killed = true;
+  }
+  return { dealt, blocked, killed };
 }
 
 function killTBot(bot, headshot, source) {
@@ -6070,20 +6350,25 @@ function killTBot(bot, headshot, source) {
     bot.profile.loadout = freshBotLoadout();
   }
   const byPlayer = !!source && source.name === 'YOU';
+  const attacker = byPlayer ? 'YOU' : (source && source.name ? source.name : 'CT');
+  const weaponId = (source && source.weapon) || (byPlayer ? player.weapon : '');
   if (byPlayer) {
     state.kills++;
     state.roundKills++;
     if (headshot) state.headshots++;
     const rewardWeapon = source && source.weapon && (WEAPONS[source.weapon] || GRENADES[source.weapon]) ? source.weapon : player.weapon;
-    addMoney(killRewardFor(rewardWeapon));
+    addMoney(killRewardFor(rewardWeapon), 'Kill');
     updateAmmo();
     audio.kill(headshot);
   } else if (source && source.team === 'CT') {
     creditBotKill(source);
   }
+  creditAssists(bot.roundDamageBy, attacker);
+  bot.roundDamageBy = {};
   bot.model.setDead();
   dropBotWeapon(bot);
-  addKillFeed({ attacker: byPlayer ? 'YOU' : (source && source.name ? source.name : 'CT'), victim: bot.name, weapon: killFeedWeaponFor(source, byPlayer) }, headshot, byPlayer);
+  addKillFeed({ attacker, victim: bot.name, weapon: weaponId }, headshot, byPlayer);
+  if (state.spectating) updateSpectateHud();
   if (source && source.team === 'CT') tScheduleTrade(bot, source);
   transferTBomb(bot);
   checkEliminations();
@@ -6441,8 +6726,8 @@ function detonateGrenade(item) {
       const dmg = heGrenadeDamage(playerDist);
       if (dmg > 0 && world.canSee(center.x, center.z, player.pos.x, player.pos.z, 1.2, player.crouching ? PLAYER.crouchEye : PLAYER.eye)) {
         const playerSource = throwTeam === state.playerSide && !item.owner
-          ? { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false, armorMult: HE_ARMOR_MULT, bot: null }
-          : { name: ownerName, x: sourceX, z: sourceZ, lastHeadshot: false, armorMult: HE_ARMOR_MULT, bot: item.owner || null, team: throwTeam };
+          ? { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false, armorMult: HE_ARMOR_MULT, bot: null, weapon: 'he' }
+          : { name: ownerName, x: sourceX, z: sourceZ, lastHeadshot: false, armorMult: HE_ARMOR_MULT, bot: item.owner || null, team: throwTeam, weapon: 'he' };
         damagePlayer(dmg, playerSource);
       }
     }
@@ -6599,7 +6884,7 @@ function updateUtility(dt) {
       if (player.alive && Math.hypot(player.pos.x - zone.x, player.pos.z - zone.z) < zone.r * 0.85
         && Math.abs(player.pos.y - zone.group.position.y) < 1.4
         && world.canSee(zone.x, zone.z, player.pos.x, player.pos.z, 0.5, 0.9)) {
-        damagePlayer(FIRE_TICK_DAMAGE, { name: zone.ownerName || 'FIRE', x: zone.x, z: zone.z, lastHeadshot: false, ignoreArmor: true, bot: zone.owner || null, team: fireTeam });
+        damagePlayer(FIRE_TICK_DAMAGE, { name: zone.ownerName || 'FIRE', x: zone.x, z: zone.z, lastHeadshot: false, ignoreArmor: true, bot: zone.owner || null, team: fireTeam, weapon: zone.type || 'molotov' });
       }
     }
     if (state.time > zone.until) {
@@ -6696,6 +6981,13 @@ function startMatch(difficulty) {
   state.lastEloDelta = 0;
   state.paused = false;
   state.spectating = false;
+  state.spectateIndex = 0;
+  state.deathInfo = null;
+  if (ui.killfeed) ui.killfeed.textContent = '';
+  if (ui.moneyFeed) ui.moneyFeed.textContent = '';
+  if (ui.hitPop) ui.hitPop.classList.remove('on');
+  if (ui.hurtPop) ui.hurtPop.classList.remove('on');
+  player.roundDamageBy = {};
   const starter = defaultPistol();
   player.primary = null;
   player.secondary = starter;
@@ -6735,8 +7027,14 @@ function startBuyPhase() {
   state.timer = BUY_TIME;
   state.paused = false;
   state.spectating = false;
+  state.spectateIndex = 0;
+  state.deathInfo = null;
   state.roundWinner = null;
   state.roundKills = 0;
+  player.roundDamageBy = {};
+  if (ui.hitPop) ui.hitPop.classList.remove('on');
+  if (ui.hurtPop) ui.hurtPop.classList.remove('on');
+  if (ui.hitmarker) ui.hitmarker.classList.remove('on', 'head', 'kill');
   state.tagSlow = 0;
   state.tagScale = 1;
   state.zoomStep = 0;
@@ -6869,7 +7167,7 @@ function buy(item) {
     }
     if (player[weapon.slot] === item) { toast(`${weapon.name} already equipped.`); return false; }
     if (state.money < weapon.price) { toast(`Not enough credits for the ${weapon.name}.`); return false; }
-    state.money -= weapon.price;
+    spendMoney(weapon.price, weapon.name);
     player[weapon.slot] = item;
     player.paid[weapon.slot] = weapon.price;
     fillWeapon(item);
@@ -6888,7 +7186,7 @@ function buy(item) {
     if (player.grenades[item] >= 1) { toast(`Limit 1 ${def.name} per round.`); return false; }
     if (totalGrenades() >= MAX_GRENADES) { toast('All 4 grenade slots are full.'); return false; }
     if (state.money < def.price) { toast(`Not enough credits for the ${def.name}.`); return false; }
-    state.money -= def.price;
+    spendMoney(def.price, def.name);
     player.grenades[item] += 1;
     toast(`${def.name} acquired${def.side ? ` (${def.side} only)` : ''}.`);
     finishBuy();
@@ -6898,20 +7196,20 @@ function buy(item) {
     if (state.playerSide !== 'CT') { toast('Defuse kits are only for Counter-Terrorists.'); return false; }
     if (player.hasKit) { toast('Defuse kit already equipped.'); return false; }
     if (state.money < DEFUSE_KIT_PRICE) { toast('Not enough credits for the defuse kit.'); return false; }
-    state.money -= DEFUSE_KIT_PRICE;
+    spendMoney(DEFUSE_KIT_PRICE, 'Defuse Kit');
     player.hasKit = true;
     toast('Defuse kit equipped — 5 second defuse.');
   } else if (item === 'armor') {
     if (player.armor >= 100) { toast('Kevlar already at full condition.'); return false; }
     if (state.money < ARMOR_PRICE) { toast('Not enough credits for kevlar.'); return false; }
-    state.money -= ARMOR_PRICE;
+    spendMoney(ARMOR_PRICE, 'Kevlar');
     player.armor = 100;
     toast('Kevlar equipped.');
   } else if (item === 'helmet') {
     if (player.helmet) { toast('Helmet already equipped.'); return false; }
     const price = player.armor >= 100 ? HELMET_UPGRADE : HELMET_PRICE;
     if (state.money < price) { toast('Not enough credits for the helmet.'); return false; }
-    state.money -= price;
+    spendMoney(price, 'Kevlar + Helmet');
     player.armor = 100;
     player.helmet = true;
     toast('Kevlar and helmet equipped.');
@@ -6922,7 +7220,7 @@ function buy(item) {
       return false;
     }
     if (state.money < AMMO_PRICE) { toast('Not enough credits for ammo.'); return false; }
-    state.money -= AMMO_PRICE;
+    spendMoney(AMMO_PRICE, 'Ammo');
     for (const id of equipped) player.reserve[id] = WEAPONS[id].reserveMax;
     toast('Ammo reserves refilled.');
   } else {
@@ -6930,6 +7228,15 @@ function buy(item) {
   }
   finishBuy();
   return true;
+}
+
+function roundEndReasonText(reason, winner) {
+  if (reason === 'Bomb detonated') return 'The bomb exploded';
+  if (reason === 'Bomb defused') return 'The bomb was defused';
+  if (reason === 'Time expired') return 'Time ran out';
+  if (reason === 'Enemy team eliminated') return winner === 'T' ? 'All Counter-Terrorists were eliminated' : 'All enemies were eliminated';
+  if (reason === 'T team eliminated') return 'All Terrorists were eliminated';
+  return reason || 'Round over';
 }
 
 function endRound(winner, reason) {
@@ -6957,17 +7264,22 @@ function endRound(winner, reason) {
   // count, a loss adds one.
   const playerTeam = state.playerSide;
   const playerWon = winner === playerTeam;
+  const moneyBefore = state.money;
+  let moneyReason = '';
   if (winner === 'T') state.scoreT++; else state.scoreCT++;
   if (playerWon) {
     const objective = reason === 'Bomb detonated' || reason === 'Bomb defused';
-    addMoney(objective ? WIN_REWARD_OBJECTIVE : WIN_REWARD_ELIM);
+    moneyReason = 'Round win';
+    addMoney(objective ? WIN_REWARD_OBJECTIVE : WIN_REWARD_ELIM, moneyReason);
     state.lossStreak = Math.max(0, state.lossStreak - 1);
   } else {
     const planted = playerTeam === 'T'
       && (bomb.state === 'planted' || bomb.state === 'defused' || bomb.state === 'exploded');
-    addMoney(LOSS_BONUS_BASE + LOSS_BONUS_STEP * state.lossStreak + (planted ? PLANT_LOSS_BONUS : 0));
+    moneyReason = planted ? 'Loss bonus + plant' : 'Loss bonus';
+    addMoney(LOSS_BONUS_BASE + LOSS_BONUS_STEP * state.lossStreak + (planted ? PLANT_LOSS_BONUS : 0), moneyReason);
     state.lossStreak = Math.min(LOSS_BONUS_MAX_STEP, state.lossStreak + 1);
   }
+  const roundMoney = state.money - moneyBefore;
   persistSurvivingBotGear();
   awardBotRoundMoney(winner, reason === 'Bomb detonated' || reason === 'Bomb defused');
   pickRoundMvp(winner);
@@ -6984,11 +7296,16 @@ function endRound(winner, reason) {
     }
   }
   if (playerWon) audio.roundWin(); else audio.roundLose();
-  ui.roundResultTitle.textContent = playerWon ? 'ROUND WON' : 'ROUND LOST';
-  ui.roundResultSub.textContent = reason;
+  ui.roundResultTitle.textContent = winner === 'T' ? 'TERRORISTS WIN' : 'COUNTER-TERRORISTS WIN';
+  ui.roundResultSub.textContent = roundEndReasonText(reason, winner);
+  if (ui.roundResultYou) {
+    ui.roundResultYou.textContent = `${playerWon ? 'YOU WON THE ROUND' : 'YOU LOST THE ROUND'}${roundMoney ? ` · ${roundMoney > 0 ? '+' : '−'}$${Math.abs(Math.round(roundMoney))} ${moneyReason}` : ''}`;
+  }
   ui.roundScore.textContent = `T ${state.scoreT} — ${state.scoreCT} CT`;
   ui.roundBanner.classList.toggle('win', playerWon);
   ui.roundBanner.classList.toggle('lose', !playerWon);
+  ui.roundBanner.classList.toggle('t', winner === 'T');
+  ui.roundBanner.classList.toggle('ct', winner === 'CT');
   ui.roundBanner.hidden = false;
   // MR12: first to 13 in regulation; at 12-12, MR3 overtime is first to 4
   // overtime rounds (a 3-3 overtime starts a new overtime).
@@ -7033,7 +7350,9 @@ function nextRound() {
     sideRefund = restricted.refund;
     sideNades = restrictedNades.removed;
     sideNadeRefund = restrictedNades.refund;
+    const restockBefore = state.money;
     state.money = clamp((overtime ? OT_START_MONEY : START_MONEY) + sideRefund + sideNadeRefund, 0, MAX_MONEY);
+    if (state.money !== restockBefore) logMoney(state.money - restockBefore, overtime ? 'Overtime restock' : 'Half restock');
     state.lossStreak = 1;
     resetLoadoutForHalf();
     resetBotProfilesForHalf(overtime);
@@ -7043,7 +7362,7 @@ function nextRound() {
     sideRefund = Math.max(0, fixed.refund - (fixed.nades || []).reduce((sum, item) => sum + item.refund, 0));
     sideNades = fixed.nades || [];
     sideNadeRefund = fixed.refund - sideRefund;
-    if (fixed.refund > 0) addMoney(fixed.refund);
+    if (fixed.refund > 0) addMoney(fixed.refund, 'Side refund');
   }
   startBuyPhase();
   // startBuyPhase clears old ground drops, so place the new drops after it.
@@ -7254,7 +7573,7 @@ function updateBomb(dt) {
       }
       if (bomb.defuse >= defuseTime) {
         // CS:GO pays the defuser $300 on top of the $3500 CT round win.
-        if (playerDefusing) addMoney(DEFUSE_REWARD);
+        if (playerDefusing) addMoney(DEFUSE_REWARD, 'Bomb defused');
         defuseBomb();
         return;
       }
@@ -7293,6 +7612,7 @@ function explodeBomb() {
   // Gaussian falloff (radius = 3 sigma), walls do not block it, kevlar
   // halves the damage. At 788 units with kevlar or 1046 without, 100 HP
   // survives with 1 HP, which is the known CS:GO survival threshold.
+  const c4Victims = [];
   for (const bot of [...bots, ...tBots]) {
     if (!bot.alive) continue;
     const dmg = c4DamageAt(bot.pos.x, bot.pos.z);
@@ -7308,10 +7628,12 @@ function explodeBomb() {
         bot.profile.loadout = freshBotLoadout();
       }
       bot.model.setDead();
+      c4Victims.push(bot);
     } else {
       bot.hp -= dmg;
     }
   }
+  for (const bot of c4Victims) addKillFeed({ attacker: 'BOMB', victim: bot.name, weapon: 'c4' }, false, false);
   const playerDmg = player.alive ? c4DamageAt(player.pos.x, player.pos.z) : 0;
   if (player.alive && playerDmg > 0) {
     let remaining = playerDmg;
@@ -7339,6 +7661,8 @@ function explodeBomb() {
       setScoped(false);
       document.exitPointerLock?.();
       ui.deathScreen.hidden = false;
+      state.deathInfo = { attacker: 'BOMB', weapon: 'C4 Explosive', headshot: false };
+      addKillFeed({ attacker: 'BOMB', victim: 'YOU', weapon: 'c4' }, false, true);
     }
     updateVitals();
   }
@@ -7557,12 +7881,24 @@ function updateHud() {
   ui.money.textContent = String(Math.round(state.money));
   ui.scoreT.textContent = String(state.scoreT);
   ui.scoreCT.textContent = String(state.scoreCT);
-  ui.roundLabel.textContent = roundLabelText();
-  const remaining = state.phase === 'buy' ? Math.max(0, state.buyTimer) : Math.max(0, state.timer);
-  const minutes = Math.floor(remaining / 60);
-  const seconds = String(Math.floor(remaining % 60)).padStart(2, '0');
-  ui.timer.textContent = `${minutes}:${seconds}`;
-  ui.clock.classList.toggle('urgent', (state.phase === 'live' && state.timer <= 20) || (state.phase === 'buy' && state.buyTimer <= 5));
+  const buying = state.phase === 'buy';
+  const planted = state.phase === 'live' && bomb.state === 'planted';
+  ui.roundLabel.textContent = planted && bomb.site
+    ? `BOMB · SITE ${bomb.site.name}`
+    : buying ? `BUY PHASE · ROUND ${state.round}` : roundLabelText();
+  let timerText;
+  if (planted) {
+    timerText = Math.max(0, bomb.timer).toFixed(1);
+  } else {
+    const remaining = buying ? Math.max(0, state.buyTimer) : Math.max(0, state.timer);
+    const minutes = Math.floor(remaining / 60);
+    const seconds = String(Math.floor(remaining % 60)).padStart(2, '0');
+    timerText = `${minutes}:${seconds}`;
+  }
+  ui.timer.textContent = timerText;
+  ui.clock.classList.toggle('bomb', planted);
+  ui.clock.classList.toggle('buying', buying);
+  ui.clock.classList.toggle('urgent', (planted && bomb.timer <= 10) || (state.phase === 'live' && !planted && state.timer <= 20) || (buying && state.buyTimer <= 5));
   if (ui.freezeBanner) {
     const showFreeze = state.phase === 'buy';
     ui.freezeBanner.hidden = !showFreeze;
@@ -7625,7 +7961,7 @@ function renderScoreboard() {
       bot.name,
       profile ? profile.kills : (bot.kills || 0),
       profile ? profile.deaths : (bot.deaths || 0),
-      0,
+      profile && typeof profile.assists === 'number' ? profile.assists : (bot.assists || 0),
       `$${Math.round(profile ? profile.money : (bot.money || 0))}`,
       bot.alive,
       bot.skill
@@ -8073,6 +8409,8 @@ function stateSnapshot() {
     shots: state.shots,
     hits: state.hits,
     spectating: state.spectating,
+    spectateIndex: state.spectateIndex || 0,
+    deathInfo: state.deathInfo ? { ...state.deathInfo } : null,
     difficulty: state.difficulty,
     started: state.started,
     elo: ranked.elo,
@@ -8099,6 +8437,7 @@ function botsSnapshot() {
     blindUntil: +(bot.blindUntil || 0).toFixed(2),
     kills: bot.kills || 0,
     deaths: bot.deaths || 0,
+    assists: bot.assists || 0,
     roundKills: bot.roundKills || 0,
     x: bot.pos.x,
     z: bot.pos.z,
@@ -8624,21 +8963,24 @@ function installDebugApi() {
       bot.model.group.position.set(x, 0, z);
       return true;
     },
-    damageBot(index, amount = 34, head = false, zone = 'body') {
+    damageBot(index, amount = 34, head = false, zone = 'body', weapon) {
       const bot = bots[index];
       if (!bot || !bot.alive) return false;
-      damageBot(bot, amount, head, { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'T', zone });
-      return true;
+      const source = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'T', zone };
+      if (weapon) source.weapon = weapon;
+      return damageBot(bot, amount, head, source);
     },
-    damageTBot(index, amount = 34, head = false, zone = 'body') {
+    damageTBot(index, amount = 34, head = false, zone = 'body', weapon) {
       const bot = tBots[index];
       if (!bot || !bot.alive) return false;
-      damageTBot(bot, amount, head, { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT', zone });
-      return true;
+      const source = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT', zone };
+      if (weapon) source.weapon = weapon;
+      return damageTBot(bot, amount, head, source);
     },
-    hurtPlayer(amount = 20, headshot = false, x, z, zone) {
+    hurtPlayer(amount = 20, headshot = false, x, z, zone, weapon) {
       const source = { name: 'TEST', lastHeadshot: !!headshot, zone: zone || (headshot ? 'head' : 'body') };
       if (Number.isFinite(x) && Number.isFinite(z)) { source.x = x; source.z = z; }
+      if (weapon) source.weapon = weapon;
       damagePlayer(amount, source);
     },
     setKey(code, down) {
@@ -8678,6 +9020,115 @@ function installDebugApi() {
         open: state.scoreboardOpen,
         text: ui.scoreboard ? ui.scoreboard.textContent.replace(/\s+/g, ' ').trim() : ''
       };
+    },
+    killfeed() {
+      return Array.from(ui.killfeed.children).map((row) => ({
+        attacker: row.dataset.attacker,
+        victim: row.dataset.victim,
+        weapon: row.dataset.weapon,
+        kind: row.dataset.kind,
+        headshot: row.dataset.headshot === 'true',
+        mine: row.classList.contains('me'),
+        attackerClass: (row.querySelector('b') || {}).className || '',
+        victimClass: (row.querySelector('.vic') || {}).className || '',
+        title: row.title,
+        label: row.getAttribute('aria-label')
+      }));
+    },
+    fx() {
+      return {
+        hitmarker: {
+          className: ui.hitmarker ? ui.hitmarker.className : '',
+          headshot: ui.hitmarker ? ui.hitmarker.dataset.headshot : null,
+          kill: ui.hitmarker ? ui.hitmarker.dataset.kill : null
+        },
+        hitPop: ui.hitPop ? {
+          text: ui.hitPop.textContent.trim(),
+          dmg: ui.hitPop.dataset.dmg,
+          blocked: ui.hitPop.dataset.blocked,
+          headshot: ui.hitPop.dataset.headshot,
+          kill: ui.hitPop.dataset.kill,
+          on: ui.hitPop.classList.contains('on')
+        } : null,
+        hurtPop: ui.hurtPop ? {
+          text: ui.hurtPop.textContent.trim(),
+          dmg: ui.hurtPop.dataset.dmg,
+          blocked: ui.hurtPop.dataset.blocked,
+          on: ui.hurtPop.classList.contains('on')
+        } : null,
+        hitArc: ui.hitArc ? {
+          on: ui.hitArc.classList.contains('on'),
+          angle: ui.hitArc.style.getPropertyValue('--hit-angle')
+        } : null,
+        hurt: +state.hurt.toFixed(2),
+        moneyFeed: ui.moneyFeed ? Array.from(ui.moneyFeed.children).map((row) => ({
+          text: row.textContent.trim(),
+          amount: Number(row.dataset.amount),
+          reason: row.dataset.reason || ''
+        })) : []
+      };
+    },
+    banners() {
+      return {
+        timer: { text: ui.timer.textContent, label: ui.roundLabel.textContent, classes: ui.clock ? ui.clock.className : '' },
+        freeze: { hidden: ui.freezeBanner.hidden, text: ui.freezeBanner.textContent.replace(/\s+/g, ' ').trim() },
+        bomb: {
+          hidden: ui.bombBanner.hidden,
+          text: ui.bombBanner.textContent.replace(/\s+/g, ' ').trim(),
+          kicker: ui.bombKicker ? ui.bombKicker.textContent : '',
+          timer: ui.bombTimer.textContent,
+          site: ui.bombBanner.dataset.site || null
+        },
+        round: {
+          hidden: ui.roundBanner.hidden,
+          title: ui.roundResultTitle.textContent,
+          sub: ui.roundResultSub.textContent,
+          you: ui.roundResultYou ? ui.roundResultYou.textContent : '',
+          score: ui.roundScore.textContent,
+          classes: ui.roundBanner.className
+        },
+        death: {
+          hidden: ui.deathScreen.hidden,
+          text: ui.deathScreen.textContent.replace(/\s+/g, ' ').trim(),
+          sub: ui.deathSub ? ui.deathSub.textContent : '',
+          label: ui.spectateLabel ? ui.spectateLabel.textContent : ''
+        }
+      };
+    },
+    spectate() {
+      const mate = state.spectating && state.phase === 'live' ? currentSpectateTarget() : null;
+      return {
+        spectating: state.spectating,
+        index: state.spectateIndex || 0,
+        candidates: spectateCandidates().map((bot) => bot.name),
+        target: mate ? mate.name : null,
+        targetPos: mate ? { x: +mate.pos.x.toFixed(2), z: +mate.pos.z.toFixed(2) } : null,
+        camera: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2) },
+        label: ui.spectateLabel ? ui.spectateLabel.textContent : ''
+      };
+    },
+    cycleSpectate(dir = 1) {
+      return cycleSpectate(dir);
+    },
+    botKill(attackerTeam, attackerIndex, victimTeam, victimIndex, weapon = 'rifle', headshot = false) {
+      const killer = (attackerTeam === 'CT' ? bots : tBots)[attackerIndex];
+      const victim = (victimTeam === 'CT' ? bots : tBots)[victimIndex];
+      if (!killer || !killer.alive || !victim || !victim.alive) return false;
+      const source = { name: killer.name, x: killer.pos.x, z: killer.pos.z, team: killer.team, weapon, bot: killer, zone: headshot ? 'head' : 'body' };
+      const result = victimTeam === 'CT'
+        ? damageBot(victim, 999, headshot, source)
+        : damageTBot(victim, 999, headshot, source);
+      return !!(result && result.killed);
+    },
+    botDamage(attackerTeam, attackerIndex, victimTeam, victimIndex, amount = 50, zone = 'body') {
+      const killer = (attackerTeam === 'CT' ? bots : tBots)[attackerIndex];
+      const victim = (victimTeam === 'CT' ? bots : tBots)[victimIndex];
+      if (!killer || !killer.alive || !victim || !victim.alive) return false;
+      const source = { name: killer.name, x: killer.pos.x, z: killer.pos.z, team: killer.team, weapon: killer.weapon, bot: killer, zone };
+      const result = victimTeam === 'CT'
+        ? damageBot(victim, amount, false, source)
+        : damageTBot(victim, amount, false, source);
+      return result || false;
     },
     droppedWeapons() {
       return droppedWeapons.map((drop) => ({
