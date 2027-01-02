@@ -182,7 +182,7 @@ export function createBotModel(THREE, variant) {
   const antenna = box(THREE, 0.014, 0.2, 0.014, matGun, 0.19, 1.52, -0.16, 'body');
   const backRig = isT ? box(THREE, 0.32, 0.3, 0.11, matPack, 0, 1.22, -0.18, 'body') : null;
   const shemagh = isT ? box(THREE, 0.37, 0.14, 0.3, standard(THREE, 0x9a8a68, 0.95, 0.01), 0, 1.47, 0.005, 'body') : null;
-  body.add(belt, buckle, torso, vest, collar, patch, pack, packPocket, radio, antenna, backRig, shemagh, ...pouches);
+  body.add(...[belt, buckle, torso, vest, collar, patch, pack, packPocket, radio, antenna, backRig, shemagh, ...pouches].filter(Boolean));
 
   // --- Arms: angled forward holding the rifle -------------------------------
   const armPivots = [];

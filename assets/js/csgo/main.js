@@ -222,6 +222,243 @@ function botDifficulty() {
   };
 }
 
+// Per-bot skill. Every team has a mix of easy and hard bots; the match
+// difficulty shifts the whole ladder, and botAdapt still nudges it per round.
+const BOT_SKILL_TIERS = {
+  rookie: { id: 'rookie', label: 'ROOKIE', stars: 1, reaction: 1.45, aim: 1.65, headshot: 0.45, burst: 0.65, rest: 1.3, speed: 0.86, damage: 0.72, trackRate: 0.55 },
+  easy: { id: 'easy', label: 'EASY', stars: 2, reaction: 1.16, aim: 1.25, headshot: 0.68, burst: 0.82, rest: 1.14, speed: 0.93, damage: 0.86, trackRate: 0.75 },
+  solid: { id: 'solid', label: 'SOLID', stars: 3, reaction: 0.95, aim: 0.98, headshot: 1, burst: 1, rest: 1, speed: 1, damage: 1, trackRate: 1 },
+  hard: { id: 'hard', label: 'HARD', stars: 4, reaction: 0.76, aim: 0.76, headshot: 1.25, burst: 1.16, rest: 0.85, speed: 1.05, damage: 1.13, trackRate: 1.28 },
+  expert: { id: 'expert', label: 'EXPERT', stars: 5, reaction: 0.6, aim: 0.57, headshot: 1.48, burst: 1.32, rest: 0.72, speed: 1.09, damage: 1.22, trackRate: 1.55 }
+};
+const BOT_SKILL_SETS = {
+  casual: { CT: ['hard', 'rookie', 'easy'], T: ['hard', 'easy', 'rookie'] },
+  competitive: { CT: ['hard', 'easy', 'solid'], T: ['hard', 'easy', 'solid'] },
+  elite: { CT: ['expert', 'easy', 'hard'], T: ['expert', 'easy', 'hard'] }
+};
+let botProfiles = { CT: [], T: [] };
+let botTeamLoss = { CT: 1, T: 1 };
+
+function freshBotLoadout() {
+  return { primary: null, armor: 0, helmet: false, hasKit: false, grenades: { smoke: false, flash: false, molotov: false } };
+}
+
+function makeBotProfile(team, index, tierId, startMoney = START_MONEY) {
+  return {
+    name: `${team}-${index + 1}`,
+    team,
+    index,
+    skill: BOT_SKILL_TIERS[tierId] || BOT_SKILL_TIERS.solid,
+    kills: 0,
+    deaths: 0,
+    plants: 0,
+    defuses: 0,
+    money: startMoney,
+    loadout: freshBotLoadout(),
+    lastBuy: null,
+    roundIncome: 0
+  };
+}
+
+function initBotProfiles() {
+  const set = BOT_SKILL_SETS[state.difficulty] || BOT_SKILL_SETS.casual;
+  botProfiles = {
+    CT: set.CT.map((tierId, index) => makeBotProfile('CT', index, tierId, START_MONEY)),
+    T: set.T.map((tierId, index) => makeBotProfile('T', index, tierId, START_MONEY))
+  };
+  botTeamLoss = { CT: 1, T: 1 };
+}
+
+// Halftime and overtime restock both teams: $800 (or $10,000 in overtime) and
+// pistols. Match K/D and the per-bot skill carry over.
+function resetBotProfilesForHalf(overtime = false) {
+  const startMoney = overtime ? OT_START_MONEY : START_MONEY;
+  for (const team of ['CT', 'T']) {
+    for (const profile of botProfiles[team] || []) {
+      profile.money = startMoney;
+      profile.loadout = freshBotLoadout();
+      profile.lastBuy = null;
+      profile.roundIncome = 0;
+    }
+  }
+  botTeamLoss = { CT: 1, T: 1 };
+}
+
+function botDifficultyFor(bot) {
+  const base = botDifficulty();
+  const tier = bot && bot.skill ? bot.skill : BOT_SKILL_TIERS.solid;
+  return {
+    ...base,
+    reaction: clamp(base.reaction * tier.reaction, 0.1, 2.2),
+    spread: clamp(base.spread * tier.aim, 0.006, 0.24),
+    damage: base.damage * tier.damage,
+    speed: base.speed * tier.speed,
+    burst: clamp(Math.round(base.burst * tier.burst), 1, 7),
+    rest: clamp(base.rest * tier.rest, 0.32, 2.0),
+    headshot: clamp(base.headshot * tier.headshot, 0.015, 0.34),
+    trackRate: tier.trackRate,
+    skill: tier
+  };
+}
+
+// Kevlar soaks half of body damage until it is gone; a helmet softens headshots.
+// Fire ignores armor, and HE uses the real armored ratio (HE_ARMOR_MULT).
+function botArmorDamage(bot, amount, headshot, opts = {}) {
+  if (opts && opts.ignoreArmor) return amount;
+  if (headshot) return bot.helmet ? amount * 0.55 : amount;
+  if (bot.armor > 0) {
+    if (opts && typeof opts.armorMult === 'number') {
+      const fullAbsorb = amount * 0.5;
+      const absorbed = Math.min(bot.armor, fullAbsorb);
+      const frac = fullAbsorb > 0 ? absorbed / fullAbsorb : 0;
+      bot.armor = Math.max(0, bot.armor - absorbed);
+      return amount * (1 - (1 - clamp(opts.armorMult, 0, 1)) * frac);
+    }
+    const absorbed = Math.min(bot.armor, amount * 0.5);
+    bot.armor = Math.max(0, bot.armor - absorbed);
+    return amount - absorbed;
+  }
+  return amount;
+}
+
+function botStartingPistol(team) {
+  return team === 'CT' ? 'pistol' : 'glock';
+}
+
+// A bot spends its own money at the start of the round, inside its side's
+// buy rules. It keeps a surviving primary and armor, saves when poor, takes a
+// cheap SMG or cheap rifle on a force, and buys a rifle plus armor and utility
+// when it can afford them. Pistol rounds stay on the starting pistol.
+function buyBotLoadout(team, index) {
+  const profile = botProfiles[team]?.[index];
+  const pistol = botStartingPistol(team);
+  if (!profile) return { weapon: pistol, armor: 0, helmet: false, hasKit: false, grenades: { smoke: false, flash: false, molotov: false } };
+  const loadout = profile.loadout || (profile.loadout = freshBotLoadout());
+  const bought = [];
+  let spend = 0;
+  const can = (cost) => profile.money >= cost;
+  const pay = (cost, label) => {
+    profile.money -= cost;
+    spend += cost;
+    bought.push(`${label} $${cost}`);
+  };
+  // Only the two regulation half starts are pistol rounds. Overtime starts with
+  // $10,000 and a full buy for both sides.
+  if (state.round === 1 || state.round === 13) {
+    loadout.primary = null;
+    loadout.armor = 0;
+    loadout.helmet = false;
+    loadout.hasKit = false;
+    loadout.grenades = { smoke: false, flash: false, molotov: false };
+    profile.lastBuy = { pistolRound: true, bought, spend: 0, saved: profile.money, weapon: pistol };
+    return { weapon: pistol, armor: 0, helmet: false, hasKit: false, grenades: loadout.grenades };
+  }
+  const armorGap = loadout.armor >= 100 ? 0 : ARMOR_PRICE;
+  if (!loadout.primary) {
+    const mainId = team === 'T' ? 'rifle' : (can(WEAPONS.m4a4.price + armorGap) ? 'm4a4' : 'm4a1s');
+    const cheapId = team === 'T' ? 'galil' : 'famas';
+    const smgId = team === 'T' ? 'mac10' : 'mp9';
+    const main = WEAPONS[mainId];
+    const cheap = WEAPONS[cheapId];
+    const smg = WEAPONS[smgId];
+    let weaponId = null;
+    if (can(main.price + armorGap)) weaponId = mainId;
+    else if (can(cheap.price + armorGap)) weaponId = cheapId;
+    else if (can(smg.price + armorGap)) weaponId = smgId;
+    else if (can(smg.price) && (index !== 1 || can(smg.price + 300))) weaponId = smgId;
+    if (weaponId && sideAllowsWeapon(weaponId, team)) {
+      pay(WEAPONS[weaponId].price, WEAPONS[weaponId].name);
+      loadout.primary = weaponId;
+    }
+  }
+  const hasPrimary = !!loadout.primary;
+  // No primary means the bot is on an eco: it saves the rest of its money
+  // instead of burning it on armor or utility with a pistol.
+  if (hasPrimary) {
+    if (loadout.armor < 100) {
+      if (!loadout.helmet && can(HELMET_PRICE)) {
+        pay(HELMET_PRICE, 'Kevlar + Helmet');
+        loadout.armor = 100;
+        loadout.helmet = true;
+      } else if (can(ARMOR_PRICE)) {
+        pay(ARMOR_PRICE, 'Kevlar');
+        loadout.armor = 100;
+      }
+    } else if (!loadout.helmet && can(HELMET_UPGRADE)) {
+      pay(HELMET_UPGRADE, 'Helmet');
+      loadout.helmet = true;
+    }
+    if (team === 'CT' && !loadout.hasKit && can(DEFUSE_KIT_PRICE)) {
+      pay(DEFUSE_KIT_PRICE, 'Defuse Kit');
+      loadout.hasKit = true;
+    }
+    // Each CT bot owns the grenades it pays for: only that bot can throw them,
+    // survivors keep unused ones, and a dead bot's grenades are gone.
+    if (team === 'CT' && loadout.grenades) {
+      const order = index === 0 ? ['smoke', 'flash'] : index === 1 ? ['flash', 'smoke'] : ['molotov', 'flash'];
+      for (const type of order) {
+        if (loadout.grenades[type]) continue;
+        const id = type === 'molotov' ? 'incendiary' : type;
+        const def = GRENADES[id];
+        if (!def || !sideAllowsGrenade(id, team) || !can(def.price)) continue;
+        pay(def.price, def.name);
+        loadout.grenades[type] = true;
+      }
+    }
+  }
+  profile.lastBuy = {
+    pistolRound: false,
+    bought,
+    spend,
+    saved: profile.money,
+    weapon: loadout.primary || pistol,
+    armor: loadout.armor,
+    helmet: loadout.helmet,
+    hasKit: loadout.hasKit
+  };
+  return {
+    weapon: loadout.primary || pistol,
+    armor: loadout.armor,
+    helmet: loadout.helmet,
+    hasKit: loadout.hasKit,
+    grenades: loadout.grenades
+  };
+}
+
+// Write surviving bots' gear back to their profiles before next round's buy,
+// so damaged armor keeps its real value and unused grenades stay in the bag.
+function persistSurvivingBotGear() {
+  for (const bot of [...bots, ...tBots]) {
+    if (!bot.alive || !bot.profile) continue;
+    const loadout = bot.profile.loadout || (bot.profile.loadout = freshBotLoadout());
+    loadout.armor = clamp(Math.round(bot.armor || 0), 0, 100);
+    loadout.helmet = !!bot.helmet;
+    loadout.hasKit = !!bot.hasKit;
+    if (bot.grenades) loadout.grenades = { ...loadout.grenades, ...bot.grenades };
+    const primary = bot.weapon && WEAPONS[bot.weapon] && WEAPONS[bot.weapon].slot === 'primary' ? bot.weapon : null;
+    if (primary) loadout.primary = primary;
+  }
+}
+
+function awardBotRoundMoney(winner, objective) {
+  for (const team of ['CT', 'T']) {
+    const won = team === winner;
+    let amount;
+    if (won) {
+      amount = objective ? WIN_REWARD_OBJECTIVE : WIN_REWARD_ELIM;
+      botTeamLoss[team] = Math.max(0, botTeamLoss[team] - 1);
+    } else {
+      const planted = team === 'T' && (bomb.state === 'planted' || bomb.state === 'defused' || bomb.state === 'exploded');
+      amount = LOSS_BONUS_BASE + LOSS_BONUS_STEP * botTeamLoss[team] + (planted ? PLANT_LOSS_BONUS : 0);
+      botTeamLoss[team] = Math.min(LOSS_BONUS_MAX_STEP, botTeamLoss[team] + 1);
+    }
+    for (const profile of botProfiles[team] || []) {
+      profile.money = clamp(profile.money + amount, 0, MAX_MONEY);
+      profile.roundIncome = amount;
+    }
+  }
+}
+
 // CS:GO competitive rules (gamemode_competitive): MR12 (12-round halves, first
 // to 13), MR3 overtime at 12-12 (first to 4 overtime rounds, sides swap every
 // 3 rounds, $10,000 restocked each overtime half), 1:55 round time, 40 s bomb,
@@ -1430,6 +1667,7 @@ function killPlayer(source) {
   player.alive = false;
   player.health = 0;
   state.deaths++;
+  if (source && source.bot) creditBotKill(source);
   player.firing = false;
   player.reloading = 0;
   dropEquippedWeapons();
@@ -3211,7 +3449,14 @@ function plantBomb(site, x = player.pos.x, z = player.pos.z, planter = 'player')
   ui.plantPrompt.hidden = true;
   addKillFeed({ attacker: 'BOMB', victim: `SITE ${site.name}` });
   // Only the planter gets the $300 CS:GO plant reward.
-  if (byPlayer) addMoney(PLANT_REWARD);
+  if (byPlayer) {
+    addMoney(PLANT_REWARD);
+  } else if (planter && typeof planter === 'object' && planter.profile) {
+    planter.profile.money = clamp(planter.profile.money + PLANT_REWARD, 0, MAX_MONEY);
+    planter.profile.plants = (planter.profile.plants || 0) + 1;
+    planter.money = planter.profile.money;
+    planter.plantRewardAt = state.time;
+  }
   updateHud();
   alertBotsToBomb();
   tAssignPostPlant();
@@ -3653,25 +3898,6 @@ function isPistolRound(round = state.round) {
   return round === 1 || isHalfStartRound(round);
 }
 
-// Every bot picks its gun from its own side's allowed pool. Pistol rounds use
-// the side's starting pistol; later rounds move up from SMGs and cheap rifles
-// to full buys as the half's budget grows.
-function chooseBotWeapon(team, index) {
-  const pistol = team === 'CT' ? 'pistol' : 'glock';
-  const round = state.round || 1;
-  if (isPistolRound(round)) return pistol;
-  const primaries = Object.entries(WEAPONS)
-    .filter(([id, def]) => def.slot === 'primary' && !def.melee && sideAllowsWeapon(id, team))
-    .sort((a, b) => a[1].price - b[1].price || a[0].localeCompare(b[0]));
-  const halfRound = round <= 12 ? round : round <= REGULATION_ROUNDS ? round - 12 : ((round - 25) % 3) + 1;
-  const budget = Math.min(5200, 950 + halfRound * 420 + ((index * 37 + round * 53) % 500));
-  const affordable = primaries.filter(([, def]) => def.price <= budget);
-  if (!affordable.length) return pistol;
-  if (halfRound === 2 && index % 3 === 1) return pistol;
-  const pick = (round * 73 + index * 31 + (team === 'T' ? 7 : 13)) % affordable.length;
-  return affordable[pick][0] || pistol;
-}
-
 function spawnBots() {
   for (const bot of bots) {
     scene.remove(bot.model.group);
@@ -3679,6 +3905,7 @@ function spawnBots() {
   for (const bot of tBots) {
     scene.remove(bot.model.group);
   }
+  if (!botProfiles.CT.length || !botProfiles.T.length) initBotProfiles();
   const ctFocus = state.ctStrategy === 'stack_a' ? 'A'
     : state.ctStrategy === 'stack_b' ? 'B'
       : state.ctStrategy === 'mid_stack' ? 'mid' : null;
@@ -3688,24 +3915,34 @@ function spawnBots() {
     model.group.rotation.y = spawn.yaw || 0;
     model.group.userData.botIndex = index;
     scene.add(model.group);
+    const profile = botProfiles.CT[index];
+    const loadout = buyBotLoadout('CT', index);
+    const holdRole = ctFocus || (spawn.post === 'mid' ? 'mid' : spawn.post);
     return {
       index,
       team: 'CT',
-      name: `CT-${index + 1}`,
-      weapon: chooseBotWeapon('CT', index),
-      hasKit: Math.random() < (state.difficulty === 'elite' ? 0.8 : state.difficulty === 'competitive' ? 0.65 : 0.45),
+      name: profile.name,
+      profile,
+      skill: profile.skill,
+      weapon: loadout.weapon,
+      armor: loadout.armor,
+      helmet: loadout.helmet,
+      hasKit: loadout.hasKit,
+      grenades: { ...(loadout.grenades || { smoke: false, flash: false, molotov: false }) },
+      money: profile.money,
+      routeName: holdRole === 'mid' ? 'Mid doors' : `${holdRole} site`,
       utilityOrder: { smoke: 0, flash: 0, molotov: 0 },
-      kills: 0,
-      deaths: 0,
+      kills: profile.kills,
+      deaths: profile.deaths,
       roundKills: 0,
       playerDamage: 0,
-      role: ctFocus || (spawn.post === 'mid' ? 'mid' : spawn.post),
+      role: holdRole,
       enemy: null,
       canSeeEnemy: false,
       model,
       pos: new THREE.Vector3(spawn.x, 0, spawn.z),
       yaw: spawn.yaw || 0,
-      hp: botDifficulty().hp,
+      hp: 100,
       alive: true,
       state: 'advance',
       mode: 'setup',
@@ -3716,6 +3953,16 @@ function spawnBots() {
       target: null,
       waypoints: [],
       holdIndex: (state.round + index) % 4,
+      checkUntil: 0,
+      checkLook: null,
+      checkCount: 0,
+      lastMoveYaw: null,
+      lastCornerCheck: -99,
+      lastHurtAt: -99,
+      shotsFired: 0,
+      lastAlive: false,
+      rotatedAt: -99,
+      rotationFrom: null,
       postLook: null,
       nextMoveAt: 0,
       searchSpots: [],
@@ -3756,7 +4003,7 @@ function spawnBots() {
   botTeam.active = false;
   botTeam.retake = false;
   botTeam.smokeLead = null;
-  botTeam.utility = { smoke: true, flash: true, molotov: true };
+  botTeam.utility = { smoke: false, flash: false, molotov: false };
 
   const tStrategy = state.tStrategy || 'split';
   const tSite = tStrategy === 'force_a' ? 'A' : tStrategy === 'force_b' ? 'B' : state.round % 2 === 1 ? 'A' : 'B';
@@ -3768,27 +4015,39 @@ function spawnBots() {
     model.group.rotation.y = spawn.yaw || 0;
     model.group.userData.tBotIndex = index;
     scene.add(model.group);
+    const profile = botProfiles.T[index];
+    const loadout = buyBotLoadout('T', index);
     const role = tRush && spawn.role === 'lurk' ? 'support' : spawn.role;
     const stage = tPlan[tRush && spawn.role === 'lurk' ? 'mainStage' : spawn.stage];
+    const isLurk = spawn.role === 'lurk' && !tRush;
+    const routeName = tSite === 'A'
+      ? (isLurk ? 'short A' : 'long A')
+      : (isLurk ? 'mid to B (lower tunnels)' : 'B tunnels (lower)');
     return {
       index,
       team: 'T',
-      name: `T-${index + 1}`,
-      weapon: chooseBotWeapon('T', index),
-      kills: 0,
-      deaths: 0,
+      name: profile.name,
+      profile,
+      skill: profile.skill,
+      weapon: loadout.weapon,
+      armor: loadout.armor,
+      helmet: loadout.helmet,
+      money: profile.money,
+      routeName,
+      kills: profile.kills,
+      deaths: profile.deaths,
       roundKills: 0,
       role,
       site: tSite,
       plan: tPlan,
       stage,
-      attack: spawn.role === 'lurk' && !tRush ? tPlan.lurkAttack : tPlan.mainAttack,
+      attack: isLurk ? tPlan.lurkAttack : tPlan.mainAttack,
       post: tPlan.postHolds[index % tPlan.postHolds.length],
       hasBomb: index === 0,
       model,
       pos: new THREE.Vector3(spawn.x, 0, spawn.z),
       yaw: spawn.yaw || 0,
-      hp: botDifficulty().hp,
+      hp: 100,
       alive: true,
       state: 'advance',
       mode: 'setup',
@@ -3799,6 +4058,16 @@ function spawnBots() {
       target: { x: stage.x, z: stage.z },
       waypoints: [],
       postLook: stage.look || null,
+      checkUntil: 0,
+      checkLook: null,
+      checkCount: 0,
+      lastMoveYaw: null,
+      lastCornerCheck: -99,
+      lastHurtAt: -99,
+      shotsFired: 0,
+      lastAlive: false,
+      rotatedAt: -99,
+      rotationFrom: null,
       nextMoveAt: 0,
       plantProgress: 0,
       plantPauseUntil: 0,
@@ -3831,6 +4100,7 @@ function spawnBots() {
   tTeam.lastKnownAt = -99;
   tTeam.executeAt = 0;
   tTeam.tradeAt = -99;
+  botTeam.lastRotate = null;
 }
 
 function botFace(bot, x, z) {
@@ -3887,6 +4157,12 @@ function botRecoveryNode(bot, tx, tz) {
 function botMoveToward(bot, tx, tz, dt, speed) {
   const distToTarget = Math.hypot(tx - bot.pos.x, tz - bot.pos.z);
   if (distToTarget < 0.45) return true;
+  // Corner check: stop, turn to peek the corner, then keep walking the route.
+  if (state.time < (bot.checkUntil || 0) && !bot.enemy) {
+    botTurnToYaw(bot, typeof bot.checkLook === 'number' ? bot.checkLook : bot.yaw, dt, 3.6);
+    bot.model.update(dt, 0);
+    return false;
+  }
   const targetChanged = typeof bot.recoverTargetX !== 'number'
     || Math.hypot(tx - bot.recoverTargetX, tz - bot.recoverTargetZ) > 0.65;
   if (typeof bot.recoverAt !== 'number' || targetChanged) {
@@ -3935,7 +4211,22 @@ function botMoveToward(bot, tx, tz, dt, speed) {
   if (len < 0.001) return true;
   const nx = dx / len;
   const nz = dz / len;
-  bot.yaw = Math.atan2(nx, nz);
+  const desiredYaw = Math.atan2(nx, nz);
+  if (!bot.enemy && typeof bot.lastMoveYaw === 'number'
+    && Math.abs(shortestAngle(bot.lastMoveYaw, desiredYaw)) > 0.8
+    && state.time - (bot.lastCornerCheck ?? -99) > 2.2 && distToTarget > 3.5
+    && ['setup', 'execute', 'post', 'flank', 'hunt', 'retake', 'cutoff'].includes(bot.mode)) {
+    bot.lastCornerCheck = state.time;
+    bot.checkUntil = state.time + rand(0.28, 0.46);
+    bot.checkLook = desiredYaw + (bot.strafe >= 0 ? 0.42 : -0.42);
+    bot.lastMoveYaw = desiredYaw;
+    bot.checkCount = (bot.checkCount || 0) + 1;
+    botTurnToYaw(bot, bot.checkLook, dt, 3.6);
+    bot.model.update(dt, 0);
+    return false;
+  }
+  bot.lastMoveYaw = desiredYaw;
+  bot.yaw = desiredYaw;
   const step = Math.min(speed * dt, len);
   const res = world.move(bot.pos, nx * step, nz * step, 0.4, 1.83);
   let moved = false;
@@ -3998,12 +4289,17 @@ function botSetObjective(bot, x, z, mode = bot.mode, waypoints = []) {
   bot.pathIndex = 0;
   bot.repathAt = 0;
   bot.mode = mode;
+  bot.checkUntil = 0;
+  bot.lastMoveYaw = null;
 }
 
 function botAdvanceObjective(bot, dt, speed) {
   const point = bot.waypoints.length ? bot.waypoints[0] : bot.target;
   if (!point) return true;
-  const arrived = botMoveToward(bot, point.x, point.z, dt, speed);
+  // Slow down while aiming: a bot on the move with an enemy in sight walks
+  // at half speed instead of full sprint speed.
+  const aimSlow = bot.enemy && state.phase === 'live' ? 0.5 : 1;
+  const arrived = botMoveToward(bot, point.x, point.z, dt, speed * aimSlow);
   if (!arrived) return false;
   if (bot.waypoints.length) {
     bot.waypoints.shift();
@@ -4138,6 +4434,11 @@ function assignCutoff(bot, spot, point) {
 
 function registerTeamContact(x, z, source = null, { sound = false } = {}) {
   if (sound && state.time - botTeam.lastSeenAt < 3) return;
+  if (teamAliveCount('CT') === 1) {
+    botTeam.lastKnown = { x, z };
+    botTeam.lastKnownAt = state.time;
+    return;
+  }
   botTeam.lastKnown = { x, z };
   botTeam.lastKnownAt = state.time;
   if (sound) {
@@ -4153,7 +4454,7 @@ function registerTeamContact(x, z, source = null, { sound = false } = {}) {
   const area = contactArea(x, z);
   const plan = world.tactical[area] || world.tactical.mid;
   const responders = bots
-    .filter((bot) => bot.alive && bot !== source
+    .filter((bot) => bot.alive && bot !== source && !bot.lastAlive
       && !(bot.role !== 'mid' && bot.state === 'advance' && bot.mode === 'setup')
       && !botIsAnchoredElsewhere(bot, area))
     .sort((a, b) => Math.hypot(a.pos.x - x, a.pos.z - z) - Math.hypot(b.pos.x - x, b.pos.z - z));
@@ -4312,8 +4613,22 @@ function botUtilityReady(bot, type, delay) {
   return state.time >= order;
 }
 
+function syncBotTeamUtility() {
+  botTeam.utility = {
+    smoke: bots.some((b) => b.alive && b.grenades && b.grenades.smoke),
+    flash: bots.some((b) => b.alive && b.grenades && b.grenades.flash),
+    molotov: bots.some((b) => b.alive && b.grenades && b.grenades.molotov)
+  };
+}
+
+function consumeBotGrenade(bot, type) {
+  if (bot.grenades) bot.grenades[type] = false;
+  if (bot.profile && bot.profile.loadout && bot.profile.loadout.grenades) bot.profile.loadout.grenades[type] = false;
+  syncBotTeamUtility();
+}
+
 function tryBotSmoke(bot) {
-  if (!botTeam.utility.smoke) return false;
+  if (!bot.grenades || !bot.grenades.smoke) return false;
   const lead = botExecuteLead();
   if (!lead) {
     bot.utilityOrder.smoke = 0;
@@ -4335,7 +4650,7 @@ function tryBotSmoke(bot) {
     const siteZ = lead.siteZ - lead.z;
     const siteDist = Math.hypot(siteX, siteZ) || 1;
     const towardSite = Math.max(0, (siteX / siteDist) * ux + (siteZ / siteDist) * uz);
-    closing = Math.max(closing, botDifficulty().speed * towardSite);
+    closing = Math.max(closing, botDifficultyFor(bot).speed * towardSite);
   }
   let forecast = clamp(line / 20, 1.0, 1.8);
   let target = { x: lead.x, z: lead.z };
@@ -4365,12 +4680,12 @@ function tryBotSmoke(bot) {
     targetY: ground + 0.1,
     fuse: flight
   });
-  if (thrown) botTeam.utility.smoke = false;
+  if (thrown) consumeBotGrenade(bot, 'smoke');
   return thrown;
 }
 
 function tryBotRetakeFlash(bot) {
-  if (!botTeam.utility.flash) return false;
+  if (!bot.grenades || !bot.grenades.flash) return false;
   if (bomb.state !== 'planted' || !bot.retakeRole) {
     bot.utilityOrder.flash = 0;
     return false;
@@ -4390,12 +4705,12 @@ function tryBotRetakeFlash(bot) {
   if (!botUtilityReady(bot, 'flash', [0.45, 0.9])) return false;
   const flight = clamp(dist / 25, 0.55, 1.4);
   const thrown = throwBotUtility(bot, 'flash', { x: bomb.x, z: bomb.z }, { flight, targetY: 1.55, fuse: flight });
-  if (thrown) botTeam.utility.flash = false;
+  if (thrown) consumeBotGrenade(bot, 'flash');
   return thrown;
 }
 
 function tryBotMolotov(bot) {
-  if (!botTeam.utility.molotov) return false;
+  if (!bot.grenades || !bot.grenades.molotov) return false;
   const target = plantingTarget();
   if (!target) {
     bot.utilityOrder.molotov = 0;
@@ -4412,7 +4727,7 @@ function tryBotMolotov(bot) {
     flight: clamp(dist / 23, 0.7, 1.5),
     targetY: ground + 0.05
   });
-  if (thrown) botTeam.utility.molotov = false;
+  if (thrown) consumeBotGrenade(bot, 'molotov');
   return thrown;
 }
 
@@ -4429,35 +4744,42 @@ function updateBotUtility(bot) {
 function botFindCover(bot, enemy) {
   let best = null;
   let bestScore = Infinity;
-  for (const node of world.nav.nodes) {
-    const d = Math.hypot(node.x - bot.pos.x, node.z - bot.pos.z);
-    if (d < 1.8 || d > 15) continue;
-    const enemyDist = Math.hypot(node.x - enemy.x, node.z - enemy.z);
-    if (enemyDist < 7) continue;
-    if (world.canSee(node.x, node.z, enemy.x, enemy.z, 1.5, 1.5)) continue;
-    const score = d + Math.max(0, 12 - enemyDist) * 0.4;
-    if (score < bestScore) {
-      bestScore = score;
-      best = node;
+  for (const maxDist of [15, 26]) {
+    for (const node of world.nav.nodes) {
+      const d = Math.hypot(node.x - bot.pos.x, node.z - bot.pos.z);
+      if (d < 1.8 || d > maxDist) continue;
+      const enemyDist = Math.hypot(node.x - enemy.x, node.z - enemy.z);
+      if (enemyDist < 7) continue;
+      if (world.canSee(node.x, node.z, enemy.x, enemy.z, 1.5, 1.5)) continue;
+      const score = d + Math.max(0, 12 - enemyDist) * 0.4;
+      if (score < bestScore) {
+        bestScore = score;
+        best = node;
+      }
     }
+    if (best) break;
   }
   return best;
 }
 
 function updateBotCombat(bot, dt, diff, enemy) {
   if (!enemy) return;
-  if (bot.hp < 38 && state.time >= (bot.coverCheckAt || 0)) {
-    bot.coverCheckAt = state.time + 1.1;
+  // Take cover when badly hurt OR when a shot just landed.
+  const hurtRecently = state.time - (bot.lastHurtAt ?? -99) < 1.4;
+  if ((bot.hp < 38 || hurtRecently) && state.time >= (bot.coverCheckAt || 0)
+    && !(bot.coverPoint && state.time < (bot.coverSeekAt || 0) + 0.7)) {
+    bot.coverCheckAt = state.time + 1.0;
     const cover = botFindCover(bot, enemy);
     if (cover) {
       bot.coverPoint = { x: cover.x, z: cover.z };
-      bot.coverUntil = state.time + 4.5;
+      bot.coverUntil = state.time + 4.2;
+      bot.coverSeekAt = state.time;
     }
   }
   if (bot.coverPoint && state.time < bot.coverUntil) {
     const coverDist = Math.hypot(bot.coverPoint.x - bot.pos.x, bot.coverPoint.z - bot.pos.z);
     if (coverDist > 0.7) {
-      botMoveToward(bot, bot.coverPoint.x, bot.coverPoint.z, dt, diff.speed * 0.95);
+      botMoveToward(bot, bot.coverPoint.x, bot.coverPoint.z, dt, diff.speed * 1.0);
       botFace(bot, enemy.x, enemy.z);
       bot.model.group.position.set(bot.pos.x, 0, bot.pos.z);
       return;
@@ -4484,17 +4806,24 @@ function updateBotCombat(bot, dt, diff, enemy) {
   const nz = dz / dist;
   let mx;
   let mz;
-  if (dist < 4.5) {
+  let speed;
+  const reacting = state.time < (bot.reactionAt || 0);
+  if (dist > 18) {
+    // Long range: stop to shoot once the reaction settles. Only a short
+    // strafe while the aim is still settling.
+    mx = -nz * bot.combatDir * 0.5;
+    mz = nx * bot.combatDir * 0.5;
+    speed = diff.speed * (reacting ? 0.42 : 0);
+  } else if (dist < 4.5) {
     mx = -nx;
     mz = -nz;
-  } else if (dist > 28) {
-    mx = nx;
-    mz = nz;
+    speed = diff.speed * 0.72;
   } else {
+    // Close and mid range: strafe a little while shooting.
     mx = -nz * bot.combatDir;
     mz = nx * bot.combatDir;
+    speed = diff.speed * 0.46;
   }
-  const speed = diff.speed * (dist < 4.5 ? 0.75 : 0.58);
   const step = speed * dt;
   const res = world.move(bot.pos, mx * step, mz * step, 0.4, 1.83);
   let moved = false;
@@ -4572,7 +4901,9 @@ function damageTarget(enemy, amount, headshot, source) {
       name: source?.name || 'CT',
       x: source?.x,
       z: source?.z,
-      lastHeadshot: headshot
+      lastHeadshot: headshot,
+      bot: source?.bot || null,
+      team: source?.team
     });
   } else if (enemy.team === 'T') {
     damageTBot(enemy.entity, amount, headshot, source);
@@ -4596,13 +4927,19 @@ function botLineBlockedByAlly(bot, enemy) {
     const along = ax * nx + az * nz;
     if (along <= 0.6 || along >= len - 0.6) continue;
     const perp = Math.abs(ax * nz - az * nx);
-    if (perp < 0.55) return true;
+    if (perp < 0.55) {
+      bot.blockedAllyShots = (bot.blockedAllyShots || 0) + 1;
+      return true;
+    }
   }
   if (state.playerSide === bot.team && player.alive) {
     const ax = player.pos.x - bot.pos.x;
     const az = player.pos.z - bot.pos.z;
     const along = ax * nx + az * nz;
-    if (along > 0.6 && along < len - 0.6 && Math.abs(ax * nz - az * nx) < 0.55) return true;
+    if (along > 0.6 && along < len - 0.6 && Math.abs(ax * nz - az * nx) < 0.55) {
+      bot.blockedAllyShots = (bot.blockedAllyShots || 0) + 1;
+      return true;
+    }
   }
   return false;
 }
@@ -4631,7 +4968,10 @@ function botShoot(bot, diff, enemy = bot.enemy) {
     ? player.pos.y + targetEyeY
     : enemy.entity.pos.y + targetEyeY;
   if (smokeBlocks(bot.pos.x, bot.pos.z, enemy.x, enemy.z)
-    || !world.canSee(bot.pos.x, bot.pos.z, enemy.x, enemy.z, PLAYER.eye - 0.03, targetEyeY)) return;
+    || !world.canSee(bot.pos.x, bot.pos.z, enemy.x, enemy.z, PLAYER.eye - 0.03, targetEyeY)) {
+    bot.blockedWallShots = (bot.blockedWallShots || 0) + 1;
+    return;
+  }
   if (botLineBlockedByAlly(bot, enemy)) return;
   const targetVelX = enemy.kind === 'player' ? player.vel.x : (enemy.entity.velX || 0);
   const targetVelZ = enemy.kind === 'player' ? player.vel.z : (enemy.entity.velZ || 0);
@@ -4644,13 +4984,22 @@ function botShoot(bot, diff, enemy = bot.enemy) {
   const moving = targetSpeed > 2.5;
   const holdingAngle = bot.team === 'T' && (bot.state === 'posthold' || bot.state === 'contest');
   const blinded = state.time < (bot.blindUntil || 0);
-  const tracking = clamp((state.time - (bot.trackSince || state.time)) / 1.1, 0, 1);
-  const chance = clamp(
-    0.95 - dist * 0.0105 - diff.spread * 5.2 - (moving ? 0.12 : 0) + (holdingAngle ? 0.2 : 0) + tracking * 0.1 - (blinded ? 0.45 : 0),
-    0.12, 0.94
-  );
+  // Aim settles after the reaction time: the first shots are rushed, then the
+  // error shrinks the longer the bot keeps the enemy in sight. Sharper bots
+  // settle faster.
+  const aimingSince = Math.max(bot.trackSince || state.time, bot.reactionAt || 0);
+  const trackTime = Math.max(0.35, 1.6 / (diff.trackRate || 1));
+  const settled = clamp((state.time - aimingSince) / trackTime, 0, 1);
+  // Aim error starts wide and shrinks the longer the bot keeps the enemy in
+  // sight. Settled aim gives a much better shot than the first snap.
+  const aimError = 1 - settled * 0.8;
+  const baseChance = 0.95 - dist * 0.0105 - (moving ? 0.12 : 0) + (holdingAngle ? 0.2 : 0) - (blinded ? 0.45 : 0);
+  const chance = clamp(baseChance - diff.spread * 5.2 * aimError, 0.08, 0.95);
+  bot.lastShotInfo = { chance: +chance.toFixed(3), aimError: +aimError.toFixed(2), settled: +settled.toFixed(2), dist: +dist.toFixed(1), moving, holdingAngle, blinded, headshotChance: null, headshot: null };
   const hit = Math.random() < chance;
-  const end = hit ? to : to.clone().add(new THREE.Vector3(rand(-1.8, 1.8), rand(-0.8, 1.4), rand(-1.8, 1.8)));
+  const missScale = 0.55 + aimError * 0.9;
+  const end = hit ? to : to.clone().add(new THREE.Vector3(rand(-1.8, 1.8) * missScale, rand(-0.8, 1.4) * missScale, rand(-1.8, 1.8) * missScale));
+  bot.shotsFired = (bot.shotsFired || 0) + 1;
   spawnTracer(from, end, bot.team === 'T' ? 0xffc56a : 0xff8b6a);
   const botGun = WEAPONS[bot.weapon];
   const botShotKind = shotKindFor(bot.weapon, botGun);
@@ -4681,10 +5030,16 @@ function botShoot(bot, diff, enemy = bot.enemy) {
     tNoise(bot.pos, 40);
   }
   if (hit) {
-    const headshotChance = (diff.headshot ?? 0.07) + (holdingAngle ? 0.04 : 0) + tracking * 0.03;
+    // Headshots fit the range: likelier up close, much rarer at long range.
+    const rangeFit = clamp(1.25 - dist / 42, 0.35, 1.15);
+    const headshotChance = clamp((diff.headshot ?? 0.07) * rangeFit * (0.75 + settled * 0.45) + (holdingAngle ? 0.03 : 0), 0.01, 0.42);
     const headshot = Math.random() < headshotChance;
+    if (bot.lastShotInfo) {
+      bot.lastShotInfo.headshotChance = +headshotChance.toFixed(3);
+      bot.lastShotInfo.headshot = headshot;
+    }
     bot.lastHeadshot = headshot;
-    const source = { name: bot.name, x: bot.pos.x, z: bot.pos.z, lastHeadshot: headshot, team: bot.team, weapon: bot.weapon };
+    const source = { name: bot.name, x: bot.pos.x, z: bot.pos.z, lastHeadshot: headshot, team: bot.team, weapon: bot.weapon, bot };
     damageTarget(enemy, diff.damage * (headshot ? 1.9 : rand(0.85, 1.12)), headshot, source);
   } else if (enemy.kind === 'player') {
     state.hurt = clamp(state.hurt + 0.08, 0, 1);
@@ -4710,9 +5065,9 @@ function updateBots(dt) {
   // Keep stereo sound aligned with the current view, including spectating.
   if (state.spectating) audio.setListener(camera.position.x, camera.position.z, camera.rotation.y);
   else audio.setListener(player.pos.x, player.pos.z, player.yaw);
-  const diff = botDifficulty();
   for (const bot of bots) {
     if (!bot.alive) continue;
+    const diff = botDifficultyFor(bot);
     const safeDt = Math.max(dt, 0.001);
     bot.velX = (bot.pos.x - (bot.prevX ?? bot.pos.x)) / safeDt;
     bot.velZ = (bot.pos.z - (bot.prevZ ?? bot.pos.z)) / safeDt;
@@ -4754,6 +5109,18 @@ function updateBots(dt) {
       }
     }
     bot.wasSeen = bot.canSeeEnemy;
+
+    // Last CT alive: stop hunting when the bomb is not down; fall back to the
+    // site hold and make the enemy come to you. Once planted, retake as usual.
+    bot.lastAlive = teamAliveCount('CT') === 1;
+    if (bot.lastAlive && bomb.state !== 'planted' && !bot.enemy
+      && (bot.state === 'push' || bot.state === 'search' || bot.state === 'engage'
+        || bot.mode === 'flank' || bot.mode === 'cutoff')) {
+      bot.path = [];
+      bot.waypoints = [];
+      bot.retakeRole = null;
+      botPlanAdvance(bot);
+    }
 
     if (bomb.state === 'planted' && state.phase === 'live' && bot.retakeRole) {
       const enemyDist = bot.enemy ? Math.hypot(bot.enemy.x - bot.pos.x, bot.enemy.z - bot.pos.z) : Infinity;
@@ -4829,6 +5196,7 @@ function updateBots(dt) {
     if (!bot.alive) continue;
     updateBotUtility(bot);
   }
+  syncBotTeamUtility();
 
   // Keep bots from stacking, but respect walls.
   for (let i = 0; i < bots.length; i++) {
@@ -4911,6 +5279,15 @@ function tSiteClear(site) {
     && Math.hypot(player.pos.x - site.x, player.pos.z - site.z) < site.r + 1) return false;
   return !bots.some((bot) => bot.alive
     && Math.hypot(bot.pos.x - site.x, bot.pos.z - site.z) < site.r + 9.5);
+}
+
+// The carrier only waits to plant when a CT is right on top of him (or on the
+// site). A last CT hiding elsewhere must not stop the plant forever.
+function tPlantSafe(site, carrier) {
+  if (!site || !carrier) return false;
+  if (state.playerSide === 'CT' && player.alive
+    && Math.hypot(player.pos.x - site.x, player.pos.z - site.z) < site.r + 1) return false;
+  return !bots.some((bot) => bot.alive && Math.hypot(bot.pos.x - carrier.pos.x, bot.pos.z - carrier.pos.z) < 6.5);
 }
 
 function tSite() {
@@ -5051,6 +5428,15 @@ function tUpdateSiteSearch(bot, dt, diff) {
 }
 
 function tUpdateHunt(bot, dt, diff) {
+  // The bomb carrier plants first: chase only while the site is not clear.
+  if (bot.hasBomb && bomb.state === 'carried' && state.time >= tTeam.executeAt && tPlantSafe(tSite(), bot)) {
+    bot.state = 'execute';
+    bot.mode = 'execute';
+    bot.target = null;
+    bot.path = [];
+    bot.waypoints = [];
+    return;
+  }
   if (!bot.lastKnown) {
     bot.state = state.time >= tTeam.executeAt ? 'execute' : 'hold';
     bot.target = null;
@@ -5154,10 +5540,10 @@ function tUpdateEngage(bot, dt, diff) {
 
 function updateTBots(dt) {
   if (state.phase !== 'live') return;
-  const diff = botDifficulty();
   const site = tSite();
   for (const bot of tBots) {
     if (!bot.alive) continue;
+    const diff = botDifficultyFor(bot);
     const safeDt = Math.max(dt, 0.001);
     bot.velX = (bot.pos.x - (bot.prevX ?? bot.pos.x)) / safeDt;
     bot.velZ = (bot.pos.z - (bot.prevZ ?? bot.pos.z)) / safeDt;
@@ -5179,8 +5565,9 @@ function updateTBots(dt) {
       tTeam.lastKnown = { x: enemy.x, z: enemy.z };
       tTeam.lastKnownAt = state.time;
       for (const ally of tBots) {
-        if (ally === bot || !ally.alive) continue;
+        if (ally === bot || !ally.alive || ally.lastAlive) continue;
         if (ally.state === 'plant' || ally.state === 'post' || ally.state === 'posthold' || ally.state === 'contest') continue;
+        if (ally.hasBomb && bomb.state === 'carried') continue;
         if (Math.hypot(ally.pos.x - bot.pos.x, ally.pos.z - bot.pos.z) > 26) continue;
         ally.lastKnown = { x: enemy.x, z: enemy.z };
         ally.intelAt = state.time;
@@ -5226,6 +5613,31 @@ function updateTBots(dt) {
       }
     }
     bot.wasSeen = bot.canSeeEnemy;
+
+    // Last T alive: if the bomb is down, stop hunting and hold a post; if it is
+    // still carried, stop chasing and go plant it yourself.
+    bot.lastAlive = teamAliveCount('T') === 1;
+    if (bot.lastAlive && !bot.enemy) {
+      bot.tradeAt = 0;
+      if (bomb.state === 'planted') {
+        if (bot.state === 'hunt' || bot.state === 'search' || bot.state === 'cover' || bot.state === 'engage') {
+          bot.state = 'post';
+          bot.mode = 'post';
+          bot.target = null;
+          bot.path = [];
+          bot.waypoints = [];
+          bot.postLook = bot.post ? bot.post.look : { x: bomb.x, z: bomb.z };
+        }
+      } else if (bomb.state === 'carried'
+        && (bot.state === 'hunt' || bot.state === 'search' || bot.state === 'hold' || bot.state === 'advance')) {
+        bot.state = 'execute';
+        bot.mode = 'execute';
+        bot.target = null;
+        bot.path = [];
+        bot.waypoints = [];
+        bot.postLook = bot.attack ? (bot.attack.look || null) : null;
+      }
+    }
 
     if (bot.tradeAt > 0 && state.time >= bot.tradeAt && bomb.state !== 'planted'
       && (bot.state === 'cover' || bot.state === 'search')) {
@@ -5277,7 +5689,7 @@ function updateTBots(dt) {
 
     const carrier = tCarrier();
     if (carrier && carrier.state !== 'engage' && carrier.state !== 'plant' && carrier.hasBomb && bomb.state === 'carried'
-      && tSiteClear(site) && Math.hypot(carrier.pos.x - site.x, carrier.pos.z - site.z) <= site.r + 1.8) {
+      && tPlantSafe(site, carrier) && Math.hypot(carrier.pos.x - site.x, carrier.pos.z - site.z) <= site.r + 1.8) {
       tStartPlant(carrier);
     }
   }
@@ -5312,11 +5724,13 @@ function tNoise(position, radius) {
     const dist = Math.hypot(bot.pos.x - position.x, bot.pos.z - position.z);
     if (dist > radius) continue;
     heard = true;
+    if (bot.lastAlive) continue;
     if (state.time - bot.noiseAt < 1.2) continue;
     bot.noiseAt = state.time;
     bot.lastKnown = { ...approx };
     bot.intelAt = state.time;
     if (bomb.state === 'planted') continue;
+    if (bot.hasBomb && bomb.state === 'carried') continue;
     if (dist < 30 && (bot.state === 'cover' || bot.state === 'search')) {
       bot.state = 'hunt';
       botSetObjective(bot, approx.x, approx.z, 'hunt');
@@ -5332,7 +5746,7 @@ function tScheduleTrade(deadBot, source) {
   if (!source || source.team !== 'CT' || bomb.state === 'planted') return;
   const point = { x: source.x, z: source.z };
   const allies = tAliveBots()
-    .filter((bot) => bot.state !== 'plant' && Math.hypot(bot.pos.x - deadBot.pos.x, bot.pos.z - deadBot.pos.z) < 38)
+    .filter((bot) => !bot.lastAlive && bot.state !== 'plant' && !(bot.hasBomb && bomb.state === 'carried') && Math.hypot(bot.pos.x - deadBot.pos.x, bot.pos.z - deadBot.pos.z) < 38)
     .sort((a, b) => Math.hypot(a.pos.x - deadBot.pos.x, a.pos.z - deadBot.pos.z) - Math.hypot(b.pos.x - deadBot.pos.x, b.pos.z - deadBot.pos.z))
     .slice(0, 2);
   allies.forEach((bot, index) => {
@@ -5352,21 +5766,73 @@ function transferTBomb(bot) {
 
 function damageBot(bot, amount, headshot, source) {
   if (!bot.alive) return;
+  amount = botArmorDamage(bot, amount, headshot, source || {});
   const sourceName = source && source.name ? source.name : 'YOU';
   const sourceX = source && typeof source.x === 'number' ? source.x : player.pos.x;
   const sourceZ = source && typeof source.z === 'number' ? source.z : player.pos.z;
   bot.hp -= amount;
+  bot.lastHurtAt = state.time;
   if (sourceName === 'YOU') bot.playerDamage = (bot.playerDamage || 0) + amount;
   bot.lastKnown = { x: sourceX, z: sourceZ };
   bot.intelAt = state.time;
   bot.combatSwitchAt = 0;
-  if (!bot.canSeeEnemy && (bot.state === 'hold' || bot.state === 'advance' || bot.state === 'search' || bot.state === 'defuse' || bot.state === 'push')) {
-    bot.state = 'push';
-    botSetObjective(bot, sourceX, sourceZ, 'hunt');
+  if (!bot.canSeeEnemy) {
+    if ((bot.state === 'push' || bot.state === 'search' || bot.state === 'defuse')
+      && !(bot.lastAlive && bomb.state !== 'planted')) {
+      bot.state = 'push';
+      botSetObjective(bot, sourceX, sourceZ, 'hunt');
+    } else if (bot.state === 'hold' || bot.state === 'advance') {
+      // Shot while holding: do not abandon the angle. Face the shot instead.
+      bot.postLook = { x: sourceX, z: sourceZ };
+    }
   }
   registerTeamContact(sourceX, sourceZ, bot, { sound: true });
   if (sourceName !== 'YOU') tNoise(bot.pos, 38);
   if (bot.hp <= 0) killBot(bot, headshot, source);
+}
+
+function teamAliveCount(team) {
+  const list = team === 'CT' ? bots : tBots;
+  let count = 0;
+  for (const bot of list) if (bot.alive) count++;
+  if (player.alive && state.playerSide === team) count++;
+  return count;
+}
+
+// A site anchor died before the plant: the mid player (or a spare anchor from
+// a stacked site) rotates across to fill the empty site role.
+function rotateCTOnDeath(deadBot) {
+  if (bomb.state === 'planted' || state.phase !== 'live') return;
+  const area = deadBot.role;
+  if (area !== 'A' && area !== 'B') return;
+  const alive = bots.filter((bot) => bot.alive);
+  if (alive.length < 2) return;
+  const anchorsAt = (role) => alive.filter((bot) => bot.role === role).length;
+  if (anchorsAt(area) > 0) return;
+  const candidates = alive
+    .filter((bot) => bot.role === 'mid' || anchorsAt(bot.role) > 1)
+    .sort((a, b) => Math.hypot(a.pos.x - deadBot.pos.x, a.pos.z - deadBot.pos.z) - Math.hypot(b.pos.x - deadBot.pos.x, b.pos.z - deadBot.pos.z));
+  const rotator = candidates[0];
+  if (!rotator) return;
+  const plan = world.tactical[area] || world.tactical.mid;
+  rotator.rotationFrom = rotator.role;
+  rotator.role = area;
+  rotator.retakeRole = null;
+  rotator.rotatedAt = state.time;
+  rotator.holdIndex = ((deadBot.holdIndex ?? 0) + 1) % Math.max(1, plan.holds.length);
+  rotator.checkUntil = 0;
+  botPlanAdvance(rotator);
+  const idx = bots.indexOf(rotator);
+  if (idx >= 0) botTeam.lastRotate = { from: rotator.rotationFrom, to: area, bot: rotator.name, at: state.time, dead: deadBot.name };
+}
+
+function creditBotKill(source) {
+  if (!source) return;
+  const bot = source.bot || (source.profile ? source : null);
+  if (!bot) return;
+  if (typeof bot.roundKills === 'number') bot.roundKills++;
+  if (typeof bot.kills === 'number') bot.kills++;
+  if (bot.profile) bot.profile.kills = (bot.profile.kills || 0) + 1;
 }
 
 function killBot(bot, headshot, source) {
@@ -5379,6 +5845,10 @@ function killBot(bot, headshot, source) {
   bot.model.setDead();
   dropBotWeapon(bot);
   bot.deaths = (bot.deaths || 0) + 1;
+  if (bot.profile) {
+    bot.profile.deaths = bot.deaths;
+    bot.profile.loadout = freshBotLoadout();
+  }
   if (byPlayer) {
     state.kills++;
     state.roundKills++;
@@ -5388,9 +5858,7 @@ function killBot(bot, headshot, source) {
     updateAmmo();
   } else if (source && source.team === 'T') {
     if ((bot.playerDamage || 0) >= 40) state.assists++;
-    if (typeof source.roundKills === 'number') source.roundKills++;
-    if (typeof source.kills === 'number') source.kills++;
-
+    creditBotKill(source);
   }
   audio.kill(byPlayer && headshot);
   addKillFeed({ attacker, victim: bot.name, weapon: killFeedWeaponFor(source, byPlayer) }, headshot, byPlayer);
@@ -5400,13 +5868,16 @@ function killBot(bot, headshot, source) {
     const contactX = source && typeof source.x === 'number' ? source.x : bot.pos.x;
     const contactZ = source && typeof source.z === 'number' ? source.z : bot.pos.z;
     registerTeamContact(contactX, contactZ, null, { sound: true });
+    rotateCTOnDeath(bot);
   }
   checkEliminations();
 }
 
 function damageTBot(bot, amount, headshot, source) {
   if (!bot.alive) return;
+  amount = botArmorDamage(bot, amount, headshot, source || {});
   bot.hp -= amount;
+  bot.lastHurtAt = state.time;
   const sourceX = source && typeof source.x === 'number' ? source.x : bot.pos.x;
   const sourceZ = source && typeof source.z === 'number' ? source.z : bot.pos.z;
   const hitDist = Math.hypot(sourceX - bot.pos.x, sourceZ - bot.pos.z);
@@ -5414,9 +5885,12 @@ function damageTBot(bot, amount, headshot, source) {
   bot.intelAt = state.time;
   bot.combatSwitchAt = 0;
   if (bot.state === 'plant' && hitDist < 15) bot.plantProgress = 0;
-  if (bot.state !== 'engage' && bot.state !== 'post' && bot.state !== 'posthold' && bot.state !== 'contest' && hitDist < 10) {
+  if (bot.state !== 'engage' && bot.state !== 'post' && bot.state !== 'posthold' && bot.state !== 'contest'
+    && hitDist < 10 && !(bot.lastAlive && bomb.state !== 'planted')) {
     bot.state = 'hunt';
     botSetObjective(bot, sourceX, sourceZ, 'hunt');
+  } else if (bot.state === 'post' || bot.state === 'posthold' || bot.state === 'contest' || bot.state === 'hold') {
+    bot.postLook = { x: sourceX, z: sourceZ };
   }
   tTeam.lastKnown = { x: sourceX, z: sourceZ };
   tTeam.lastKnownAt = state.time;
@@ -5431,6 +5905,10 @@ function killTBot(bot, headshot, source) {
   bot.state = 'dead';
   bot.plantProgress = 0;
   bot.deaths = (bot.deaths || 0) + 1;
+  if (bot.profile) {
+    bot.profile.deaths = bot.deaths;
+    bot.profile.loadout = freshBotLoadout();
+  }
   const byPlayer = !!source && source.name === 'YOU';
   if (byPlayer) {
     state.kills++;
@@ -5440,9 +5918,8 @@ function killTBot(bot, headshot, source) {
     addMoney(killRewardFor(rewardWeapon));
     updateAmmo();
     audio.kill(headshot);
-  } else if (source && typeof source.roundKills === 'number') {
-    source.roundKills++;
-    if (typeof source.kills === 'number') source.kills++;
+  } else if (source && source.team === 'CT') {
+    creditBotKill(source);
   }
   bot.model.setDead();
   dropBotWeapon(bot);
@@ -5482,7 +5959,7 @@ function noise(position, radius) {
     bot.noiseAt = state.time;
     bot.lastKnown = { ...approx };
     bot.intelAt = state.time;
-    if (bomb.state === 'planted') continue;
+    if (bomb.state === 'planted' || bot.lastAlive) continue;
     if (dist < 20 && (bot.state === 'hold' || bot.state === 'advance' || bot.state === 'search')) {
       bot.state = 'push';
       botSetObjective(bot, approx.x, approx.z, 'hunt');
@@ -5752,7 +6229,8 @@ function spawnFireZone(center, item = null) {
     tick: 0,
     type: item && isFireGrenade(item.type) ? item.type : 'molotov',
     team: item && item.team === 'CT' ? 'CT' : 'T',
-    ownerName: item && item.owner ? item.owner.name : null
+    ownerName: item && item.owner ? item.owner.name : null,
+    owner: item && item.owner ? item.owner : null
   });
 }
 
@@ -5785,7 +6263,7 @@ function detonateGrenade(item) {
     const ownerName = item.owner && item.owner.name ? item.owner.name : 'YOU';
     const sourceX = Number.isFinite(item.originX) ? item.originX : (item.owner ? item.owner.pos.x : player.pos.x);
     const sourceZ = Number.isFinite(item.originZ) ? item.originZ : (item.owner ? item.owner.pos.z : player.pos.z);
-    const source = { name: ownerName, x: sourceX, z: sourceZ, team: throwTeam, weapon: 'he' };
+    const source = { name: ownerName, x: sourceX, z: sourceZ, team: throwTeam, weapon: 'he', bot: item.owner || null, armorMult: HE_ARMOR_MULT };
     // Real CS:GO HE: 98 damage at the centre, linear falloff to 0 at 350 units
     // (8.89 m). Kevlar halves it (damagePlayer absorbs half).
     for (const bot of (throwTeam === 'T' ? bots : tBots)) {
@@ -5803,8 +6281,8 @@ function detonateGrenade(item) {
       const dmg = heGrenadeDamage(playerDist);
       if (dmg > 0 && world.canSee(center.x, center.z, player.pos.x, player.pos.z, 1.2, player.crouching ? PLAYER.crouchEye : PLAYER.eye)) {
         const playerSource = throwTeam === state.playerSide && !item.owner
-          ? { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false, armorMult: HE_ARMOR_MULT }
-          : { name: ownerName, x: sourceX, z: sourceZ, lastHeadshot: false, armorMult: HE_ARMOR_MULT };
+          ? { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false, armorMult: HE_ARMOR_MULT, bot: null }
+          : { name: ownerName, x: sourceX, z: sourceZ, lastHeadshot: false, armorMult: HE_ARMOR_MULT, bot: item.owner || null, team: throwTeam };
         damagePlayer(dmg, playerSource);
       }
     }
@@ -5945,7 +6423,9 @@ function updateUtility(dt) {
         x: zone.x,
         z: zone.z,
         team: fireTeam,
-        weapon: zone.type || 'molotov'
+        weapon: zone.type || 'molotov',
+        bot: zone.owner || null,
+        ignoreArmor: true
       };
       for (const bot of (fireTeam === 'CT' ? tBots : bots)) {
         if (!bot.alive) continue;
@@ -5959,7 +6439,7 @@ function updateUtility(dt) {
       if (player.alive && Math.hypot(player.pos.x - zone.x, player.pos.z - zone.z) < zone.r * 0.85
         && Math.abs(player.pos.y - zone.group.position.y) < 1.4
         && world.canSee(zone.x, zone.z, player.pos.x, player.pos.z, 0.5, 0.9)) {
-        damagePlayer(FIRE_TICK_DAMAGE, { name: zone.ownerName || 'FIRE', x: zone.x, z: zone.z, lastHeadshot: false, ignoreArmor: true });
+        damagePlayer(FIRE_TICK_DAMAGE, { name: zone.ownerName || 'FIRE', x: zone.x, z: zone.z, lastHeadshot: false, ignoreArmor: true, bot: zone.owner || null, team: fireTeam });
       }
     }
     if (state.time > zone.until) {
@@ -6079,6 +6559,7 @@ function startMatch(difficulty) {
   ui.hud.hidden = false;
   ui.buyMenu.hidden = true;
   if (ui.scoreboard) ui.scoreboard.hidden = true;
+  initBotProfiles();
   updateRankUi();
   startBuyPhase();
 }
@@ -6319,6 +6800,8 @@ function endRound(winner, reason) {
     addMoney(LOSS_BONUS_BASE + LOSS_BONUS_STEP * state.lossStreak + (planted ? PLANT_LOSS_BONUS : 0));
     state.lossStreak = Math.min(LOSS_BONUS_MAX_STEP, state.lossStreak + 1);
   }
+  persistSurvivingBotGear();
+  awardBotRoundMoney(winner, reason === 'Bomb detonated' || reason === 'Bomb defused');
   pickRoundMvp(winner);
   state.lastRoundWinner = winner;
   const adaptBefore = state.botAdapt || 0;
@@ -6385,6 +6868,7 @@ function nextRound() {
     state.money = clamp((overtime ? OT_START_MONEY : START_MONEY) + sideRefund + sideNadeRefund, 0, MAX_MONEY);
     state.lossStreak = 1;
     resetLoadoutForHalf();
+    resetBotProfilesForHalf(overtime);
   } else if (state.playerSide !== previousSide) {
     const fixed = fixPlayerLoadoutAfterSideSwap();
     sideDrops = fixed.removed;
@@ -6651,6 +7135,10 @@ function explodeBomb() {
       bot.state = 'dead';
       bot.plantProgress = 0;
       bot.deaths = (bot.deaths || 0) + 1;
+      if (bot.profile) {
+        bot.profile.deaths = bot.deaths;
+        bot.profile.loadout = freshBotLoadout();
+      }
       bot.model.setDead();
     } else {
       bot.hp -= dmg;
@@ -6695,6 +7183,12 @@ function defuseBomb() {
   audio.defused({ x: bomb.x, z: bomb.z });
   ui.defusePrompt.hidden = true;
   if (bomb.model) bomb.model.led.visible = false;
+  const botDefuser = bomb.defuseBot;
+  if (botDefuser && botDefuser.profile) {
+    botDefuser.profile.money = clamp(botDefuser.profile.money + DEFUSE_REWARD, 0, MAX_MONEY);
+    botDefuser.profile.defuses = (botDefuser.profile.defuses || 0) + 1;
+    botDefuser.money = botDefuser.profile.money;
+  }
   endRound('CT', 'Bomb defused');
 }
 // ---------------------------------------------------------------- HUD
@@ -6947,27 +7441,38 @@ function closeScoreboard() {
 function renderScoreboard() {
   if (!ui.scoreboard || !ui.sbBody) return;
   if (ui.sbScore) ui.sbScore.textContent = `T ${state.scoreT} — ${state.scoreCT} CT`;
-  const row = (name, kills, deaths, assists, money, alive) => {
+  const row = (name, kills, deaths, assists, money, alive, skill = null) => {
     const mvp = state.lastMvp === name ? '★ ' : '';
+    const tag = skill
+      ? `<span class="sb-skill ${skill.id}" title="${skill.label} bot · ${'★'.repeat(skill.stars)}${'☆'.repeat(5 - skill.stars)}">${skill.label}</span>`
+      : '';
     return `<div class="sb-row${alive ? '' : ' dead'}${name === 'YOU' ? ' me' : ''}">
-      <span class="sb-name">${mvp}${name}</span>
+      <span class="sb-name">${mvp}${name}${tag}</span>
       <span>${kills}</span><span>${deaths}</span><span>${assists}</span><span>${money}</span>
     </div>`;
+  };
+  const botRow = (bot) => {
+    const profile = bot.profile;
+    return row(
+      bot.name,
+      profile ? profile.kills : (bot.kills || 0),
+      profile ? profile.deaths : (bot.deaths || 0),
+      0,
+      `$${Math.round(profile ? profile.money : (bot.money || 0))}`,
+      bot.alive,
+      bot.skill
+    );
   };
   const rows = ['<div class="sb-team t">TERRORISTS</div>'];
   if (state.playerSide === 'T') {
     rows.push(row('YOU', state.kills, state.deaths, state.assists, `$${Math.round(state.money)}`, player.alive));
   }
-  for (const bot of tBots) {
-    rows.push(row(bot.name, bot.kills || 0, bot.deaths || 0, 0, '—', bot.alive));
-  }
+  for (const bot of tBots) rows.push(botRow(bot));
   rows.push('<div class="sb-team ct">COUNTER-TERRORISTS</div>');
   if (state.playerSide === 'CT') {
     rows.push(row('YOU', state.kills, state.deaths, state.assists, `$${Math.round(state.money)}`, player.alive));
   }
-  for (const bot of bots) {
-    rows.push(row(bot.name, bot.kills || 0, bot.deaths || 0, 0, '—', bot.alive));
-  }
+  for (const bot of bots) rows.push(botRow(bot));
   ui.sbBody.innerHTML = rows.join('');
 }
 
@@ -7423,6 +7928,24 @@ function botsSnapshot() {
     state: bot.state,
     mode: bot.mode,
     role: bot.role,
+    skill: bot.skill ? bot.skill.label : null,
+    skillStars: bot.skill ? bot.skill.stars : 0,
+    armor: bot.armor || 0,
+    helmet: !!bot.helmet,
+    money: bot.profile ? bot.profile.money : (bot.money || 0),
+    route: bot.routeName || null,
+    checkCount: bot.checkCount || 0,
+    checking: state.time < (bot.checkUntil || 0),
+    lastAlive: !!bot.lastAlive,
+    cover: bot.coverPoint ? { x: +bot.coverPoint.x.toFixed(2), z: +bot.coverPoint.z.toFixed(2) } : null,
+    shotsFired: bot.shotsFired || 0,
+    blockedAllyShots: bot.blockedAllyShots || 0,
+    blockedWallShots: bot.blockedWallShots || 0,
+    lastShot: bot.lastShotInfo || null,
+    reactionAt: +(bot.reactionAt || 0).toFixed(2),
+    trackSince: +(bot.trackSince || 0).toFixed(2),
+    rotatedAt: bot.rotatedAt ?? -99,
+    rotationFrom: bot.rotationFrom || null,
     retakeRole: bot.retakeRole,
     target: bot.target ? { x: +bot.target.x.toFixed(2), z: +bot.target.z.toFixed(2) } : null,
     pathLength: bot.path.length,
@@ -7445,6 +7968,22 @@ function tBotsSnapshot() {
     z: bot.pos.z,
     state: bot.state,
     mode: bot.mode,
+    skill: bot.skill ? bot.skill.label : null,
+    skillStars: bot.skill ? bot.skill.stars : 0,
+    armor: bot.armor || 0,
+    helmet: !!bot.helmet,
+    money: bot.profile ? bot.profile.money : (bot.money || 0),
+    route: bot.routeName || null,
+    checkCount: bot.checkCount || 0,
+    checking: state.time < (bot.checkUntil || 0),
+    lastAlive: !!bot.lastAlive,
+    cover: bot.coverPoint ? { x: +bot.coverPoint.x.toFixed(2), z: +bot.coverPoint.z.toFixed(2) } : null,
+    shotsFired: bot.shotsFired || 0,
+    blockedAllyShots: bot.blockedAllyShots || 0,
+    blockedWallShots: bot.blockedWallShots || 0,
+    lastShot: bot.lastShotInfo || null,
+    reactionAt: +(bot.reactionAt || 0).toFixed(2),
+    trackSince: +(bot.trackSince || 0).toFixed(2),
     hasBomb: !!bot.hasBomb,
     plantProgress: bot.plantProgress || 0,
     blindUntil: +(bot.blindUntil || 0).toFixed(2),
@@ -7617,6 +8156,40 @@ function installDebugApi() {
     },
     botTeam() {
       return JSON.parse(JSON.stringify(botTeam));
+    },
+    botProfiles() {
+      return JSON.parse(JSON.stringify(botProfiles));
+    },
+    botBuy(team, index, money) {
+      const profile = botProfiles[team] && botProfiles[team][index];
+      if (!profile) return null;
+      if (money !== undefined && Number.isFinite(Number(money))) {
+        profile.money = clamp(Math.round(Number(money)), 0, MAX_MONEY);
+        profile.loadout = freshBotLoadout();
+      }
+      const res = buyBotLoadout(team, index);
+      return { ...profile.lastBuy, moneyLeft: profile.money, weapon: res.weapon, armor: res.armor, helmet: res.helmet, hasKit: res.hasKit, utility: res.grenades };
+    },
+    botAimPreview(team, index, dist = 20) {
+      const profile = botProfiles[team] && botProfiles[team][index];
+      if (!profile) return null;
+      const diff = botDifficultyFor({ skill: profile.skill });
+      const calc = (settled) => {
+        const aimError = 1 - settled * 0.8;
+        const chance = clamp(0.95 - dist * 0.0105 - diff.spread * 5.2 * aimError, 0.08, 0.95);
+        const rangeFit = clamp(1.25 - dist / 42, 0.35, 1.15);
+        const headshot = clamp((diff.headshot ?? 0.07) * rangeFit * (0.75 + settled * 0.45), 0.01, 0.42);
+        return { chance: +chance.toFixed(3), headshot: +headshot.toFixed(3), aimError: +aimError.toFixed(2) };
+      };
+      return { skill: profile.skill.label, reaction: +diff.reaction.toFixed(2), settleTime: +Math.max(0.35, 1.6 / (diff.trackRate || 1)).toFixed(2), burst: diff.burst, start: calc(0), settled: calc(1) };
+    },
+    setBotMoney(team, index, value) {
+      const profile = botProfiles[team] && botProfiles[team][index];
+      if (!profile) return false;
+      profile.money = clamp(Math.round(Number(value) || 0), 0, MAX_MONEY);
+      const bot = (team === 'CT' ? bots : tBots)[index];
+      if (bot) bot.money = profile.money;
+      return profile.money;
     },
     utility() {
       return {

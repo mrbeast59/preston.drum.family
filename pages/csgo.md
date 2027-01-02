@@ -1415,6 +1415,12 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   #scoreboard .sb-row.me { color: var(--t); background: rgba(240, 160, 60, .08); }
   #scoreboard .sb-row.dead { opacity: .42; }
   #scoreboard .sb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #scoreboard .sb-skill { display: inline-block; margin-left: 5px; padding: 0 4px 1px; border: 1px solid currentColor; border-radius: 2px; font-size: 7px; line-height: 1.35; letter-spacing: .08em; vertical-align: 1px; opacity: .95; }
+  #scoreboard .sb-skill.rookie { color: #8aa6bf; }
+  #scoreboard .sb-skill.easy { color: #8fbf8f; }
+  #scoreboard .sb-skill.solid { color: #d9c27a; }
+  #scoreboard .sb-skill.hard { color: #f2a541; }
+  #scoreboard .sb-skill.expert { color: #ff6b5a; }
   #scoreboard .sb-foot { margin-top: 8px; color: #6f6a60; font-size: 8px; letter-spacing: .14em; text-align: right; }
 
   /* ========================================================= CS:GO LOOK PASS */
