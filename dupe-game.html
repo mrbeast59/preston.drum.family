@@ -140,7 +140,7 @@
   body.touch #crosshair { opacity: .9; }
 
   /* ---------------- overlays ---------------- */
-  #menu, #picker, #furnace, #error, #death {
+  #menu, #picker, #furnace, #chest, #error, #death {
     position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
     padding: 16px; overflow-y: auto;
     background: radial-gradient(110% 90% at 50% 0%, rgba(46, 62, 30, .38), rgba(6, 8, 7, .72) 70%);
@@ -197,7 +197,7 @@
   }
   .fine { margin: 12px 0 0; color: #636b64; font-size: 10px; line-height: 1.5; }
 
-  #picker, #furnace { z-index: 40; }
+  #picker, #furnace, #chest { z-index: 40; }
   #death { z-index: 50; background: radial-gradient(110% 90% at 50% 0%, rgba(140, 24, 24, .45), rgba(7, 5, 5, .88) 72%); }
   .death-card { border-color: rgba(229, 83, 75, .45); }
   .death-title { margin: 8px 0 0; font: 900 clamp(40px, 10vw, 66px)/.95 "Segoe UI", system-ui, Arial, sans-serif; font-style: italic; letter-spacing: -.03em; text-transform: uppercase; color: #f2ebe0; }
@@ -379,8 +379,8 @@
     </div>
     <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place / use furnace · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> next tool · <kbd>F</kbd> use furnace · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
     <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it.</p>
-    <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day, and are rarer in the desert and snow. Zombies and creepers come out at night and in the dark. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
-    <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world.</p>
+    <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day, and are rarer in the desert and snow. Zombies and creepers come out at night and in the dark, and burn up when the sun rises. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
+    <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world. Villages of 4 to 8 houses stand in the plains and desert; open the chest in one house for useful things. Cave mouths open on hills, and ores hide in the cave walls. Days are longer than nights, with sunrise and sunset colour, a moon and stars, and rain or snow now and then.</p>
     <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
     <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
     <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
@@ -442,6 +442,21 @@
       <button class="btn ghost small" id="furnAddPork" type="button">ADD RAW PORKCHOP</button>
       <button class="btn ghost small" id="furnTake" type="button">TAKE OUTPUT</button>
     </div>
+  </div>
+</div>
+
+<div id="chest" hidden>
+  <div class="picker-card furn-card" role="dialog" aria-modal="true" aria-label="Chest">
+    <div class="picker-head">
+      <div>
+        <p class="kicker">Village Chest</p>
+        <h2>Chest</h2>
+        <p class="picker-sub" id="chestSub">Useful things left by the villagers.</p>
+      </div>
+      <button id="chestClose" class="btn ghost small" type="button">CLOSE</button>
+    </div>
+    <div id="chestItems" class="inv-items" style="margin-top:12px"></div>
+    <button id="chestTake" class="btn primary" style="margin-top:12px;width:100%" type="button">TAKE ALL</button>
   </div>
 </div>
 
@@ -525,7 +540,8 @@ function mat4View(pos, yaw, pitch) {
 var AIR=0, GRASS=1, DIRT=2, STONE=3, COBBLE=4, SAND=5, GRAVEL=6, LOG=7, PLANKS=8, LEAVES=9,
     GLASS=10, WATER=11, BEDROCK=12, SANDSTONE=13, SNOW=14, BRICK=15, COAL_ORE=16, IRON_ORE=17, GOLD_ORE=18, CACTUS=19,
     CRAFTING_TABLE=20, CHEST=21, DIAMOND_ORE=22, FURNACE=23,
-    FOREST_GRASS=24, SPRUCE_LOG=25, SPRUCE_LEAVES=26, TALL_GRASS=27, FLOWER_RED=28, FLOWER_YELLOW=29, ROCK=30;
+    FOREST_GRASS=24, SPRUCE_LOG=25, SPRUCE_LEAVES=26, TALL_GRASS=27, FLOWER_RED=28, FLOWER_YELLOW=29, ROCK=30,
+    TORCH=31, DOOR=32;
 
 // tier: pickaxe tier needed for a drop (0 = any tool or hand). tool: which tool kind mines it faster.
 var BLOCKS = [
@@ -559,7 +575,9 @@ var BLOCKS = [
   { id:TALL_GRASS, name:'Tall Grass', top:'tall_grass', bottom:'tall_grass', side:'tall_grass', opaque:false, plant:true, hardness:0.05, tool:'hand', noDrop:true },
   { id:FLOWER_RED, name:'Red Flower', top:'flower_red', bottom:'flower_red', side:'flower_red', opaque:false, plant:true, hardness:0.05, tool:'hand' },
   { id:FLOWER_YELLOW, name:'Yellow Flower', top:'flower_yellow', bottom:'flower_yellow', side:'flower_yellow', opaque:false, plant:true, hardness:0.05, tool:'hand' },
-  { id:ROCK, name:'Small Rock', top:'small_rock', bottom:'small_rock', side:'small_rock', opaque:false, plant:true, hardness:0.4, tool:'pick', dropBlock:COBBLE }
+  { id:ROCK, name:'Small Rock', top:'small_rock', bottom:'small_rock', side:'small_rock', opaque:false, plant:true, hardness:0.4, tool:'pick', dropBlock:COBBLE },
+  { id:TORCH, name:'Torch', top:'torch', bottom:'torch', side:'torch', opaque:false, plant:true, hardness:0.05, tool:'hand' },
+  { id:DOOR, name:'Door', top:'door', bottom:'door', side:'door', opaque:false, plant:true, hardness:0.5, tool:'axe' }
 ];
 var WATER_ID = WATER, BEDROCK_ID = BEDROCK;
 
@@ -570,7 +588,7 @@ var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log
   'iron_pick','diamond_pick','wood_axe','stone_axe','iron_axe','diamond_axe',
   'wood_shovel','stone_shovel','iron_shovel','diamond_shovel','iron_sword','diamond_sword',
   'forest_grass_top','forest_grass_side','snow_side','spruce_log_side','spruce_log_top','spruce_leaves',
-  'tall_grass','flower_red','flower_yellow','small_rock'];
+  'tall_grass','flower_red','flower_yellow','small_rock','door'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 10;
@@ -724,6 +742,14 @@ function buildTiles() {
     if (d > 0.8) return [74 + v, 74 + v, 78 + v];
     if (d < 0.45) return [162 + v, 162 + v, 168 + v];
     return [124 + v, 124 + v, 128 + v];
+  });
+  rawTile('door', function (x, y, r) {
+    var v = (r - 0.5) * 14;
+    if (x === 0 || x === 15 || y === 0 || y === 15) return [86 + v, 58 + v, 32 + v];
+    if (x === 7 || x === 8) return [108 + v, 74 + v, 40 + v];
+    if (y === 5 || y === 11) return [112 + v, 78 + v, 44 + v];
+    if (((x >= 3 && x <= 6) || (x >= 10 && x <= 12)) && y >= 7 && y <= 9) return [52 + v, 38 + v, 22 + v];
+    return [150 + v, 112 + v, 66 + v];
   });
   rawTile('brick', function (x, y, r) {
     var row = y >> 2;
@@ -1156,7 +1182,7 @@ function fbm2(x, y, seed, oct) {
   for (var i = 0; i < oct; i++) { s += a * vnoise2(x * f, y * f, seed + i * 31); n += a; a *= 0.5; f *= 2; }
   return s / n;
 }
-function terrainHeight(x, z, sd) {
+function baseTerrainHeight(x, z, sd) {
   var cont = fbm2(x * 0.0045 + 100, z * 0.0045 + 100, sd, 3);
   var hills = fbm2(x * 0.018, z * 0.018, sd + 7, 4);
   var detail = vnoise2(x * 0.09, z * 0.09, sd + 13);
@@ -1212,6 +1238,157 @@ function isCave(x, y, z, seed) {
 }
 
 /* ======================================================================
+   villages: small clusters of houses in plains and desert
+   each village sits on a flat pad so no house floats or sinks into a hill
+   ====================================================================== */
+var VGRID = 72, VFLAT = 16, VBLEND = 21;
+var VS = 7;                       // house footprint in blocks
+var villageCache = new Map();
+var chestLoot = {};               // "x,y,z" -> [{ key, n }] for village chests
+function villageHouses(v, sd) {
+  var slots = [[-8, -8], [0, -8], [8, -8], [-8, 0], [8, 0], [-8, 8], [0, 8], [8, 8]];
+  var idx = [0, 1, 2, 3, 4, 5, 6, 7];
+  var rnd = mulberry32(((ihash(v.vi, 821, v.vj, sd + 1202) * 4294967296) >>> 0));
+  for (var i = 7; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+  var n = 4 + Math.floor(ihash(v.vi, 822, v.vj, sd + 1203) * 5); // 4 to 8 houses
+  var out = [];
+  for (var k = 0; k < idx.length && out.length < n; k++) {
+    var s = slots[idx[k]];
+    out.push({ x: v.x + s[0] - 3, z: v.z + s[1] - 3, hasChest: out.length === 0 });
+  }
+  return out;
+}
+function rollVillageLoot(v) {
+  var sd = seed;
+  function h(i) { return ihash(v.vi, 830 + i, v.vj, sd + 1204); }
+  var out = [
+    { key: 'icoal', n: 5 + Math.floor(h(0) * 5) },
+    { key: 'iraw_iron', n: 2 + Math.floor(h(1) * 3) },
+    { key: 'istick', n: 4 + Math.floor(h(2) * 3) },
+    { key: 'itorch', n: 3 + Math.floor(h(3) * 3) },
+    { key: 'icooked_pork', n: 2 + Math.floor(h(4) * 2) },
+    { key: 'iiron_ingot', n: 1 + Math.floor(h(5) * 2) },
+    { key: 'iwood_pick', n: 1 }
+  ];
+  if (h(6) < 0.35) out.push({ key: 'idiamond', n: 1 });
+  return out;
+}
+function villageInfo(vi, vj, sd) {
+  var key = vi + ',' + vj + ',' + sd;
+  if (villageCache.has(key)) return villageCache.get(key);
+  villageCache.set(key, null);
+  var out = null;
+  if (ihash(vi, 811, vj, sd + 1200) < 0.78) {
+    var vx = vi * VGRID + 16 + Math.floor(ihash(vi, 812, vj, sd + 1201) * 40);
+    var vz = vj * VGRID + 16 + Math.floor(ihash(vi, 813, vj, sd + 1201) * 40);
+    var vbp = biomePick(vx, vz, sd);
+    if (vbp === BIOME_PLAINS || vbp === BIOME_DESERT) {
+      var h0 = baseTerrainHeight(vx, vz, sd);
+      if (h0 >= SEA + 3 && h0 <= SEA + 14) {
+        var ok = true, mn = h0, mx = h0;
+        for (var a = 0; a < 8; a++) {
+          var ang = a * Math.PI / 4;
+          var hh = baseTerrainHeight(vx + Math.round(Math.cos(ang) * 18), vz + Math.round(Math.sin(ang) * 18), sd);
+          if (hh < SEA + 1 || hh > SEA + 20) { ok = false; break; }
+          if (hh < mn) mn = hh;
+          if (hh > mx) mx = hh;
+        }
+        if (ok && mx - mn <= 8) {
+          out = { vi: vi, vj: vj, x: vx, z: vz, y: Math.round(h0), biome: vbp };
+          out.houses = villageHouses(out, sd);
+        }
+      }
+    }
+  }
+  villageCache.set(key, out);
+  return out;
+}
+function villageNear(x, z, sd) {
+  var vi0 = Math.floor((x - 22) / VGRID), vi1 = Math.floor((x + 22) / VGRID);
+  var vj0 = Math.floor((z - 22) / VGRID), vj1 = Math.floor((z + 22) / VGRID);
+  for (var vj = vj0; vj <= vj1; vj++) for (var vi = vi0; vi <= vi1; vi++) {
+    var v = villageInfo(vi, vj, sd);
+    if (!v) continue;
+    var dx = x - v.x, dz = z - v.z;
+    if (dx * dx + dz * dz <= 22 * 22) return v;
+  }
+  return null;
+}
+function terrainHeight(x, z, sd) {
+  var h = baseTerrainHeight(x, z, sd);
+  var v = villageNear(x, z, sd);
+  if (v) {
+    var dx = x - v.x, dz = z - v.z;
+    var w = 1 - smoothstep(VFLAT, VBLEND, Math.sqrt(dx * dx + dz * dz));
+    if (w > 0) h += (v.y - h) * w;
+  }
+  return h;
+}
+function placeVillageInChunk(bx0, bz0, put) {
+  var vi0 = Math.floor((bx0 - 20) / VGRID), vi1 = Math.floor((bx0 + CS + 20) / VGRID);
+  var vj0 = Math.floor((bz0 - 20) / VGRID), vj1 = Math.floor((bz0 + CS + 20) / VGRID);
+  for (var vj = vj0; vj <= vj1; vj++) for (var vi = vi0; vi <= vi1; vi++) {
+    var v = villageInfo(vi, vj, seed);
+    if (!v) continue;
+    // lamp post in the middle of the village
+    var post = v.biome === BIOME_DESERT ? SANDSTONE : COBBLE;
+    put(v.x, v.y + 1, v.z, post, false);
+    put(v.x, v.y + 2, v.z, post, false);
+    put(v.x, v.y + 3, v.z, TORCH, false);
+    for (var hi = 0; hi < v.houses.length; hi++) {
+      var hs = v.houses[hi];
+      if (hs.x + 8 < bx0 || hs.x > bx0 + CS + 1 || hs.z + 8 < bz0 || hs.z > bz0 + CS + 1) continue;
+      buildHouse(hs, v, put);
+    }
+  }
+}
+function buildHouse(hs, v, put) {
+  var base = v.y, desert = v.biome === BIOME_DESERT;
+  var wall = desert ? SANDSTONE : COBBLE;
+  var floor = desert ? SANDSTONE : PLANKS;
+  var roof = desert ? SANDSTONE : PLANKS;
+  var corner = desert ? SANDSTONE : LOG;
+  var lx, lz, y;
+  // clear the volume above the floor so a hill or tree cannot bury the house
+  for (y = base + 1; y <= base + 7; y++) for (lz = 0; lz < VS; lz++) for (lx = 0; lx < VS; lx++) put(hs.x + lx, y, hs.z + lz, AIR, false);
+  // floor at ground level
+  for (lz = 0; lz < VS; lz++) for (lx = 0; lx < VS; lx++) put(hs.x + lx, base, hs.z + lz, floor, false);
+  // walls, 3 high
+  for (y = base + 1; y <= base + 3; y++) {
+    for (lx = 0; lx < VS; lx++) { put(hs.x + lx, y, hs.z, wall, false); put(hs.x + lx, y, hs.z + VS - 1, wall, false); }
+    for (lz = 0; lz < VS; lz++) { put(hs.x, y, hs.z + lz, wall, false); put(hs.x + VS - 1, y, hs.z + lz, wall, false); }
+  }
+  // corner posts
+  for (y = base + 1; y <= base + 3; y++) {
+    put(hs.x, y, hs.z, corner, false); put(hs.x + VS - 1, y, hs.z, corner, false);
+    put(hs.x, y, hs.z + VS - 1, corner, false); put(hs.x + VS - 1, y, hs.z + VS - 1, corner, false);
+  }
+  // windows
+  var wy = base + 2;
+  put(hs.x + 1, wy, hs.z + VS - 1, GLASS, false); put(hs.x + 5, wy, hs.z + VS - 1, GLASS, false);
+  put(hs.x + 1, wy, hs.z, GLASS, false); put(hs.x + 3, wy, hs.z, GLASS, false); put(hs.x + 5, wy, hs.z, GLASS, false);
+  put(hs.x, wy, hs.z + 3, GLASS, false); put(hs.x + VS - 1, wy, hs.z + 3, GLASS, false);
+  // front door (south wall), two blocks high; you can walk through it
+  put(hs.x + 3, base + 1, hs.z + VS - 1, DOOR, false); put(hs.x + 3, base + 2, hs.z + VS - 1, DOOR, false);
+  // torch beside the front door, outside, so the village shows at night
+  put(hs.x + 4, base + 1, hs.z + VS, TORCH, false);
+  // stepped roof
+  for (lz = 0; lz < VS; lz++) for (lx = 0; lx < VS; lx++) put(hs.x + lx, base + 4, hs.z + lz, roof, false);
+  for (lz = 1; lz < VS - 1; lz++) for (lx = 1; lx < VS - 1; lx++) put(hs.x + lx, base + 5, hs.z + lz, roof, false);
+  for (lz = 2; lz < VS - 2; lz++) for (lx = 2; lx < VS - 2; lx++) put(hs.x + lx, base + 6, hs.z + lz, roof, false);
+  // chest and torches
+  if (hs.hasChest) {
+    put(hs.x + 1, base + 1, hs.z + 1, CHEST, false);
+    var ck = (hs.x + 1) + ',' + (base + 1) + ',' + (hs.z + 1);
+    if (!Object.prototype.hasOwnProperty.call(chestLoot, ck)) chestLoot[ck] = rollVillageLoot(v);
+    put(hs.x + 5, base + 1, hs.z + 1, TORCH, false);
+    put(hs.x + 5, base + 1, hs.z + 5, TORCH, false);
+  } else {
+    put(hs.x + 5, base + 1, hs.z + 1, TORCH, false);
+  }
+}
+
+/* ======================================================================
    game state
    ====================================================================== */
 var seed = 0;
@@ -1252,6 +1429,55 @@ var GRAV = 32, JUMP_V = Math.sqrt(2 * GRAV * 1.252);
 var WALK = 4.317, SPRINT = 5.612, FLY = 10.9, FLY_SPRINT = 21.8, SWIM = 2.4;
 var SENS = 0.0023;
 
+/* ---- weather and rain sound ---- */
+var weather = { raining: false, t: 55 + Math.random() * 40, amt: 0 };
+function weatherKindAt(x, z) {
+  // 0 = dry (desert), 1 = rain (plains and forest), 2 = snow (snowy)
+  var bp = biomePick(Math.floor(x), Math.floor(z), seed);
+  return bp === BIOME_SNOW ? 2 : (bp === BIOME_DESERT ? 0 : 1);
+}
+function updateWeather(dt) {
+  weather.t -= dt;
+  if (weather.t <= 0) {
+    weather.raining = !weather.raining;
+    weather.t = weather.raining ? (28 + Math.random() * 32) : (70 + Math.random() * 110);
+  }
+  var target = weather.raining ? 1 : 0;
+  if (weather.amt < target) weather.amt = Math.min(target, weather.amt + dt * 0.22);
+  else if (weather.amt > target) weather.amt = Math.max(target, weather.amt - dt * 0.18);
+}
+var audio = { ctx: null, gain: null, lp: null };
+function audioSetup() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') { try { audio.ctx.resume(); } catch (e) {} } return; }
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    var len = Math.floor(ctx.sampleRate * 2.5);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var ch = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = last * 0.62 + w * 0.38; ch[i] = last * 0.9; }
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.4;
+    var gain = ctx.createGain(); gain.gain.value = 0;
+    src.connect(hp); hp.connect(lp); lp.connect(gain); gain.connect(ctx.destination);
+    src.start(0);
+    audio.ctx = ctx; audio.gain = gain; audio.lp = lp;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+  } catch (e) { audio.ctx = null; }
+}
+function audioTick() {
+  if (!audio.ctx || !audio.gain) return;
+  var k = state === 'playing' ? weatherKindAt(player.pos.x, player.pos.z) : 0;
+  var g = 0;
+  if (k === 1) g = 0.16 * weather.amt;
+  else if (k === 2) g = 0.05 * weather.amt;
+  var t = audio.ctx.currentTime;
+  audio.gain.gain.setTargetAtTime(g, t, 0.35);
+  if (audio.lp) audio.lp.frequency.setTargetAtTime(k === 2 ? 700 : 2400, t, 0.4);
+}
+
 /* ======================================================================
    world data
    ====================================================================== */
@@ -1280,6 +1506,8 @@ function generateChunkData(cx, cz) {
     if (h < 1) h = 1;
     if (h > WH - 18) h = WH - 18;
     var bp = biomePick(wx, wz, seed);
+    var vn = villageNear(wx, wz, seed), inPad = false;
+    if (vn) { var vdx = wx - vn.x, vdz = wz - vn.z; inPad = (vdx * vdx + vdz * vdz <= VFLAT * VFLAT); if (inPad) bp = vn.biome; }
     var top, sub, subDepth, deepSub = STONE;
     if (h <= SEA) {
       top = h >= SEA - 3 ? SAND : (vnoise2(wx * 0.11, wz * 0.11, seed + 55) > 0.5 ? GRAVEL : SAND);
@@ -1314,20 +1542,23 @@ function generateChunkData(cx, cz) {
       }
       blocks[cidx(x, y, z)] = id;
     }
-    // caves
-    var caveMax = (h <= SEA + 1) ? h - 3 : h - 2;
+    // caves: tubes under the ground. Near the surface they open as a cave mouth where the mouth noise is high.
+    var caveMax = (h <= SEA + 2) ? h - 3 : h - 1;
+    if (h > SEA + 2 && !inPad && vnoise2(wx * 0.031 + 17, wz * 0.031 + 29, seed + 404) > 0.665) caveMax = h;
     for (y = 2; y <= caveMax; y++) {
-      if (blocks[cidx(x, y, z)] !== AIR && isCave(wx, y, wz, seed)) blocks[cidx(x, y, z)] = AIR;
+      var cbid = blocks[cidx(x, y, z)];
+      if (cbid === AIR || cbid === BEDROCK || cbid === COAL_ORE || cbid === IRON_ORE || cbid === GOLD_ORE || cbid === DIAMOND_ORE) continue;
+      if (isCave(wx, y, wz, seed)) blocks[cidx(x, y, z)] = AIR;
     }
     // water
     for (y = h + 1; y <= SEA; y++) blocks[cidx(x, y, z)] = WATER;
     // cactus on desert sand
-    if (bp === BIOME_DESERT && h > SEA + 1 && h < SEA + 9 && top === SAND && ihash(wx, 7, wz, seed + 611) < 0.008) {
+    if (bp === BIOME_DESERT && h > SEA + 1 && h < SEA + 9 && top === SAND && blocks[cidx(x, h, z)] === SAND && ihash(wx, 7, wz, seed + 611) < 0.008) {
       var ch = 1 + Math.floor(ihash(wx, 8, wz, seed + 612) * 3);
       for (var cy = h + 1; cy <= h + ch && cy < WH; cy++) blocks[cidx(x, cy, z)] = CACTUS;
     }
     // flowers, tall grass and small rocks on the open ground
-    if (h > SEA && h + 1 < WH && blocks[cidx(x, h + 1, z)] === AIR) {
+    if (h > SEA && h + 1 < WH && blocks[cidx(x, h, z)] !== AIR && blocks[cidx(x, h + 1, z)] === AIR) {
       var pr = ihash(wx, 31, wz, seed + 641);
       if (top === GRASS) {
         if (pr < 0.09) blocks[cidx(x, h + 1, z)] = TALL_GRASS;
@@ -1365,6 +1596,9 @@ function generateChunkData(cx, cz) {
     if (ihash(tcx, 11, tcz, seed + 777) >= treeP) continue;
     var thy = Math.floor(terrainHeight(tx, tz, seed));
     if (thy <= SEA + 2 || thy > 68) continue;
+    if (villageNear(tx, tz, seed)) continue;
+    // no trees over a cave mouth
+    if (thy > SEA + 2 && vnoise2(tx * 0.031 + 17, tz * 0.031 + 29, seed + 404) > 0.665 && isCave(tx, thy, tz, seed)) continue;
     var tbp = biomePick(tx, tz, seed);
     if (tbp === BIOME_DESERT) continue;
     var trunk = 4 + Math.floor(ihash(tx, 5, tz, seed + 777) * 3);
@@ -1400,17 +1634,39 @@ function generateChunkData(cx, cz) {
     for (var ty = 1; ty <= trunk; ty++) put(tx, thy + ty, tz, LOG, false);
   }
 
+  // villages: houses, chests and lamp posts
+  placeVillageInChunk(bx0, bz0, put);
+
   // saved edits for this chunk
   var ce = chunkEdits.get(cx + ',' + cz);
   if (ce) ce.forEach(function (id, idx) { blocks[idx] = id; });
   return blocks;
 }
 
+function computeSkyTop(blocks) {
+  var top = new Int16Array(CS * CS);
+  for (var z = 0; z < CS; z++) for (var x = 0; x < CS; x++) {
+    var col = x + (z << 4), t = -1;
+    for (var y = WH - 1; y >= 0; y--) {
+      var id = blocks[col + (y << 8)];
+      if (id !== AIR && BLOCKS[id] && BLOCKS[id].opaque) { t = y; break; }
+    }
+    top[col] = t;
+  }
+  return top;
+}
+function skyTopAt(wx, wz) {
+  var cx = Math.floor(wx / CS), cz = Math.floor(wz / CS);
+  var ch = chunks.get(cx + ',' + cz);
+  if (!ch || !ch.skyTop) return WH;
+  return ch.skyTop[(wx - cx * CS) + ((wz - cz * CS) << 4)];
+}
 function ensureChunk(cx, cz) {
   var key = cx + ',' + cz;
   var ch = chunks.get(key);
   if (ch) return ch;
-  ch = { key: key, cx: cx, cz: cz, blocks: generateChunkData(cx, cz), mesh: null, dirty: true };
+  var blocks = generateChunkData(cx, cz);
+  ch = { key: key, cx: cx, cz: cz, blocks: blocks, skyTop: computeSkyTop(blocks), mesh: null, dirty: true };
   chunks.set(key, ch);
   return ch;
 }
@@ -1427,6 +1683,13 @@ function setBlock(x, y, z, id) {
   if (ch.blocks[idx] === id) return false;
   ch.blocks[idx] = id;
   ch.dirty = true;
+  // keep the sky light map in step: recompute this column
+  var top = -1;
+  for (var yy = WH - 1; yy >= 0; yy--) {
+    var tid = ch.blocks[cidx(lx, yy, lz)];
+    if (tid !== AIR && BLOCKS[tid] && BLOCKS[tid].opaque) { top = yy; break; }
+  }
+  if (ch.skyTop) ch.skyTop[lx + (lz << 4)] = top;
   var dxs = [0], dzs = [0];
   if (lx === 0) dxs.push(-1); if (lx === CS - 1) dxs.push(1);
   if (lz === 0) dzs.push(-1); if (lz === CS - 1) dzs.push(1);
@@ -1505,9 +1768,10 @@ function buildChunkMesh(ch) {
       // cross of two crossed quads, drawn in the opaque pass with alpha cut-out
       var puv = tileUV(TILE_INDEX[def.side]);
       var quads = [[0.12, 0.12, 0.88, 0.88, 0.9], [0.88, 0.12, 0.12, 0.88, 0.82]];
+      var plantGlow = id === TORCH ? 3.0 : 0;
       for (var q = 0; q < 2; q++) {
         var qd = quads[q];
-        var ax = wx + qd[0], az = wz + qd[1], bxq = wx + qd[2], bzq = wz + qd[3], ql = qd[4];
+        var ax = wx + qd[0], az = wz + qd[1], bxq = wx + qd[2], bzq = wz + qd[3], ql = plantGlow || qd[4];
         for (var qs = 0; qs < 2; qs++) {
           var pbase = op.v.length / 6;
           if (qs === 0) op.v.push(ax, y, az, puv[0], puv[3], ql, bxq, y, bzq, puv[2], puv[3], ql, bxq, y + 1, bzq, puv[2], puv[1], ql, ax, y + 1, az, puv[0], puv[1], ql);
@@ -1533,11 +1797,14 @@ function buildChunkMesh(ch) {
       var aoArr = [0, 0, 0, 0];
       for (var k = 0; k < 4; k++) aoArr[k] = aoValue(wx, y, wz, face.n, verts[k][0], verts[k][1], verts[k][2]);
       var base = bucket.v.length / 6;
+      // faces under a roof or inside a cave get less sky light, so cave mouths look dark
+      var lit = (y + face.n[1]) > skyTopAt(wx + face.n[0], wz + face.n[2]) ? 1.0 : 0.56;
+      var lshade = face.shade * lit;
       for (k = 0; k < 4; k++) {
         var w = verts[k];
         bucket.v.push(wx + w[0], y + w[1], wz + w[2],
           uv[0] + w[3] * (uv[2] - uv[0]), uv[1] + w[4] * (uv[3] - uv[1]),
-          AO_LEVELS[aoArr[k]] * face.shade);
+          AO_LEVELS[aoArr[k]] * lshade);
       }
       if (aoArr[0] + aoArr[2] >= aoArr[1] + aoArr[3]) {
         bucket.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -1605,7 +1872,10 @@ var TERRAIN_FS = [
   '  vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));',
   '  float diff = max(dot(n, uSunDir), 0.0);',
   '  float hemi = 0.5 + 0.5 * n.y;',
-  '  vec3 col = t.rgb * vLight * (uAmbCol * (0.65 + 0.35 * hemi) + uSunCol * (0.22 + 0.78 * diff));',
+  '  float emis = step(2.0, vLight);',
+  '  float lv = vLight > 2.0 ? 1.0 : vLight;',
+  '  vec3 col = t.rgb * lv * (uAmbCol * (0.65 + 0.35 * hemi) + uSunCol * (0.22 + 0.78 * diff));',
+  '  col = mix(col, t.rgb * 1.18, emis);',
   '  col = mix(col, uTint.rgb, uTint.a);',
   '  float dist = length(vWorld - uCam);',
   '  float fog = clamp((dist - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);',
@@ -1635,18 +1905,58 @@ var SKY_FS = [
   '  vec3 sunDir = normalize(uSunDir);',
   '  float sd = max(dot(dir, sunDir), 0.0);',
   '  float day = 1.0 - uNight;',
+  '  float low = smoothstep(0.42, 0.0, abs(sunDir.y));',
+  '  float hb = smoothstep(-0.08, 0.1, h) * smoothstep(0.5, 0.08, h);',
+  '  col += vec3(1.0, 0.46, 0.2) * pow(sd, 5.0) * 0.85 * low * hb;',
+  '  float ad = max(dot(dir, -sunDir), 0.0);',
+  '  col += vec3(0.75, 0.32, 0.36) * pow(ad, 4.0) * 0.28 * low * hb;',
   '  col += vec3(1.0, 0.78, 0.5) * pow(sd, 10.0) * 0.32 * (0.35 + 0.65 * day);',
   '  col = mix(col, vec3(1.0, 0.96, 0.82), smoothstep(0.99945, 0.99972, sd) * day);',
   '  col += vec3(1.0, 0.95, 0.8) * pow(sd, 900.0) * 2.0 * day;',
   '  float md = max(dot(dir, -sunDir), 0.0);',
-  '  col = mix(col, vec3(0.86, 0.9, 1.0), smoothstep(0.9993, 0.99962, md) * uNight);',
-  '  col += vec3(0.5, 0.56, 0.75) * pow(md, 60.0) * 0.2 * uNight;',
+  '  col = mix(col, vec3(0.9, 0.93, 1.0), smoothstep(0.9989, 0.99932, md) * uNight);',
+  '  col += vec3(0.5, 0.56, 0.75) * pow(md, 60.0) * 0.26 * uNight;',
   '  vec3 sp = floor(dir * 190.0);',
   '  float st = hash3(sp);',
   '  float tw = 0.6 + 0.4 * sin(uTime * (1.0 + st * 3.0) + st * 40.0);',
-  '  float star = step(0.9972, st) * uNight * smoothstep(0.02, 0.22, h);',
+  '  float star = step(0.9966, st) * uNight * smoothstep(0.02, 0.22, h);',
   '  col += vec3(0.9, 0.93, 1.0) * star * tw;',
   '  outColor = vec4(col, 1.0);',
+  '}'
+].join('\n');
+var WEATHER_VS = [
+  '#version 300 es',
+  'layout(location=0) in vec3 aPos;',
+  'layout(location=1) in float aSeed;',
+  'layout(location=2) in float aTail;',
+  'uniform mat4 uVP; uniform vec3 uCam; uniform float uTime; uniform float uMode; uniform float uPoint;',
+  'out float vFade;',
+  'void main(){',
+  '  float span = 30.0;',
+  '  float fall = mix(23.0, 2.6, uMode);',
+  '  float yy = mod(aPos.y - uTime * fall * (0.72 + aSeed * 0.55), span);',
+  '  vec3 p = vec3(uCam.x + aPos.x, uCam.y - 10.0 + yy, uCam.z + aPos.z);',
+  '  float sw = uTime * (0.7 + aSeed) + aSeed * 41.0;',
+  '  p.x += sin(sw) * mix(0.0, 1.6, uMode);',
+  '  p.z += cos(sw * 0.83) * mix(0.0, 1.6, uMode);',
+  '  if (uMode < 0.5) { p.x += aTail * 0.16; p.y += aTail * 0.95; p.z += aTail * 0.08; }',
+  '  float dh = length(aPos.xz);',
+  '  vFade = 1.0 - smoothstep(13.0, 15.5, dh);',
+  '  gl_Position = uVP * vec4(p, 1.0);',
+  '  gl_PointSize = uPoint * (1.0 - 0.45 * smoothstep(6.0, 15.0, dh));',
+  '}'
+].join('\n');
+var WEATHER_FS = [
+  '#version 300 es',
+  'precision highp float;',
+  'uniform vec4 uColor; uniform float uMode;',
+  'in float vFade;',
+  'out vec4 outColor;',
+  'void main(){',
+  '  float a = vFade;',
+  '  if (uMode > 0.5) { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; a *= smoothstep(0.5, 0.22, d); }',
+  '  if (a < 0.02) discard;',
+  '  outColor = vec4(uColor.rgb, uColor.a * a);',
   '}'
 ].join('\n');
 var LINE_VS = [
@@ -1680,7 +1990,8 @@ function makeProgram(vs, fs, attribs, uniforms) {
   return o;
 }
 
-var terrainProg, skyProg, lineProg, atlasTex, skyVao, lineVao;
+var terrainProg, skyProg, lineProg, weatherProg, atlasTex, skyVao, lineVao;
+var weatherRainVao = null, weatherSnowVao = null, weatherRainN = 360, weatherSnowN = 420;
 var heldCache = new Map();
 var crackVaos = [];
 var mineSwing = 0, placeSwing = 0;
@@ -1715,6 +2026,18 @@ function cubeVerts(topName, bottomName, sideName, centered, lightMul) {
   }
   return out;
 }
+function makeWeatherVao(arr) {
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  var vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 20, 16);
+  gl.bindVertexArray(null);
+  return vao;
+}
 function makeArrayVao(verts) {
   var vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
@@ -1746,6 +2069,22 @@ function initGL() {
   terrainProg = makeProgram(TERRAIN_VS, TERRAIN_FS, ['aPos', 'aUv', 'aLight'], ['uVP', 'uModel', 'uTex', 'uSunDir', 'uSunCol', 'uAmbCol', 'uFogCol', 'uFog', 'uCam', 'uTint']);
   skyProg = makeProgram(SKY_VS, SKY_FS, ['aPos'], ['uInvVP', 'uCam', 'uSunDir', 'uZenith', 'uHorizon', 'uFogCol', 'uNight', 'uTime']);
   lineProg = makeProgram(LINE_VS, LINE_FS, ['aPos'], ['uVP', 'uOffset', 'uColor']);
+  weatherProg = makeProgram(WEATHER_VS, WEATHER_FS, ['aPos', 'aSeed', 'aTail'], ['uVP', 'uCam', 'uTime', 'uMode', 'uPoint', 'uColor']);
+
+  // rain streaks and snow flakes: one static buffer each, moved in the vertex shader
+  var wR = 15, wv = [], wr = mulberry32(0x5EED1), wi;
+  for (wi = 0; wi < weatherRainN; wi++) {
+    var wa = wr() * Math.PI * 2, wrr = Math.sqrt(wr()) * wR, wsd = wr(), wyp = wr() * 30;
+    var wxp = Math.cos(wa) * wrr, wzp = Math.sin(wa) * wrr;
+    wv.push(wxp, wyp, wzp, wsd, 0, wxp, wyp, wzp, wsd, 1);
+  }
+  weatherRainVao = makeWeatherVao(wv);
+  var sv = [];
+  for (wi = 0; wi < weatherSnowN; wi++) {
+    var sa = wr() * Math.PI * 2, srr = Math.sqrt(wr()) * wR;
+    sv.push(Math.cos(sa) * srr, wr() * 30, Math.sin(sa) * srr, wr(), 0);
+  }
+  weatherSnowVao = makeWeatherVao(sv);
 
   atlasTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
@@ -1797,18 +2136,22 @@ function initGL() {
 /* ======================================================================
    sky / day-night
    ====================================================================== */
+var DAY_FRAC = 0.62;               // the sun is up for 62% of each day, like the real game's long days
 function skyState(t) {
-  var ang = (t - 0.25) * Math.PI * 2;
+  // sunrise at t = 0.25; the sun moves faster over the horizon arc than the night arc
+  var u = ((t - 0.25) % 1 + 1) % 1;
+  var ang = u < DAY_FRAC ? (u / DAY_FRAC) * Math.PI : Math.PI + ((u - DAY_FRAC) / (1 - DAY_FRAC)) * Math.PI;
   var sx = Math.cos(ang), sy = Math.sin(ang), sz = 0.32;
   var l = Math.hypot(sx, sy, sz); sx /= l; sy /= l; sz /= l;
   var day = smoothstep(-0.12, 0.22, sy);
-  var sunset = Math.max(0, 1 - Math.abs(sy) / 0.3) * (0.35 + 0.65 * day);
+  var sunset = Math.max(0, 1 - Math.abs(sy) / 0.32) * (0.45 + 0.55 * day);
   var zen = mix3([0.008, 0.012, 0.05], [0.22, 0.46, 0.9], day);
+  zen = mix3(zen, [0.17, 0.18, 0.44], sunset * 0.45);
   var hor = mix3([0.035, 0.05, 0.11], [0.65, 0.8, 0.97], day);
-  hor = mix3(hor, [0.98, 0.55, 0.28], sunset * 0.55);
+  hor = mix3(hor, [1.0, 0.5, 0.24], sunset * 0.72);
   var fog = mix3(hor, mix3([0.04, 0.055, 0.12], [0.68, 0.8, 0.94], day), 0.4);
-  var sunCol = [0.3 + 0.7 * day + sunset * 0.35, 0.29 + 0.67 * day + sunset * 0.12, 0.26 + 0.62 * day];
-  var ambCol = [0.1 + 0.32 * day, 0.12 + 0.34 * day, 0.21 + 0.36 * day];
+  var sunCol = [0.3 + 0.7 * day + sunset * 0.4, 0.29 + 0.67 * day + sunset * 0.14, 0.26 + 0.62 * day];
+  var ambCol = [0.1 + 0.32 * day + sunset * 0.06, 0.12 + 0.34 * day + sunset * 0.03, 0.21 + 0.36 * day];
   return { sunDir: [sx, sy, sz], zenith: zen, horizon: hor, fogCol: fog, sunCol: sunCol, ambCol: ambCol, day: day, night: 1 - day };
 }
 function extractPlanes(m) {
@@ -2011,6 +2354,7 @@ function findSpawn() {
       if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
       var wx = dx * 3, wz = dz * 3;
       var h = Math.floor(terrainHeight(wx, wz, seed));
+      if (villageNear(wx, wz, seed)) continue;
       if (h > SEA + 1 && h < 50) return { x: wx + 0.5, y: h + 1, z: wz + 0.5 };
     }
   }
@@ -2077,6 +2421,7 @@ function updateActions(dt) {
           if (isPlantId(getBlock(bx, by + 1, bz))) setBlock(bx, by + 1, bz, AIR);
           placeSwing = 1;
           if (bid === FURNACE) breakFurnaceAt(bx, by, bz);
+          if (bid === CHEST) breakChestAt(bx, by, bz);
           var dr = blockDrop(bid, tool);
           if (dr) {
             invAdd(dr.key, dr.n);
@@ -2106,6 +2451,7 @@ function placeBlock() {
   var hit = raycast(eyePos(), lookDir(), 5.0);
   if (!hit || !hit.n) return false;
   if (hit.id === FURNACE) return openFurnace(hit.x, hit.y, hit.z);
+  if (hit.id === CHEST) return openChest(hit.x, hit.y, hit.z);
   var x = hit.x + hit.n[0], y = hit.y + hit.n[1], z = hit.z + hit.n[2];
   if (y < 0 || y >= WH) return false;
   var cur = getBlock(x, y, z);
@@ -3097,6 +3443,17 @@ function render(now) {
   var invVP = mat4Invert(vp);
   var sky = skyState(dayTime);
   var underwater = state === 'playing' && player.headWater;
+  // weather at the player: grey haze and less sun while it rains or snows
+  var wKind = weatherKindAt(player.pos.x, player.pos.z);
+  var wAmt = wKind === 0 ? 0 : weather.amt * (wKind === 2 ? 0.82 : 1);
+  if (wAmt > 0.001) {
+    var haze = mix3([0.06, 0.07, 0.09], [0.52, 0.55, 0.6], sky.day);
+    sky.zenith = mix3(sky.zenith, haze, wAmt * 0.8);
+    sky.horizon = mix3(sky.horizon, haze, wAmt * 0.88);
+    sky.fogCol = mix3(sky.fogCol, haze, wAmt * 0.82);
+    sky.sunCol = [sky.sunCol[0] * (1 - 0.5 * wAmt), sky.sunCol[1] * (1 - 0.5 * wAmt), sky.sunCol[2] * (1 - 0.45 * wAmt)];
+    sky.ambCol = [sky.ambCol[0] * (1 - 0.22 * wAmt), sky.ambCol[1] * (1 - 0.22 * wAmt), sky.ambCol[2] * (1 - 0.2 * wAmt)];
+  }
 
   // ---- sky ----
   gl.clearColor(sky.fogCol[0], sky.fogCol[1], sky.fogCol[2], 1);
@@ -3128,7 +3485,7 @@ function render(now) {
   gl.uniform3fv(terrainProg.u.uSunCol, sky.sunCol);
   gl.uniform3fv(terrainProg.u.uAmbCol, sky.ambCol);
   var fogCol = underwater ? [0.07, 0.22, 0.45] : sky.fogCol;
-  var fs = underwater ? 0.2 : fogStart, fe = underwater ? 24 : fogEnd;
+  var fs = underwater ? 0.2 : fogStart * (1 - 0.12 * wAmt), fe = underwater ? 24 : fogEnd * (1 - 0.34 * wAmt);
   gl.uniform3fv(terrainProg.u.uFogCol, fogCol);
   gl.uniform2f(terrainProg.u.uFog, fs, fe);
   gl.uniform3f(terrainProg.u.uCam, eye[0], eye[1], eye[2]);
@@ -3161,6 +3518,31 @@ function render(now) {
       gl.drawElements(gl.TRIANGLES, tm.count, gl.UNSIGNED_INT, 0);
     }
     gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+
+  // ---- rain streaks or falling snow ----
+  if (wAmt > 0.01 && !underwater && weatherProg) {
+    gl.useProgram(weatherProg.p);
+    gl.uniformMatrix4fv(weatherProg.u.uVP, false, vp);
+    gl.uniform3f(weatherProg.u.uCam, eye[0], eye[1], eye[2]);
+    gl.uniform1f(weatherProg.u.uTime, now / 1000);
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (wKind === 2) {
+      var dprW = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.3 : 1.5);
+      gl.uniform1f(weatherProg.u.uMode, 1);
+      gl.uniform1f(weatherProg.u.uPoint, dprW * 3.2);
+      gl.uniform4f(weatherProg.u.uColor, 1, 1, 1, 0.95 * weather.amt);
+      gl.bindVertexArray(weatherSnowVao);
+      gl.drawArrays(gl.POINTS, 0, weatherSnowN);
+    } else {
+      gl.uniform1f(weatherProg.u.uMode, 0);
+      gl.uniform1f(weatherProg.u.uPoint, 1);
+      gl.uniform4f(weatherProg.u.uColor, 0.7, 0.78, 0.92, 0.58 * weather.amt);
+      gl.bindVertexArray(weatherRainVao);
+      gl.drawArrays(gl.LINES, 0, weatherRainN * 2);
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
   }
 
   // ---- crack overlay while mining ----
@@ -3282,7 +3664,8 @@ function saveGame() {
       v: 1, seed: seed, edits: ed,
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
       time: dayTime, sel: sel, tool: tool, equip: tool, dur: toolDur, hotbar: hotbar.slice(),
-      hp: player.hp, hunger: player.hunger, inv: inv, furnaces: furnaces
+      hp: player.hp, hunger: player.hunger, inv: inv, furnaces: furnaces,
+      chests: chestLoot, weather: { raining: weather.raining, amt: weather.amt, t: weather.t }
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* storage can be blocked */ }
@@ -3391,6 +3774,26 @@ function applySave(d) {
       if (!furnaces[fk].outK) furnaces[fk].outN = 0;
     }
   }
+  chestLoot = {};
+  if (d.chests && typeof d.chests === 'object') {
+    for (var ck in d.chests) {
+      if (!Object.prototype.hasOwnProperty.call(d.chests, ck) || !Array.isArray(d.chests[ck])) continue;
+      var clist = [];
+      for (var ci = 0; ci < d.chests[ck].length; ci++) {
+        var ce = d.chests[ck][ci];
+        if (!ce || typeof ce.key !== 'string' || ce.key.charAt(0) !== 'i' || !ITEMS[ce.key.slice(1)] || !isFinite(ce.n)) continue;
+        var cn = Math.floor(ce.n);
+        if (cn > 0) clist.push({ key: ce.key, n: cn });
+      }
+      chestLoot[ck] = clist;
+    }
+  }
+  if (d.weather && typeof d.weather === 'object') {
+    weather.raining = !!d.weather.raining;
+    weather.amt = clamp(+d.weather.amt || 0, 0, 1);
+    weather.t = isFinite(d.weather.t) ? Math.min(600, Math.max(1, +d.weather.t)) : 60;
+  } else { weather.raining = false; weather.amt = 0; weather.t = 60 + Math.random() * 40; }
+  villageCache.clear();
   furnaceKey = null;
   document.body.classList.toggle('flying', player.flying);
   refreshHearts();
@@ -3425,6 +3828,8 @@ function generateAround(radius) {
 function newWorld() {
   seed = (Math.random() * 0x7fffffff) >>> 0;
   edits.clear(); chunkEdits.clear();
+  villageCache.clear(); chestLoot = {};
+  weather = { raining: false, t: 55 + Math.random() * 40, amt: 0 };
   dayTime = 0.32;
   hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand'; toolDur = {}; furnaces = {}; furnaceKey = null;
@@ -3626,6 +4031,7 @@ function startPlay() {
   document.body.classList.add('playing');
   updateMenuInfo();
   refreshTool();
+  audioSetup();
   if (!IS_TOUCH) requestLock();
   try { canvas.focus(); } catch (e) {}
 }
@@ -3976,6 +4382,86 @@ function useFurnaceTarget() {
   return false;
 }
 
+/* ---- chests: village chests hold useful loot ---- */
+var chestOpenKey = null, chestOpenAt = 0;
+function openChest(x, y, z) {
+  if (state !== 'playing') return false;
+  if (getBlock(x, y, z) !== CHEST) return false;
+  var k = x + ',' + y + ',' + z;
+  if (!Object.prototype.hasOwnProperty.call(chestLoot, k)) chestLoot[k] = [];
+  chestOpenKey = k; chestOpenAt = performance.now();
+  hadLock = false;
+  if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+  state = 'chest';
+  document.body.classList.remove('playing', 'underwater');
+  keys = Object.create(null); mouse.left = mouse.right = false; touchBreak = false; touchJump = false; touchDown = false;
+  joy.x = 0; joy.y = 0; joy.active = false; setKnob(0, 0);
+  $('#picker').hidden = true; $('#menu').hidden = true; $('#death').hidden = true; $('#furnace').hidden = true;
+  $('#chest').hidden = false;
+  refreshChest();
+  return true;
+}
+function refreshChest() {
+  if (!chestOpenKey) return;
+  var box = $('#chestItems'); box.innerHTML = '';
+  var list = chestLoot[chestOpenKey] || [];
+  var any = false;
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i], def = it && it.key ? ITEMS[it.key.slice(1)] : null;
+    if (!def || it.n <= 0) continue;
+    any = true;
+    var row = document.createElement('div'); row.className = 'inv-item';
+    row.appendChild(tileCanvas(def.tile, 26));
+    var tx = document.createElement('span'); tx.className = 'tx';
+    var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = def.name;
+    var ct = document.createElement('span'); ct.className = 'ct'; ct.textContent = '× ' + it.n;
+    tx.appendChild(nm); tx.appendChild(ct); row.appendChild(tx);
+    box.appendChild(row);
+  }
+  if (!any) {
+    var e = document.createElement('p'); e.className = 'furn-status'; e.textContent = 'The chest is empty.';
+    box.appendChild(e);
+  }
+  $('#chestTake').disabled = !any;
+  $('#chestSub').textContent = any ? 'Useful things left by the villagers. Take what you need.' : 'Empty.';
+}
+function takeChestAll() {
+  if (!chestOpenKey || state !== 'chest') return;
+  var list = chestLoot[chestOpenKey] || [];
+  var got = [];
+  for (var i = 0; i < list.length; i++) {
+    if (!list[i] || list[i].n <= 0) continue;
+    invAdd(list[i].key, list[i].n);
+    got.push(list[i].n + ' ' + pluralName(keyLabel(list[i].key), list[i].n));
+  }
+  chestLoot[chestOpenKey] = [];
+  invChanged(); scheduleSave(); refreshChest();
+  if (got.length) showToast('Took ' + got.join(', '));
+}
+function closeChest() {
+  $('#chest').hidden = true;
+  if (state !== 'chest') { chestOpenKey = null; return; }
+  chestOpenKey = null;
+  state = 'playing'; started = true;
+  document.body.classList.add('playing');
+  refreshTool();
+  if (!IS_TOUCH) requestLock();
+  saveGame();
+}
+function breakChestAt(x, y, z) {
+  var k = x + ',' + y + ',' + z, list = chestLoot[k];
+  if (!list || !list.length) { if (list) chestLoot[k] = []; return; }
+  for (var i = 0; i < list.length; i++) {
+    if (!list[i] || list[i].n <= 0) continue;
+    drops.push({
+      x: x + 0.5 + (Math.random() - 0.5) * 0.3, y: y + 0.9, z: z + 0.5 + (Math.random() - 0.5) * 0.3,
+      vx: (Math.random() - 0.5) * 1.6, vy: 2.8, vz: (Math.random() - 0.5) * 1.6,
+      key: list[i].key, tile: keyTile(list[i].key), n: list[i].n, age: 0, ttl: 900, dead: false
+    });
+  }
+  chestLoot[k] = [];
+}
+
 /* ---- hotbar scroll & middle click ---- */
 canvas.addEventListener('wheel', function (e) {
   if (state !== 'playing') return;
@@ -4021,6 +4507,10 @@ window.addEventListener('keydown', function (e) {
   }
   if (state === 'furnace') {
     if (code === 'Escape' || code === 'KeyE' || code === 'KeyF') { e.preventDefault(); closeFurnace(); }
+    return;
+  }
+  if (state === 'chest') {
+    if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closeChest(); }
     return;
   }
   if (state === 'picker') {
@@ -4166,6 +4656,9 @@ $('#furnTake').addEventListener('click', takeFurnOut);
 $('#furnOut').addEventListener('click', takeFurnOut);
 $('#furnOut').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); takeFurnOut(); } });
 $('#furnace').addEventListener('click', function (e) { if (e.target === $('#furnace') && performance.now() - furnOpenAt > 450) closeFurnace(); });
+$('#chestClose').addEventListener('click', closeChest);
+$('#chestTake').addEventListener('click', takeChestAll);
+$('#chest').addEventListener('click', function (e) { if (e.target === $('#chest') && performance.now() - chestOpenAt > 450) closeChest(); });
 $('#btnMenu').addEventListener('click', function () {
   if (state === 'playing') { saveGame(); if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} } else openMenu(); }
 });
@@ -4200,6 +4693,7 @@ function updateDebug(dt) {
     'Seed: ' + seed,
     'Biome: ' + BIOME_NAMES[biomePick(Math.floor(p.x), Math.floor(p.z), seed)],
     'Time: ' + dayTime.toFixed(3) + ' (' + (skyState(dayTime).day > 0.5 ? 'day' : 'night') + ')',
+    'Weather: ' + (weather.raining ? 'on' : 'off') + ' ' + Math.round(weather.amt * 100) + '% · ' + ['dry', 'rain', 'snow'][weatherKindAt(p.x, p.z)],
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
     'Tool: ' + (tool === 'hand' ? 'hand' : (ITEMS[tool.slice(1)].name + ' (' + toolDurOf(tool) + '/' + toolMaxDur(tool) + ')')) + '  Mode: ' + mode,
     'Edits: ' + edits.size + '  Chunks: ' + chunks.size,
@@ -4252,6 +4746,7 @@ function frame(now) {
     updateSpawning(dt);
     updateDrops(dt);
     updateActions(dt);
+    updateWeather(dt);
     dayTime = (dayTime + dt / DAY_LEN) % 1;
     if (now - lastPeriodicSave > 5000) { lastPeriodicSave = now; scheduleSave(); }
   }
@@ -4266,6 +4761,7 @@ function frame(now) {
     if (ho !== lastHurtStyle) { lastHurtStyle = ho; hurtEl.style.opacity = ho; }
   }
   updateChunks(state === 'playing' ? 5 : 7);
+  audioTick();
   render(now);
 
   // fps
@@ -4287,7 +4783,8 @@ window.__dupe = {
       sel: sel, tool: tool, hotbar: hotbar.slice(), edits: edits.size, chunks: chunks.size,
       target: target ? { x: target.x, y: target.y, z: target.z, id: target.id, name: target.name, n: target.n } : null,
       hp: player.hp, hunger: player.hunger, air: player.air, cause: state === 'dead' ? deathCause : null,
-      mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug
+      mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug,
+      raining: weather.raining, rain: weather.amt, weatherKind: weatherKindAt(player.pos.x, player.pos.z)
     };
   },
   look: function (y, p) { yaw = y; pitch = clamp(p, -1.55, 1.55); },
@@ -4378,7 +4875,47 @@ window.__dupe = {
     for (var fk in furnaces) { if (Object.prototype.hasOwnProperty.call(furnaces, fk)) stepFurnace(furnaces[fk], sec); }
     if (state === 'furnace') refreshFurnace();
   },
-  fstate: function () { return state; }
+  fstate: function () { return state; },
+  villageAt: function (x, z) { var v = villageNear(x, z, seed); return v ? { x: v.x, z: v.z, y: v.y, biome: BIOME_NAMES[v.biome], houses: v.houses.length } : null; },
+  findVillage: function (fromX, fromZ) {
+    var px = fromX === undefined ? player.pos.x : fromX, pz = fromZ === undefined ? player.pos.z : fromZ;
+    var ci = Math.floor(px / VGRID), cj = Math.floor(pz / VGRID), best = null, bd = 1e9;
+    for (var dj = -4; dj <= 4; dj++) for (var di = -4; di <= 4; di++) {
+      var v = villageInfo(ci + di, cj + dj, seed);
+      if (!v) continue;
+      var d = Math.hypot(v.x - px, v.z - pz);
+      if (d < bd) { bd = d; best = v; }
+    }
+    return best ? { x: best.x, z: best.z, y: best.y, biome: BIOME_NAMES[best.biome], houses: best.houses.length, dist: bd,
+      housesAt: best.houses.map(function (h) { return { x: h.x, z: h.z, chest: h.hasChest }; }) } : null;
+  },
+  sky: function () { var s = skyState(dayTime); return { day: s.day, night: s.night, sunDir: s.sunDir, zenith: s.zenith, horizon: s.horizon, fogCol: s.fogCol }; },
+  dayFrac: function () { return DAY_FRAC; },
+  weather: function () { return { raining: weather.raining, amt: weather.amt, t: weather.t, kind: weatherKindAt(player.pos.x, player.pos.z) }; },
+  setWeather: function (on, instant) { weather.raining = !!on; weather.t = on ? 40 : 120; if (instant !== false) weather.amt = on ? 1 : 0; return weather.raining; },
+  audio: function () { return { has: !!audio.ctx, state: audio.ctx ? audio.ctx.state : 'none', gain: audio.gain ? audio.gain.gain.value : 0 }; },
+  chestLoot: function () { var o = {}; for (var k in chestLoot) if (Object.prototype.hasOwnProperty.call(chestLoot, k)) o[k] = chestLoot[k].map(function (e) { return { key: e.key, n: e.n }; }); return o; },
+  openChest: function (x, y, z) { return openChest(x, y, z); },
+  closeChest: function () { closeChest(); },
+  takeChest: function () { takeChestAll(); return inv(); },
+  skyTop: function () { var ch = chunks.get(Math.floor(player.pos.x / CS) + ',' + Math.floor(player.pos.z / CS)); return ch && ch.skyTop ? Array.prototype.slice.call(ch.skyTop) : null; },
+  stepWeather: function (sec) { updateWeather(sec); return { raining: weather.raining, amt: weather.amt, t: weather.t }; },
+  findCaveMouth: function () {
+    var found = null, best = 1e9;
+    chunks.forEach(function (ch) {
+      var bx0 = ch.cx * CS, bz0 = ch.cz * CS;
+      for (var z = 0; z < CS && !found; z++) for (var x = 0; x < CS; x++) {
+        var wx = bx0 + x, wz = bz0 + z;
+        var h = Math.floor(terrainHeight(wx, wz, seed));
+        if (h <= SEA + 2) continue;
+        if (getBlock(wx, h, wz) !== AIR || getBlock(wx, h - 1, wz) !== AIR || getBlock(wx, h - 2, wz) !== AIR) continue;
+        if (!isSolidBlock(wx, h - 4, wz)) continue;
+        var d = Math.hypot(wx - player.pos.x, wz - player.pos.z);
+        if (d < best) { best = d; found = { x: wx, y: h, z: wz, dist: d }; }
+      }
+    });
+    return found;
+  }
 };
 
 requestAnimationFrame(function (t) { lastTime = t; fpsTime = t; requestAnimationFrame(frame); });
