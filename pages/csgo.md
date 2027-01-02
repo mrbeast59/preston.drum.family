@@ -1372,20 +1372,26 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     inset: 0;
     z-index: 7;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, transparent 0 30vh, rgba(3, 4, 4, .45) 30.4vh, rgba(2, 3, 3, .97) 54vh);
+    --scope-lens: min(46vh, 48vw);
+    background:
+      radial-gradient(circle at 50% 50%, transparent 0 calc(var(--scope-lens) - 2px), rgba(0, 0, 0, .5) var(--scope-lens), #000 calc(var(--scope-lens) + 1.5vh)),
+      linear-gradient(to right, transparent calc(50% - 1px), rgba(0, 0, 0, .85) calc(50% - 1px), rgba(0, 0, 0, .85) calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(to bottom, transparent calc(50% - 1px), rgba(0, 0, 0, .85) calc(50% - 1px), rgba(0, 0, 0, .85) calc(50% + 1px), transparent calc(50% + 1px));
   }
+  #scopeOverlay[data-zoom="2"] { --scope-lens: min(44vh, 46vw); }
   #scopeOverlay::before {
     content: "";
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 60vh;
-    height: 60vh;
+    width: calc(var(--scope-lens) * 2);
+    height: calc(var(--scope-lens) * 2);
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    border: 2px solid rgba(0, 0, 0, .8);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+    border: 2px solid rgba(0, 0, 0, .92);
+    box-shadow: inset 0 0 7vh 3vh rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .05);
   }
+  body.scoped #crosshair { display: none; }
   #scoreboard {
     position: absolute;
     left: 50%;

@@ -300,7 +300,7 @@ export function createAudio() {
     const fx = mix ? { pan: mix.pan, gain: mix.gain } : null;
     const surface = opts && opts.surface ? opts.surface : 'sand';
     const now = c.currentTime + 0.001;
-    const g = running ? 1.45 : 0.8;
+    const g = (running ? 1.45 : 0.8) * (opts && opts.quiet ? 0.28 : 1);
     if (surface === 'wood') {
       burst(c, { dur: 0.065, f0: running ? 560 : 470, filter: 'bandpass', peak: 0.12 * g, q: 1.4, at: now, ...fx });
       tone(c, { type: 'triangle', f0: running ? 190 : 165, f1: 110, dur: 0.06, peak: 0.07 * g, at: now, ...fx });
@@ -326,12 +326,14 @@ export function createAudio() {
     mark('jump');
   }
 
-  function land() {
+  // Soft landing thud; strength runs 0.25 (short drop) to 1 (long fall).
+  function land(strength = 1) {
     const c = live();
     if (!c) return;
-    burst(c, { dur: 0.1, f0: 500, f1: 160, peak: 0.16 });
-    tone(c, { type: 'sine', f0: 85, f1: 45, dur: 0.11, peak: 0.14 });
-    mark('land');
+    const s = clamp(Number(strength) || 1, 0.2, 1);
+    burst(c, { dur: 0.09, f0: 380, f1: 150, filter: 'lowpass', peak: 0.085 * s });
+    tone(c, { type: 'sine', f0: 78, f1: 44, dur: 0.1, peak: 0.075 * s });
+    mark('land', s.toFixed(2));
   }
 
   // Bullet impacts: wall (stone chips), wood, metal ping and flesh thump.

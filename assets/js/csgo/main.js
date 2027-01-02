@@ -28,6 +28,7 @@ const PLAYER = {
   accel: 52,
   airAccel: 9,
   friction: 11,
+  counterStrafe: 130, // hard braking when the movement key opposes the velocity
   jump: 7.671,
   gravity: 20.32
 };
@@ -1208,6 +1209,8 @@ const state = {
   lastMvp: null,
   scoreboardOpen: false,
   tagSlow: 0,
+  tagScale: 1,
+  zoomStep: 0,
   inspect: 0,
   grenade: null,
   grenadeWindup: null,
@@ -1346,6 +1349,8 @@ const player = {
   recoilIndex: 0,
   accPenalty: 0,
   lastShotAt: -99,
+  landDip: 0,
+  landVel: 0,
   eye: PLAYER.eye,
   crouching: false,
   onGround: true,
@@ -1451,6 +1456,14 @@ const CS_DEG = Math.PI / 180;
 const CS_PLAYER_SPEED_UNITS = 215; // PLAYER.speed (5.461 m/s) in CS:GO units/s
 const CS_CROUCH_SPEED_UNITS = 85;
 const CS_WALK_SPEED_UNITS = 130;
+// Bullet tagging: hit zone → slow time (s) and speed scale. A leg hit slows
+// more and longer than a chest hit.
+const TAG_RULES = {
+  legs: { time: 0.65, scale: 0.38 },
+  head: { time: 0.5, scale: 0.5 },
+  body: { time: 0.45, scale: 0.56 }
+};
+const tagRule = (zone) => TAG_RULES[zone] || TAG_RULES.body;
 
 function accuracyFor(name) {
   return CS_ACCURACY[name] || CS_ACCURACY.rifle;
@@ -1633,6 +1646,15 @@ function showHitArc(source) {
 
 function damagePlayer(amount, source) {
   if (state.god || !player.alive || state.phase !== 'live') return;
+  // Bullet tagging: a leg hit slows more and longer than a chest hit. Fire
+  // (ignoreArmor) and HE (armorMult) do not tag.
+  if (source && !source.ignoreArmor && typeof source.armorMult !== 'number') {
+    const zone = source.zone || (source.lastHeadshot ? 'head' : 'body');
+    const tag = tagRule(zone);
+    if (state.tagSlow <= 0) state.tagScale = 1;
+    state.tagSlow = Math.max(state.tagSlow, tag.time);
+    state.tagScale = Math.min(state.tagScale || 1, tag.scale);
+  }
   let remaining = amount;
   if (source?.lastHeadshot) {
     // A helmet softens headshots; Kevlar alone does not protect the head.
@@ -1655,7 +1677,6 @@ function damagePlayer(amount, source) {
   }
   player.health = Math.max(0, player.health - remaining);
   state.hurt = clamp(state.hurt + amount / 55 + 0.18, 0, 1);
-  state.tagSlow = 0.5;
   audio.hurt();
   showHitArc(source);
   if (player.health <= 0) killPlayer(source);
@@ -1757,7 +1778,7 @@ function applyMouseSettings() {
   if (ui.edpi) ui.edpi.textContent = String(Math.round(settings.mouse.sens * settings.mouse.dpi));
   if (ui.scopedSens) ui.scopedSens.value = String(settings.mouse.scopedSens);
   if (ui.scopedSensVal) ui.scopedSensVal.textContent = `${settings.mouse.scopedSens.toFixed(2)}×`;
-  if (ui.scopedEdpi) ui.scopedEdpi.textContent = String(Math.round(settings.mouse.sens * settings.mouse.scopedSens * settings.mouse.dpi));
+  if (ui.scopedEdpi) ui.scopedEdpi.textContent = String(scopedEdpiValue());
   if (ui.rangeDpi) ui.rangeDpi.value = String(settings.mouse.dpi);
   if (ui.rangeSens) ui.rangeSens.value = String(settings.mouse.sens);
   if (ui.rangeScoped) ui.rangeScoped.value = String(settings.mouse.scopedSens);
@@ -2299,7 +2320,8 @@ document.addEventListener('mousemove', (event) => {
   if (state.testMode && !state.locked) return;
   if (state.phase !== 'live' && state.phase !== 'buy' && state.phase !== 'practice') return;
   if (!player.alive) return;
-  const scoped = state.scoped ? settings.mouse.scopedSens : 1;
+  // Scoped sensitivity follows the zoom level: a tighter zoom turns slower.
+  const scoped = state.scoped ? settings.mouse.scopedSens * (camera.fov / DEFAULT_FOV) : 1;
   const factor = 0.0021 * state.sens * scoped;
   player.yaw -= event.movementX * factor;
   const invert = settings.mouse.invertY ? -1 : 1;
@@ -2756,6 +2778,15 @@ function reload() {
   const mag = player.mag[player.weapon];
   const reserve = player.reserve[player.weapon];
   if (mag >= w.magSize || reserve <= 0) return;
+  // Reloading cancels the current spray: the punch and the pattern index reset
+  // so the first shot after the reload starts from the top of the pattern.
+  player.recoilPitch = 0;
+  player.recoilYaw = 0;
+  player.recoilVelPitch = 0;
+  player.recoilVelYaw = 0;
+  player.recoilIndex = 0;
+  player.lastShotAt = -99;
+  player.viewKick = 0;
   player.reloading = w.reload;
   ui.ammoBox.classList.add('reloading');
   audio.reload(w.reload);
@@ -3116,10 +3147,11 @@ function tryFire() {
       const wallCost = trace.costAt(botDistance);
       const wallMult = clamp(1 - wallCost * 0.55, 0.25, 1);
       const hitDamage = w.damage * mult * falloff * wallMult;
+      const hitSource = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: state.playerSide, zone, weapon: name };
       if (state.playerSide === 'T') {
-        damageBot(botHit.bot, hitDamage, zone === 'head');
+        damageBot(botHit.bot, hitDamage, zone === 'head', hitSource);
       } else {
-        damageTBot(botHit.bot, hitDamage, zone === 'head', { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT' });
+        damageTBot(botHit.bot, hitDamage, zone === 'head', hitSource);
       }
       spawnImpact(botHit.point, zone === 'head', null, 'flesh');
       anyBotHit = true;
@@ -3171,7 +3203,7 @@ function updatePlayer(dt) {
   if (moving) wish.normalize();
 
   player.crouching = !!keys.ControlLeft;
-  const tagScale = state.tagSlow > 0 ? 0.55 : 1;
+  const tagScale = state.tagSlow > 0 ? (state.tagScale || 0.55) : 1;
   // Real CS:GO weapon move speeds (MaxPlayerSpeed, and the scoped speed for scoped guns).
   const accState = activeAccuracy(player.weapon);
   const maxSpeed = PLAYER.speed * ((accState.speed || CS_PLAYER_SPEED_UNITS) / CS_PLAYER_SPEED_UNITS);
@@ -3180,11 +3212,30 @@ function updatePlayer(dt) {
     : keys.ShiftLeft ? maxSpeed * (CS_WALK_SPEED_UNITS / CS_PLAYER_SPEED_UNITS) : maxSpeed;
   const targetSpeed = baseSpeed * tagScale;
   state.tagSlow = Math.max(0, state.tagSlow - dt);
+  if (state.tagSlow <= 0) state.tagScale = 1;
   const accel = player.onGround ? PLAYER.accel : PLAYER.airAccel;
   const targetX = wish.x * targetSpeed;
   const targetZ = wish.z * targetSpeed;
-  player.vel.x = lerp(player.vel.x, targetX, clamp(accel * dt / Math.max(1, targetSpeed), 0, 1));
-  player.vel.z = lerp(player.vel.z, targetZ, clamp(accel * dt / Math.max(1, targetSpeed), 0, 1));
+  const curSpeed = Math.hypot(player.vel.x, player.vel.z);
+  const opposing = player.onGround && moving && curSpeed > 0.05
+    && (wish.x * player.vel.x + wish.z * player.vel.z) / curSpeed < -0.15;
+  if (opposing) {
+    // Counter-strafe: the opposite key brakes hard, so a short tap brings the
+    // player to a stop at once and the next shot is accurate.
+    const drop = PLAYER.counterStrafe * dt;
+    if (drop >= curSpeed) {
+      player.vel.x = 0;
+      player.vel.z = 0;
+    } else {
+      const k = (curSpeed - drop) / curSpeed;
+      player.vel.x *= k;
+      player.vel.z *= k;
+    }
+  } else {
+    const k = clamp(accel * dt / Math.max(1, targetSpeed), 0, 1);
+    player.vel.x = lerp(player.vel.x, targetX, k);
+    player.vel.z = lerp(player.vel.z, targetZ, k);
+  }
   if (!moving && player.onGround) {
     const damp = Math.max(0, 1 - PLAYER.friction * dt);
     player.vel.x *= damp;
@@ -3209,10 +3260,19 @@ function updatePlayer(dt) {
   if (feet <= ground + 0.001) {
     if (!player.onGround) {
       const fell = (player.airTime || 0) > 0.05;
+      const fallSpeed = Math.max(0, -player.vel.y);
       player.airTime = 0;
-      if (player.vel.y < -4) audio.land();
-      // CS:GO landing inaccuracy joins the fire/air penalty and fades over recovery time.
-      if (fell) player.accPenalty = (player.accPenalty || 0) + activeAccuracy(player.weapon).land;
+      if (fell) {
+        // Soft landing: a quiet thud that scales with the fall speed and a small
+        // view dip. There is no fall damage in CS:GO.
+        if (fallSpeed > 2.5) {
+          audio.land(clamp((fallSpeed - 1.5) / 10, 0.25, 1));
+          player.landDip = Math.min(0.11, 0.012 + fallSpeed * 0.011);
+          player.landVel = 0;
+        }
+        // CS:GO landing inaccuracy joins the fire/air penalty and fades over recovery time.
+        player.accPenalty = (player.accPenalty || 0) + activeAccuracy(player.weapon).land;
+      }
     }
     feet = ground;
     player.vel.y = 0;
@@ -3222,6 +3282,15 @@ function updatePlayer(dt) {
     player.airTime = (player.airTime || 0) + dt;
   }
   player.pos.y = feet;
+  // Landing view dip: a small spring that settles in about a quarter second.
+  if (player.landDip || player.landVel) {
+    player.landVel += (-player.landDip * 170 - player.landVel * 26) * dt;
+    player.landDip += player.landVel * dt;
+    if (Math.abs(player.landDip) < 0.0002 && Math.abs(player.landVel) < 0.002) {
+      player.landDip = 0;
+      player.landVel = 0;
+    }
+  }
 
   const eyeTarget = player.crouching ? PLAYER.crouchEye : PLAYER.eye;
   player.eye = lerp(player.eye, eyeTarget, clamp(dt * 10, 0, 1));
@@ -3230,11 +3299,15 @@ function updatePlayer(dt) {
   if (player.onGround && horizSpeed > 0.4) {
     player.bob += dt * (6 + horizSpeed * 1.3);
     player.stepDist += horizSpeed * dt;
-    if (player.stepDist > (keys.ShiftLeft ? 2.6 : 2.1)) {
+    if (player.stepDist > (player.crouching ? 2.8 : keys.ShiftLeft ? 2.6 : 2.1)) {
       player.stepDist = 0;
-      audio.footstep(horizSpeed > 4 && !player.crouching, { surface: footstepSurfaceAt(player.pos.x, player.pos.z, player.pos.y) });
-      const footRadius = player.crouching ? 4 : keys.ShiftLeft ? 8 : 16;
-      playerNoise(player.pos, footRadius);
+      // Crouch-walking is slow and quiet: a soft step the enemy bots cannot hear.
+      audio.footstep(horizSpeed > 4 && !player.crouching && !keys.ShiftLeft, {
+        surface: footstepSurfaceAt(player.pos.x, player.pos.z, player.pos.y),
+        quiet: player.crouching
+      });
+      const footRadius = player.crouching ? 0 : keys.ShiftLeft ? 8 : 16;
+      if (footRadius > 0) playerNoise(player.pos, footRadius);
     }
   } else {
     player.stepDist = 0;
@@ -3296,7 +3369,7 @@ function updatePlayer(dt) {
 }
 
 function updateCamera(dt) {
-  const eyeY = player.pos.y + player.eye + Math.sin(player.bob * 2) * 0.022 + (player.viewKick || 0) * -0.01;
+  const eyeY = player.pos.y + player.eye + Math.sin(player.bob * 2) * 0.022 + (player.viewKick || 0) * -0.01 - (player.landDip || 0);
   camera.position.set(player.pos.x, eyeY, player.pos.z);
   const angles = aimAngles();
   camera.rotation.set(angles.pitch, angles.yaw, Math.sin(player.bob) * 0.0015);
@@ -3687,7 +3760,7 @@ function registerTargetHit(point, index) {
 function updatePracticeHud() {
   const edpi = Math.round(settings.mouse.sens * settings.mouse.dpi);
   if (ui.rangeEdpi) ui.rangeEdpi.textContent = String(edpi);
-  if (ui.rangeScopedEdpi) ui.rangeScopedEdpi.textContent = String(Math.round(edpi * settings.mouse.scopedSens));
+  if (ui.rangeScopedEdpi) ui.rangeScopedEdpi.textContent = String(scopedEdpiValue());
   if (ui.rangeShots) ui.rangeShots.textContent = String(state.rangeShots);
   if (ui.rangeHits) ui.rangeHits.textContent = String(state.rangeHits);
   if (ui.rangeCenters) ui.rangeCenters.textContent = String(state.rangeCenters);
@@ -3702,18 +3775,51 @@ function canScope() {
   return state.phase === 'live' && player.alive && !!WEAPONS[player.weapon]?.scope;
 }
 
-function setScoped(value) {
-  state.scoped = !!value && canScope();
-  camera.fov = state.scoped ? 46 : 74;
-  camera.updateProjectionMatrix();
-  document.body.classList.toggle('range-scoped', state.scoped);
-  if (ui.scopeOverlay) ui.scopeOverlay.hidden = !state.scoped;
-  if (ui.rangeScopedState) ui.rangeScopedState.textContent = state.scoped ? 'SCOPED · RMB or Q to unscope' : 'RMB or Q to scope (scoped sens) · [ ] to nudge sens';
+const DEFAULT_FOV = 74;
+// Real CS:GO zoom steps in degrees of field of view: the AWP and the auto
+// snipers (and the SSG 08) zoom twice; the SG 553 and AUG zoom once.
+const ZOOM_STEPS = { awp: [40, 10], ssg08: [40, 15], g3sg1: [40, 15], scar20: [40, 15], sg553: [45], aug: [45] };
+
+function zoomStepsFor(name = player.weapon) {
+  const def = WEAPONS[name];
+  if (def && def.scope) return ZOOM_STEPS[name] || [45];
+  return state.practice ? [46] : [];
 }
 
+// Scoped sensitivity follows the zoom FOV, so show the real eDPI for the
+// current (or first) zoom step.
+function scopedEdpiValue() {
+  const steps = zoomStepsFor();
+  const fov = state.scoped ? camera.fov : (steps[0] || DEFAULT_FOV);
+  return Math.round(settings.mouse.sens * settings.mouse.dpi * settings.mouse.scopedSens * (fov / DEFAULT_FOV));
+}
+
+function setScoped(value, step = 1) {
+  const steps = zoomStepsFor();
+  state.scoped = !!value && canScope() && steps.length > 0;
+  state.zoomStep = state.scoped ? clamp(Math.round(Number(step) || 1), 1, steps.length) : 0;
+  camera.fov = state.scoped ? steps[state.zoomStep - 1] : DEFAULT_FOV;
+  camera.updateProjectionMatrix();
+  document.body.classList.toggle('range-scoped', state.scoped);
+  document.body.classList.toggle('scoped', state.scoped);
+  if (ui.scopeOverlay) {
+    ui.scopeOverlay.hidden = !state.scoped;
+    ui.scopeOverlay.dataset.zoom = String(state.zoomStep || 1);
+    ui.scopeOverlay.dataset.steps = String(steps.length);
+  }
+  if (ui.rangeScopedState) ui.rangeScopedState.textContent = state.scoped
+    ? `SCOPED ${state.zoomStep}/${steps.length} · RMB or Q for next zoom`
+    : 'RMB or Q to scope (scoped sens) · [ ] to nudge sens';
+  if (state.practice) updatePracticeHud();
+}
+
+// RMB / Q cycle the zoom: unscoped → step 1 → step 2 → unscoped.
 function toggleScope() {
   if (!canScope()) return;
-  setScoped(!state.scoped);
+  const steps = zoomStepsFor();
+  if (!state.scoped) setScoped(true, 1);
+  else if (state.zoomStep < steps.length) setScoped(true, state.zoomStep + 1);
+  else setScoped(false);
   audio.uiClick();
 }
 
@@ -3770,6 +3876,9 @@ function   startPractice() {
   state.rangeCenters = 0;
   state.shake = 0;
   state.hurt = 0;
+  state.tagSlow = 0;
+  state.tagScale = 1;
+  state.zoomStep = 0;
   player.alive = true;
   player.health = 100;
   player.armor = 0;
@@ -3784,6 +3893,9 @@ function   startPractice() {
   player.recoilIndex = 0;
   player.accPenalty = 0;
   player.lastShotAt = -99;
+  player.landDip = 0;
+  player.landVel = 0;
+  player.airTime = 0;
   player.eye = PLAYER.eye;
   player.onGround = true;
   player.reloading = 0;
@@ -3989,6 +4101,9 @@ function spawnBots() {
       coverPoint: null,
       coverUntil: 0,
       coverCheckAt: 0,
+      tagUntil: -99,
+      tagScale: 1,
+      stopUntil: 0,
       prevX: spawn.x,
       prevZ: spawn.z,
       velX: 0,
@@ -4090,6 +4205,9 @@ function spawnBots() {
       coverPoint: null,
       coverUntil: 0,
       coverCheckAt: 0,
+      tagUntil: -99,
+      tagScale: 1,
+      stopUntil: 0,
       prevX: spawn.x,
       prevZ: spawn.z,
       velX: 0,
@@ -4157,6 +4275,7 @@ function botRecoveryNode(bot, tx, tz) {
 function botMoveToward(bot, tx, tz, dt, speed) {
   const distToTarget = Math.hypot(tx - bot.pos.x, tz - bot.pos.z);
   if (distToTarget < 0.45) return true;
+  speed *= botTagScale(bot);
   // Corner check: stop, turn to peek the corner, then keep walking the route.
   if (state.time < (bot.checkUntil || 0) && !bot.enemy) {
     botTurnToYaw(bot, typeof bot.checkLook === 'number' ? bot.checkLook : bot.yaw, dt, 3.6);
@@ -4296,6 +4415,13 @@ function botSetObjective(bot, x, z, mode = bot.mode, waypoints = []) {
 function botAdvanceObjective(bot, dt, speed) {
   const point = bot.waypoints.length ? bot.waypoints[0] : bot.target;
   if (!point) return true;
+  // Stop to shoot: a bot that can see an enemy pauses its route while its burst fires.
+  if (bot.enemy && (state.time < (bot.stopUntil || 0) || botReadyToFire(bot, dt))) {
+    if (state.time >= (bot.stopUntil || 0)) bot.stopUntil = state.time + 0.05;
+    botFace(bot, bot.enemy.x, bot.enemy.z);
+    bot.model.update(dt, 0);
+    return false;
+  }
   // Slow down while aiming: a bot on the move with an enemy in sight walks
   // at half speed instead of full sprint speed.
   const aimSlow = bot.enemy && state.phase === 'live' ? 0.5 : 1;
@@ -4762,6 +4888,24 @@ function botFindCover(bot, enemy) {
   return best;
 }
 
+// Bullet tagging for bots: a leg hit slows more and longer than a chest hit.
+function applyBotTag(bot, zone) {
+  const tag = tagRule(zone);
+  if (state.time >= (bot.tagUntil || 0)) bot.tagScale = 1;
+  bot.tagUntil = Math.max(bot.tagUntil || 0, state.time + tag.time);
+  bot.tagScale = Math.min(bot.tagScale || 1, tag.scale);
+}
+
+function botTagScale(bot) {
+  return state.time < (bot.tagUntil || 0) ? (bot.tagScale || TAG_RULES.body.scale) : 1;
+}
+
+// A bot is about to start or continue a burst; it holds still for the shot.
+function botReadyToFire(bot, dt) {
+  return state.time >= (bot.reactionAt || 0)
+    && ((bot.burstLeft || 0) > 0 || (bot.fireCd || 0) <= dt + 0.08);
+}
+
 function updateBotCombat(bot, dt, diff, enemy) {
   if (!enemy) return;
   // Take cover when badly hurt OR when a shot just landed.
@@ -4823,6 +4967,14 @@ function updateBotCombat(bot, dt, diff, enemy) {
     mx = -nz * bot.combatDir;
     mz = nx * bot.combatDir;
     speed = diff.speed * 0.46;
+  }
+  // Tagged bots move slower, the same way the player does.
+  speed *= botTagScale(bot);
+  // Stop to shoot: hold still for the burst, starting just before the first shot.
+  if (state.time < (bot.stopUntil || 0)) speed = 0;
+  else if (botReadyToFire(bot, dt)) {
+    speed = 0;
+    bot.stopUntil = state.time + 0.05;
   }
   const step = speed * dt;
   const res = world.move(bot.pos, mx * step, mz * step, 0.4, 1.83);
@@ -4903,7 +5055,8 @@ function damageTarget(enemy, amount, headshot, source) {
       z: source?.z,
       lastHeadshot: headshot,
       bot: source?.bot || null,
-      team: source?.team
+      team: source?.team,
+      zone: source?.zone || (headshot ? 'head' : 'body')
     });
   } else if (enemy.team === 'T') {
     damageTBot(enemy.entity, amount, headshot, source);
@@ -4993,13 +5146,16 @@ function botShoot(bot, diff, enemy = bot.enemy) {
   // Aim error starts wide and shrinks the longer the bot keeps the enemy in
   // sight. Settled aim gives a much better shot than the first snap.
   const aimError = 1 - settled * 0.8;
+  const botMoving = Math.hypot(bot.velX || 0, bot.velZ || 0) > 0.8;
   const baseChance = 0.95 - dist * 0.0105 - (moving ? 0.12 : 0) + (holdingAngle ? 0.2 : 0) - (blinded ? 0.45 : 0);
   const chance = clamp(baseChance - diff.spread * 5.2 * aimError, 0.08, 0.95);
-  bot.lastShotInfo = { chance: +chance.toFixed(3), aimError: +aimError.toFixed(2), settled: +settled.toFixed(2), dist: +dist.toFixed(1), moving, holdingAngle, blinded, headshotChance: null, headshot: null };
+  bot.lastShotInfo = { chance: +chance.toFixed(3), aimError: +aimError.toFixed(2), settled: +settled.toFixed(2), dist: +dist.toFixed(1), moving, botMoving, holdingAngle, blinded, headshotChance: null, headshot: null };
   const hit = Math.random() < chance;
   const missScale = 0.55 + aimError * 0.9;
   const end = hit ? to : to.clone().add(new THREE.Vector3(rand(-1.8, 1.8) * missScale, rand(-0.8, 1.4) * missScale, rand(-1.8, 1.8) * missScale));
   bot.shotsFired = (bot.shotsFired || 0) + 1;
+  // A bot stops moving to fire its burst, then strafes again.
+  bot.stopUntil = state.time + 0.34;
   spawnTracer(from, end, bot.team === 'T' ? 0xffc56a : 0xff8b6a);
   const botGun = WEAPONS[bot.weapon];
   const botShotKind = shotKindFor(bot.weapon, botGun);
@@ -5039,7 +5195,9 @@ function botShoot(bot, diff, enemy = bot.enemy) {
       bot.lastShotInfo.headshot = headshot;
     }
     bot.lastHeadshot = headshot;
-    const source = { name: bot.name, x: bot.pos.x, z: bot.pos.z, lastHeadshot: headshot, team: bot.team, weapon: bot.weapon, bot };
+    // A body hit can land on the legs; leg hits slow more (see TAG_RULES).
+    const zone = headshot ? 'head' : (Math.random() < 0.2 ? 'legs' : 'body');
+    const source = { name: bot.name, x: bot.pos.x, z: bot.pos.z, lastHeadshot: headshot, team: bot.team, weapon: bot.weapon, bot, zone };
     damageTarget(enemy, diff.damage * (headshot ? 1.9 : rand(0.85, 1.12)), headshot, source);
   } else if (enemy.kind === 'player') {
     state.hurt = clamp(state.hurt + 0.08, 0, 1);
@@ -5766,6 +5924,7 @@ function transferTBomb(bot) {
 
 function damageBot(bot, amount, headshot, source) {
   if (!bot.alive) return;
+  if (source && source.zone) applyBotTag(bot, source.zone);
   amount = botArmorDamage(bot, amount, headshot, source || {});
   const sourceName = source && source.name ? source.name : 'YOU';
   const sourceX = source && typeof source.x === 'number' ? source.x : player.pos.x;
@@ -5875,6 +6034,7 @@ function killBot(bot, headshot, source) {
 
 function damageTBot(bot, amount, headshot, source) {
   if (!bot.alive) return;
+  if (source && source.zone) applyBotTag(bot, source.zone);
   amount = botArmorDamage(bot, amount, headshot, source || {});
   bot.hp -= amount;
   bot.lastHurtAt = state.time;
@@ -6499,9 +6659,10 @@ function startMatch(difficulty) {
   state.started = true;
   state.practice = false;
   state.scoped = false;
-  camera.fov = 74;
+  state.zoomStep = 0;
+  camera.fov = DEFAULT_FOV;
   camera.updateProjectionMatrix();
-  document.body.classList.remove('range-mode', 'range-scoped');
+  document.body.classList.remove('range-mode', 'range-scoped', 'scoped');
   if (ui.rangeHud) ui.rangeHud.hidden = true;
   if (ui.scopeOverlay) ui.scopeOverlay.hidden = true;
   state.difficulty = DIFFICULTY[difficulty] ? difficulty : 'casual';
@@ -6523,6 +6684,7 @@ function startMatch(difficulty) {
   state.lastMvp = null;
   state.scoreboardOpen = false;
   state.tagSlow = 0;
+  state.tagScale = 1;
   state.inspect = 0;
   state.kills = 0;
   state.deaths = 0;
@@ -6576,6 +6738,8 @@ function startBuyPhase() {
   state.roundWinner = null;
   state.roundKills = 0;
   state.tagSlow = 0;
+  state.tagScale = 1;
+  state.zoomStep = 0;
   state.inspect = 0;
   state.grenade = null;
   state.grenadeWindup = null;
@@ -6597,6 +6761,9 @@ function startBuyPhase() {
   player.recoilIndex = 0;
   player.accPenalty = 0;
   player.lastShotAt = -99;
+  player.landDip = 0;
+  player.landVel = 0;
+  player.airTime = 0;
   player.eye = PLAYER.eye;
   player.onGround = true;
   player.reloading = 0;
@@ -6767,6 +6934,7 @@ function buy(item) {
 
 function endRound(winner, reason) {
   if (state.phase !== 'live') return;
+  setScoped(false);
   state.phase = 'roundover';
   state.roundWinner = winner;
   state.phaseTimer = 7;
@@ -7859,6 +8027,12 @@ function playerSnapshot() {
     assists: state.assists,
     lossStreak: state.lossStreak,
     tagSlow: +state.tagSlow.toFixed(2),
+    tagScale: +(state.tagScale || 1).toFixed(2),
+    speed: +Math.hypot(player.vel.x, player.vel.z).toFixed(3),
+    verticalSpeed: +player.vel.y.toFixed(3),
+    onGround: !!player.onGround,
+    eye: +player.eye.toFixed(3),
+    landDip: +(player.landDip || 0).toFixed(4),
     helmet: player.helmet,
     hasKit: !!player.hasKit,
     side: state.playerSide,
@@ -7907,7 +8081,10 @@ function stateSnapshot() {
     tStrategy: state.tStrategy,
     ctStrategy: state.ctStrategy,
     lastEloDelta: state.lastEloDelta,
-    matchSettled: state.matchSettled
+    matchSettled: state.matchSettled,
+    scoped: state.scoped,
+    zoomStep: state.zoomStep || 0,
+    fov: +camera.fov.toFixed(1)
   };
 }
 
@@ -7942,6 +8119,10 @@ function botsSnapshot() {
     blockedAllyShots: bot.blockedAllyShots || 0,
     blockedWallShots: bot.blockedWallShots || 0,
     lastShot: bot.lastShotInfo || null,
+    tagSlow: +Math.max(0, (bot.tagUntil || 0) - state.time).toFixed(2),
+    tagScale: state.time < (bot.tagUntil || 0) ? +(bot.tagScale || 1).toFixed(2) : 1,
+    stopUntil: +(bot.stopUntil || 0).toFixed(2),
+    speed: +Math.hypot(bot.velX || 0, bot.velZ || 0).toFixed(2),
     reactionAt: +(bot.reactionAt || 0).toFixed(2),
     trackSince: +(bot.trackSince || 0).toFixed(2),
     rotatedAt: bot.rotatedAt ?? -99,
@@ -7982,6 +8163,10 @@ function tBotsSnapshot() {
     blockedAllyShots: bot.blockedAllyShots || 0,
     blockedWallShots: bot.blockedWallShots || 0,
     lastShot: bot.lastShotInfo || null,
+    tagSlow: +Math.max(0, (bot.tagUntil || 0) - state.time).toFixed(2),
+    tagScale: state.time < (bot.tagUntil || 0) ? +(bot.tagScale || 1).toFixed(2) : 1,
+    stopUntil: +(bot.stopUntil || 0).toFixed(2),
+    speed: +Math.hypot(bot.velX || 0, bot.velZ || 0).toFixed(2),
     reactionAt: +(bot.reactionAt || 0).toFixed(2),
     trackSince: +(bot.trackSince || 0).toFixed(2),
     hasBomb: !!bot.hasBomb,
@@ -8334,6 +8519,7 @@ function installDebugApi() {
         punchVelPitchDeg: +((player.recoilVelPitch || 0) / CS_DEG).toFixed(2), punchVelYawDeg: +((player.recoilVelYaw || 0) / CS_DEG).toFixed(2),
         recoilIndex: +player.recoilIndex.toFixed(3), penalty: +(player.accPenalty || 0).toFixed(3),
         speedUnits: +(Math.hypot(player.vel.x, player.vel.z) * CS_UNITS_PER_METRE).toFixed(1), maxSpeedUnits: acc.speed,
+        tagSlow: +state.tagSlow.toFixed(2), tagScale: +(state.tagScale || 1).toFixed(2), landDip: +(player.landDip || 0).toFixed(4),
         verticalUnits: +(Math.abs(player.vel.y) * CS_UNITS_PER_METRE).toFixed(1),
         recovery: acc.recStand, recoveryCrouch: acc.recCrouch,
         nextPattern: { angleDeg: +(next.angle / CS_DEG).toFixed(2), magnitude: +next.mag.toFixed(2) }
@@ -8342,6 +8528,21 @@ function installDebugApi() {
     setScope(value) {
       setScoped(!!value);
       return state.scoped;
+    },
+    scope() {
+      const steps = zoomStepsFor();
+      return {
+        scoped: state.scoped, step: state.zoomStep || 0, steps: steps.length,
+        fov: +camera.fov.toFixed(1), weapon: player.weapon,
+        overlayHidden: ui.scopeOverlay ? ui.scopeOverlay.hidden : true,
+        overlayZoom: ui.scopeOverlay ? ui.scopeOverlay.dataset.zoom : null,
+        bodyScoped: document.body.classList.contains('scoped'),
+        crosshairDisplay: ui.crosshair ? getComputedStyle(ui.crosshair).display : null
+      };
+    },
+    cycleScope() {
+      toggleScope();
+      return window.__csgo.scope();
     },
     impacts() {
       return impacts
@@ -8423,16 +8624,33 @@ function installDebugApi() {
       bot.model.group.position.set(x, 0, z);
       return true;
     },
-    damageBot(index, amount = 34, head = false) {
+    damageBot(index, amount = 34, head = false, zone = 'body') {
       const bot = bots[index];
       if (!bot || !bot.alive) return false;
-      damageBot(bot, amount, head);
+      damageBot(bot, amount, head, { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'T', zone });
       return true;
     },
-    hurtPlayer(amount = 20, headshot = false, x, z) {
-      const source = { name: 'TEST', lastHeadshot: !!headshot };
+    damageTBot(index, amount = 34, head = false, zone = 'body') {
+      const bot = tBots[index];
+      if (!bot || !bot.alive) return false;
+      damageTBot(bot, amount, head, { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT', zone });
+      return true;
+    },
+    hurtPlayer(amount = 20, headshot = false, x, z, zone) {
+      const source = { name: 'TEST', lastHeadshot: !!headshot, zone: zone || (headshot ? 'head' : 'body') };
       if (Number.isFinite(x) && Number.isFinite(z)) { source.x = x; source.z = z; }
       damagePlayer(amount, source);
+    },
+    setKey(code, down) {
+      if (!code) return false;
+      keys[String(code)] = !!down;
+      return true;
+    },
+    setBotHp(team, index, hp) {
+      const bot = (team === 'CT' ? bots : tBots)[index];
+      if (!bot) return false;
+      bot.hp = Math.max(1, Number(hp) || 100);
+      return bot.hp;
     },
     setGod(value) { state.god = !!value; },
     setMoney(value) {
