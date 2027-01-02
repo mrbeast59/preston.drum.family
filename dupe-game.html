@@ -21,6 +21,8 @@
   #waterTint { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: rgba(18, 70, 160, .34); opacity: 0; transition: opacity .15s; }
   body.underwater #waterTint { opacity: 1; }
   #hurtTint { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(190, 20, 20, 0) 42%, rgba(190, 20, 20, .62) 100%); }
+  #netherTint { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .6s; background: radial-gradient(ellipse at center, rgba(120, 20, 6, 0) 42%, rgba(96, 16, 6, .5) 100%); }
+  body.nether #netherTint { opacity: 1; }
   #fireOverlay { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .2s; background: radial-gradient(ellipse 120% 58% at 50% 110%, rgba(255, 200, 70, .78), rgba(255, 122, 22, .56) 30%, rgba(255, 70, 8, .26) 48%, rgba(255, 60, 0, 0) 68%), radial-gradient(ellipse 80% 28% at 50% -6%, rgba(255, 160, 44, .4), rgba(255, 90, 10, 0) 70%); }
   #status { position: absolute; top: 50px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; }
   .vrow { display: flex; align-items: center; gap: 10px; }
@@ -266,9 +268,21 @@
   .inv-h { margin: 13px 0 6px; color: #9bd45a; font: 800 9px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; }
   .inv-h:first-child { margin-top: 0; }
   .inv-note { margin-left: 8px; color: #7f877f; font: 600 9px/1.4 "Segoe UI", system-ui, sans-serif; letter-spacing: .02em; text-transform: none; }
-  .inv-hotbar { display: flex; gap: 4px; flex-wrap: wrap; }
-  .inv-hotbar .slot { width: 42px; height: 42px; }
-  .inv-hotbar .slot canvas { width: 28px; height: 28px; }
+  .inv-slots { display: flex; flex-direction: column; gap: 5px; }
+  .inv-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .inv-slots .inv-grid .slot { width: 100%; height: auto; aspect-ratio: 1 / 1; min-width: 0; padding: 0; touch-action: manipulation; }
+  .inv-slots .inv-grid .slot canvas { width: 58%; height: 58%; max-width: 30px; max-height: 30px; }
+  .inv-slots .inv-grid .slot .cnt { font-size: 11px; right: 3px; bottom: 2px; }
+  body.touch .inv-slots .inv-grid .slot .cnt { font-size: 11px; right: 2px; bottom: 1px; }
+  .inv-slots .slot.held-src { opacity: .32; }
+  .inv-slots .slot.sel { transform: none; border-color: #fff; background: rgba(255, 255, 255, .2); box-shadow: 0 0 0 1px #9bd45a inset; }
+  .inv-held { display: none; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px; background: rgba(155, 212, 90, .1); border: 1px solid rgba(155, 212, 90, .45); border-radius: 8px; color: #e6e0d3; font: 700 11px/1.3 "Segoe UI", system-ui, sans-serif; }
+  .inv-held.on { display: flex; }
+  .inv-held canvas { width: 26px; height: 26px; image-rendering: pixelated; flex: none; }
+  .inv-held .ih-tx { flex: 1; min-width: 0; }
+  .inv-held .ih-note { display: block; color: #9aa29a; font: 600 9px/1.35 "Segoe UI", system-ui, sans-serif; }
+  .inv-held .ih-btn { flex: none; min-height: 34px; padding: 6px 11px; color: #12200a; background: #9bd45a; border: 0; border-radius: 6px; font: 800 10px/1 ui-monospace, Consolas, monospace; letter-spacing: .06em; cursor: pointer; }
+  .inv-held .ih-btn.arm { background: #f0a03c; }
   .inv-blocks { max-height: none; overflow: visible; margin-top: 0; padding-right: 0; }
   .inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
   .inv-item { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 7px; color: #e6e0d3; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); border-radius: 7px; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: default; }
@@ -349,9 +363,8 @@
     .inv-scroll { max-height: min(68vh, 620px); }
     .inv-blocks { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: none; }
     .inv-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .inv-hotbar { gap: 2px; }
-    .inv-hotbar .slot { width: 33px; height: 33px; }
-    .inv-hotbar .slot canvas { width: 24px; height: 24px; }
+    .inv-slots { gap: 4px; }
+    .inv-slots .inv-grid { gap: 3px; }
   }
 
   #error { z-index: 60; }
@@ -384,6 +397,7 @@
 <div id="waterTint" aria-hidden="true"></div>
 <div id="hurtTint" aria-hidden="true"></div>
 <div id="fireOverlay" aria-hidden="true"></div>
+<div id="netherTint" aria-hidden="true"></div>
 
 <div id="hud">
   <div id="crosshair" aria-hidden="true"></div>
@@ -425,8 +439,9 @@
     <p class="help"><b>Bow &amp; armor:</b> Craft a bow from 3 sticks and 3 string, and arrows from flint, stick and feather. Flint drops from gravel now and then. Equip the bow (tap it in BAG or press T), then hold LMB or BREAK to draw and release to shoot where you look; a longer draw flies further and hits harder. Craft leather armor from leather and iron armor from iron ingots: helmet, chestplate, leggings and boots. Tap armor in BAG to wear it (tap again to take it off). Each piece adds armor points, lowers the damage you take, wears out with hits, and shows on your body and in the armor bar above your hearts.</p>
     <p class="help"><b>Lava &amp; buckets:</b> Lava pools wait in caves and a deep sea of lava sits far under the world; it glows bright orange and lights the walls around it. Walking into lava hurts fast and sets you on fire, and the fire keeps burning for a few seconds after you climb out. Fire damage stops in water, and rain puts the fire out. Lava flows slowly down and out, and turns to obsidian (a lava source) or stone (flowing lava) where it meets water. Mobs fall in and die, and undead mobs burn. Craft a bucket from 3 iron ingots, equip it (tap it in BAG or press T), hold LMB or BREAK on water or lava to scoop it up, and use RMB or PLACE to pour it out. A lava bucket that lands on a mob sets it on fire. Obsidian can only be mined with a diamond pickaxe, and it takes a long time.</p>
     <p class="help"><b>Experience &amp; enchanting:</b> Mining ores, smelting, killing mobs and breeding animals drops green experience orbs that fly to you. The green bar under your hearts shows your level; levels pay for enchanting. Craft an enchanting table from 4 obsidian, 2 diamonds and 1 book (3 paper + 1 leather; paper comes from 3 sugar cane, which grows beside water). Right-click or press F on the table to open it: pick an item, then pick one of three choices costing 1, 2 or 3 levels. Sharpness goes on swords, Efficiency on pickaxes, Protection on armor, Power on the bow, and Unbreaking on any tool. Enchanted items show the enchantment on their name and keep it when saved. When you die, your levels drop as orbs at the death spot so you can pick some back up. Sugar cane can be planted, and wheat seeds from tall grass or ripe wheat grow into wheat (about 25 s) — feed wheat to two of the same animal nearby to breed a baby for experience.</p>
+    <p class="help"><b>The Nether &amp; portals:</b> Craft flint and steel from 1 iron ingot and 1 flint. Use it (right-click, or PLACE on touch) on the ground to light a fire, or on an obsidian frame to open a portal: build a frame of obsidian at least 4 wide and 5 tall (a 2 by 3 opening in the middle, plus one obsidian on every side; the four corners can stay open like in Minecraft) and use flint and steel on it. Stand in the purple portal for a moment and it carries you to the Nether, and the portal on the other side brings you back to the same spot. The Nether has netherrack ground over a lava sea, soul sand, glowing glowstone on its roof, quartz ore, and nether brick ruins with a chest. The sky is hot red, it never rains, and there is no day or night. Zombie pigmen leave you alone until you hit one; then it and the pigmen near it chase you. Magma cubes hop at you and hurt on touch. Netherrack mines fast, quartz ore drops quartz, glowstone drops itself and lights the dark, and obsidian still needs a diamond pickaxe. Lava hurts the same there, and if you die in the Nether you respawn in the overworld while your dropped bag stays in the Nether.</p>
     <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world. Villages of 4 to 8 houses stand in the plains and desert; open the chest in one house for useful things. Cave mouths open on hills, and ores hide in the cave walls. Days are longer than nights, with sunrise and sunset colour, a moon and stars, and rain or snow now and then.</p>
-    <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
+    <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it. Your bag has 36 slots (9 hotbar and 27 bag) and the same item stacks up to 64; tools, armor and buckets hold one each and show a small count in the corner. Tap a stack to pick it up, tap a slot to put it down, right-click or tap SPLIT on a phone to take half, shift-tap to move a whole stack between the hotbar and the bag, or drag a stack onto another slot.</p>
     <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
     <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Food fills hunger at once and heals your health over 3 seconds. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
     <p class="fine">No libraries, no build step. Seed, block changes and your position save in this browser.</p>
@@ -444,8 +459,12 @@
       <button id="pickerClose" class="btn ghost small" type="button">CLOSE</button>
     </div>
     <div class="inv-scroll">
-      <p class="inv-h">Hotbar <span class="inv-note">tap a slot, then tap a block below to put it there</span></p>
-      <div id="invHotbar" class="inv-hotbar"></div>
+      <p class="inv-h">Inventory <span class="inv-note">tap a stack to pick it up, tap a slot to put it down · right-click or SPLIT takes half · shift-tap moves hotbar ↔ bag</span></p>
+      <div class="inv-slots">
+        <div id="invHotbar" class="inv-grid" aria-label="Hotbar"></div>
+        <div id="invBag" class="inv-grid" aria-label="Bag"></div>
+      </div>
+      <div id="invHeld" class="inv-held" aria-live="polite"></div>
       <p class="inv-h">Crafting <span class="inv-note">tap a bright recipe to craft it · tap a grey one to see its shape</span></p>
       <div class="craft-wrap">
         <div class="craft-left">
@@ -454,7 +473,7 @@
         </div>
         <div id="recipeList" class="recipe-list"></div>
       </div>
-      <p class="inv-h">Blocks <span class="inv-note">mined and crafted blocks you can place</span></p>
+      <p class="inv-h">Blocks <span class="inv-note">tap a block to move its stack into the selected hotbar slot</span></p>
       <div id="pickerGrid" class="picker-grid inv-blocks"></div>
       <p class="inv-h">Items <span class="inv-note">mob loot, ores and tools · tap food to eat it · tap a tool to equip it</span></p>
       <div id="invItems" class="inv-items"></div>
@@ -605,7 +624,8 @@ var AIR=0, GRASS=1, DIRT=2, STONE=3, COBBLE=4, SAND=5, GRAVEL=6, LOG=7, PLANKS=8
     CRAFTING_TABLE=20, CHEST=21, DIAMOND_ORE=22, FURNACE=23,
     FOREST_GRASS=24, SPRUCE_LOG=25, SPRUCE_LEAVES=26, TALL_GRASS=27, FLOWER_RED=28, FLOWER_YELLOW=29, ROCK=30,
     TORCH=31, DOOR=32, LAVA=33, LAVA1=34, LAVA2=35, LAVA3=36, OBSIDIAN=37,
-    SUGAR_CANE=38, WHEAT_SMALL=39, WHEAT=40, ENCHANT_TABLE=41;
+    SUGAR_CANE=38, WHEAT_SMALL=39, WHEAT=40, ENCHANT_TABLE=41,
+    NETHERRACK=42, SOUL_SAND=43, QUARTZ_ORE=44, GLOWSTONE=45, NETHER_BRICK=46, PORTAL=47, FIRE=48;
 
 // tier: pickaxe tier needed for a drop (0 = any tool or hand). tool: which tool kind mines it faster.
 var BLOCKS = [
@@ -650,7 +670,14 @@ var BLOCKS = [
   { id:SUGAR_CANE, name:'Sugar Cane', top:'sugar_cane', bottom:'sugar_cane', side:'sugar_cane', opaque:false, plant:true, hardness:0.05, tool:'hand', drop:'isugar_cane' },
   { id:WHEAT_SMALL, name:'Wheat Sprouts', top:'wheat_small', bottom:'wheat_small', side:'wheat_small', opaque:false, plant:true, hardness:0.05, tool:'hand', drop:'iseeds' },
   { id:WHEAT, name:'Wheat', top:'wheat', bottom:'wheat', side:'wheat', opaque:false, plant:true, hardness:0.05, tool:'hand', drop:'iwheat' },
-  { id:ENCHANT_TABLE, name:'Enchanting Table', top:'ench_top', bottom:'obsidian', side:'ench_side', opaque:true, hardness:5.0, tool:'pick', tier:1, glowBlock:true }
+  { id:ENCHANT_TABLE, name:'Enchanting Table', top:'ench_top', bottom:'obsidian', side:'ench_side', opaque:true, hardness:5.0, tool:'pick', tier:1, glowBlock:true },
+  { id:NETHERRACK, name:'Netherrack', top:'netherrack', bottom:'netherrack', side:'netherrack', opaque:true, hardness:0.4, tool:'pick' },
+  { id:SOUL_SAND, name:'Soul Sand', top:'soul_sand', bottom:'soul_sand', side:'soul_sand', opaque:true, hardness:0.5, tool:'shovel' },
+  { id:QUARTZ_ORE, name:'Nether Quartz Ore', top:'quartz_ore', bottom:'quartz_ore', side:'quartz_ore', opaque:true, hardness:3.0, tool:'pick', tier:1, drop:'iquartz' },
+  { id:GLOWSTONE, name:'Glowstone', top:'glowstone', bottom:'glowstone', side:'glowstone', opaque:true, hardness:0.3, tool:'hand', glowBlock:true },
+  { id:NETHER_BRICK, name:'Nether Brick', top:'nether_brick', bottom:'nether_brick', side:'nether_brick', opaque:true, hardness:2.0, tool:'pick', tier:1 },
+  { id:PORTAL, name:'Portal', top:'portal', bottom:'portal', side:'portal', opaque:false, portal:true, hardness:-1, tool:'none' },
+  { id:FIRE, name:'Fire', top:'fire', bottom:'fire', side:'fire', opaque:false, plant:true, hardness:0.05, tool:'hand', noDrop:true }
 ];
 var LAVA_LEVEL = {}; LAVA_LEVEL[LAVA] = 4; LAVA_LEVEL[LAVA1] = 3; LAVA_LEVEL[LAVA2] = 2; LAVA_LEVEL[LAVA3] = 1;
 function isLavaId(id) { return !!(BLOCKS[id] && BLOCKS[id].lava); }
@@ -672,12 +699,14 @@ var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log
   'skeleton_skin','skeleton_face','spider_skin','spider_face',
   'player_skin','player_face','player_shirt','player_pants',
   'lava','obsidian','bucket','water_bucket','lava_bucket',
-  'sugar_cane','wheat_small','wheat','ench_top','ench_side','paper','book','seeds','xp_orb'];
+  'sugar_cane','wheat_small','wheat','ench_top','ench_side','paper','book','seeds','xp_orb',
+  'netherrack','soul_sand','quartz_ore','glowstone','nether_brick','portal','fire','quartz','flint_steel',
+  'pigman_skin','pigman_face','pigman_shirt','pigman_pants','magma_skin','magma_face'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 8;
-var ATLAS_COLS = 16, TS = 16, AW = 256, AH = 128;
-var TILE_COUNT = CRACK_BASE + CRACK_COUNT; // tiles fit 16 x 8
+var ATLAS_COLS = 16, TS = 16, AW = 256, AH = 192;
+var TILE_COUNT = CRACK_BASE + CRACK_COUNT; // tiles fit 16 x 12
 
 function tileUV(i) {
   var col = i % ATLAS_COLS, row = Math.floor(i / ATLAS_COLS);
@@ -1423,6 +1452,87 @@ function buildTiles() {
     return [86 + v, 196 + v, 40 + v, 255];
   });
 
+  // ---- the Nether: blocks, portal, fire, quartz, flint & steel, pigmen and magma cubes ----
+  function netherrackBase(x, y, r) {
+    var v = (r - 0.5) * 34, c = ((x * 3 + y * 5) % 11 === 0) ? -26 : 0;
+    return [104 + v + c, 38 + v * 0.5 + c * 0.5, 38 + v * 0.5 + c * 0.5];
+  }
+  rawTile('netherrack', function (x, y, r) { var c = netherrackBase(x, y, r); return [c[0], c[1], c[2]]; });
+  rawTile('soul_sand', function (x, y, r) {
+    var v = (r - 0.5) * 26, d = r < 0.1 ? -22 : 0;
+    if ((x === 3 || x === 11) && (y === 5 || y === 10)) return [42 + v, 30 + v, 26 + v];
+    return [84 + v + d, 62 + v * 0.8 + d, 50 + v * 0.7 + d];
+  });
+  rawTile('quartz_ore', function (x, y, r) {
+    var spots = [[3, 4], [4, 3], [10, 6], [11, 7], [12, 5], [6, 11], [7, 12], [3, 12], [13, 12], [8, 3]];
+    for (var i = 0; i < spots.length; i++) {
+      var dx = x - spots[i][0], dy = y - spots[i][1];
+      if (dx * dx + dy * dy <= 2) { var v = (r - 0.5) * 22; return [232 + v, 224 + v, 208 + v]; }
+    }
+    return netherrackBase(x, y, r);
+  });
+  rawTile('glowstone', function (x, y, r) {
+    var v = (r - 0.5) * 44, c = ((x * 5 + y * 3 + ((x * y) % 4)) % 7 === 0) ? 34 : 0;
+    return [238 + v * 0.4 + c, 196 + v * 0.5 + c, 92 + v * 0.5 + c * 0.6];
+  });
+  rawTile('nether_brick', function (x, y, r) {
+    var row = Math.floor(y / 4), off = (row % 2) * 4, bxx = (x + off) % 8, by = y % 4;
+    var mortar = (by === 3 || bxx === 7);
+    var v = (r - 0.5) * 16;
+    if (mortar) return [32 + v * 0.4, 18 + v * 0.4, 22 + v * 0.4];
+    return [72 + v, 34 + v * 0.6, 40 + v * 0.6];
+  });
+  rawTile('portal', function (x, y, r) {
+    var sw = Math.sin((x * 0.7 + y * 0.45) * 1.3) * 0.5 + 0.5;
+    var v = (r - 0.5) * 26;
+    return [124 + sw * 50 + v, 36 + sw * 38 + v * 0.6, 202 + sw * 40 + v, 200 + Math.floor(sw * 45)];
+  });
+  rawTile('fire', function (x, y, r) {
+    var fx = Math.abs(x - 7.5) / 7.5, fy = 1 - y / 15;
+    var width = (0.25 + 0.55 * Math.pow(fy, 0.8)) * (0.75 + 0.25 * Math.sin(y * 1.4 + x * 0.6));
+    if (fx > width || y > 14 || (y < 1 && fx > 0.2)) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 30;
+    if (fx < width * 0.45) return [255 + v * 0.2, 226 + v * 0.4, 92 + v * 0.5, 255];
+    return [244 + v * 0.3, 118 + v * 0.5, 30 + v * 0.4, 255];
+  });
+  rawTile('quartz', function (x, y, r) {
+    var d = Math.abs(x - 7.5) * 0.9 + Math.abs(y - 7.5) * 0.55;
+    if (d > 6.2) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 18;
+    if (d < 2.4) return [252 + v * 0.3, 246 + v * 0.3, 230 + v * 0.3, 255];
+    return [226 + v, 216 + v, 198 + v, 255];
+  });
+  rawTile('flint_steel', function (x, y, r) {
+    if (x >= 2 && x <= 6 && y >= 4 && y <= 10 && !(x === 2 && (y === 4 || y === 10))) return [168 + (r - 0.5) * 20, 172 + (r - 0.5) * 20, 180 + (r - 0.5) * 20, 255];
+    var d = Math.hypot(x - 10.5, y - 8.5);
+    if (d < 3.6) return [54 + (r - 0.5) * 16, 56 + (r - 0.5) * 16, 62 + (r - 0.5) * 16, 255];
+    return [0, 0, 0, 0];
+  });
+  rawTile('pigman_skin', function (x, y, r) { var v = (r - 0.5) * 22, d = ((x + y * 3) % 8 === 0) ? -18 : 0; return [206 + v + d, 150 + v + d, 128 + v + d]; });
+  rawTile('pigman_face', function (x, y, r) {
+    if ((y === 5 || y === 6) && (x === 3 || x === 4 || x === 11 || x === 12)) return [30, 24, 24];
+    if (y === 5 && x >= 6 && x <= 9) return [252, 250, 240];
+    if (y >= 8 && y <= 10 && x >= 5 && x <= 10) return [178 + (r - 0.5) * 14, 104 + (r - 0.5) * 12, 96 + (r - 0.5) * 12];
+    if (y >= 9 && y <= 10 && (x === 7 || x === 8)) return [98, 54, 50];
+    return [208 + (r - 0.5) * 18, 152 + (r - 0.5) * 16, 130 + (r - 0.5) * 16];
+  });
+  rawTile('pigman_shirt', function (x, y, r) { var v = (r - 0.5) * 20, rib = (Math.floor(y / 3) % 2 === 0) ? 8 : 0; return [92 + v + rib, 58 + v * 0.7 + rib, 34 + v * 0.6 + rib]; });
+  rawTile('pigman_pants', function (x, y, r) { var v = (r - 0.5) * 16; return [70 + v, 62 + v, 48 + v]; });
+  rawTile('magma_skin', function (x, y, r) {
+    var crack = ((x * 3 + y * 5) % 13 === 0) || ((x + y * 2) % 17 === 0);
+    var v = (r - 0.5) * 20;
+    if (crack) return [255, 156 + (r - 0.5) * 30, 44 + (r - 0.5) * 20];
+    return [64 + v, 28 + v * 0.6, 22 + v * 0.6];
+  });
+  rawTile('magma_face', function (x, y, r) {
+    if ((y === 5 || y === 6) && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) return [255, 176, 52];
+    if (y >= 9 && y <= 10 && x >= 6 && x <= 9) return [255, 132, 36];
+    var crack = ((x * 3 + y * 5) % 13 === 0);
+    var v = (r - 0.5) * 20;
+    if (crack) return [255, 156, 44];
+    return [64 + v, 28 + v * 0.6, 22 + v * 0.6];
+  });
+
   // crack stages
   var ord = new Float32Array(TS * TS); ord.fill(2);
   var crnd = mulberry32(0xC0FFEE);
@@ -1726,6 +1836,24 @@ var seed = 0;
 var chunks = new Map();
 var edits = new Map();            // "x,y,z" -> id
 var chunkEdits = new Map();       // "cx,cz" -> Map(localIndex -> id)
+var dim = 'overworld';            // 'overworld' | 'nether'
+var portalLinks = [];             // [{ o:{x,y,z,ax}, n:{x,y,z,ax} }] pairs of matching portals
+var OVER = null, NETHER = null;   // the two dimensions keep their own chunks, edits, mobs and drops
+function makeStore() { return { chunks: new Map(), edits: new Map(), chunkEdits: new Map(), mobs: [], drops: [], arrows: [], xpOrbs: [] }; }
+function bindStore(st) { chunks = st.chunks; edits = st.edits; chunkEdits = st.chunkEdits; mobs = st.mobs; drops = st.drops; arrows = st.arrows; xpOrbs = st.xpOrbs; }
+function switchDimension(name) {
+  if (name !== 'nether') name = 'overworld';
+  if (!OVER) OVER = makeStore();
+  if (!NETHER) NETHER = makeStore();
+  var st = name === 'nether' ? NETHER : OVER;
+  dim = name;
+  if (chunks !== st.chunks) bindStore(st);
+  target = null; mobTarget = null; digState.key = null; digState.progress = 0;
+  portalT = 0; portalCd = 0;
+  document.body.classList.toggle('nether', name === 'nether');
+}
+function chestKey(x, y, z) { return (dim === 'nether' ? 'n:' : '') + x + ',' + y + ',' + z; }
+function furnKeyAt(x, y, z) { return (dim === 'nether' ? 'n:' : '') + x + ',' + y + ',' + z; }
 var dayTime = 0.32;
 var DAY_LEN = 600;
 var state = 'menu';               // menu | playing | picker
@@ -1734,7 +1862,6 @@ var pickerReturn = 'menu';
 var target = null;
 var sel = 0;
 var tool = 'hand';
-var hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
 var showDebug = false;
 var SAVE_KEY = 'dupe.save.v1';
 var IS_TOUCH = false;
@@ -1809,7 +1936,7 @@ function audioSetup() {
 }
 function audioTick() {
   if (!audio.ctx || !audio.gain) return;
-  var k = state === 'playing' ? weatherKindAt(player.pos.x, player.pos.z) : 0;
+  var k = (state === 'playing' && dim === 'overworld') ? weatherKindAt(player.pos.x, player.pos.z) : 0;
   var g = 0;
   if (k === 1) g = 0.16 * weather.amt;
   else if (k === 2) g = 0.05 * weather.amt;
@@ -1891,13 +2018,14 @@ function getBlock(x, y, z) {
   var lx = x - cx * CS, lz = z - cz * CS;
   return ch.blocks[lx + (lz << 4) + (y << 8)];
 }
-function isSolidBlock(x, y, z) { var id = getBlock(x, y, z); if (id === AIR) return false; var d = BLOCKS[id]; return !(d && (d.liquid || d.plant)); }
+function isSolidBlock(x, y, z) { var id = getBlock(x, y, z); if (id === AIR) return false; var d = BLOCKS[id]; return !(d && (d.liquid || d.plant || d.portal)); }
 function isPlantId(id) { return !!(BLOCKS[id] && BLOCKS[id].plant); }
 function opaqueAt(x, y, z) { var id = getBlock(x, y, z); return id !== AIR && BLOCKS[id].opaque ? 1 : 0; }
 function isWaterAt(x, y, z) { return getBlock(Math.floor(x), Math.floor(y), Math.floor(z)) === WATER; }
 function isLavaAt(x, y, z) { return isLavaId(getBlock(Math.floor(x), Math.floor(y), Math.floor(z))); }
 
 function generateChunkData(cx, cz) {
+  if (dim === 'nether') return generateNetherChunkData(cx, cz);
   var blocks = new Uint8Array(CS * CS * WH);
   var bx0 = cx * CS, bz0 = cz * CS;
   var x, y, z, wx, wz, h, hf;
@@ -2062,6 +2190,126 @@ function generateChunkData(cx, cz) {
   return blocks;
 }
 
+/* ---- the Nether: its own small, simple world ----
+   netherrack ground with a lava sea at the bottom, soul sand patches, quartz in the rock,
+   a netherrack roof with glowstone hanging from it, and now and then a brick ruin with a chest. */
+var NETHER_LAVA_Y = 24, NETHER_FLOOR_MIN = 25;
+function netherColumn(wx, wz) {
+  var h = NETHER_LAVA_Y + (fbm2(wx * 0.03 + 50, wz * 0.03 + 50, seed + 5001, 3) - 0.5) * 26 + (vnoise2(wx * 0.09, wz * 0.09, seed + 5003) - 0.5) * 5;
+  h = Math.floor(h);
+  if (h < 12) h = 12;
+  if (h > 42) h = 42;
+  var ceil = Math.floor(51 + (fbm2(wx * 0.028 + 300, wz * 0.028 + 300, seed + 5005, 2) - 0.5) * 8);
+  if (ceil < 46) ceil = 46;
+  if (ceil > 56) ceil = 56;
+  return { h: h, ceil: ceil };
+}
+function rollNetherLoot(x, z) {
+  var h = function (i) { return ihash(x, 940 + i, z, seed + 5044); };
+  var out = [
+    { key: 'iquartz', n: 3 + Math.floor(h(0) * 5) },
+    { key: 'iflint', n: 2 + Math.floor(h(1) * 3) },
+    { key: 'icoal', n: 2 + Math.floor(h(2) * 3) },
+    { key: 'iiron_ingot', n: 1 + Math.floor(h(3) * 2) }
+  ];
+  if (h(4) < 0.5) out.push({ key: 'iarrow', n: 2 + Math.floor(h(5) * 3) });
+  if (h(6) < 0.3) out.push({ key: 'idiamond', n: 1 });
+  return out;
+}
+function netherPut(blocks, bx0, bz0, wx, wy, wz, id, onlyAir) {
+  if (wy < 0 || wy >= WH) return;
+  var lx = wx - bx0, lz = wz - bz0;
+  if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) return;
+  var i = cidx(lx, wy, lz);
+  if (onlyAir && blocks[i] !== AIR && blocks[i] !== LAVA) return;
+  blocks[i] = id;
+}
+function placeNetherRuin(blocks, bx0, bz0) {
+  // a 7 x 7 nether brick floor at y = 30 on pillars, four corner pillars and a chest in the middle
+  var x0 = 4, z0 = 4, fy = 30;
+  var dx, dz, dy, wx, wz;
+  for (dz = 0; dz < 7; dz++) for (dx = 0; dx < 7; dx++) {
+    wx = bx0 + x0 + dx; wz = bz0 + z0 + dz;
+    for (dy = fy + 1; dy <= fy + 9; dy++) netherPut(blocks, bx0, bz0, wx, dy, wz, AIR, false);
+    // rock pillars under the floor down toward the lava sea
+    var edge = dx === 0 || dx === 6 || dz === 0 || dz === 6;
+    if (edge || dx === 3 || dz === 3) {
+      for (var py = NETHER_FLOOR_MIN; py < fy; py++) netherPut(blocks, bx0, bz0, wx, py, wz, py === fy - 1 ? NETHERRACK : (ihash(wx, py, wz, seed + 5047) < 0.2 ? QUARTZ_ORE : NETHERRACK), true);
+    }
+    var floorId = NETHER_BRICK;
+    if (!edge && ihash(wx, fy, wz, seed + 5048) < 0.16) floorId = NETHERRACK;
+    netherPut(blocks, bx0, bz0, wx, fy, wz, floorId, false);
+  }
+  // four corner pillars, some broken short
+  var corners = [[0, 0], [6, 0], [0, 6], [6, 6]];
+  for (var ci = 0; ci < 4; ci++) {
+    var chh = 2 + Math.floor(ihash(bx0 + corners[ci][0], 60 + ci, bz0 + corners[ci][1], seed + 5049) * 3);
+    for (dy = 1; dy <= chh; dy++) netherPut(blocks, bx0, bz0, bx0 + x0 + corners[ci][0], fy + dy, bz0 + z0 + corners[ci][1], NETHER_BRICK, false);
+  }
+  // a low broken wall along two sides
+  for (dx = 1; dx < 6; dx++) if (ihash(bx0 + x0 + dx, 66, bz0 + z0, seed + 5050) < 0.7) {
+    netherPut(blocks, bx0, bz0, bx0 + x0 + dx, fy + 1, bz0 + z0, NETHER_BRICK, false);
+    if (ihash(bx0 + x0 + dx, 67, bz0 + z0, seed + 5051) < 0.35) netherPut(blocks, bx0, bz0, bx0 + x0 + dx, fy + 2, bz0 + z0, NETHER_BRICK, false);
+  }
+  for (dz = 1; dz < 6; dz++) if (ihash(bx0 + x0, 68, bz0 + z0 + dz, seed + 5052) < 0.6) netherPut(blocks, bx0, bz0, bx0 + x0, fy + 1, bz0 + z0 + dz, NETHER_BRICK, false);
+  // chest in the middle
+  var cxw = bx0 + x0 + 3, czw = bz0 + z0 + 3;
+  netherPut(blocks, bx0, bz0, cxw, fy + 1, czw, CHEST, false);
+  var ck = 'n:' + cxw + ',' + (fy + 1) + ',' + czw;
+  if (!Object.prototype.hasOwnProperty.call(chestLoot, ck)) chestLoot[ck] = rollNetherLoot(cxw, czw);
+}
+function generateNetherChunkData(cx, cz) {
+  var blocks = new Uint8Array(CS * CS * WH);
+  var bx0 = cx * CS, bz0 = cz * CS;
+  var x, y, z, wx, wz, col, h, ceil, top, id, quartz;
+  var ceilAt = new Int16Array(CS * CS);
+  for (z = 0; z < CS; z++) for (x = 0; x < CS; x++) {
+    wx = bx0 + x; wz = bz0 + z;
+    col = netherColumn(wx, wz); h = col.h; ceil = col.ceil;
+    ceilAt[x + (z << 4)] = ceil;
+    top = vnoise2(wx * 0.06 + 7, wz * 0.06 + 9, seed + 5010) > 0.62 ? SOUL_SAND : NETHERRACK;
+    for (y = 0; y <= h; y++) {
+      if (y === 0) id = BEDROCK;
+      else if (y === 1 && ihash(wx, y, wz, seed + 3) < 0.5) id = BEDROCK;
+      else if (y === h) id = top;
+      else id = NETHERRACK;
+      if (id === NETHERRACK) {
+        quartz = ihash(wx, y, wz, seed + 5020);
+        if (quartz < 0.022) id = QUARTZ_ORE;
+      }
+      blocks[cidx(x, y, z)] = id;
+    }
+    // the lava sea fills everything below sea level
+    for (y = h + 1; y <= NETHER_LAVA_Y; y++) blocks[cidx(x, y, z)] = LAVA;
+    // netherrack roof, three layers thick
+    for (y = ceil; y <= ceil + 2 && y < WH; y++) blocks[cidx(x, y, z)] = NETHERRACK;
+  }
+  // glowstone clusters hanging from the roof
+  var gx0 = Math.floor((bx0 - 3) / 8), gx1 = Math.floor((bx0 + CS + 2) / 8);
+  var gz0 = Math.floor((bz0 - 3) / 8), gz1 = Math.floor((bz0 + CS + 2) / 8);
+  for (var gz = gz0; gz <= gz1; gz++) for (var gx = gx0; gx <= gx1; gx++) {
+    if (ihash(gx, 77, gz, seed + 5031) >= 0.3) continue;
+    var gcx = gx * 8 + Math.floor(ihash(gx, 71, gz, seed + 5032) * 5);
+    var gcz = gz * 8 + Math.floor(ihash(gx, 72, gz, seed + 5033) * 5);
+    var gcy = Math.floor(ihash(gx, 73, gz, seed + 5034) * 5);
+    for (var dy = 0; dy < 4; dy++) for (var dz = -1; dz <= 1; dz++) for (var dx = -1; dx <= 1; dx++) {
+      var lx = gcx + dx - bx0, lz = gcz + dz - bz0;
+      if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+      var cc = ceilAt[lx + (lz << 4)] - 1 - gcy - dy;
+      if (cc < 1 || cc >= WH) continue;
+      if (dx * dx + dz * dz > 2) continue;
+      if (ihash(gcx + dx, 75 + dy, gcz + dz, seed + 5035) < 0.3) continue;
+      if (blocks[cidx(lx, cc, lz)] === AIR) blocks[cidx(lx, cc, lz)] = GLOWSTONE;
+    }
+  }
+  // nether brick ruins with a chest, in some chunks only
+  if (ihash(cx, 901, cz, seed + 5041) < 0.34) placeNetherRuin(blocks, bx0, bz0);
+  // saved edits for this chunk
+  var ce = chunkEdits.get(cx + ',' + cz);
+  if (ce) ce.forEach(function (id2, idx) { blocks[idx] = id2; });
+  return blocks;
+}
+
 function computeSkyTop(blocks) {
   var top = new Int16Array(CS * CS);
   for (var z = 0; z < CS; z++) for (var x = 0; x < CS; x++) {
@@ -2085,14 +2333,15 @@ function ensureChunk(cx, cz) {
   var ch = chunks.get(key);
   if (ch) return ch;
   var blocks = generateChunkData(cx, cz);
-  ch = { key: key, cx: cx, cz: cz, blocks: blocks, skyTop: computeSkyTop(blocks), mesh: null, dirty: true };
+  ch = { key: key, cx: cx, cz: cz, blocks: blocks, skyTop: computeSkyTop(blocks), mesh: null, dirty: true, glow: null };
   initChunkLava(ch);
   chunks.set(key, ch);
   return ch;
 }
 function initChunkLava(ch) {
-  var lava = new Set(), act = new Set(), b = ch.blocks;
+  var lava = new Set(), act = new Set(), glow = new Set(), b = ch.blocks;
   for (var i = 0; i < b.length; i++) {
+    if (b[i] === GLOWSTONE) glow.add(i);
     if (!isLavaId(b[i])) continue;
     lava.add(i);
     var lx = i & 15, lz = (i >> 4) & 15, y = i >> 8, open = false, nid;
@@ -2105,7 +2354,7 @@ function initChunkLava(ch) {
     }
     if (open) act.add(i);
   }
-  ch.lava = lava; ch.lavaActive = act;
+  ch.lava = lava; ch.lavaActive = act; ch.glow = glow;
 }
 function markDirty(cx, cz) {
   var ch = chunks.get(cx + ',' + cz);
@@ -2125,6 +2374,10 @@ function setBlock(x, y, z, id) {
   if (ch.lava) {
     if (isLavaId(oldId)) { ch.lava.delete(idx); ch.lavaActive.delete(idx); }
     if (isLavaId(id)) { ch.lava.add(idx); ch.lavaActive.add(idx); }
+  }
+  if (ch.glow) {
+    if (oldId === GLOWSTONE) ch.glow.delete(idx);
+    if (id === GLOWSTONE) ch.glow.add(idx);
   }
   // a changed block can open a path for lava next to it, or remove its light
   lavaLightT = -1;
@@ -2157,6 +2410,7 @@ function setBlock(x, y, z, id) {
 
 /* ---- lava: flow, cooling and light ---- */
 var lavaLightT = -1, lavaGlow = new Float32Array(16), zeroLavaGlow = new Float32Array(16), lavaTickAcc = 0;
+var glowPos = new Float32Array(16), zeroGlowPos = new Float32Array(16);
 function wakeLavaAround(x, y, z) {
   // a changed block wakes the lava next to it, and the cell itself if lava sits beside it
   var pts = [[x, y, z], [x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1], [x, y + 1, z], [x, y - 1, z]];
@@ -2249,6 +2503,24 @@ function refreshLavaLights(eye) {
   for (var i = 0; i < best.length; i++) {
     lavaGlow[i * 4] = best[i].x; lavaGlow[i * 4 + 1] = best[i].y; lavaGlow[i * 4 + 2] = best[i].z; lavaGlow[i * 4 + 3] = 1;
   }
+  // glowstone: the nearest few glowstone blocks light their surroundings in warm yellow
+  var bestG = [];
+  for (var gdz = -2; gdz <= 2; gdz++) for (var gdx = -2; gdx <= 2; gdx++) {
+    var gch = chunks.get((pcx + gdx) + ',' + (pcz + gdz));
+    if (!gch || !gch.glow || !gch.glow.size) continue;
+    gch.glow.forEach(function (idx) {
+      var wx = gch.cx * CS + (idx & 15) + 0.5, wy = (idx >> 8) + 0.5, wz = gch.cz * CS + ((idx >> 4) & 15) + 0.5;
+      var ddx = wx - eye[0], ddy = wy - eye[1], ddz = wz - eye[2];
+      var d2 = ddx * ddx + ddy * ddy + ddz * ddz;
+      if (d2 > 576) return;
+      if (bestG.length < 4) { bestG.push({ x: wx, y: wy, z: wz, d: d2 }); bestG.sort(function (a, b) { return a.d - b.d; }); }
+      else if (d2 < bestG[3].d) { bestG[3] = { x: wx, y: wy, z: wz, d: d2 }; bestG.sort(function (a, b) { return a.d - b.d; }); }
+    });
+  }
+  glowPos.fill(0);
+  for (var gi = 0; gi < bestG.length; gi++) {
+    glowPos[gi * 4] = bestG[gi].x; glowPos[gi * 4 + 1] = bestG[gi].y; glowPos[gi * 4 + 2] = bestG[gi].z; glowPos[gi * 4 + 3] = 1;
+  }
   return best.length;
 }
 
@@ -2311,7 +2583,7 @@ function buildChunkMesh(ch) {
       // cross of two crossed quads, drawn in the opaque pass with alpha cut-out
       var puv = tileUV(TILE_INDEX[def.side]);
       var quads = [[0.12, 0.12, 0.88, 0.88, 0.9], [0.88, 0.12, 0.12, 0.88, 0.82]];
-      var plantGlow = id === TORCH ? 3.0 : 0;
+      var plantGlow = (id === TORCH || id === FIRE) ? 3.0 : 0;
       for (var q = 0; q < 2; q++) {
         var qd = quads[q];
         var ax = wx + qd[0], az = wz + qd[1], bxq = wx + qd[2], bzq = wz + qd[3], ql = plantGlow || qd[4];
@@ -2348,7 +2620,7 @@ function buildChunkMesh(ch) {
         var w = verts[k];
         bucket.v.push(wx + w[0], y + w[1], wz + w[2],
           uv[0] + w[3] * (uv[2] - uv[0]), uv[1] + w[4] * (uv[3] - uv[1]),
-          def.lava ? 3.0 : (def.glowBlock ? 2.6 : AO_LEVELS[aoArr[k]] * lshade));
+          (def.lava || def.portal) ? 2.6 : (def.glowBlock ? 2.6 : AO_LEVELS[aoArr[k]] * lshade));
       }
       if (aoArr[0] + aoArr[2] >= aoArr[1] + aoArr[3]) {
         bucket.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -2399,7 +2671,7 @@ var TERRAIN_VS = [
   'layout(location=0) in vec3 aPos;',
   'layout(location=1) in vec2 aUv;',
   'layout(location=2) in float aLight;',
-  'uniform mat4 uVP; uniform mat4 uModel; uniform vec4 uLavaPos[4];',
+  'uniform mat4 uVP; uniform mat4 uModel; uniform vec4 uLavaPos[4]; uniform vec4 uGlowPos[4];',
   'out vec2 vUv; out float vLight; out vec3 vWorld; out vec3 vGlow;',
   'void main(){',
   '  vec4 w = uModel * vec4(aPos, 1.0); vWorld = w.xyz; vUv = aUv; vLight = aLight; gl_Position = uVP * w;',
@@ -2412,7 +2684,16 @@ var TERRAIN_VS = [
   '    }',
   '    glow = min(glow, vec3(1.15));',
   '  }',
-  '  vGlow = glow;',
+  '  vec3 glow2 = vec3(0.0);',
+  '  if (uGlowPos[0].w > 0.0) {',
+  '    for (int i = 0; i < 4; i++) {',
+  '      vec3 dg = uGlowPos[i].xyz - w.xyz;',
+  '      float gg = max(0.0, 1.0 - dot(dg, dg) / 576.0);',
+  '      glow2 += vec3(1.0, 0.82, 0.42) * (gg * gg * 1.25 * uGlowPos[i].w);',
+  '    }',
+  '    glow2 = min(glow2, vec3(1.1));',
+  '  }',
+  '  vGlow = glow + glow2;',
   '}'
 ].join('\n');
 var TERRAIN_FS = [
@@ -2623,7 +2904,7 @@ function pickVao(tileName) {
 }
 
 function initGL() {
-  terrainProg = makeProgram(TERRAIN_VS, TERRAIN_FS, ['aPos', 'aUv', 'aLight'], ['uVP', 'uModel', 'uTex', 'uSunDir', 'uSunCol', 'uAmbCol', 'uFogCol', 'uFog', 'uCam', 'uTint', 'uLavaPos[0]']);
+  terrainProg = makeProgram(TERRAIN_VS, TERRAIN_FS, ['aPos', 'aUv', 'aLight'], ['uVP', 'uModel', 'uTex', 'uSunDir', 'uSunCol', 'uAmbCol', 'uFogCol', 'uFog', 'uCam', 'uTint', 'uLavaPos[0]', 'uGlowPos[0]']);
   skyProg = makeProgram(SKY_VS, SKY_FS, ['aPos'], ['uInvVP', 'uCam', 'uSunDir', 'uZenith', 'uHorizon', 'uFogCol', 'uNight', 'uTime']);
   lineProg = makeProgram(LINE_VS, LINE_FS, ['aPos'], ['uVP', 'uOffset', 'uColor']);
   weatherProg = makeProgram(WEATHER_VS, WEATHER_FS, ['aPos', 'aSeed', 'aTail'], ['uVP', 'uCam', 'uTime', 'uMode', 'uPoint', 'uColor']);
@@ -2710,6 +2991,14 @@ function skyState(t) {
   var sunCol = [0.3 + 0.7 * day + sunset * 0.4, 0.29 + 0.67 * day + sunset * 0.14, 0.26 + 0.62 * day];
   var ambCol = [0.1 + 0.32 * day + sunset * 0.06, 0.12 + 0.34 * day + sunset * 0.03, 0.21 + 0.36 * day];
   return { sunDir: [sx, sy, sz], zenith: zen, horizon: hor, fogCol: fog, sunCol: sunCol, ambCol: ambCol, day: day, night: 1 - day };
+}
+function netherSky() {
+  // the Nether has its own hot red haze: no sun, no moon, no day or night
+  return {
+    sunDir: [0.2, 0.85, 0.3], zenith: [0.26, 0.045, 0.025], horizon: [0.62, 0.14, 0.05],
+    fogCol: [0.34, 0.07, 0.035], sunCol: [0.36, 0.13, 0.075], ambCol: [0.26, 0.09, 0.065],
+    day: 0, night: 1
+  };
 }
 function extractPlanes(m) {
   var r0 = [m[0], m[4], m[8], m[12]], r1 = [m[1], m[5], m[9], m[13]], r2 = [m[2], m[6], m[10], m[14]], r3 = [m[3], m[7], m[11], m[15]];
@@ -2813,6 +3102,14 @@ function updatePlayer(dt) {
   }
   playerWalk += Math.hypot(p.vel.x, p.vel.z) * dt * 2.6;
 
+  // standing in a purple portal carries you to the other side after a moment
+  if (portalCd > 0) portalCd = Math.max(0, portalCd - dt);
+  var pfx = Math.floor(p.pos.x), pfz = Math.floor(p.pos.z);
+  if ((getBlock(pfx, Math.floor(p.pos.y + 0.2), pfz) === PORTAL || getBlock(pfx, Math.floor(p.pos.y + 0.9), pfz) === PORTAL) && portalCd <= 0) {
+    portalT += dt;
+    if (portalT >= 0.8) { portalT = 0; portalCd = 0.5; if (portalTravel()) return; }
+  } else portalT = 0;
+
   var kf = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
   var kr = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   var mf = clamp(kf + joy.y, -1, 1), mr = clamp(kr + joy.x, -1, 1);
@@ -2836,7 +3133,7 @@ function updatePlayer(dt) {
     p.lavaT = 0;
     if (p.inWater) { p.fire = 0; p.burnCdT = 0; }
     else if (p.fire > 0) {
-      var rainHere = weather.raining && weather.amt > 0.25 && weatherKindAt(p.pos.x, p.pos.z) === 1 && exposedToSky(p.pos.x, p.pos.y + 1.2, p.pos.z);
+      var rainHere = dim === 'overworld' && weather.raining && weather.amt > 0.25 && weatherKindAt(p.pos.x, p.pos.z) === 1 && exposedToSky(p.pos.x, p.pos.y + 1.2, p.pos.z);
       if (rainHere) { p.fire = 0; p.burnCdT = 0; }
       else {
         p.fire = Math.max(0, p.fire - dt);
@@ -2844,6 +3141,11 @@ function updatePlayer(dt) {
         if (p.burnCdT >= 1) { p.burnCdT -= 1; damagePlayer(1, 0, 0, true, 'You burned to death', true, true); }
       }
     }
+  }
+
+  // standing in fire sets you burning
+  if (!p.inLava && (getBlock(Math.floor(p.pos.x), Math.floor(p.pos.y + 0.1), Math.floor(p.pos.z)) === FIRE || getBlock(Math.floor(p.pos.x), Math.floor(p.pos.y + 0.9), Math.floor(p.pos.z)) === FIRE)) {
+    p.fire = FIRE_TIME; p.burnCdT = Math.max(p.burnCdT, 0.75);
   }
 
   // hunger drains over time, faster while sprinting or flying
@@ -2928,7 +3230,7 @@ function updatePlayer(dt) {
       if (fd > 0) damagePlayer(fd, 0, 0, true, 'You fell from a high place', true, true);
     }
   }
-  if (p.pos.y < -20) { respawnPlayer(); }
+  if (p.pos.y < -20) { if (dim === 'nether') switchDimension('overworld'); respawnPlayer(); }
 }
 
 function respawnPlayer() {
@@ -3211,8 +3513,8 @@ function updateActions(dt) {
             showToast(BLOCKS[bid].name + ' needs ' + pickNeedText(BLOCKS[bid].tier) + ' for a drop');
           }
           // experience from ores and a seed back from ripe wheat
-          if (bid === COAL_ORE || bid === IRON_ORE || bid === GOLD_ORE || bid === DIAMOND_ORE) {
-            var oxp = bid === COAL_ORE ? 1 : (bid === IRON_ORE ? 2 : (bid === GOLD_ORE ? 3 : 4));
+          if (bid === COAL_ORE || bid === IRON_ORE || bid === GOLD_ORE || bid === DIAMOND_ORE || bid === QUARTZ_ORE) {
+            var oxp = bid === COAL_ORE ? 1 : (bid === IRON_ORE ? 2 : (bid === GOLD_ORE ? 3 : (bid === DIAMOND_ORE ? 4 : 1)));
             spawnXpOrbs(bx + 0.5, by + 0.5, bz + 0.5, oxp + Math.floor(Math.random() * 2));
           }
           if (bid === WHEAT) { invAdd('iseeds', 1); showToast('+1 Wheat, +1 Wheat Seeds'); }
@@ -3234,6 +3536,7 @@ function updateActions(dt) {
 }
 function placeBlock() {
   if (state !== 'playing') return false;
+  if (isSteelTool()) return useFlintSteel();
   var hit = raycast(eyePos(), lookDir(), 5.0);
   if (!hit || !hit.n) return false;
   // feed a nearby passive mob with wheat
@@ -3251,7 +3554,7 @@ function placeBlock() {
   var p = player.pos;
   var h = P_HALF, H = P_H;
   if (x + 1 > p.x - h && x < p.x + h && y + 1 > p.y && y < p.y + H && z + 1 > p.z - h && z < p.z + h) return false;
-  var id = hotbar[sel];
+  var id = hotbarBlockId(sel);
   var haveBlock = id !== undefined && id !== AIR && invCount(bk(id)) > 0;
   // plant wheat seeds on dirt or grass when no block is selected/held
   if (!haveBlock && invCount('iseeds') > 0 && hit.n[1] === 1 && (cur === AIR || isPlantId(cur)) && (hit.id === GRASS || hit.id === DIRT || hit.id === FOREST_GRASS)) {
@@ -3284,12 +3587,248 @@ function placeBlock() {
 function pickBlock() {
   var hit = raycast(eyePos(), lookDir(), 5.0);
   if (!hit) return;
-  var name = BLOCKS[hit.id].name;
-  if (invCount(bk(hit.id)) <= 0) { showToast('Mine some ' + name + ' first'); return; }
-  var i = hotbar.indexOf(hit.id);
-  if (i >= 0) { sel = i; } else { hotbar[sel] = hit.id; }
-  invChanged();
+  var name = BLOCKS[hit.id].name, k = bk(hit.id);
+  if (invCount(k) <= 0) { showToast('Mine some ' + name + ' first'); return; }
+  var i, si = -1, bi = -1;
+  for (i = 0; i < SLOT_COUNT; i++) if (slots[i] && slots[i].key === k) { if (i < HOT_SLOTS) si = i; else if (bi < 0) bi = i; }
+  if (si >= 0) sel = si;
+  else if (bi >= 0) { var tmp = slots[sel]; slots[sel] = slots[bi]; slots[bi] = tmp; }
+  invChanged(); scheduleSave();
   showToast('Picked ' + name);
+}
+
+/* ======================================================================
+   flint & steel, portals and travel between the overworld and the Nether
+   ====================================================================== */
+var portalT = 0, portalCd = 0;
+function isSteelTool() { return tool !== 'hand' && ITEMS[tool.slice(1)] && ITEMS[tool.slice(1)].kind === 'steel'; }
+function pcell(ax, plane, c, y) { return ax === 0 ? getBlock(c, y, plane) : getBlock(plane, y, c); }
+function pset(ax, plane, c, y, id) { return ax === 0 ? setBlock(c, y, plane, id) : setBlock(plane, y, c, id); }
+function findPortalFrame(ox, oy, oz) {
+  // looks for an obsidian frame around the clicked obsidian block: opening at least 2 x 3,
+  // frame at least 4 x 5; the four corners are not needed
+  for (var ai = 0; ai < 2; ai++) {
+    var ax = ai, plane = ax === 0 ? oz : ox, oth = ax === 0 ? ox : oz;
+    if (pcell(ax, plane, oth, oy) !== OBSIDIAN) continue;
+    for (var W = 2; W <= 8; W++) for (var H = 3; H <= 8; H++) {
+      for (var lc = oth - W; lc <= oth + 1; lc++) for (var ly = oy - H; ly <= oy + 1; ly++) {
+        var onX = (oth === lc - 1 || oth === lc + W) && oy >= ly - 1 && oy <= ly + H;
+        var onY = (oy === ly - 1 || oy === ly + H) && oth >= lc - 1 && oth <= lc + W;
+        if (!onX && !onY) continue;
+        if (ly < 1 || ly + H > WH - 1) continue;
+        var ok = true, c, y;
+        for (c = lc; c < lc + W && ok; c++) {
+          if (pcell(ax, plane, c, ly - 1) !== OBSIDIAN) ok = false;
+          if (pcell(ax, plane, c, ly + H) !== OBSIDIAN) ok = false;
+        }
+        for (y = ly; y < ly + H && ok; y++) {
+          if (pcell(ax, plane, lc - 1, y) !== OBSIDIAN) ok = false;
+          if (pcell(ax, plane, lc + W, y) !== OBSIDIAN) ok = false;
+        }
+        if (!ok) continue;
+        for (c = lc; c < lc + W && ok; c++) for (y = ly; y < ly + H && ok; y++) {
+          var id = pcell(ax, plane, c, y);
+          if (id !== AIR && id !== PORTAL && !isPlantId(id) && id !== FIRE) ok = false;
+        }
+        if (!ok) continue;
+        return { ax: ax, plane: plane, lc: lc, ly: ly, W: W, H: H };
+      }
+    }
+  }
+  return null;
+}
+function portalAnchorOfFrame(fr) {
+  return {
+    x: fr.ax === 0 ? fr.lc + fr.W / 2 : fr.plane + 0.5,
+    y: fr.ly,
+    z: fr.ax === 0 ? fr.plane + 0.5 : fr.lc + fr.W / 2,
+    ax: fr.ax
+  };
+}
+function lightPortalFrame(fr) {
+  var cells = 0;
+  for (var c = fr.lc; c < fr.lc + fr.W; c++) for (var y = fr.ly; y < fr.ly + fr.H; y++) {
+    if (pcell(fr.ax, fr.plane, c, y) !== PORTAL) { pset(fr.ax, fr.plane, c, y, PORTAL); cells++; }
+  }
+  return cells;
+}
+function portalAnchorAt(bx, by, bz) {
+  if (getBlock(bx, by, bz) !== PORTAL) return null;
+  var seen = {}, q = [[bx, by, bz]], minx = bx, maxx = bx, miny = by, maxy = by, minz = bz, maxz = bz, n = 0;
+  seen[bx + ',' + by + ',' + bz] = 1;
+  var nb = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  while (q.length && n < 160) {
+    var p = q.shift(); n++;
+    if (p[0] < minx) minx = p[0]; if (p[0] > maxx) maxx = p[0];
+    if (p[1] < miny) miny = p[1]; if (p[1] > maxy) maxy = p[1];
+    if (p[2] < minz) minz = p[2]; if (p[2] > maxz) maxz = p[2];
+    for (var i = 0; i < 6; i++) {
+      var x = p[0] + nb[i][0], y = p[1] + nb[i][1], z = p[2] + nb[i][2], k = x + ',' + y + ',' + z;
+      if (seen[k] || getBlock(x, y, z) !== PORTAL) continue;
+      seen[k] = 1; q.push([x, y, z]);
+    }
+  }
+  if (!n) return null;
+  var ax = (maxx > minx) ? 0 : ((maxz > minz) ? 1 : 0);
+  return { x: (minx + maxx + 1) / 2, y: miny, z: (minz + maxz + 1) / 2, ax: ax };
+}
+function useFlintSteel() {
+  var hit = raycast(eyePos(), lookDir(), 5.0);
+  if (!hit) { showToast('Look at a block to use flint and steel'); return false; }
+  if (hit.id === OBSIDIAN) {
+    var fr = findPortalFrame(hit.x, hit.y, hit.z);
+    if (fr) {
+      lightPortalFrame(fr);
+      portalT = 0; portalCd = 0.6;
+      playSfx('enchant');
+      showToast('The portal lights up');
+      wearTool(1); placeSwing = 1; invChanged(); scheduleSave();
+      return true;
+    }
+    showToast('No complete obsidian frame here \u00b7 make a 4 by 5 frame, the corners can stay open');
+    return false;
+  }
+  // light a fire on top of a solid block in the target cell
+  var fx = hit.x + hit.n[0], fy = hit.y + hit.n[1], fz = hit.z + hit.n[2];
+  if (fy < 1 || fy >= WH) return false;
+  if (getBlock(fx, fy, fz) !== AIR || !isSolidBlock(fx, fy - 1, fz)) { showToast('Light the fire on top of a solid block'); return false; }
+  setBlock(fx, fy, fz, FIRE);
+  playSfx('eat');
+  showToast('Lit a fire');
+  wearTool(1); placeSwing = 1; invChanged(); scheduleSave();
+  return true;
+}
+function findLink(side, a) {
+  for (var i = 0; i < portalLinks.length; i++) {
+    var b = portalLinks[i][side];
+    if (Math.abs(b.x - a.x) <= 1.6 && Math.abs(b.z - a.z) <= 1.6 && Math.abs(b.y - a.y) <= 3) return portalLinks[i];
+  }
+  return null;
+}
+function portalExit(a) {
+  // stand in front of the portal, on the free side of its wall
+  var nx = a.ax === 0 ? 0 : 1, nz = a.ax === 0 ? 1 : 0;
+  var y = a.y - 1;
+  function free(s) {
+    var x = a.x + nx * s * 1.7, z = a.z + nz * s * 1.7;
+    // the player's whole footprint must be clear, at feet and at head height
+    for (var dx = -0.32; dx <= 0.32; dx += 0.64) for (var dz = -0.32; dz <= 0.32; dz += 0.64) {
+      var bx = Math.floor(x + dx), bz = Math.floor(z + dz);
+      if (isSolidBlock(bx, Math.floor(y), bz) || isSolidBlock(bx, Math.floor(y + 1), bz)) return false;
+    }
+    return true;
+  }
+  var s = free(1) ? 1 : (free(-1) ? -1 : 1);
+  return { x: a.x + nx * s * 1.7, y: y, z: a.z + nz * s * 1.7 };
+}
+function buildPortalAt(toNether, cx, cz, floorY) {
+  // a 4 x 5 obsidian frame facing z with a lit 2 x 3 opening, on a small flat platform
+  var fillId = toNether ? NETHERRACK : DIRT;
+  for (var fz = cz - 2; fz <= cz + 3; fz++) for (var fx = cx - 2; fx <= cx + 4; fx++) {
+    for (var fy = floorY - 1; fy >= floorY - 6 && fy > 0; fy--) {
+      var under = getBlock(fx, fy, fz);
+      if (under === AIR || isLavaId(under)) setBlock(fx, fy, fz, fillId); else break;
+    }
+    var fl = getBlock(fx, floorY, fz);
+    if (!isSolidBlock(fx, floorY, fz)) setBlock(fx, floorY, fz, toNether ? NETHERRACK : GRASS);
+    for (var cy = floorY + 1; cy <= floorY + 8 && cy < WH; cy++) {
+      var cid = getBlock(fx, cy, fz);
+      if (cid !== AIR && cid !== PORTAL) setBlock(fx, cy, fz, AIR);
+    }
+  }
+  for (var bx = cx - 1; bx <= cx + 2; bx++) { setBlock(bx, floorY + 1, cz, OBSIDIAN); setBlock(bx, floorY + 5, cz, OBSIDIAN); }
+  for (var by = floorY + 2; by <= floorY + 4; by++) { setBlock(cx - 1, by, cz, OBSIDIAN); setBlock(cx + 2, by, cz, OBSIDIAN); }
+  for (var ix = cx; ix <= cx + 1; ix++) for (var iy = floorY + 2; iy <= floorY + 4; iy++) setBlock(ix, iy, cz, PORTAL);
+  return { x: cx + 1.0, y: floorY + 2, z: cz + 0.5, ax: 0 };
+}
+function findNetherSite(tx, tz) {
+  // nearest column with solid nether ground above the lava sea and room for the portal platform
+  var best = null, bd = 1e9;
+  for (var r = 0; r <= 14; r++) {
+    for (var dx = -r; dx <= r; dx++) for (var dz = -r; dz <= r; dz++) {
+      if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+      var wx = tx + dx, wz = tz + dz, topY = -1, ok = true;
+      for (var ax = -2; ax <= 3 && ok; ax++) for (var az = -2; az <= 3 && ok; az++) {
+        var y = 44, found = -1;
+        for (; y >= NETHER_FLOOR_MIN; y--) {
+          var id = getBlock(wx + ax, y, wz + az);
+          if (id === AIR || isPlantId(id)) continue;
+          if (isLavaId(id) || !isSolidBlock(wx + ax, y, wz + az) || id === PORTAL || id === CHEST) break;
+          found = y; break;
+        }
+        if (found < NETHER_FLOOR_MIN + 1) { ok = false; break; }
+        if (topY < 0) topY = found; else if (Math.abs(found - topY) > 4) { ok = false; break; }
+      }
+      if (!ok) continue;
+      var d = dx * dx + dz * dz;
+      if (d < bd) { bd = d; best = { x: wx, z: wz, y: topY }; if (r === 0) return best; }
+    }
+    if (best) return best;
+  }
+  return best || { x: tx, z: tz, y: 32 };
+}
+function createLinkedPortal(toDim, from) {
+  var tx = Math.floor(from.x), tz = Math.floor(from.z);
+  switchDimension(toDim);
+  player.pos.x = tx + 0.5; player.pos.z = tz + 0.5;
+  player.pos.y = toDim === 'nether' ? 40 : Math.max(SEA + 4, Math.floor(terrainHeight(tx + 0.5, tz + 0.5, seed)) + 3);
+  player.vel.x = player.vel.y = player.vel.z = 0;
+  if (!chunks.has(Math.floor(player.pos.x / CS) + ',' + Math.floor(player.pos.z / CS))) generateAround(IS_TOUCH ? 2 : 3);
+  if (toDim === 'nether') {
+    var site = findNetherSite(tx, tz);
+    return buildPortalAt(true, site.x, site.z, site.y);
+  }
+  // overworld: find land near the nether portal's spot
+  var best = null;
+  for (var r = 0; r <= 14 && !best; r++) {
+    for (var dx = -r; dx <= r && !best; dx++) for (var dz = -r; dz <= r && !best; dz++) {
+      if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+      var th = Math.floor(terrainHeight(tx + dx + 0.5, tz + dz + 0.5, seed));
+      if (th > SEA + 1 && th < 72) best = { x: tx + dx, z: tz + dz, y: th };
+    }
+  }
+  if (!best) best = { x: tx, z: tz, y: Math.max(SEA + 3, Math.floor(terrainHeight(tx + 0.5, tz + 0.5, seed))) };
+  player.pos.x = best.x + 0.5; player.pos.z = best.z + 0.5; player.pos.y = best.y + 3;
+  if (!chunks.has(Math.floor(player.pos.x / CS) + ',' + Math.floor(player.pos.z / CS))) generateAround(IS_TOUCH ? 2 : 3);
+  return buildPortalAt(false, best.x, best.z, best.y);
+}
+function arrivePortal(toDim, anchor) {
+  if (dim !== toDim) switchDimension(toDim);
+  player.pos.x = anchor.x; player.pos.z = anchor.z; player.pos.y = anchor.y + 1;
+  if (!chunks.has(Math.floor(anchor.x / CS) + ',' + Math.floor(anchor.z / CS))) generateAround(IS_TOUCH ? 2 : 3);
+  var ex = portalExit(anchor);
+  player.pos.x = ex.x; player.pos.y = ex.y; player.pos.z = ex.z;
+  player.vel.x = player.vel.y = player.vel.z = 0; player.flying = false;
+  document.body.classList.remove('flying');
+  fallStart = null; portalT = 0; portalCd = 2.2;
+  yaw = Math.atan2(-(anchor.x - ex.x), -(anchor.z - ex.z)); pitch = 0;
+  target = null; mobTarget = null; digState.key = null; digState.progress = 0;
+  playSfx('enchant');
+  showToast(dim === 'nether' ? 'You step into the Nether' : 'You step back into the overworld');
+  refreshHotbar(); refreshTool(); scheduleSave();
+}
+function portalTravel() {
+  var px = Math.floor(player.pos.x), pz = Math.floor(player.pos.z);
+  var feet = Math.floor(player.pos.y + 0.2), mid = Math.floor(player.pos.y + 0.9);
+  var by = getBlock(px, feet, pz) === PORTAL ? feet : mid;
+  var a = portalAnchorAt(px, by, pz);
+  if (!a) return false;
+  var fromNether = dim === 'nether';
+  var link = findLink(fromNether ? 'n' : 'o', a);
+  if (link) { arrivePortal(fromNether ? 'overworld' : 'nether', fromNether ? link.o : link.n); return true; }
+  // first trip through this portal: make a matching one on the other side near the same spot
+  if (!fromNether) {
+    var na = createLinkedPortal('nether', a);
+    if (!na) { arrivePortal('overworld', a); return false; }
+    portalLinks.push({ o: a, n: na });
+    arrivePortal('nether', na);
+  } else {
+    var oa = createLinkedPortal('overworld', a);
+    if (!oa) { arrivePortal('nether', a); return false; }
+    portalLinks.push({ o: oa, n: a });
+    arrivePortal('overworld', oa);
+  }
+  return true;
 }
 
 /* ======================================================================
@@ -3345,24 +3884,202 @@ var ITEMS = {
   paper:       { name:'Paper',           tile:'paper',        food:0 },
   book:        { name:'Book',            tile:'book',         food:0 },
   seeds:       { name:'Wheat Seeds',     tile:'seeds',        food:0 },
-  wheat:       { name:'Wheat',           tile:'wheat',        food:0 }
+  wheat:       { name:'Wheat',           tile:'wheat',        food:0 },
+  quartz:      { name:'Nether Quartz',   tile:'quartz',       food:0 },
+  flint_steel: { name:'Flint & Steel',   tile:'flint_steel',  kind:'steel', tier:1, speed:1, dmg:1, dur:64, head:'flint', food:0 }
 };
-var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond', 'string', 'flint', 'leather', 'bone', 'spider_eye', 'arrow', 'sugar_cane', 'paper', 'book', 'seeds', 'wheat',
+var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond', 'string', 'flint', 'leather', 'bone', 'spider_eye', 'arrow', 'sugar_cane', 'paper', 'book', 'seeds', 'wheat', 'quartz', 'flint_steel',
   'wood_pick', 'wood_axe', 'wood_shovel', 'stone_pick', 'stone_axe', 'stone_shovel',
   'iron_pick', 'iron_axe', 'iron_shovel', 'iron_sword', 'bow', 'bucket', 'water_bucket', 'lava_bucket',
   'diamond_pick', 'diamond_axe', 'diamond_shovel', 'diamond_sword',
   'leather_helmet', 'leather_chest', 'leather_legs', 'leather_boots',
   'iron_helmet', 'iron_chest', 'iron_legs', 'iron_boots',
   'porkchop', 'beef', 'cooked_pork', 'wool', 'feather', 'rotten', 'gunpowder'];
-var inv = {};                 // 'b<blockId>' or 'i<itemKey>' -> count
+var inv = {};                 // 'b<blockId>' or 'i<itemKey>' -> total count (kept in step with slots)
+var SLOT_COUNT = 36, HOT_SLOTS = 9, BAG_SLOTS = 27, STACK_MAX = 64;
+var slots = new Array(SLOT_COUNT).fill(null);   // each slot: null or { key, n }
+var cursor = null, cursorFrom = -1, splitMode = false, dragIdx = -1;   // stack held in the inventory screen
 var STARTER_GRASS = 8;
 
 function bk(id) { return 'b' + id; }
+function maxStack(key) {
+  if (typeof key !== 'string') return 0;
+  if (key.charAt(0) === 'i') {
+    var it = ITEMS[key.slice(1)];
+    if (it && (it.kind || it.armor || it.dur)) return 1;
+  }
+  return STACK_MAX;
+}
+function invRecount() {
+  var m = {};
+  for (var i = 0; i < SLOT_COUNT; i++) {
+    var s = slots[i];
+    if (!s || !(s.n > 0)) continue;
+    m[s.key] = (m[s.key] || 0) + s.n;
+  }
+  inv = m;
+}
 function invCount(key) { return inv[key] || 0; }
+/* add n of key, or take n when n is negative. Returns how many items moved. */
+function invAddN(key, n) {
+  if (!isFinite(n) || n === 0) return 0;
+  var mx = maxStack(key), i, s, moved = 0, left, add, put;
+  if (n > 0) {
+    left = Math.floor(n);
+    for (i = 0; i < SLOT_COUNT && left > 0; i++) {        // fill stacks you already have first
+      s = slots[i];
+      if (!s || s.key !== key || s.n >= mx) continue;
+      add = Math.min(mx - s.n, left);
+      s.n += add; left -= add; moved += add;
+    }
+    for (i = 0; i < SLOT_COUNT && left > 0; i++) {        // then empty slots
+      if (slots[i]) continue;
+      put = Math.min(mx, left);
+      slots[i] = { key: key, n: put }; left -= put; moved += put;
+    }
+  } else {
+    left = Math.min(-Math.floor(n), invCount(key));
+    for (i = SLOT_COUNT - 1; i >= 0 && left > 0; i--) {
+      s = slots[i];
+      if (!s || s.key !== key) continue;
+      add = Math.min(s.n, left);
+      s.n -= add; left -= add; moved += add;
+      if (s.n <= 0) slots[i] = null;
+    }
+  }
+  invRecount();
+  return moved;
+}
 function invAdd(key, n) {
-  var c = invCount(key) + n;
-  if (c <= 0) delete inv[key]; else inv[key] = c;
-  return c;
+  invAddN(key, n);
+  return invCount(key);
+}
+function hotbarBlockId(i) {
+  var s = slots[i];
+  if (!s || s.key.charAt(0) !== 'b') return undefined;
+  return +s.key.slice(1);
+}
+function hotbarIds() {
+  var out = [];
+  for (var i = 0; i < HOT_SLOTS; i++) out.push(slots[i] && slots[i].key.charAt(0) === 'b' ? +slots[i].key.slice(1) : null);
+  return out;
+}
+/* ---- inventory slot actions: pick up, place, split, shift-tap and drag ---- */
+function slotPick(idx, half) {
+  var s = slots[idx];
+  if (!s) return false;
+  if (half && s.n > 1) {
+    var take = Math.ceil(s.n / 2);
+    cursor = { key: s.key, n: take };
+    s.n -= take;
+    if (s.n <= 0) slots[idx] = null;
+  } else {
+    cursor = { key: s.key, n: s.n };
+    slots[idx] = null;
+  }
+  cursorFrom = idx;
+  if (idx < HOT_SLOTS) sel = idx;
+  invRecount();
+  return true;
+}
+function slotPlaceOn(idx) {
+  if (!cursor) return false;
+  var s = slots[idx], mx = maxStack(cursor.key);
+  if (!s) {
+    slots[idx] = { key: cursor.key, n: cursor.n };
+    cursor = null; cursorFrom = -1;
+  } else if (s.key === cursor.key && mx > 1) {
+    var room = mx - s.n;
+    if (room <= 0) return false;
+    var add = Math.min(room, cursor.n);
+    s.n += add; cursor.n -= add;
+    if (cursor.n <= 0) { cursor = null; cursorFrom = -1; }
+  } else {
+    slots[idx] = { key: cursor.key, n: cursor.n };
+    cursor = { key: s.key, n: s.n };
+    cursorFrom = idx;
+  }
+  if (idx < HOT_SLOTS) sel = idx;
+  invRecount();
+  return true;
+}
+function flushCursor() {
+  if (!cursor) { splitMode = false; return; }
+  var left = cursor.n - invAddN(cursor.key, cursor.n);
+  if (left > 0) {
+    drops.push({
+      x: player.pos.x, y: player.pos.y + 0.8, z: player.pos.z, vx: 0, vy: 1.5, vz: 0,
+      key: cursor.key, tile: keyTile(cursor.key), n: left, age: 0, ttl: 300, dead: false
+    });
+  }
+  cursor = null; cursorFrom = -1; splitMode = false;
+  invRecount();
+}
+function slotTap(idx, half) {
+  var changed;
+  if (cursor) changed = slotPlaceOn(idx);
+  else changed = slotPick(idx, !!half || splitMode);
+  if (splitMode && cursor) splitMode = false;
+  if (changed) { invRecount(); invChanged(); scheduleSave(); refreshInv(); }
+  else refreshHeld();
+  return changed;
+}
+function slotSplitHeld() {
+  if (cursor) {
+    if (cursor.n < 2 || cursorFrom < 0 || slots[cursorFrom]) { refreshInv(); return false; }
+    var k = Math.floor(cursor.n / 2);
+    slots[cursorFrom] = { key: cursor.key, n: cursor.n - k };
+    cursor.n = k;
+  } else {
+    splitMode = !splitMode;
+  }
+  invRecount(); invChanged(); refreshInv();
+  return true;
+}
+function slotShift(idx) {
+  var s = slots[idx];
+  if (!s) return false;
+  var toHot = idx >= HOT_SLOTS;
+  var lo = toHot ? 0 : HOT_SLOTS, hi = toHot ? HOT_SLOTS : SLOT_COUNT, i, mx = maxStack(s.key);
+  if (mx > 1) {                                             // join a stack of the same item first
+    for (i = lo; i < hi && s.n > 0; i++) {
+      var t = slots[i];
+      if (!t || t.key !== s.key || t.n >= mx) continue;
+      var add = Math.min(mx - t.n, s.n);
+      t.n += add; s.n -= add;
+    }
+  }
+  if (s.n > 0) {                                            // then the first empty slot on the other side
+    for (i = lo; i < hi; i++) {
+      if (slots[i]) continue;
+      slots[i] = { key: s.key, n: s.n };
+      slots[idx] = null;
+      s.n = 0;
+      if (toHot) sel = i;
+      break;
+    }
+  }
+  if (s.n <= 0) slots[idx] = null;
+  invRecount(); invChanged(); scheduleSave(); refreshInv();
+  return true;
+}
+function slotDragMove(from, to) {
+  if (from === to || from < 0 || to < 0 || from >= SLOT_COUNT || to >= SLOT_COUNT) return false;
+  var a = slots[from], b = slots[to];
+  if (!a) return false;
+  var mx = maxStack(a.key);
+  if (!b) { slots[to] = a; slots[from] = null; }
+  else if (b.key === a.key && mx > 1) {
+    var add = Math.min(mx - b.n, a.n);
+    if (add <= 0) return false;
+    b.n += add; a.n -= add;
+    if (a.n <= 0) slots[from] = null;
+  } else {
+    slots[to] = a; slots[from] = b;
+  }
+  if (to < HOT_SLOTS) sel = to;
+  invRecount(); invChanged(); scheduleSave(); refreshInv();
+  return true;
 }
 var PLURAL_NAMES = { 'Stick': 'Sticks', 'Oak Log': 'Oak Logs' };
 function pluralName(label, n) { return n > 1 && PLURAL_NAMES[label] ? PLURAL_NAMES[label] : label; }
@@ -3376,7 +4093,7 @@ function keyTile(key) {
 }
 /* ---- equipped tool, tool tiers and durability ---- */
 var toolDur = {};               // 'iwood_pick' -> durability left
-var TOOL_KINDS = ['pick', 'axe', 'shovel', 'sword', 'bow', 'bucket'];
+var TOOL_KINDS = ['pick', 'axe', 'shovel', 'sword', 'bow', 'bucket', 'steel'];
 function toolMaxDur(k) { var it = (typeof k === 'string' && k.charAt(0) === 'i') ? ITEMS[k.slice(1)] : null; return it && it.dur ? it.dur : 0; }
 function toolDurOf(k) {
   var mx = toolMaxDur(k);
@@ -3435,7 +4152,7 @@ function wearTool(n) {
 }
 function lootTotal() { var n = 0; for (var k in inv) if (k.charAt(0) === 'i') n += inv[k]; return n; }
 function itemSummary() { var o = {}; for (var k in inv) if (k.charAt(0) === 'i') o[ITEMS[k.slice(1)].name] = inv[k]; return o; }
-function invChanged() { refreshHotbar(); if (invBuilt && !$('#picker').hidden) refreshInv(); }
+function invChanged() { invRecount(); refreshHotbar(); if (invBuilt && !$('#picker').hidden) refreshInv(); }
 
 /* ======================================================================
    experience, orbs and enchantments
@@ -3653,6 +4370,9 @@ var RECIPES = [
   { id:'planks', name:'Planks', outKey:bk(PLANKS), outN:4,
     grid:grid3(bk(LOG),null,null, null,null,null, null,null,null),
     note:'1 log → 4 planks' },
+  { id:'flint_steel', name:'Flint & Steel', outKey:'iflint_steel', outN:1,
+    grid:grid3('iiron_ingot',null,null, null,'iflint',null, null,null,null),
+    note:'1 iron ingot + 1 flint' },
   { id:'sticks', name:'Sticks', outKey:'istick', outN:4,
     grid:grid3(bk(PLANKS),null,null, bk(PLANKS),null,null, null,null,null),
     note:'2 planks → 4 sticks' },
@@ -3777,17 +4497,16 @@ function craftRecipe(r) {
   for (var k in r.need) invAdd(k, -r.need[k]);
   invAdd(r.outKey, r.outN);
   if (r.outKey.charAt(0) === 'b') {
-    var id = +r.outKey.slice(1);
-    var slot = -1, i;
-    for (i = 0; i < 9; i++) if (hotbar[i] === id) { slot = i; break; }
-    if (slot < 0) {
-      for (i = 0; i < 9; i++) if (invCount(bk(hotbar[i])) === 0) { slot = i; break; }
-      if (slot < 0) slot = sel;
-      hotbar[slot] = id;
+    var id = +r.outKey.slice(1), i, slot = -1, bi = -1;
+    for (i = 0; i < SLOT_COUNT; i++) if (slots[i] && slots[i].key === r.outKey) { if (i < HOT_SLOTS) slot = i; else if (bi < 0) bi = i; }
+    if (slot < 0 && bi >= 0) {                            // move the stack from the bag to a free hotbar slot
+      var empty = -1;
+      for (i = 0; i < HOT_SLOTS; i++) if (!slots[i]) { empty = i; break; }
+      if (empty >= 0) { slots[empty] = slots[bi]; slots[bi] = null; slot = empty; }
     }
-    sel = slot;
+    if (slot >= 0) { sel = slot; invRecount(); }
     refreshHotbar();
-    showToast('Crafted ' + r.outN + ' ' + pluralName(BLOCKS[id].name, r.outN) + ' → slot ' + (slot + 1));
+    showToast('Crafted ' + r.outN + ' ' + pluralName(BLOCKS[id].name, r.outN) + (slot >= 0 ? ' → slot ' + (slot + 1) : ' → bag'));
   } else {
     var ik = r.outKey.slice(1);
     if (ITEMS[ik].kind) {
@@ -3835,7 +4554,7 @@ var SMELT = { iraw_iron: 'iiron_ingot', iporkchop: 'icooked_pork' };
 var SMELT_TIME = 10, COAL_BURN = 80, FURN_CAP = 64;
 var furnaceKey = null, lastFurnUI = 0, lastFurnSave = 0, furnOpenAt = 0;
 function furnAt(x, y, z) {
-  var k = x + ',' + y + ',' + z;
+  var k = furnKeyAt(x, y, z);
   if (!furnaces[k]) furnaces[k] = { fuel: 0, inK: null, inN: 0, outK: null, outN: 0, burn: 0, prog: 0 };
   return furnaces[k];
 }
@@ -3863,7 +4582,7 @@ function updateFurnaces(dt) {
   for (var k in furnaces) { if (Object.prototype.hasOwnProperty.call(furnaces, k)) stepFurnace(furnaces[k], dt); }
 }
 function breakFurnaceAt(x, y, z) {
-  var k = x + ',' + y + ',' + z, f = furnaces[k];
+  var k = furnKeyAt(x, y, z), f = furnaces[k];
   if (!f) return;
   var px = x + 0.5, py = y + 0.9, pz = z + 0.5;
   function drop(kk, n) {
@@ -3890,7 +4609,9 @@ var MOB_TYPES = {
   zombie:  { name:'Zombie',  hostile:true,  hp:20, speed:2.0,  half:0.3,  height:1.9,  damage:3, drops:[{ key:'rotten', min:1, max:1 }] },
   creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drops:[{ key:'gunpowder', min:1, max:1 }] },
   skeleton:{ name:'Skeleton', hostile:true, hp:20, speed:1.6,  half:0.3,  height:1.9,  damage:3, arrowDmg:3, drops:[{ key:'bone', min:1, max:2 }, { key:'arrow', min:1, max:2 }] },
-  spider:  { name:'Spider',  hostile:true,  hp:16, speed:3.4,  half:0.42, height:0.62, damage:2, burns:false, drops:[{ key:'string', min:1, max:2 }, { key:'spider_eye', min:1, max:1, chance:0.6 }] }
+  spider:  { name:'Spider',  hostile:true,  hp:16, speed:3.4,  half:0.42, height:0.62, damage:2, burns:false, drops:[{ key:'string', min:1, max:2 }, { key:'spider_eye', min:1, max:1, chance:0.6 }] },
+  pigman:  { name:'Zombie Pigman', hostile:false, neutral:true, hp:20, speed:2.0, half:0.3, height:1.9, damage:4, burns:false, drops:[{ key:'rotten', min:1, max:2 }] },
+  magma:   { name:'Magma Cube', hostile:true, hp:10, speed:1.4, half:0.42, height:0.9, damage:3, burns:false, drops:[] }
 };
 var PASSIVE_TYPES = ['pig', 'cow', 'sheep', 'chicken'];
 var HOSTILE_TYPES = ['zombie', 'zombie', 'creeper', 'skeleton', 'skeleton', 'spider', 'spider'];
@@ -4056,6 +4777,30 @@ function buildMobModels() {
       [-0.86, 0.0, 0.36, -0.36, 0.40, 0.46, { all: 'spider_skin' }],
       [0.36, 0.0, 0.14, 0.86, 0.40, 0.24, { all: 'spider_skin' }],
       [0.36, 0.0, 0.36, 0.86, 0.40, 0.46, { all: 'spider_skin' }]
+    ]) }
+  ] };
+  mobModels.pigman = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.25, 0.72, -0.13, 0.25, 1.42, 0.13, { all: 'pigman_shirt' }],
+      [-0.25, 1.42, -0.25, 0.25, 1.92, 0.25, { all: 'pigman_skin', front: 'pigman_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.72, 0], swing: 0.7, vao: mobPart([
+      [-0.21, 0.0, -0.13, -0.03, 0.72, 0.13, { all: 'pigman_pants' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.72, 0], swing: 0.7, vao: mobPart([
+      [0.03, 0.0, -0.13, 0.21, 0.72, 0.13, { all: 'pigman_pants' }]
+    ]) },
+    { kind: 'arm', pivot: [0.30, 1.38, 0], swing: 0.14, vao: mobPart([
+      [0.23, 0.72, -0.08, 0.39, 1.38, 0.08, { all: 'pigman_skin' }]
+    ]) },
+    { kind: 'arm', pivot: [-0.30, 1.38, 0], swing: 0.14, vao: mobPart([
+      [-0.39, 0.72, -0.08, -0.23, 1.38, 0.08, { all: 'pigman_skin' }]
+    ]) }
+  ] };
+  mobModels.magma = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.42, 0.0, -0.42, 0.42, 0.62, 0.42, { all: 'magma_skin', front: 'magma_face' }],
+      [-0.33, 0.62, -0.33, 0.33, 0.86, 0.33, { all: 'magma_skin' }]
     ]) }
   ] };
 }
@@ -4259,7 +5004,8 @@ function spawnMob(type, x, y, z, yaw) {
     aiT: 0, dirX: 0, dirZ: 0, moving: false, hurt: 0, burn: 0, fuse: 0,
     attackCd: 0, burnCd: Math.random() * 0.3, panic: 0, age: 0, dead: false,
     shootCd: 0.4 + Math.random() * 0.8, drawT: 0, leapCd: 0, leaping: 0, strafeDir: Math.random() < 0.5 ? 1 : -1, strafeT: 0,
-    lavaT: 0, fireT: 0, fireCd: 0, fed: false, loveT: 0, baby: false, growT: 0
+    lavaT: 0, fireT: 0, fireCd: 0, fed: false, loveT: 0, baby: false, growT: 0,
+    angry: false, hopCd: 0.4 + Math.random() * 0.6
   };
   mobs.push(m);
   return m;
@@ -4303,10 +5049,21 @@ function killMob(m, byPlayer, kx, kz) {
     }
   }
 }
+function angerPigmen(m) {
+  // hit one zombie pigman and every pigman near it turns on you
+  m.angry = true;
+  for (var i = 0; i < mobs.length; i++) {
+    var o = mobs[i];
+    if (o.dead || o.type !== 'pigman' || o.angry) continue;
+    var dx = o.x - m.x, dz = o.z - m.z;
+    if (dx * dx + dz * dz <= 12 * 12) o.angry = true;
+  }
+}
 function hitMob(m, dmg, kx, kz, knock) {
   if (!m || m.dead) return;
   var kn = knock === undefined ? 1 : knock;
   m.hp -= dmg; m.hurt = 0.45; m.panic = 3;
+  if (m.type === 'pigman') angerPigmen(m);
   m.vx += (kx || 0) * 3.0 * kn; m.vz += (kz || 0) * 3.0 * kn; m.vy = 2.8 * Math.min(1.25, 0.35 + kn * 0.75); m.onGround = false;
   if (m.fuse > 0) m.fuse = 0;
   if (m.hp <= 0) killMob(m, true, kx, kz);
@@ -4342,12 +5099,13 @@ function damagePlayer(amount, sx, sz, force, cause, noKnock, noArmor) {
 }
 function dropInventoryAtDeath() {
   var any = false;
-  for (var k in inv) {
-    if (!(inv[k] > 0)) continue;
+  for (var i = 0; i < SLOT_COUNT; i++) {
+    var s = slots[i];
+    if (!s || !(s.n > 0)) continue;
     drops.push({
       x: player.pos.x + (Math.random() - 0.5) * 0.6, y: player.pos.y + 0.4 + Math.random() * 0.3, z: player.pos.z + (Math.random() - 0.5) * 0.6,
       vx: (Math.random() - 0.5) * 2.4, vy: 3.0 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 2.4,
-      key: k, tile: keyTile(k), n: inv[k], age: 0, ttl: 900, dead: false
+      key: s.key, tile: keyTile(s.key), n: s.n, age: 0, ttl: 900, dead: false
     });
     any = true;
   }
@@ -4365,6 +5123,7 @@ function die(cause) {
   if (document.pointerLockElement === canvas) { hadLock = false; try { document.exitPointerLock(); } catch (e) {} }
   // the bag drops at the death spot, then the bag is empty; experience drops as orbs too
   var anyDrop = dropInventoryAtDeath();
+  if (dim === 'nether') deathCause = (deathCause || 'You died') + ' in the Nether';
   var lostXp = player.xp + player.level * 7;
   if (lostXp > 0) {
     for (var li = 0; li < 4 && lostXp > 0; li++) {
@@ -4377,7 +5136,9 @@ function die(cause) {
   }
   player.xp = 0; player.level = 0;
   refreshXp();
-  inv = {};
+  slots = new Array(SLOT_COUNT).fill(null);
+  cursor = null; cursorFrom = -1; splitMode = false;
+  invRecount();
   tool = 'hand';
   fallStart = null;
   bowDraw = 0; bowHeld = false; player.healPool = 0; player.healRate = 0;
@@ -4385,7 +5146,7 @@ function die(cause) {
   refreshHotbar(); refreshTool(); refreshHearts();
   $('#deathCause').textContent = deathCause;
   $('#deathNote').textContent = anyDrop
-    ? ('Your bag dropped at ' + Math.round(player.pos.x) + ', ' + Math.round(player.pos.y) + ', ' + Math.round(player.pos.z) + '. Respawn, then go back for it.')
+    ? ('Your bag dropped at ' + Math.round(player.pos.x) + ', ' + Math.round(player.pos.y) + ', ' + Math.round(player.pos.z) + (dim === 'nether' ? ' in the Nether' : '') + '. Respawn, then go back for it.')
     : 'Respawn to keep playing.';
   $('#deathNote').dataset.dropped = anyDrop ? '1' : '0';
   $('#picker').hidden = true;
@@ -4396,6 +5157,8 @@ function die(cause) {
 function respawn() {
   if (state !== 'dead') return;
   $('#death').hidden = true;
+  // dying in the Nether brings you back to the overworld spawn; your bag stays where it fell
+  if (dim === 'nether') switchDimension('overworld');
   respawnPlayer();
   player.hp = player.maxHp; player.hunger = HUNGER_MAX; player.exhaustion = 0;
   player.invuln = 3; player.lastHurt = -100; player.regenT = 0; player.healPool = 0; player.healRate = 0;
@@ -4462,7 +5225,7 @@ function fireSkeletonArrow(m) {
   playSfx('bow', 0.7);
 }
 function updateMobs(dt) {
-  var sky = skyState(dayTime);
+  var sky = dim === 'nether' ? netherSky() : skyState(dayTime);
   var px = player.pos.x, py = player.pos.y, pz = player.pos.z;
   for (var i = 0; i < mobs.length; i++) {
     var m = mobs[i];
@@ -4477,7 +5240,7 @@ function updateMobs(dt) {
     var hd = Math.hypot(dx, dz);
     if (m.age > 3 && (hd > 64 || (def.hostile && sky.day > 0.6 && hd > 34))) { m.dead = true; continue; }
     // lava kills any mob that falls in; skeletons and other undead burn in it
-    if (isLavaAt(m.x, m.y + 0.3, m.z) || isLavaAt(m.x, m.y + def.height * 0.6, m.z)) {
+    if (m.type !== 'magma' && (isLavaAt(m.x, m.y + 0.3, m.z) || isLavaAt(m.x, m.y + def.height * 0.6, m.z))) {
       m.burn = Math.max(m.burn, 0.5);
       m.lavaT += dt;
       if (m.lavaT >= 0.4) { m.lavaT = 0; m.hp -= 4; if (m.hp <= 0) { killMob(m, false); continue; } }
@@ -4498,7 +5261,7 @@ function updateMobs(dt) {
       }
     }
     var speed = 0, wantMove = false, chasing = false;
-    if (def.hostile) {
+    if (def.hostile || (m.type === 'pigman' && m.angry)) {
       if (m.attackCd > 0) m.attackCd -= dt;
       if (m.leapCd > 0) m.leapCd -= dt;
       if (m.leaping > 0) m.leaping = Math.max(0, m.leaping - dt);
@@ -4547,6 +5310,24 @@ function updateMobs(dt) {
               m.vx = m.dirX * 6.4 + player.vel.x * 0.3; m.vz = m.dirZ * 6.4 + player.vel.z * 0.3; m.vy = 7.4;
             }
           }
+        } else if (m.type === 'magma') {
+          // magma cubes hop toward you and hurt on touch
+          if (hd < 1.4 && Math.abs(dy) < 1.6) {
+            if (m.attackCd <= 0) { m.attackCd = 0.9; damagePlayer(def.damage, m.x, m.z, false, 'You were slain by a magma cube'); }
+          }
+          speed = 0; wantMove = false;
+          if (m.onGround && m.leaping <= 0) { m.hopCd -= dt; m.vx *= Math.exp(-9 * dt); m.vz *= Math.exp(-9 * dt); }
+          if (m.onGround && m.leaping <= 0 && m.hopCd <= 0 && mobGroundSafe(m, m.x + nx * 1.8, m.z + nz * 1.8)) {
+            m.hopCd = 0.75 + Math.random() * 0.5;
+            m.leaping = 0.8; m.onGround = false;
+            var hopP = hd > 3 ? 1 : Math.max(0.35, hd / 3);
+            m.vx = nx * 3.8 * hopP; m.vz = nz * 3.8 * hopP; m.vy = 8.2;
+            m.yaw = Math.atan2(-nx, -nz);
+          }
+        } else if (m.type === 'pigman') {
+          if (hd < 1.5 && Math.abs(dy) < 1.7) {
+            if (m.attackCd <= 0) { m.attackCd = 1.05; damagePlayer(def.damage, m.x, m.z, false, 'You were slain by a zombie pigman'); }
+          } else { speed = def.speed; wantMove = hd > 1.0; }
         } else if (hd < 1.5 && Math.abs(dy) < 1.7) {
           if (m.attackCd <= 0) { m.attackCd = 1.05; damagePlayer(def.damage, m.x, m.z, false, 'You were slain by a ' + def.name.toLowerCase()); }
         } else { speed = def.speed; wantMove = hd > 1.0; }
@@ -4641,17 +5422,38 @@ function updateDrops(dt) {
     if (d.age > 0.25) {
       var dx = player.pos.x - d.x, dy = player.pos.y + 0.9 - d.y, dz = player.pos.z - d.z;
       if (dx * dx + dy * dy + dz * dz < 1.8 * 1.8) {
-        d.dead = true;
         var ik = d.key || ('i' + d.item);
         var inum = d.n || 1;
-        invAdd(ik, inum);
-        showToast('Picked up ' + inum + ' ' + pluralName(keyLabel(ik), inum));
-        invChanged();
-        scheduleSave();
-        continue;
+        var took = invAddN(ik, inum);
+        if (took > 0) {
+          showToast('Picked up ' + took + ' ' + pluralName(keyLabel(ik), took));
+          invChanged();
+          scheduleSave();
+        }
+        if (took >= inum) { d.dead = true; continue; }
+        d.n = inum - took;
       }
     }
     if (d.age > (d.ttl || 180)) d.dead = true;
+  }
+  // same items lying close together join into one stack on the ground
+  for (i = 0; i < drops.length; i++) {
+    var da = drops[i];
+    if (da.dead) continue;
+    var ka = da.key || ('i' + da.item), ma = maxStack(ka);
+    if (ma <= 1) continue;
+    da.n = da.n || 1;
+    if (da.n >= ma) continue;
+    for (var j = i + 1; j < drops.length && da.n < ma; j++) {
+      var db = drops[j];
+      if (db.dead) continue;
+      if ((db.key || ('i' + db.item)) !== ka) continue;
+      var gx = db.x - da.x, gy = db.y - da.y, gz = db.z - da.z;
+      if (gx * gx + gy * gy + gz * gz > 4.0) continue;
+      var gadd = Math.min(ma - da.n, db.n || 1);
+      da.n += gadd; db.n -= gadd;
+      if (db.n <= 0) db.dead = true;
+    }
   }
   for (i = drops.length - 1; i >= 0; i--) if (drops[i].dead) drops.splice(i, 1);
 }
@@ -4732,10 +5534,50 @@ function spawnHostile(sky) {
   }
   return false;
 }
+function spawnNetherMobs() {
+  // only zombie pigmen in small groups and a few magma cubes live here
+  if (mobs.length >= 12) return;
+  var pig = 0, mag = 0;
+  for (var i = 0; i < mobs.length; i++) { if (mobs[i].dead) continue; if (mobs[i].type === 'pigman') pig++; else if (mobs[i].type === 'magma') mag++; }
+  var capP = IS_TOUCH ? 5 : 7, capM = IS_TOUCH ? 2 : 3;
+  var ch = pickChunk(10, 26);
+  if (!ch) return;
+  var x = ch.cx * CS + ((Math.random() * CS) | 0), z = ch.cz * CS + ((Math.random() * CS) | 0);
+  var y = -1;
+  for (var yy = 44; yy > NETHER_FLOOR_MIN; yy--) {
+    var id = getBlock(x, yy, z);
+    if (id === AIR || isPlantId(id)) continue;
+    if (isLavaId(id) || !isSolidBlock(x, yy, z) || id === PORTAL || id === CHEST) break;
+    y = yy; break;
+  }
+  if (y <= NETHER_FLOOR_MIN) return;
+  if (getBlock(x, y + 1, z) !== AIR || getBlock(x, y + 2, z) !== AIR) return;
+  if (Math.hypot(x + 0.5 - player.pos.x, z + 0.5 - player.pos.z) < 14) return;
+  if (pig < capP && (mag >= capM || Math.random() < 0.68)) {
+    var n = 1 + ((Math.random() * 3) | 0);
+    for (var k = 0; k < n; k++) {
+      var ox = x + ((Math.random() * 5) | 0) - 2, oz = z + ((Math.random() * 5) | 0) - 2, oy = y + 1;
+      for (var g = 0; g < 6; g++) {
+        var gid = getBlock(ox, oy - 1, oz);
+        if (gid !== AIR && !isLavaId(gid) && isSolidBlock(ox, oy - 1, oz) && getBlock(ox, oy, oz) === AIR && getBlock(ox, oy + 1, oz) === AIR) {
+          spawnMob('pigman', ox + 0.5, oy, oz + 0.5); break;
+        }
+        oy--;
+      }
+    }
+  } else if (mag < capM) {
+    var cn = 1 + ((Math.random() * 2) | 0);
+    for (var m2 = 0; m2 < cn; m2++) {
+      var mx = x + ((Math.random() * 3) | 0) - 1, mz = z + ((Math.random() * 3) | 0) - 1;
+      if (isSolidBlock(mx, y, mz) && getBlock(mx, y + 1, mz) === AIR && getBlock(mx, y + 2, mz) === AIR) spawnMob('magma', mx + 0.5, y + 1, mz + 0.5);
+    }
+  }
+}
 function updateSpawning(dt) {
   spawnTimer -= dt;
   if (spawnTimer > 0) return;
   spawnTimer = IS_TOUCH ? 2.4 : 1.5;
+  if (dim === 'nether') { spawnNetherMobs(); return; }
   if (mobs.length >= 20) return;
   var sky = skyState(dayTime);
   var c = countMobs();
@@ -4776,7 +5618,7 @@ function rayMob(origin, dir, maxDist) {
    ====================================================================== */
 function updateChunks(budgetMs) {
   var pcx = Math.floor(player.pos.x / CS), pcz = Math.floor(player.pos.z / CS);
-  var R = renderRadius;
+  var R = dim === 'nether' ? (IS_TOUCH ? 2 : 3) : renderRadius;
   var genList = [], meshList = [];
   for (var dz = -R; dz <= R; dz++) for (var dx = -R; dx <= R; dx++) {
     var d2 = dx * dx + dz * dz;
@@ -4827,11 +5669,12 @@ function render(now) {
   var view = mat4View(eye, yaw, pitch);
   var vp = mat4Mul(proj, view);
   var invVP = mat4Invert(vp);
-  var sky = skyState(dayTime);
+  var nether = dim === 'nether';
+  var sky = nether ? netherSky() : skyState(dayTime);
   var underwater = state === 'playing' && player.headWater;
-  // weather at the player: grey haze and less sun while it rains or snows
-  var wKind = weatherKindAt(player.pos.x, player.pos.z);
-  var wAmt = wKind === 0 ? 0 : weather.amt * (wKind === 2 ? 0.82 : 1);
+  // weather at the player: grey haze and less sun while it rains or snows (never in the Nether)
+  var wKind = nether ? 0 : weatherKindAt(player.pos.x, player.pos.z);
+  var wAmt = (nether || wKind === 0) ? 0 : weather.amt * (wKind === 2 ? 0.82 : 1);
   if (wAmt > 0.001) {
     var haze = mix3([0.06, 0.07, 0.09], [0.52, 0.55, 0.6], sky.day);
     sky.zenith = mix3(sky.zenith, haze, wAmt * 0.8);
@@ -4844,18 +5687,20 @@ function render(now) {
   // ---- sky ----
   gl.clearColor(sky.fogCol[0], sky.fogCol[1], sky.fogCol[2], 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-  gl.useProgram(skyProg.p);
-  gl.uniformMatrix4fv(skyProg.u.uInvVP, false, invVP);
-  gl.uniform3f(skyProg.u.uCam, eye[0], eye[1], eye[2]);
-  gl.uniform3fv(skyProg.u.uSunDir, sky.sunDir);
-  gl.uniform3fv(skyProg.u.uZenith, sky.zenith);
-  gl.uniform3fv(skyProg.u.uHorizon, sky.horizon);
-  gl.uniform3fv(skyProg.u.uFogCol, sky.fogCol);
-  gl.uniform1f(skyProg.u.uNight, sky.night);
-  gl.uniform1f(skyProg.u.uTime, now / 1000);
-  gl.bindVertexArray(skyVao);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (!nether) {
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    gl.useProgram(skyProg.p);
+    gl.uniformMatrix4fv(skyProg.u.uInvVP, false, invVP);
+    gl.uniform3f(skyProg.u.uCam, eye[0], eye[1], eye[2]);
+    gl.uniform3fv(skyProg.u.uSunDir, sky.sunDir);
+    gl.uniform3fv(skyProg.u.uZenith, sky.zenith);
+    gl.uniform3fv(skyProg.u.uHorizon, sky.horizon);
+    gl.uniform3fv(skyProg.u.uFogCol, sky.fogCol);
+    gl.uniform1f(skyProg.u.uNight, sky.night);
+    gl.uniform1f(skyProg.u.uTime, now / 1000);
+    gl.bindVertexArray(skyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
 
   // ---- terrain ----
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS);
@@ -4871,7 +5716,7 @@ function render(now) {
   gl.uniform3fv(terrainProg.u.uSunCol, sky.sunCol);
   gl.uniform3fv(terrainProg.u.uAmbCol, sky.ambCol);
   var fogCol = underwater ? [0.07, 0.22, 0.45] : sky.fogCol;
-  var fs = underwater ? 0.2 : fogStart * (1 - 0.12 * wAmt), fe = underwater ? 24 : fogEnd * (1 - 0.34 * wAmt);
+  var fs = underwater ? 0.2 : (nether ? (IS_TOUCH ? 5 : 7) : fogStart * (1 - 0.12 * wAmt)), fe = underwater ? 24 : (nether ? (IS_TOUCH ? 24 : 42) : fogEnd * (1 - 0.34 * wAmt));
   gl.uniform3fv(terrainProg.u.uFogCol, fogCol);
   gl.uniform2f(terrainProg.u.uFog, fs, fe);
   gl.uniform3f(terrainProg.u.uCam, eye[0], eye[1], eye[2]);
@@ -4879,6 +5724,7 @@ function render(now) {
   // simple lava glow: up to four nearby lava blocks light the blocks around them
   if (now - lavaLightT > 200 || lavaLightT < 0) { lavaLightT = now; refreshLavaLights(eye); }
   gl.uniform4fv(terrainProg.u['uLavaPos[0]'], lavaGlow);
+  gl.uniform4fv(terrainProg.u['uGlowPos[0]'], glowPos);
 
   var planes = extractPlanes(vp);
   var transList = [];
@@ -4910,7 +5756,7 @@ function render(now) {
   }
 
   // ---- rain streaks or falling snow ----
-  if (wAmt > 0.01 && !underwater && weatherProg) {
+  if (!nether && wAmt > 0.01 && !underwater && weatherProg) {
     gl.useProgram(weatherProg.p);
     gl.uniformMatrix4fv(weatherProg.u.uVP, false, vp);
     gl.uniform3f(weatherProg.u.uCam, eye[0], eye[1], eye[2]);
@@ -4981,6 +5827,7 @@ function render(now) {
   gl.uniform3fv(terrainProg.u.uSunCol, sky.sunCol);
   gl.uniform3fv(terrainProg.u.uAmbCol, sky.ambCol);
   gl.uniform4fv(terrainProg.u['uLavaPos[0]'], zeroLavaGlow);
+  gl.uniform4fv(terrainProg.u['uGlowPos[0]'], zeroGlowPos);
   var diggingNow = state === 'playing' && (target || mobTarget) && ((IS_TOUCH ? touchBreak : mouse.left));
   var swing = 0;
   if (diggingNow) swing = 0.38 + 0.34 * Math.sin(mineSwing);
@@ -5026,6 +5873,12 @@ function render(now) {
     gl.uniformMatrix4fv(terrainProg.u.uModel, false, base);
     gl.bindVertexArray(pickVao(tool.slice(1)));
     gl.drawArrays(gl.TRIANGLES, 0, 36);
+  } else if (heldTool && heldTool.kind === 'steel') {
+    base = mat4Mul(base, mat4Translate(-0.13, 0.05, 0));
+    base = mat4Mul(base, mat4Scale(0.52, 0.52, 0.52));
+    gl.uniformMatrix4fv(terrainProg.u.uModel, false, base);
+    gl.bindVertexArray(pickVao('flint_steel'));
+    gl.drawArrays(gl.TRIANGLES, 0, 36);
   } else if (heldTool) {
     base = mat4Mul(base, mat4Translate(-0.17, 0.02, 0));
     base = mat4Mul(base, mat4Scale(0.52, 0.52, 0.52));
@@ -5059,7 +5912,8 @@ function render(now) {
   } else {
     var hm = mat4Mul(base, mat4Scale(0.34, 0.34, 0.34));
     gl.uniformMatrix4fv(terrainProg.u.uModel, false, hm);
-    gl.bindVertexArray(heldVaoFor(hotbar[sel] && BLOCKS[hotbar[sel]] ? hotbar[sel] : STONE));
+    var heldBlock = hotbarBlockId(sel);
+    gl.bindVertexArray(heldVaoFor(heldBlock !== undefined && BLOCKS[heldBlock] ? heldBlock : STONE));
     gl.drawArrays(gl.TRIANGLES, 0, 36);
   }
   gl.uniformMatrix4fv(terrainProg.u.uModel, false, IDENT);
@@ -5078,15 +5932,21 @@ function saveGame() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
   savePending = false;
   try {
-    var ed = [];
-    edits.forEach(function (id, key) {
+    // each dimension saves its own edits, whichever one the player is in right now
+    var ed = [], ned = [];
+    if (OVER) OVER.edits.forEach(function (id, key) {
       var p = key.split(',');
       ed.push([+p[0], +p[1], +p[2], id]);
     });
+    if (NETHER) NETHER.edits.forEach(function (id, key) {
+      var p = key.split(',');
+      ned.push([+p[0], +p[1], +p[2], id]);
+    });
     var data = {
-      v: 1, seed: seed, edits: ed,
+      v: 1, seed: seed, edits: ed, dim: dim, netherEdits: ned, links: portalLinks,
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
-      time: dayTime, sel: sel, tool: tool, equip: tool, dur: toolDur, hotbar: hotbar.slice(),
+      time: dayTime, sel: sel, tool: tool, equip: tool, dur: toolDur,
+      slots: slots.map(function (s) { return s ? [s.key, s.n] : null; }),
       hp: player.hp, hunger: player.hunger, inv: inv, furnaces: furnaces,
       chests: chestLoot, weather: { raining: weather.raining, amt: weather.amt, t: weather.t },
       armor: armor, armorDur: armorDur, healPool: player.healPool, healRate: player.healRate,
@@ -5107,7 +5967,9 @@ function loadGame() {
 }
 function applySave(d) {
   seed = d.seed >>> 0;
-  edits.clear(); chunkEdits.clear();
+  OVER = makeStore(); NETHER = makeStore(); dim = 'overworld'; bindStore(OVER);
+  portalLinks = [];
+  document.body.classList.remove('nether', 'underwater');
   if (Array.isArray(d.edits)) {
     for (var i = 0; i < d.edits.length; i++) {
       var e = d.edits[i];
@@ -5121,6 +5983,29 @@ function applySave(d) {
       ce.set(cidx(x - cx * CS, y, z - cz * CS), id);
     }
   }
+  if (Array.isArray(d.netherEdits)) {
+    for (var ni = 0; ni < d.netherEdits.length; ni++) {
+      var ne = d.netherEdits[ni];
+      if (!ne || ne.length < 4) continue;
+      var nx2 = ne[0] | 0, ny2 = ne[1] | 0, nz2 = ne[2] | 0, nid2 = ne[3] | 0;
+      if (ny2 < 0 || ny2 >= WH || !(nid2 === AIR || BLOCKS[nid2])) continue;
+      NETHER.edits.set(nx2 + ',' + ny2 + ',' + nz2, nid2);
+      var ncx = Math.floor(nx2 / CS), ncz = Math.floor(nz2 / CS), nckey = ncx + ',' + ncz;
+      var nce = NETHER.chunkEdits.get(nckey);
+      if (!nce) { nce = new Map(); NETHER.chunkEdits.set(nckey, nce); }
+      nce.set(cidx(nx2 - ncx * CS, ny2, nz2 - ncz * CS), nid2);
+    }
+  }
+  if (Array.isArray(d.links)) {
+    for (var lpi = 0; lpi < d.links.length; lpi++) {
+      var pl = d.links[lpi];
+      if (!pl || !pl.o || !pl.n) continue;
+      var po = pl.o, pn = pl.n;
+      if (!isFinite(po.x) || !isFinite(po.y) || !isFinite(po.z) || !isFinite(pn.x) || !isFinite(pn.y) || !isFinite(pn.z)) continue;
+      portalLinks.push({ o: { x: +po.x, y: +po.y, z: +po.z, ax: po.ax ? 1 : 0 }, n: { x: +pn.x, y: +pn.y, z: +pn.z, ax: pn.ax ? 1 : 0 } });
+    }
+  }
+  if (d.dim === 'nether') switchDimension('nether');
   if (d.player && isFinite(d.player.x) && isFinite(d.player.y) && isFinite(d.player.z)) {
     player.pos.x = d.player.x; player.pos.y = d.player.y; player.pos.z = d.player.z;
     yaw = isFinite(d.player.yaw) ? d.player.yaw : 0;
@@ -5129,39 +6014,67 @@ function applySave(d) {
   } else { respawnPlayer(); }
   if (isFinite(d.time)) dayTime = ((d.time % 1) + 1) % 1;
   if (isFinite(d.sel)) sel = clamp(d.sel | 0, 0, 8);
-  if (Array.isArray(d.hotbar) && d.hotbar.length === 9) {
-    for (var h = 0; h < 9; h++) if (BLOCKS[d.hotbar[h]]) hotbar[h] = d.hotbar[h];
-  }
   if (isFinite(d.hp) && d.hp > 0) player.hp = clamp(Math.round(d.hp), 1, player.maxHp);
   if (isFinite(d.hunger)) player.hunger = clamp(Math.round(d.hunger * 10) / 10, 0, HUNGER_MAX);
   player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
+  slots = new Array(SLOT_COUNT).fill(null);
   inv = {};
-  if (d.inv && typeof d.inv === 'object') {
-    for (var ik in d.inv) {
-      if (!Object.prototype.hasOwnProperty.call(d.inv, ik) || !isFinite(d.inv[ik])) continue;
-      var n = Math.floor(d.inv[ik]);
-      if (n <= 0) continue;
-      if (ik.charAt(0) === 'b') {
-        var bid = +ik.slice(1);
-        if (!isFinite(bid) || !BLOCKS[bid]) continue;
-      } else if (ik.charAt(0) === 'i') {
-        if (!ITEMS[ik.slice(1)]) continue;
+  cursor = null; cursorFrom = -1; splitMode = false;
+  if (Array.isArray(d.slots)) {
+    for (var si2 = 0; si2 < SLOT_COUNT && si2 < d.slots.length; si2++) {
+      var sv = d.slots[si2];
+      if (!sv || !Array.isArray(sv) || typeof sv[0] !== 'string') continue;
+      var sk = sv[0], sn = Math.floor(+sv[1] || 0);
+      if (sn <= 0) continue;
+      if (sk.charAt(0) === 'b') {
+        var sbid = +sk.slice(1);
+        if (!isFinite(sbid) || !BLOCKS[sbid]) continue;
+      } else if (sk.charAt(0) === 'i') {
+        if (!ITEMS[sk.slice(1)]) continue;
       } else continue;
-      inv[ik] = n;
+      slots[si2] = { key: sk, n: Math.min(sn, maxStack(sk)) };
     }
   } else {
-    // older save has no bag: give the starter kit and keep the old loot names
-    inv[bk(GRASS)] = STARTER_GRASS;
-    inv.iwood_pick = 1;
-    var LOOT_MAP = { 'Porkchop':'porkchop', 'Beef':'beef', 'Wool':'wool', 'Feather':'feather', 'Rotten Flesh':'rotten', 'Gunpowder':'gunpowder' };
-    if (d.loot && typeof d.loot === 'object') {
-      for (var lk in d.loot) {
-        if (!Object.prototype.hasOwnProperty.call(d.loot, lk)) continue;
-        var lkey = LOOT_MAP[lk];
-        if (lkey && isFinite(d.loot[lk]) && d.loot[lk] > 0) inv['i' + lkey] = Math.floor(d.loot[lk]);
+    // older save: the bag was one count per item and the hotbar was a palette of block types
+    if (Array.isArray(d.hotbar) && d.hotbar.length === 9 && d.inv && typeof d.inv === 'object') {
+      for (var hi = 0; hi < 9; hi++) {
+        var hid = d.hotbar[hi];
+        if (!isFinite(hid) || !BLOCKS[hid]) continue;
+        var hk = bk(hid), hn = isFinite(d.inv[hk]) ? Math.floor(d.inv[hk]) : 0;
+        if (hn <= 0) continue;
+        var hput = Math.min(hn, maxStack(hk));
+        slots[hi] = { key: hk, n: hput };
+        d.inv[hk] = hn - hput;
+      }
+    }
+    if (d.inv && typeof d.inv === 'object') {
+      for (var ik in d.inv) {
+        if (!Object.prototype.hasOwnProperty.call(d.inv, ik) || !isFinite(d.inv[ik])) continue;
+        var n = Math.floor(d.inv[ik]);
+        if (n <= 0) continue;
+        if (ik.charAt(0) === 'b') {
+          var bid = +ik.slice(1);
+          if (!isFinite(bid) || !BLOCKS[bid]) continue;
+        } else if (ik.charAt(0) === 'i') {
+          if (!ITEMS[ik.slice(1)]) continue;
+        } else continue;
+        invAddN(ik, n);
+      }
+    } else {
+      // older save has no bag: give the starter kit and keep the old loot names
+      invAddN(bk(GRASS), STARTER_GRASS);
+      invAddN('iwood_pick', 1);
+      var LOOT_MAP = { 'Porkchop':'porkchop', 'Beef':'beef', 'Wool':'wool', 'Feather':'feather', 'Rotten Flesh':'rotten', 'Gunpowder':'gunpowder' };
+      if (d.loot && typeof d.loot === 'object') {
+        for (var lk in d.loot) {
+          if (!Object.prototype.hasOwnProperty.call(d.loot, lk)) continue;
+          var lkey = LOOT_MAP[lk];
+          if (lkey && isFinite(d.loot[lk]) && d.loot[lk] > 0) invAddN('i' + lkey, Math.floor(d.loot[lk]));
+        }
       }
     }
   }
+  invRecount();
   // equipped tool, tool durability and furnaces
   toolDur = {};
   if (d.dur && typeof d.dur === 'object') {
@@ -5254,14 +6167,15 @@ function applySave(d) {
       if (eo.sharp || eo.eff || eo.prot || eo.power || eo.unb) ench[ek] = eo;
     }
   }
-  xpOrbs.length = 0;
+  OVER.xpOrbs.length = 0; NETHER.xpOrbs.length = 0;
   crops.clear();
-  edits.forEach(function (id2, key2) { if (id2 === WHEAT_SMALL) crops.set(key2, performance.now() / 1000 + 24); });
+  OVER.edits.forEach(function (id2, key2) { if (id2 === WHEAT_SMALL) crops.set(key2, performance.now() / 1000 + 24); });
   refreshXp();
   player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
-  arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
+  OVER.arrows.length = 0; NETHER.arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
   villageCache.clear();
   furnaceKey = null;
+  portalCd = 0; portalT = 0;
   document.body.classList.toggle('flying', player.flying);
   refreshArmor();
   refreshHearts();
@@ -5296,22 +6210,24 @@ function generateAround(radius) {
 }
 function newWorld() {
   seed = (Math.random() * 0x7fffffff) >>> 0;
-  edits.clear(); chunkEdits.clear();
+  OVER = makeStore(); NETHER = makeStore(); dim = 'overworld'; bindStore(OVER); portalLinks = [];
+  document.body.classList.remove('nether', 'underwater');
   villageCache.clear(); chestLoot = {};
   weather = { raining: false, t: 55 + Math.random() * 40, amt: 0 };
   armor = { head: null, chest: null, legs: null, feet: null }; armorDur = {};
   arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
   player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
   dayTime = 0.32;
-  hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand'; toolDur = {}; furnaces = {}; furnaceKey = null;
   $('#furnace').hidden = true; $('#death').hidden = true;
   player.hp = player.maxHp; player.invuln = 0; player.lastHurt = -100; player.regenT = 0;
   player.hunger = HUNGER_MAX; player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
   player.healPool = 0; player.healRate = 0;
   player.xp = 0; player.level = 0; ench = {};
-  inv = {};
-  inv[bk(GRASS)] = STARTER_GRASS;
+  slots = new Array(SLOT_COUNT).fill(null);
+  cursor = null; cursorFrom = -1; splitMode = false;
+  slots[0] = { key: bk(GRASS), n: STARTER_GRASS };
+  invRecount();
   refreshArmor();
   refreshHearts();
   document.body.classList.remove('flying');
@@ -5343,25 +6259,24 @@ function buildHotbar() {
       b.addEventListener('click', function (e) { e.preventDefault(); selectSlot(i); });
       b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       hotbarEl.appendChild(b);
-      slotEls.push({ el: b, holder: holder, cnt: cnt });
+      slotEls.push({ el: b, holder: holder, cnt: cnt, id: '' });
     })(i);
   }
   refreshHotbar();
 }
 function refreshHotbar() {
   for (var i = 0; i < 9; i++) {
-    var def = BLOCKS[hotbar[i]];
     var s = slotEls[i];
     if (!s) continue;
+    var st = slots[i], key = st ? st.key : '';
     s.el.classList.toggle('sel', i === sel);
-    var cnt = def ? invCount(bk(hotbar[i])) : 0;
-    s.el.classList.toggle('zero', !def || cnt <= 0);
-    s.holder.innerHTML = '';
-    if (def) {
-      var cv = tileCanvas(def.side, 32);
-      s.holder.appendChild(cv);
+    s.el.classList.toggle('zero', !st);
+    if (s.id !== key) {
+      s.holder.innerHTML = '';
+      if (st) s.holder.appendChild(tileCanvas(keyTile(st.key), 32));
+      s.id = key;
     }
-    if (s.cnt) s.cnt.textContent = def ? String(cnt) : '';
+    if (s.cnt) s.cnt.textContent = st && st.n > 1 ? String(st.n) : '';
   }
 }
 function selectSlot(i) {
@@ -5375,6 +6290,7 @@ function toolLabel(tk) {
   var it = ITEMS[tk.slice(1)];
   if (it.kind === 'bow') return 'BOW';
   if (it.kind === 'bucket') return IS_TOUCH ? it.name.toUpperCase() : it.name.toUpperCase();
+  if (it.kind === 'steel') return 'FLINT & STEEL';
   if (IS_TOUCH && it.kind) return ['', 'WOOD', 'STONE', 'IRON', 'DIA'][it.tier] + ' ' + it.kind.toUpperCase();
   return it.name.toUpperCase();
 }
@@ -5621,7 +6537,7 @@ function requestLock() {
 
 /* ---- inventory & crafting screen ---- */
 var pickerBuilt = false, invBuilt = false;
-var invUI = { hotbar: [], blocks: {}, items: {}, cells: [], recipes: [] };
+var invUI = { slots: [], blocks: {}, items: {}, cells: [], recipes: [] };
 var tileStage = document.createElement('canvas');
 tileStage.width = TS; tileStage.height = TS;
 var tileStageCtx = tileStage.getContext('2d');
@@ -5640,31 +6556,44 @@ function buildInventory() {
   if (pickerBuilt) return;
   pickerBuilt = true;
   var i;
-  // hotbar row
-  var hb = $('#invHotbar');
-  hb.innerHTML = '';
-  invUI.hotbar = [];
-  for (i = 0; i < 9; i++) {
-    (function (i) {
-      var b = document.createElement('button');
-      b.className = 'slot'; b.type = 'button';
-      b.setAttribute('aria-label', 'Hotbar slot ' + (i + 1));
-      var holder = document.createElement('span');
-      var num = document.createElement('i'); num.textContent = String(i + 1);
-      var cnt = document.createElement('em'); cnt.className = 'cnt';
-      b.appendChild(holder); b.appendChild(num); b.appendChild(cnt);
-      b.addEventListener('click', function () { selectSlot(i); });
-      hb.appendChild(b);
-      invUI.hotbar.push({ el: b, holder: holder, cnt: cnt, id: -1 });
-    })(i);
+  // hotbar row and bag grid: real stack slots
+  invUI.slots = [];
+  function mkSlots(box, from, to) {
+    box.innerHTML = '';
+    for (var si = from; si < to; si++) {
+      (function (si) {
+        var b = document.createElement('button');
+        b.className = 'slot'; b.type = 'button';
+        var holder = document.createElement('span');
+        var num = document.createElement('i'); num.textContent = si < HOT_SLOTS ? String(si + 1) : '';
+        var cnt = document.createElement('em'); cnt.className = 'cnt';
+        b.appendChild(holder); b.appendChild(num); b.appendChild(cnt);
+        b.addEventListener('click', function (ev) { onSlotClick(si, ev); });
+        b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); onSlotRight(si, ev); });
+        b.addEventListener('dragstart', function (ev) {
+          if (!slots[si] || cursor) { ev.preventDefault(); return; }
+          dragIdx = si;
+          try { ev.dataTransfer.setData('text/plain', String(si)); ev.dataTransfer.effectAllowed = 'move'; } catch (e) {}
+          b.classList.add('held-src');
+        });
+        b.addEventListener('dragover', function (ev) { if (dragIdx >= 0) { ev.preventDefault(); try { ev.dataTransfer.dropEffect = 'move'; } catch (e) {} } });
+        b.addEventListener('drop', function (ev) { ev.preventDefault(); if (dragIdx >= 0) { var f = dragIdx; dragIdx = -1; slotDragMove(f, si); } });
+        b.addEventListener('dragend', function () { dragIdx = -1; refreshInv(); });
+        b.draggable = true;
+        box.appendChild(b);
+        invUI.slots[si] = { el: b, holder: holder, cnt: cnt, id: '' };
+      })(si);
+    }
   }
+  mkSlots($('#invHotbar'), 0, HOT_SLOTS);
+  mkSlots($('#invBag'), HOT_SLOTS, SLOT_COUNT);
   // block chips
   var grid = $('#pickerGrid');
   grid.innerHTML = '';
   invUI.blocks = {};
   for (i = 1; i < BLOCKS.length; i++) {
     var def = BLOCKS[i];
-    if (!def || def.liquid || i === BEDROCK) continue;
+    if (!def || def.liquid || def.portal || i === BEDROCK) continue;
     (function (id, def) {
       var b = document.createElement('button');
       b.className = 'pick'; b.type = 'button';
@@ -5673,7 +6602,14 @@ function buildInventory() {
       var sp = document.createElement('span'); sp.textContent = def.name; b.appendChild(sp);
       b.addEventListener('click', function () {
         if (invCount(bk(id)) <= 0) { showToast('No ' + def.name + ' yet · mine or craft some'); return; }
-        hotbar[sel] = id;
+        var k = bk(id), j, si = -1, bi = -1;
+        for (j = 0; j < SLOT_COUNT; j++) if (slots[j] && slots[j].key === k) { if (j < HOT_SLOTS) si = j; else if (bi < 0) bi = j; }
+        if (si >= 0) sel = si;
+        else if (bi >= 0) {
+          if (cursor) { showToast('Put down what you are holding first'); return; }
+          var tmp = slots[sel]; slots[sel] = slots[bi]; slots[bi] = tmp;
+          invRecount();
+        }
         refreshHotbar();
         showToast(def.name + ' → slot ' + (sel + 1));
         scheduleSave();
@@ -5770,23 +6706,28 @@ function refreshInv() {
   if (!invBuilt) return;
   var i;
   refreshHotbar();
-  for (i = 0; i < 9; i++) {
-    var s = invUI.hotbar[i], def = BLOCKS[hotbar[i]];
-    var cnt = def ? invCount(bk(hotbar[i])) : 0;
-    s.el.classList.toggle('sel', i === sel);
-    s.el.classList.toggle('zero', !def || cnt <= 0);
-    if (s.id !== hotbar[i]) {
-      s.holder.innerHTML = '';
-      if (def) s.holder.appendChild(tileCanvas(def.side, 32));
-      s.id = hotbar[i];
+  for (i = 0; i < SLOT_COUNT; i++) {
+    var us = invUI.slots[i];
+    if (!us) continue;
+    var st = slots[i], skey = st ? st.key : '';
+    us.el.classList.toggle('sel', i === sel && i < HOT_SLOTS);
+    us.el.classList.toggle('zero', !st);
+    us.el.classList.toggle('held-src', !!(cursor && cursorFrom === i && !st));
+    if (us.id !== skey) {
+      us.holder.innerHTML = '';
+      if (st) us.holder.appendChild(tileCanvas(keyTile(st.key), 32));
+      us.id = skey;
+      var sname = (i < HOT_SLOTS ? 'Hotbar slot ' + (i + 1) : 'Bag slot ' + (i - HOT_SLOTS + 1)) + (st ? ' · ' + itemLabel(st.key) : ' · empty');
+      us.el.setAttribute('aria-label', sname);
+      us.el.title = st ? itemLabel(st.key) + (st.n > 1 ? ' × ' + st.n : '') : '';
     }
-    s.cnt.textContent = def ? String(cnt) : '';
+    us.cnt.textContent = st && st.n > 1 ? String(st.n) : '';
   }
   for (var bid in invUI.blocks) {
     if (!Object.prototype.hasOwnProperty.call(invUI.blocks, bid)) continue;
     var bb = invUI.blocks[bid], bn = invCount(bk(+bid));
     bb.el.classList.toggle('off', bn <= 0);
-    bb.el.classList.toggle('cur', hotbar[sel] === +bid);
+    bb.el.classList.toggle('cur', hotbarBlockId(sel) === +bid);
     bb.cnt.textContent = String(bn);
   }
   for (i = 0; i < ITEM_ORDER.length; i++) {
@@ -5831,10 +6772,44 @@ function refreshInv() {
   ot.textContent = sr.name + (sr.outN > 1 ? ' ×' + sr.outN : '') + (recipeCan(sr) ? ' · ready' : ' · missing materials');
   out.appendChild(ot);
   var ps = $('#pickerSlot');
-  if (ps) ps.textContent = 'Hotbar slot ' + (sel + 1) + (BLOCKS[hotbar[sel]] ? ' · ' + BLOCKS[hotbar[sel]].name : '') + ' — tap a block to put it here';
+  var hbId = hotbarBlockId(sel);
+  if (ps) ps.textContent = 'Hotbar slot ' + (sel + 1) + (hbId !== undefined && BLOCKS[hbId] ? ' · ' + BLOCKS[hbId].name : ' · empty') + ' — tap a block below to move it here';
+  refreshHeld();
+}
+function onSlotClick(idx, ev) {
+  if (ev) ev.preventDefault();
+  if (ev && ev.shiftKey) { if (!cursor) slotShift(idx); return; }
+  slotTap(idx, false);
+}
+function onSlotRight(idx, ev) {
+  if (ev) ev.preventDefault();
+  if (IS_TOUCH) return;
+  if (cursor) slotTap(idx, false);
+  else slotTap(idx, true);
+}
+function refreshHeld() {
+  var box = $('#invHeld');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!cursor && !splitMode) { box.classList.remove('on'); return; }
+  box.classList.add('on');
+  if (cursor) box.appendChild(tileCanvas(keyTile(cursor.key), 26));
+  var tx = document.createElement('span'); tx.className = 'ih-tx';
+  var nm = document.createElement('b');
+  nm.textContent = cursor ? (keyLabel(cursor.key) + (cursor.n > 1 ? ' × ' + cursor.n : '')) : 'Split mode on';
+  var nt = document.createElement('span'); nt.className = 'ih-note';
+  nt.textContent = cursor
+    ? ('Holding — tap a slot to put it down' + (cursor.n > 1 ? ' · SPLIT puts half back' : ''))
+    : 'Tap a stack to pick up half of it';
+  tx.appendChild(nm); tx.appendChild(nt); box.appendChild(tx);
+  var sb = document.createElement('button'); sb.type = 'button'; sb.id = 'invSplit'; sb.className = 'ih-btn' + (splitMode ? ' arm' : '');
+  sb.textContent = cursor ? 'SPLIT' : 'SPLIT: ON';
+  sb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); slotSplitHeld(); });
+  box.appendChild(sb);
 }
 function openPicker() {
   buildInventory();
+  splitMode = false;
   pickerReturn = state;
   if (state === 'playing' && document.pointerLockElement === canvas) {
     state = 'picker';
@@ -5850,7 +6825,9 @@ function openPicker() {
   refreshInv();
 }
 function closePicker(resume) {
+  flushCursor();
   $('#picker').hidden = true;
+  refreshHotbar();
   if (pickerReturn === 'playing') {
     state = 'playing';
     started = true;
@@ -5876,7 +6853,7 @@ function refreshFurnace() {
   if (!furnaceKey) return;
   var f = furnaces[furnaceKey];
   if (!f) return;
-  var p = furnaceKey.split(','), x = +p[0], y = +p[1], z = +p[2];
+  var p = furnaceKey.replace(/^n:/, '').split(','), x = +p[0], y = +p[1], z = +p[2];
   if (getBlock(x, y, z) !== FURNACE) { closeFurnace(); return; }
   var inIt = f.inK ? ITEMS[f.inK.slice(1)] : null;
   var outIt = f.outK ? ITEMS[f.outK.slice(1)] : null;
@@ -5904,7 +6881,7 @@ function refreshFurnace() {
 }
 function openFurnace(x, y, z) {
   if (state !== 'playing') return false;
-  furnaceKey = x + ',' + y + ',' + z;
+  furnaceKey = furnKeyAt(x, y, z);
   furnAt(x, y, z);
   state = 'furnace';
   furnOpenAt = performance.now();
@@ -5955,11 +6932,13 @@ function takeFurnOut() {
   if (!furnaceKey || !furnaces[furnaceKey]) return;
   var f = furnaces[furnaceKey];
   if (f.outN <= 0 || !f.outK) { furnMsg('Nothing smelted yet'); return; }
-  var n = f.outN, k = f.outK;
-  invAdd(k, n); f.outN = 0; f.outK = null;
-  var fp = furnaceKey.split(',');
-  spawnXpOrbs(+fp[0] + 0.5, +fp[1] + 0.9, +fp[2] + 0.5, Math.max(1, Math.round(n * 1.5)));
-  furnMsg('Took ' + n + ' ' + pluralName(keyLabel(k), n) + ' · +experience');
+  var k = f.outK, took = invAddN(k, f.outN);
+  if (took <= 0) { furnMsg('Your bag is full · make room to take the output'); return; }
+  f.outN -= took;
+  if (f.outN <= 0) { f.outN = 0; f.outK = null; }
+  var fp = furnaceKey.replace(/^n:/, '').split(',');
+  spawnXpOrbs(+fp[0] + 0.5, +fp[1] + 0.9, +fp[2] + 0.5, Math.max(1, Math.round(took * 1.5)));
+  furnMsg('Took ' + took + ' ' + pluralName(keyLabel(k), took) + ' · +experience');
   invChanged(); scheduleSave(); refreshFurnace();
 }
 function useFurnaceTarget() {
@@ -5975,7 +6954,7 @@ var chestOpenKey = null, chestOpenAt = 0;
 function openChest(x, y, z) {
   if (state !== 'playing') return false;
   if (getBlock(x, y, z) !== CHEST) return false;
-  var k = x + ',' + y + ',' + z;
+  var k = chestKey(x, y, z);
   if (!Object.prototype.hasOwnProperty.call(chestLoot, k)) chestLoot[k] = [];
   chestOpenKey = k; chestOpenAt = performance.now();
   hadLock = false;
@@ -6016,15 +6995,18 @@ function refreshChest() {
 function takeChestAll() {
   if (!chestOpenKey || state !== 'chest') return;
   var list = chestLoot[chestOpenKey] || [];
-  var got = [];
-  for (var i = 0; i < list.length; i++) {
+  var got = [], i, left = 0;
+  for (i = 0; i < list.length; i++) {
     if (!list[i] || list[i].n <= 0) continue;
-    invAdd(list[i].key, list[i].n);
-    got.push(list[i].n + ' ' + pluralName(keyLabel(list[i].key), list[i].n));
+    var took = invAddN(list[i].key, list[i].n);
+    if (took > 0) got.push(took + ' ' + pluralName(keyLabel(list[i].key), took));
+    list[i].n -= took;
+    if (list[i].n > 0) left++;
   }
-  chestLoot[chestOpenKey] = [];
+  chestLoot[chestOpenKey] = list.filter(function (it) { return it && it.n > 0; });
   invChanged(); scheduleSave(); refreshChest();
-  if (got.length) showToast('Took ' + got.join(', '));
+  if (got.length) showToast('Took ' + got.join(', ') + (left ? ' · bag full' : ''));
+  else if (left) showToast('Your bag is full');
 }
 function closeChest() {
   $('#chest').hidden = true;
@@ -6037,7 +7019,7 @@ function closeChest() {
   saveGame();
 }
 function breakChestAt(x, y, z) {
-  var k = x + ',' + y + ',' + z, list = chestLoot[k];
+  var k = chestKey(x, y, z), list = chestLoot[k];
   if (!list || !list.length) { if (list) chestLoot[k] = []; return; }
   for (var i = 0; i < list.length; i++) {
     if (!list[i] || list[i].n <= 0) continue;
@@ -6106,7 +7088,8 @@ window.addEventListener('keydown', function (e) {
     return;
   }
   if (state === 'picker') {
-    if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closePicker(false); }
+    if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closePicker(false); return; }
+    if (code.indexOf('Digit') === 0) { var pn = +code.slice(5); if (pn >= 1 && pn <= 9) { e.preventDefault(); selectSlot(pn - 1); refreshInv(); } }
     return;
   }
   if (code === 'Escape') {
@@ -6285,9 +7268,10 @@ function updateDebug(dt) {
     'Chunk: ' + Math.floor(p.x / CS) + ', ' + Math.floor(p.z / CS) + '  (block ' + Math.floor(p.x) + ', ' + Math.floor(p.y) + ', ' + Math.floor(p.z) + ')',
     'Facing: ' + dirName + ' (yaw ' + yawDeg.toFixed(0) + '\u00b0, pitch ' + (pitch * 180 / Math.PI).toFixed(0) + '\u00b0)',
     'Seed: ' + seed,
-    'Biome: ' + BIOME_NAMES[biomePick(Math.floor(p.x), Math.floor(p.z), seed)],
+    'Dimension: ' + (dim === 'nether' ? 'The Nether' : 'Overworld'),
+    'Biome: ' + (dim === 'nether' ? 'Nether' : BIOME_NAMES[biomePick(Math.floor(p.x), Math.floor(p.z), seed)]),
     'Time: ' + dayTime.toFixed(3) + ' (' + (skyState(dayTime).day > 0.5 ? 'day' : 'night') + ')',
-    'Weather: ' + (weather.raining ? 'on' : 'off') + ' ' + Math.round(weather.amt * 100) + '% · ' + ['dry', 'rain', 'snow'][weatherKindAt(p.x, p.z)],
+    'Weather: ' + (dim === 'nether' ? 'none in the Nether' : ((weather.raining ? 'on' : 'off') + ' ' + Math.round(weather.amt * 100) + '% · ' + ['dry', 'rain', 'snow'][weatherKindAt(p.x, p.z)])),
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
     'Tool: ' + (tool === 'hand' ? 'hand' : (ITEMS[tool.slice(1)].name + ' (' + toolDurOf(tool) + '/' + toolMaxDur(tool) + ')')) + '  Mode: ' + mode,
     'Edits: ' + edits.size + '  Chunks: ' + chunks.size,
@@ -6314,6 +7298,7 @@ buildMobModels();
 buildPlayerBody();
 buildHearts();
 refreshXp();
+OVER = makeStore(); NETHER = makeStore(); bindStore(OVER);
 
 var saved = loadGame();
 if (saved) {
@@ -6321,8 +7306,9 @@ if (saved) {
   started = false;
 } else {
   seed = (Math.random() * 0x7fffffff) >>> 0;
-  inv = {};
-  inv[bk(GRASS)] = STARTER_GRASS;
+  slots = new Array(SLOT_COUNT).fill(null);
+  slots[0] = { key: bk(GRASS), n: STARTER_GRASS };
+  invRecount();
   respawnPlayer();
 }
 document.body.classList.toggle('flying', player.flying);
@@ -6345,12 +7331,11 @@ function frame(now) {
     updateDrops(dt);
     updateXpOrbs(dt);
     updateActions(dt);
-    updateWeather(dt);
+    if (dim === 'overworld') { updateWeather(dt); dayTime = (dayTime + dt / DAY_LEN) % 1; }
     lavaTickAcc += dt;
     if (lavaTickAcc >= 0.3) { lavaTickAcc = 0; lavaTick(); }
     cropAcc += dt;
-    if (cropAcc >= 0.8) { cropAcc = 0; cropTick(performance.now() / 1000); }
-    dayTime = (dayTime + dt / DAY_LEN) % 1;
+    if (cropAcc >= 0.8) { cropAcc = 0; if (dim === 'overworld') cropTick(performance.now() / 1000); }
     if (now - lastPeriodicSave > 5000) { lastPeriodicSave = now; scheduleSave(); }
   }
   if (state === 'playing' || state === 'furnace') updateFurnaces(dt);
@@ -6385,9 +7370,9 @@ function frame(now) {
 window.__dupe = {
   state: function () {
     return {
-      state: state, seed: seed, x: player.pos.x, y: player.pos.y, z: player.pos.z,
+      state: state, seed: seed, dim: dim, x: player.pos.x, y: player.pos.y, z: player.pos.z,
       yaw: yaw, pitch: pitch, flying: player.flying, onGround: player.onGround, inWater: player.inWater,
-      sel: sel, tool: tool, hotbar: hotbar.slice(), edits: edits.size, chunks: chunks.size,
+      sel: sel, tool: tool, hotbar: hotbarIds(), edits: edits.size, chunks: chunks.size,
       target: target ? { x: target.x, y: target.y, z: target.z, id: target.id, name: target.name, n: target.n } : null,
       hp: player.hp, hunger: player.hunger, air: player.air, cause: state === 'dead' ? deathCause : null,
       mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug,
@@ -6473,6 +7458,19 @@ window.__dupe = {
   die: function (cause) { die(cause || 'You died'); },
   loot: function () { return itemSummary(); },
   inv: function () { var o = {}; for (var k in inv) o[k] = inv[k]; return o; },
+  slots: function () { return slots.map(function (s) { return s ? { key: s.key, n: s.n } : null; }); },
+  held: function () { return cursor ? { key: cursor.key, n: cursor.n, from: cursorFrom } : null; },
+  setSlot: function (i, key, n) {
+    if (!(i >= 0) || i >= SLOT_COUNT) return null;
+    if (!key || !(n > 0)) slots[i] = null;
+    else slots[i] = { key: key, n: Math.min(Math.floor(n), maxStack(key)) };
+    invChanged(); scheduleSave(); return slots[i];
+  },
+  slotTap: function (i, half) { return slotTap(i, !!half); },
+  slotShift: function (i) { return slotShift(i); },
+  slotDragMove: function (a, b) { return slotDragMove(a, b); },
+  splitHeld: function () { return slotSplitHeld(); },
+  maxStack: function (key) { return maxStack(key); },
   give: function (key, n) { invAdd(key, n === undefined ? 1 : n); invChanged(); scheduleSave(); return invCount(key); },
   craft: function (id) { for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) { selectedRecipe = i; if (craftRecipe(RECIPES[i])) return true; refreshInv(); return false; } return false; },
   selectRecipe: function (id) { for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) { selectedRecipe = i; refreshInv(); return true; } return false; },
@@ -6480,7 +7478,7 @@ window.__dupe = {
   eat: function (key) { return eatItem(key); },
   openInv: function () { openPicker(); },
   closeInv: function () { closePicker(true); },
-  clearInv: function () { inv = {}; refreshTool(); invChanged(); scheduleSave(); },
+  clearInv: function () { slots = new Array(SLOT_COUNT).fill(null); cursor = null; cursorFrom = -1; splitMode = false; refreshTool(); invChanged(); scheduleSave(); },
   clearMobs: function () { mobs.length = 0; drops.length = 0; mobTarget = null; },
   tool: function () { return tool; },
   equip: function (key) {
@@ -6561,7 +7559,7 @@ window.__dupe = {
   chestLoot: function () { var o = {}; for (var k in chestLoot) if (Object.prototype.hasOwnProperty.call(chestLoot, k)) o[k] = chestLoot[k].map(function (e) { return { key: e.key, n: e.n }; }); return o; },
   openChest: function (x, y, z) { return openChest(x, y, z); },
   closeChest: function () { closeChest(); },
-  takeChest: function () { takeChestAll(); return inv(); },
+  takeChest: function () { takeChestAll(); return slots.map(function (s) { return s ? [s.key, s.n] : null; }); },
   skyTop: function () { var ch = chunks.get(Math.floor(player.pos.x / CS) + ',' + Math.floor(player.pos.z / CS)); return ch && ch.skyTop ? Array.prototype.slice.call(ch.skyTop) : null; },
   stepWeather: function (sec) { updateWeather(sec); return { raining: weather.raining, amt: weather.amt, t: weather.t }; },
   findCaveMouth: function () {
@@ -6579,7 +7577,23 @@ window.__dupe = {
       }
     });
     return found;
-  }
+  },
+  dim: function () { return dim; },
+  links: function () { return portalLinks.map(function (l) { return { o: l.o, n: l.n }; }); },
+  setDim: function (d) { switchDimension(d === 'nether' ? 'nether' : 'overworld'); return dim; },
+  useSteel: function () { return useFlintSteel(); },
+  portalAnchorAt: function (x, y, z) { return portalAnchorAt(x, y, z); },
+  portalTravel: function () { return portalTravel(); },
+  findPortalFrame: function (x, y, z) { return findPortalFrame(x, y, z); },
+  lightPortalAt: function (x, y, z) { var fr = findPortalFrame(x, y, z); if (!fr) return null; lightPortalFrame(fr); return portalAnchorOfFrame(fr); },
+  angried: function () { return mobs.filter(function (m) { return m.type === 'pigman' && m.angry; }).length; },
+  netherInfo: function () {
+    var g = 0, l = 0, q = 0, c = 0, chest = 0;
+    chunks.forEach(function (ch) { c++; l += ch.lava ? ch.lava.size : 0; g += ch.glow ? ch.glow.size : 0; });
+    for (var i = 0; i < mobs.length; i++) if (mobs[i].type === 'pigman') q++;
+    return { chunks: c, glow: g, lava: l, pigmen: q, mobs: mobs.length, links: portalLinks.length, glowPos: Array.prototype.slice.call(glowPos) };
+  },
+  forceArrive: function (d, x, y, z, ax) { arrivePortal(d === 'nether' ? 'nether' : 'overworld', { x: x, y: y, z: z, ax: ax || 0 }); return { x: player.pos.x, y: player.pos.y, z: player.pos.z, dim: dim }; }
 };
 
 requestAnimationFrame(function (t) { lastTime = t; fpsTime = t; requestAnimationFrame(frame); });
