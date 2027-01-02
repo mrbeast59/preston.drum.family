@@ -1670,6 +1670,24 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     #killfeed { max-width: 58vw; }
     #objective { display: none; }
   }
+  /* Phone / touch grenade button: tap to select, tap again to throw. */
+  #btnGrenade { display: none; }
+  @media (max-width: 780px), (hover: none) and (pointer: coarse) {
+    #btnGrenade {
+      position: fixed; right: 14px; bottom: 148px; z-index: 14;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      width: 78px; height: 78px; padding: 6px;
+      color: #f7efe0; background: rgba(14, 17, 19, .86);
+      border: 2px solid rgba(240, 160, 60, .8); border-radius: 50%;
+      font: 800 9px/1.2 var(--mono); letter-spacing: .08em; text-align: center;
+      pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+    }
+    #btnGrenade.active { color: #1a1207; background: var(--t); border-color: var(--t); }
+    #btnGrenade:disabled { opacity: .45; }
+    #btnGrenadeIco { font-size: 18px; line-height: 1; }
+    body.range-mode #btnGrenade { display: none; }
+  }
 </style>
 
 <canvas id="game" aria-label="CSGO game view"></canvas>
@@ -1702,6 +1720,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div class="ammo-line"><b id="ammo">12</b><span class="ammo-sep">/</span><span id="reserve">36</span></div>
     <div id="grenadeHud" hidden></div>
   </div>
+  <button id="btnGrenade" type="button" aria-label="Grenade"><span id="btnGrenadeIco" aria-hidden="true">◉</span><span id="btnGrenadeLabel">GRENADE</span></button>
   <div id="radarWrap"><canvas id="radar" width="360" height="360" aria-label="Tactical radar"></canvas><span id="radarLabel">DUST II</span></div>
   <div id="objective">Plant the bomb at A or B</div>
   <div id="bombBanner" hidden><span class="bomb-kicker">BOMB PLANTED</span><b id="bombTimer">40.0</b><span id="bombLabel">Defend the site</span></div>
@@ -1798,7 +1817,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
       <button id="practiceBtnMenu" class="ghost" type="button">AIM RANGE</button>
       <button id="settingsBtnStart" class="ghost" type="button">SETTINGS</button>
     </div>
-    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>G</kbd> drop · <kbd>4</kbd> grenade · <kbd>E</kbd> plant/defuse/pick up · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
+    <p class="start-note" id="controlsHint">Desktop only · Mouse + keyboard · Click the map to capture the mouse. <kbd>WASD</kbd> move · <kbd>Shift</kbd> walk · <kbd>Ctrl</kbd> crouch · <kbd>Space</kbd> jump · <kbd>LMB</kbd> fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons · <kbd>G</kbd> grenade · LMB throw · RMB lob · <kbd>X</kbd> drop · <kbd>E</kbd> plant/defuse/pick up · <kbd>B</kbd> buy · <kbd>Esc</kbd> pause</p>
     <p class="fan-note">A fan-made browser shooter inspired by Counter-Strike. Not affiliated with Valve.</p>
   </div>
 </section>
@@ -1809,7 +1828,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div class="buy-head"><div><p class="kicker">Buy phase</p><h2>Kit up</h2></div><div class="buy-meta"><span>BANK</span><b id="buyMoney">$800</b><span id="buyTimer">20</span></div></div>
     <div class="buy-tabs" id="buyTabs" role="tablist" aria-label="Buy categories"></div>
     <div class="buy-grid" id="buyGrid"></div>
-    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades. Press 1–9 to quick-buy in the open tab. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
+    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades (1 of each type). Press 1–9 to quick-buy in the open tab. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
     <button id="buyDeploy" class="primary" type="button">START ROUND</button>
   </div>
 </section>

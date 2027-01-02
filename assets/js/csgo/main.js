@@ -131,12 +131,30 @@ const CS_ACCURACY = {
 };
 const GRENADES = {
   he: { name: 'HE Grenade', short: 'HE', price: 300, category: 'Grenades', sub: 'Grenade · area damage' },
-  flash: { name: 'Flashbang', short: 'FLASH', price: 200, category: 'Grenades', sub: 'Grenade · blinds enemies', maxCarry: 2 },
+  flash: { name: 'Flashbang', short: 'FLASH', price: 200, category: 'Grenades', sub: 'Grenade · blinds enemies' },
   smoke: { name: 'Smoke Grenade', short: 'SMOKE', price: 300, category: 'Grenades', sub: 'Grenade · blocks vision' },
-  molotov: { name: 'Molotov', short: 'FIRE', price: 400, category: 'Grenades', sub: 'Grenade · area denial' },
+  molotov: { name: 'Molotov', short: 'FIRE', side: 'T', price: 400, category: 'Grenades', sub: 'Grenade · fire area · T only' },
+  incendiary: { name: 'Incendiary Grenade', short: 'FIRE', side: 'CT', price: 400, category: 'Grenades', sub: 'Grenade · fire area · CT only' },
   decoy: { name: 'Decoy Grenade', short: 'DECOY', price: 50, category: 'Grenades', sub: 'Grenade · creates noise' }
 };
 const MAX_GRENADES = 4;
+// Real CS:GO HE grenade: 98 damage at the centre, linear falloff to 0 at 350
+// Hammer units (8.89 m). Kevlar cuts it to 57 at the centre and loses armor.
+const HE_MAX_DAMAGE = 98;
+const HE_ARMOR_DAMAGE = 57;
+const HE_ARMOR_MULT = HE_ARMOR_DAMAGE / HE_MAX_DAMAGE;
+const HE_RADIUS_UNITS = 350;
+const HE_RADIUS = HE_RADIUS_UNITS * 0.0254;
+// Real CS:GO smoke: land, bloom after 1.5 s, stay for 18 s (~144 unit radius).
+const SMOKE_DEPLOY_TIME = 1.5;
+const SMOKE_DURATION = 18;
+const SMOKE_RADIUS = 3.7;
+// Real CS:GO Molotov / Incendiary: 7 s fire, 40 damage per second, 100% armor
+// penetration (it ignores kevlar and does not damage armor).
+const FIRE_DURATION = 7;
+const FIRE_TICK = 0.2;
+const FIRE_TICK_DAMAGE = 8;
+const FIRE_RADIUS = 3.8;
 const ARMOR_PRICE = 650;
 const HELMET_PRICE = 1000;
 const HELMET_UPGRADE = 350;
@@ -253,6 +271,8 @@ const ui = {
   weaponName: $('#weaponName'),
   ammoBox: $('#ammoBox'),
   grenadeHud: $('#grenadeHud'),
+  btnGrenade: $('#btnGrenade'),
+  btnGrenadeLabel: $('#btnGrenadeLabel'),
   scoreT: $('#scoreT'),
   scoreCT: $('#scoreCT'),
   roundLabel: $('#roundLabel'),
@@ -948,6 +968,7 @@ const state = {
   tagSlow: 0,
   inspect: 0,
   grenade: null,
+  grenadeWindup: null,
   matchSettled: false,
   round: 1,
   playerSide: 'T',
@@ -1028,8 +1049,8 @@ const STORAGE_KEY = 'csgo.settings.v1';
 const DEFAULT_BINDINGS = Object.freeze({
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
   jump: 'Space', crouch: 'ControlLeft', walk: 'ShiftLeft', plant: 'KeyE',
-  reload: 'KeyR', primary: 'Digit1', secondary: 'Digit2', knife: 'Digit3', buy: 'KeyB', grenade: 'Digit4',
-  drop: 'KeyG', inspect: 'KeyF'
+  reload: 'KeyR', primary: 'Digit1', secondary: 'Digit2', knife: 'Digit3', buy: 'KeyB', grenade: 'KeyG',
+  drop: 'KeyX', inspect: 'KeyF'
 });
 const BIND_ACTIONS = Object.freeze([
   ['forward', 'Move forward'], ['back', 'Move back'], ['left', 'Move left'], ['right', 'Move right'],
@@ -1096,7 +1117,7 @@ const player = {
   paid: { primary: 0, secondary: 0 },
   helmet: false,
   hasKit: false,
-  grenades: { he: 0, flash: 0, smoke: 0, molotov: 0, decoy: 0 },
+  grenades: { he: 0, flash: 0, smoke: 0, molotov: 0, incendiary: 0, decoy: 0 },
   mag: Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, 0])),
   reserve: Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, 0])),
   reloading: 0,
@@ -1373,11 +1394,21 @@ function damagePlayer(amount, source) {
   if (source?.lastHeadshot) {
     // A helmet softens headshots; Kevlar alone does not protect the head.
     if (player.helmet) remaining *= 0.55;
-  } else if (player.armor > 0) {
-    // Kevlar absorbs half of body damage until it runs out.
-    const absorbed = Math.min(player.armor, remaining * 0.5);
-    player.armor = Math.max(0, player.armor - absorbed);
-    remaining -= absorbed;
+  } else if (player.armor > 0 && !source?.ignoreArmor) {
+    if (typeof source?.armorMult === 'number') {
+      // HE grenade: kevlar cuts health damage to the real armored ratio
+      // (57/98 at the centre) and loses armor while it lasts.
+      const fullAbsorb = remaining * 0.5;
+      const absorbed = Math.min(player.armor, fullAbsorb);
+      const frac = fullAbsorb > 0 ? absorbed / fullAbsorb : 0;
+      player.armor = Math.max(0, player.armor - absorbed);
+      remaining *= 1 - (1 - clamp(source.armorMult, 0, 1)) * frac;
+    } else {
+      // Kevlar absorbs half of body damage until it runs out.
+      const absorbed = Math.min(player.armor, remaining * 0.5);
+      player.armor = Math.max(0, player.armor - absorbed);
+      remaining -= absorbed;
+    }
   }
   player.health = Math.max(0, player.health - remaining);
   state.hurt = clamp(state.hurt + amount / 55 + 0.18, 0, 1);
@@ -1754,11 +1785,14 @@ function loadSettings() {
   settings.audio.muted = bool(audioSettings.muted, false);
 
   const rawBindings = r.bindings && typeof r.bindings === 'object' ? { ...r.bindings } : {};
-  // Old builds bound grenades to G. Preserve that for existing players while
-  // freeing G for the actual CS:GO drop key.
+  // Old builds bound grenades to G and drop to nothing, then swapped them to
+  // 4 = grenade / G = drop. Move both old layouts to G = grenade, X = drop.
   if (!rawBindings.drop && rawBindings.grenade === 'KeyG') {
-    rawBindings.drop = 'KeyG';
+    rawBindings.drop = 'KeyX';
     rawBindings.grenade = DEFAULT_BINDINGS.grenade;
+  } else if (rawBindings.grenade === 'Digit4' && rawBindings.drop === 'KeyG') {
+    rawBindings.drop = 'KeyX';
+    rawBindings.grenade = 'KeyG';
   }
   const nextBinds = {};
   const used = new Set();
@@ -2295,6 +2329,7 @@ function dropBotWeapon(bot) {
 }
 
 function killFeedWeaponFor(source, byPlayer) {
+  if (source && source.weapon && GRENADES[source.weapon]) return GRENADES[source.weapon].name;
   if (byPlayer) {
     const held = WEAPONS[player.weapon];
     return held ? (held.displayName || held.name) : '';
@@ -2410,13 +2445,49 @@ function tryPickupDroppedWeapon() {
 function clearGrenadeInventory() {
   for (const key of Object.keys(player.grenades)) player.grenades[key] = 0;
   state.grenade = null;
+  state.grenadeWindup = null;
 }
 
 function totalGrenades() {
   return Object.values(player.grenades).reduce((sum, count) => sum + count, 0);
 }
 
+let lastTouchGrenadeKey = '';
+
+function updateGrenadeTouchButton() {
+  if (!ui.btnGrenade) return;
+  const selected = selectedGrenade();
+  const types = availableGrenadeTypes();
+  const usable = player.alive && (state.phase === 'live' || state.phase === 'practice') && !state.paused;
+  const key = `${selected || ''}|${types.join(',')}|${usable ? 1 : 0}|${state.grenadeWindup ? 1 : 0}`;
+  if (key === lastTouchGrenadeKey) return;
+  lastTouchGrenadeKey = key;
+  if (selected) {
+    ui.btnGrenade.classList.add('active');
+    if (ui.btnGrenadeLabel) ui.btnGrenadeLabel.textContent = state.grenadeWindup ? 'THROWING' : `THROW ${GRENADES[selected].short}`;
+    ui.btnGrenade.setAttribute('aria-label', `Throw ${GRENADES[selected].name}`);
+  } else if (types.length) {
+    ui.btnGrenade.classList.remove('active');
+    if (ui.btnGrenadeLabel) ui.btnGrenadeLabel.textContent = `SELECT ${GRENADES[types[0]].short}`;
+    ui.btnGrenade.setAttribute('aria-label', 'Select grenade');
+  } else {
+    ui.btnGrenade.classList.remove('active');
+    if (ui.btnGrenadeLabel) ui.btnGrenadeLabel.textContent = 'NO NADES';
+    ui.btnGrenade.setAttribute('aria-label', 'No grenades');
+  }
+  ui.btnGrenade.disabled = !usable || (!selected && !types.length) || !!state.grenadeWindup;
+}
+
+// One phone button does both steps: tap to select a grenade, tap again to throw.
+function touchGrenadeTap() {
+  if (!player.alive || state.paused || (state.phase !== 'live' && state.phase !== 'practice')) return false;
+  if (state.grenadeWindup) return false;
+  if (!selectedGrenade()) return cycleGrenade();
+  return throwGrenade(false);
+}
+
 function updateUtilityHud() {
+  updateGrenadeTouchButton();
   if (!ui.grenadeHud) return;
   const selected = selectedGrenade();
   const carried = Object.entries(player.grenades)
@@ -2528,27 +2599,52 @@ function dropCollectedWeapons(removed, x, z) {
   }
 }
 
+// Side-restricted Molotov / Incendiary cannot stay after a side swap. Remove
+// them and refund the price.
+function collectSideRestrictedGrenades() {
+  const removed = [];
+  let refund = 0;
+  for (const id of Object.keys(GRENADES)) {
+    const count = player.grenades[id] || 0;
+    if (!count || sideAllowsGrenade(id, state.playerSide)) continue;
+    const value = count * (GRENADES[id].price || 0);
+    removed.push({ id, count, refund: value });
+    refund += value;
+    player.grenades[id] = 0;
+  }
+  if (removed.length) {
+    state.grenadeWindup = null;
+    state.grenade = selectedGrenade() || availableGrenadeTypes()[0] || null;
+    updateUtilityHud();
+    updateAmmo();
+  }
+  return { removed, refund };
+}
+
 // Fix the loadout after a side change that does not reset the loadout (for
 // example the overtime side swap). Drops are spawned by the caller after the
 // new buy phase clears old ground drops.
 function fixPlayerLoadoutAfterSideSwap() {
   const { removed, refund } = collectSideRestrictedWeapons();
-  if (!removed.length) return { removed, refund };
-  const starter = defaultPistol();
-  if (!player.secondary) {
-    player.secondary = starter;
-    fillWeapon(starter);
-  }
-  const validWeapon = player.weapon && sideAllowsWeapon(player.weapon, state.playerSide)
-    && (player.weapon === 'knife' || player.weapon === player.primary || player.weapon === player.secondary);
-  if (!validWeapon) {
-    const nextWeapon = player.primary || player.secondary || starter;
-    player.weapon = nextWeapon;
-    fillWeapon(nextWeapon);
-    equipWeapon(nextWeapon);
+  const nades = collectSideRestrictedGrenades();
+  if (!removed.length && !nades.removed.length) return { removed, refund: 0, nades: [] };
+  if (removed.length) {
+    const starter = defaultPistol();
+    if (!player.secondary) {
+      player.secondary = starter;
+      fillWeapon(starter);
+    }
+    const validWeapon = player.weapon && sideAllowsWeapon(player.weapon, state.playerSide)
+      && (player.weapon === 'knife' || player.weapon === player.primary || player.weapon === player.secondary);
+    if (!validWeapon) {
+      const nextWeapon = player.primary || player.secondary || starter;
+      player.weapon = nextWeapon;
+      fillWeapon(nextWeapon);
+      equipWeapon(nextWeapon);
+    }
   }
   finishBuy();
-  return { removed, refund };
+  return { removed, refund: refund + nades.refund, nades: nades.removed };
 }
 
 function playerScoreDiff() {
@@ -2890,6 +2986,14 @@ function updatePlayer(dt) {
   }
   if (player.switching > 0) player.switching = Math.max(0, player.switching - dt);
   if (player.fireCooldown > 0) player.fireCooldown = Math.max(0, player.fireCooldown - dt);
+  if (state.grenadeWindup) {
+    state.grenadeWindup.t += dt;
+    if (state.grenadeWindup.t >= state.grenadeWindup.duration) {
+      const windup = state.grenadeWindup;
+      state.grenadeWindup = null;
+      releaseGrenadeThrow(windup);
+    }
+  }
 
   // CS:GO aim punch: the kick velocity integrates, then decays at weapon_recoil_vel_decay
   // (4.5/s); the punch decays exponentially (weapon_recoil_decay2_exp 8/s) and linearly
@@ -2971,8 +3075,22 @@ function updateCamera(dt) {
     grenadeViewmodel.bodyMaterial.color.setHex(GRENADE_COLORS[grenade]);
     const side = settings.viewmodel.hand === 'left' ? -1 : 1;
     const scale = 0.62 * settings.viewmodel.scale / 100;
-    grenadeViewmodel.group.position.set(side * 0.34 + swayX, -0.3 + swayY, -0.72);
-    grenadeViewmodel.group.rotation.set(-0.12, 0.35, 0.08);
+    // Short wind-up: pull the grenade back, then whip it forward on release.
+    let windT = 0;
+    let releaseT = 0;
+    let underhand = false;
+    if (state.grenadeWindup) {
+      const p = clamp(state.grenadeWindup.t / state.grenadeWindup.duration, 0, 1);
+      underhand = state.grenadeWindup.underhand;
+      windT = p < 0.68 ? Math.sin((p / 0.68) * Math.PI * 0.5) : 1 - (p - 0.68) / 0.32;
+      releaseT = p > 0.68 ? (p - 0.68) / 0.32 : 0;
+    }
+    grenadeViewmodel.group.position.set(
+      side * 0.34 + swayX + (underhand ? 0.02 : 0),
+      -0.3 + swayY + windT * (underhand ? 0.1 : 0.2) - releaseT * 0.1,
+      -0.72 + windT * (underhand ? 0.16 : 0.3) - releaseT * 0.5
+    );
+    grenadeViewmodel.group.rotation.set(-0.12 + windT * (underhand ? 0.3 : 0.7) - releaseT * 0.5, 0.35, 0.08 - windT * 0.14);
     grenadeViewmodel.group.scale.setScalar(scale);
   }
   vm.kick = Math.max(0, vm.kick - dt * 8.5);
@@ -4201,18 +4319,19 @@ function tryBotSmoke(bot) {
   let target = { x: lead.x, z: lead.z };
   let dist = 0;
   for (let pass = 0; pass < 2; pass++) {
-    const ahead = 1.5 + closing * forecast;
+    // The cloud blooms 1.5 s after landing, so lead the push by that extra time.
+    const ahead = 1.5 + closing * (forecast + SMOKE_DEPLOY_TIME);
     target = { x: lead.x + ux * ahead, z: lead.z + uz * ahead };
     dist = Math.hypot(target.x - bot.pos.x, target.z - bot.pos.z);
     const flight = clamp(dist / 20, 1.0, 1.8);
     if (Math.abs(flight - forecast) < 0.02) break;
     forecast = flight;
   }
-  if (dist < 4 || dist > 40 || !world.canSee(bot.pos.x, bot.pos.z, target.x, target.z, 1.5, 1.1)) {
+  if (dist < 4 || dist > 46 || !world.canSee(bot.pos.x, bot.pos.z, target.x, target.z, 1.5, 1.1)) {
     bot.utilityOrder.smoke = 0;
     return false;
   }
-  if (smokeClouds.some((cloud) => Math.hypot(cloud.x - target.x, cloud.z - target.z) < 5)) {
+  if (smokeClouds.some((cloud) => Math.hypot(cloud.x - target.x, cloud.z - target.z) < SMOKE_RADIUS + 1.5)) {
     bot.utilityOrder.smoke = 0;
     return false;
   }
@@ -5187,7 +5306,8 @@ function killBot(bot, headshot, source) {
     state.kills++;
     state.roundKills++;
     if (headshot) state.headshots++;
-    addMoney(killRewardFor(player.weapon));
+    const rewardWeapon = source && source.weapon && (WEAPONS[source.weapon] || GRENADES[source.weapon]) ? source.weapon : player.weapon;
+    addMoney(killRewardFor(rewardWeapon));
     updateAmmo();
   } else if (source && source.team === 'T') {
     if ((bot.playerDamage || 0) >= 40) state.assists++;
@@ -5239,7 +5359,8 @@ function killTBot(bot, headshot, source) {
     state.kills++;
     state.roundKills++;
     if (headshot) state.headshots++;
-    addMoney(killRewardFor(player.weapon));
+    const rewardWeapon = source && source.weapon && (WEAPONS[source.weapon] || GRENADES[source.weapon]) ? source.weapon : player.weapon;
+    addMoney(killRewardFor(rewardWeapon));
     updateAmmo();
   } else if (source && typeof source.roundKills === 'number') {
     source.roundKills++;
@@ -5296,8 +5417,23 @@ function noise(position, radius) {
 }
 
 // ---------------------------------------------------------------- grenades
-const GRENADE_ORDER = ['he', 'flash', 'smoke', 'molotov', 'decoy'];
-const GRENADE_COLORS = { he: 0x5a6a3a, flash: 0xd8dde2, smoke: 0x8a968c, molotov: 0xb65a2a, decoy: 0xc49a3a };
+const GRENADE_ORDER = ['he', 'flash', 'smoke', 'molotov', 'incendiary', 'decoy'];
+const GRENADE_COLORS = { he: 0x5a6a3a, flash: 0xd8dde2, smoke: 0x8a968c, molotov: 0xb65a2a, incendiary: 0xd84315, decoy: 0xc49a3a };
+const GRENADE_WINDUP_TIME = 0.38;
+
+function sideAllowsGrenade(id, side) {
+  const def = GRENADES[id];
+  if (!def) return false;
+  return !def.side || def.side === side;
+}
+
+function sideLockedGrenade(id) {
+  return !sideAllowsGrenade(id, state.playerSide);
+}
+
+function isFireGrenade(type) {
+  return type === 'molotov' || type === 'incendiary';
+}
 
 function disposeUtilityGroup(group) {
   scene.remove(group);
@@ -5313,6 +5449,7 @@ function selectedGrenade() {
 }
 
 function exitGrenadeMode() {
+  state.grenadeWindup = null;
   if (!state.grenade) return;
   state.grenade = null;
   updateUtilityHud();
@@ -5321,6 +5458,7 @@ function exitGrenadeMode() {
 
 function cycleGrenade() {
   if (!player.alive || (state.phase !== 'live' && state.phase !== 'practice') || state.paused) return false;
+  if (state.grenadeWindup) return false;
   const types = availableGrenadeTypes();
   if (!types.length) {
     state.grenade = null;
@@ -5341,14 +5479,36 @@ function cycleGrenade() {
   return true;
 }
 
+// LMB / RMB / phone button starts a short wind-up; the grenade leaves the hand
+// when the wind-up finishes (releaseGrenadeThrow).
 function throwGrenade(underhand = false) {
   if (!player.alive || (state.phase !== 'live' && state.phase !== 'practice') || state.paused) return false;
+  if (state.grenadeWindup) return false;
   const type = selectedGrenade() || availableGrenadeTypes()[0];
   if (!type) {
     state.grenade = null;
     updateUtilityHud();
     updateAmmo();
     toast('No grenades — buy one during the buy phase.');
+    return false;
+  }
+  state.grenade = type;
+  state.grenadeWindup = { type, underhand: !!underhand, t: 0, duration: GRENADE_WINDUP_TIME };
+  state.inspect = 0;
+  setScoped(false);
+  firingHeld = false;
+  audio.uiClick();
+  updateUtilityHud();
+  updateAmmo();
+  return true;
+}
+
+function releaseGrenadeThrow({ type, underhand }) {
+  if (!player.alive || (state.phase !== 'live' && state.phase !== 'practice') || state.paused) return false;
+  if ((player.grenades[type] || 0) <= 0) {
+    state.grenade = selectedGrenade() || availableGrenadeTypes()[0] || null;
+    updateUtilityHud();
+    updateAmmo();
     return false;
   }
   player.grenades[type]--;
@@ -5359,16 +5519,19 @@ function throwGrenade(underhand = false) {
     new THREE.SphereGeometry(0.09, 8, 6),
     new THREE.MeshStandardMaterial({ color: GRENADE_COLORS[type], roughness: 0.55, metalness: 0.25 })
   ));
-  group.position.copy(camera.position).addScaledVector(dir, underhand ? 0.32 : 0.45);
-  if (underhand) group.position.y -= 0.22;
+  const origin = camera.position.clone().addScaledVector(dir, underhand ? 0.32 : 0.45);
+  if (underhand) origin.y -= 0.22;
+  group.position.copy(origin);
   scene.add(group);
   utilityProjectiles.push({
     type,
     team: state.playerSide,
     underhand,
     group,
+    originX: origin.x,
+    originZ: origin.z,
     vel: dir.clone().multiplyScalar(underhand ? 9.7 : 18.4).add(new THREE.Vector3(0, underhand ? 2.2 : 3.5, 0)),
-    fuse: type === 'molotov' ? 2.2 : 1.7
+    fuse: type === 'smoke' ? 6 : isFireGrenade(type) ? 2.2 : 1.7
   });
   const remaining = availableGrenadeTypes();
   state.grenade = remaining.includes(type) ? type : remaining[0] || null;
@@ -5381,6 +5544,8 @@ function throwGrenade(underhand = false) {
 }
 
 function throwBotUtility(bot, type, target, { flight = 1.2, targetY = 1.2, fuse = 1.7 } = {}) {
+  // CT bots carry the Incendiary Grenade; T bots carry the Molotov.
+  const actualType = type === 'molotov' && bot.team === 'CT' ? 'incendiary' : type;
   const origin = new THREE.Vector3(bot.pos.x, 1.45, bot.pos.z);
   const dx = target.x - origin.x;
   const dz = target.z - origin.z;
@@ -5390,16 +5555,18 @@ function throwBotUtility(bot, type, target, { flight = 1.2, targetY = 1.2, fuse 
   const group = new THREE.Group();
   group.add(new THREE.Mesh(
     new THREE.SphereGeometry(0.09, 8, 6),
-    new THREE.MeshStandardMaterial({ color: GRENADE_COLORS[type], roughness: 0.55, metalness: 0.25 })
+    new THREE.MeshStandardMaterial({ color: GRENADE_COLORS[actualType], roughness: 0.55, metalness: 0.25 })
   ));
   group.position.copy(origin);
   scene.add(group);
   utilityProjectiles.push({
-    type,
+    type: actualType,
     team: bot.team,
     owner: bot,
     underhand: false,
     group,
+    originX: origin.x,
+    originZ: origin.z,
     vel: new THREE.Vector3(dx / time, (targetY - origin.y + 0.5 * PLAYER.gravity * time * time) / time, dz / time),
     fuse
   });
@@ -5428,15 +5595,29 @@ function spawnUtilityBurst(center, color, grow = 6, life = 0.4) {
 function spawnSmokeCloud(center) {
   const group = new THREE.Group();
   const ground = world.groundAt(center.x, center.z, center.y + 2);
-  group.position.set(center.x, Math.max(ground, center.y - 0.2) + 0.9, center.z);
-  const mat = new THREE.MeshBasicMaterial({ color: 0xc3c9c2, transparent: true, opacity: 0.42, depthWrite: false });
-  for (let i = 0; i < 8; i++) {
-    const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.65, 1.05), 1), mat);
-    puff.position.set(rand(-1.1, 1.1), rand(-0.3, 1.1), rand(-1.1, 1.1));
+  group.position.set(center.x, Math.max(ground, center.y - 1.0) + 1.3, center.z);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xd6dcd6, transparent: true, opacity: 0.88, depthWrite: false });
+  const mat2 = new THREE.MeshBasicMaterial({ color: 0xb9c2bc, transparent: true, opacity: 0.82, depthWrite: false });
+  mat.userData.baseOpacity = 0.88;
+  mat2.userData.baseOpacity = 0.82;
+  // A thick cloud of puffs fills the 3.7 m smoke radius.
+  for (let i = 0; i < 16; i++) {
+    const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(1.0, 1.55), 1), i % 2 ? mat2 : mat);
+    const angle = (i / 16) * Math.PI * 2 + rand(-0.3, 0.3);
+    const radius = i < 6 ? rand(0, 0.9) : rand(1.1, 2.2);
+    puff.position.set(Math.cos(angle) * radius, rand(-0.35, 1.55), Math.sin(angle) * radius);
+    puff.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
     group.add(puff);
   }
+  group.visible = false;
+  group.scale.setScalar(0.15);
   scene.add(group);
-  smokeClouds.push({ group, x: group.position.x, z: group.position.z, r: 3.4, until: state.time + 12 });
+  const born = state.time;
+  smokeClouds.push({
+    group, mats: [mat, mat2],
+    x: group.position.x, z: group.position.z, r: SMOKE_RADIUS,
+    born, bloomAt: born + SMOKE_DEPLOY_TIME, until: born + SMOKE_DEPLOY_TIME + SMOKE_DURATION
+  });
 }
 
 function smokeBlocks(x1, z1, x2, z2) {
@@ -5444,7 +5625,7 @@ function smokeBlocks(x1, z1, x2, z2) {
   const dz = z2 - z1;
   const len2 = dx * dx + dz * dz;
   for (const cloud of smokeClouds) {
-    if (state.time > cloud.until) continue;
+    if (state.time < cloud.bloomAt || state.time > cloud.until) continue;
     const t = len2 ? clamp(((cloud.x - x1) * dx + (cloud.z - z1) * dz) / len2, 0, 1) : 0;
     const px = x1 + dx * t;
     const pz = z1 + dz * t;
@@ -5457,25 +5638,40 @@ function spawnFireZone(center, item = null) {
   const group = new THREE.Group();
   const ground = world.groundAt(center.x, center.z, center.y + 2);
   group.position.set(center.x, ground + 0.02, center.z);
-  for (let i = 0; i < 9; i++) {
+  const scorch = new THREE.Mesh(
+    new THREE.CircleGeometry(FIRE_RADIUS * 0.85, 24),
+    new THREE.MeshBasicMaterial({ color: 0x1c0f08, transparent: true, opacity: 0.5, depthWrite: false })
+  );
+  scorch.rotation.x = -Math.PI / 2;
+  scorch.position.y = 0.012;
+  group.add(scorch);
+  for (let i = 0; i < 14; i++) {
     const mat = new THREE.MeshBasicMaterial({
-      color: i % 2 ? 0xff8a1f : 0xffc45c,
+      color: i % 3 === 0 ? 0xffd166 : i % 3 === 1 ? 0xff8a1f : 0xff5a1f,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.78,
       depthWrite: false
     });
-    const flame = new THREE.Mesh(new THREE.ConeGeometry(rand(0.18, 0.34), rand(0.7, 1.5), 5), mat);
-    flame.position.set(rand(-2.8, 2.8), 0.55, rand(-2.8, 2.8));
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(rand(0.18, 0.4), rand(0.7, 1.7), 5), mat);
+    const angle = rand(0, Math.PI * 2);
+    const radius = Math.sqrt(Math.random()) * FIRE_RADIUS * 0.82;
+    flame.position.set(Math.cos(angle) * radius, 0.5, Math.sin(angle) * radius);
+    flame.userData.baseY = flame.position.y;
+    flame.userData.phase = rand(0, Math.PI * 2);
     group.add(flame);
   }
+  const light = new THREE.PointLight(0xff7a1f, 1.8, FIRE_RADIUS * 2.6, 2);
+  light.position.y = 1.1;
+  group.add(light);
   scene.add(group);
   fireZones.push({
     group,
     x: group.position.x,
     z: group.position.z,
-    r: 3.8,
-    until: state.time + 7,
+    r: FIRE_RADIUS,
+    until: state.time + FIRE_DURATION,
     tick: 0,
+    type: item && isFireGrenade(item.type) ? item.type : 'molotov',
     team: item && item.team === 'CT' ? 'CT' : 'T',
     ownerName: item && item.owner ? item.owner.name : null
   });
@@ -5493,36 +5689,45 @@ function spawnDecoy(center) {
   decoys.push({ group, x: group.position.x, z: group.position.z, until: state.time + 8, next: 0.2 });
 }
 
+function heGrenadeDamage(distanceMeters) {
+  if (!(distanceMeters >= 0) || distanceMeters >= HE_RADIUS) return 0;
+  return HE_MAX_DAMAGE * (1 - distanceMeters / HE_RADIUS);
+}
+
 function detonateGrenade(item) {
   const center = item.group.position.clone();
   disposeUtilityGroup(item.group);
+  const throwTeam = item.team === 'CT' ? 'CT' : 'T';
   if (item.type === 'he') {
     spawnUtilityBurst(center, 0xff9a3c, 7, 0.38);
     audio.explode();
     state.shake = Math.max(state.shake, 0.7);
     flashScreen(0.4, 220);
-    const throwTeam = item.team === 'CT' ? 'CT' : 'T';
     const ownerName = item.owner && item.owner.name ? item.owner.name : 'YOU';
-    const source = {
-      name: ownerName,
-      x: item.owner ? item.owner.pos.x : player.pos.x,
-      z: item.owner ? item.owner.pos.z : player.pos.z,
-      team: throwTeam
-    };
+    const sourceX = Number.isFinite(item.originX) ? item.originX : (item.owner ? item.owner.pos.x : player.pos.x);
+    const sourceZ = Number.isFinite(item.originZ) ? item.originZ : (item.owner ? item.owner.pos.z : player.pos.z);
+    const source = { name: ownerName, x: sourceX, z: sourceZ, team: throwTeam, weapon: 'he' };
+    // Real CS:GO HE: 98 damage at the centre, linear falloff to 0 at 350 units
+    // (8.89 m). Kevlar halves it (damagePlayer absorbs half).
     for (const bot of (throwTeam === 'T' ? bots : tBots)) {
       if (!bot.alive) continue;
       const dist = Math.hypot(bot.pos.x - center.x, bot.pos.z - center.z);
-      if (dist > 10) continue;
+      const dmg = heGrenadeDamage(dist);
+      if (dmg <= 0) continue;
       if (!world.canSee(center.x, center.z, bot.pos.x, bot.pos.z, 1.2, 1.4)) continue;
-      const dmg = 70 * (1 - dist / 10);
       if (throwTeam === 'T') damageBot(bot, dmg, false, source);
       else damageTBot(bot, dmg, false, source);
     }
-    const playerDist = Math.hypot(player.pos.x - center.x, player.pos.z - center.z);
-    if (throwTeam !== state.playerSide && playerDist < 8) {
-      damagePlayer(52 * (1 - playerDist / 8), { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false });
-    } else if (throwTeam === state.playerSide && !item.owner && playerDist < 4) {
-      damagePlayer(40 * (1 - playerDist / 4), { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false });
+    // Enemy grenades hurt the player; the player's own HE can hurt the player too.
+    if (player.alive && (throwTeam !== state.playerSide || !item.owner)) {
+      const playerDist = Math.hypot(player.pos.x - center.x, player.pos.z - center.z);
+      const dmg = heGrenadeDamage(playerDist);
+      if (dmg > 0 && world.canSee(center.x, center.z, player.pos.x, player.pos.z, 1.2, player.crouching ? PLAYER.crouchEye : PLAYER.eye)) {
+        const playerSource = throwTeam === state.playerSide && !item.owner
+          ? { name: 'HE GRENADE', x: center.x, z: center.z, lastHeadshot: false, armorMult: HE_ARMOR_MULT }
+          : { name: ownerName, x: sourceX, z: sourceZ, lastHeadshot: false, armorMult: HE_ARMOR_MULT };
+        damagePlayer(dmg, playerSource);
+      }
     }
   } else if (item.type === 'flash') {
     spawnUtilityBurst(center, 0xffffff, 5, 0.3);
@@ -5548,7 +5753,7 @@ function detonateGrenade(item) {
   } else if (item.type === 'smoke') {
     spawnSmokeCloud(center);
     audio.defuseTick();
-  } else if (item.type === 'molotov') {
+  } else if (isFireGrenade(item.type)) {
     spawnFireZone(center, item);
     audio.explode();
     state.shake = Math.max(state.shake, 0.35);
@@ -5581,7 +5786,18 @@ function updateUtility(dt) {
     item.group.position.y = y;
     item.group.rotation.x += dt * 5;
     item.group.rotation.z += dt * 3.5;
-    if (item.fuse <= 0 || (item.type === 'molotov' && onGround && Math.abs(item.vel.y) < 0.1)) {
+    const smoke = item.type === 'smoke';
+    const fire = isFireGrenade(item.type);
+    let detonate = false;
+    if (smoke) {
+      // Smoke waits until it lands and almost stops, then blooms 1.5 s later.
+      detonate = item.fuse <= 0 || (onGround && Math.hypot(item.vel.x, item.vel.z) < 0.9 && Math.abs(item.vel.y) < 0.9);
+    } else if (fire) {
+      detonate = item.fuse <= 0 || (onGround && Math.abs(item.vel.y) < 0.1);
+    } else {
+      detonate = item.fuse <= 0;
+    }
+    if (detonate) {
       detonateGrenade(item);
       utilityProjectiles.splice(i, 1);
     }
@@ -5601,7 +5817,14 @@ function updateUtility(dt) {
 
   for (let i = smokeClouds.length - 1; i >= 0; i--) {
     const cloud = smokeClouds[i];
-    cloud.group.rotation.y += dt * 0.08;
+    if (state.time >= cloud.bloomAt) {
+      cloud.group.visible = true;
+      const grow = clamp((state.time - cloud.bloomAt) / 0.5, 0, 1);
+      cloud.group.scale.setScalar(0.15 + 0.85 * (1 - Math.pow(1 - grow, 3)));
+      cloud.group.rotation.y += dt * 0.06;
+      const fade = clamp((cloud.until - state.time) / 1.2, 0, 1);
+      for (const mat of cloud.mats) mat.opacity = mat.userData.baseOpacity * fade;
+    }
     if (state.time > cloud.until) {
       disposeUtilityGroup(cloud.group);
       smokeClouds.splice(i, 1);
@@ -5611,26 +5834,35 @@ function updateUtility(dt) {
   for (let i = fireZones.length - 1; i >= 0; i--) {
     const zone = fireZones[i];
     zone.group.children.forEach((flame, index) => {
-      flame.scale.y = 0.8 + Math.sin(state.time * 9 + index) * 0.25;
+      if (!flame.userData || !flame.userData.baseY) return;
+      const wave = Math.sin(state.time * 11 + index * 1.7 + (flame.userData.phase || 0));
+      flame.scale.y = 0.85 + wave * 0.28;
+      flame.scale.x = 0.92 + Math.sin(state.time * 8 + index) * 0.12;
     });
     zone.tick -= dt;
     if (zone.tick <= 0) {
-      zone.tick = 0.25;
+      zone.tick = FIRE_TICK;
       const fireTeam = zone.team === 'CT' ? 'CT' : 'T';
       const source = {
         name: zone.ownerName || 'YOU',
         x: zone.x,
         z: zone.z,
-        team: fireTeam
+        team: fireTeam,
+        weapon: zone.type || 'molotov'
       };
       for (const bot of (fireTeam === 'CT' ? tBots : bots)) {
         if (!bot.alive) continue;
         if (Math.hypot(bot.pos.x - zone.x, bot.pos.z - zone.z) > zone.r) continue;
-        if (fireTeam === 'CT') damageTBot(bot, 4, false, source);
-        else damageBot(bot, 4, false, source);
+        // Fire stays on the ground plane and does not pass through walls or props.
+        if (Math.abs((bot.pos.y || 0) - zone.group.position.y) > 1.5) continue;
+        if (!world.canSee(zone.x, zone.z, bot.pos.x, bot.pos.z, 0.5, 0.8)) continue;
+        if (fireTeam === 'CT') damageTBot(bot, FIRE_TICK_DAMAGE, false, source);
+        else damageBot(bot, FIRE_TICK_DAMAGE, false, source);
       }
-      if (player.alive && Math.hypot(player.pos.x - zone.x, player.pos.z - zone.z) < zone.r * 0.85) {
-        damagePlayer(4, { name: zone.ownerName || 'FIRE', x: zone.x, z: zone.z, lastHeadshot: false });
+      if (player.alive && Math.hypot(player.pos.x - zone.x, player.pos.z - zone.z) < zone.r * 0.85
+        && Math.abs(player.pos.y - zone.group.position.y) < 1.4
+        && world.canSee(zone.x, zone.z, player.pos.x, player.pos.z, 0.5, 0.9)) {
+        damagePlayer(FIRE_TICK_DAMAGE, { name: zone.ownerName || 'FIRE', x: zone.x, z: zone.z, lastHeadshot: false, ignoreArmor: true });
       }
     }
     if (state.time > zone.until) {
@@ -5767,6 +5999,7 @@ function startBuyPhase() {
   state.tagSlow = 0;
   state.inspect = 0;
   state.grenade = null;
+  state.grenadeWindup = null;
   state.scoreboardOpen = false;
   player.alive = true;
   player.health = 100;
@@ -5900,13 +6133,17 @@ function buy(item) {
   }
   if (GRENADES[item]) {
     const def = GRENADES[item];
-    const maxCarry = def.maxCarry || 1;
-    if (player.grenades[item] >= maxCarry) { toast(`You already carry ${maxCarry > 1 ? `${maxCarry} ` : 'a '}${def.name}.`); return false; }
+    if (sideLockedGrenade(item)) {
+      const sideName = def.side === 'CT' ? 'Counter-Terrorists' : 'Terrorists';
+      toast(`${def.name} can only be bought by ${sideName}.`);
+      return false;
+    }
+    if (player.grenades[item] >= 1) { toast(`Limit 1 ${def.name} per round.`); return false; }
     if (totalGrenades() >= MAX_GRENADES) { toast('All 4 grenade slots are full.'); return false; }
     if (state.money < def.price) { toast(`Not enough credits for the ${def.name}.`); return false; }
     state.money -= def.price;
     player.grenades[item] += 1;
-    toast(`${def.name} acquired.`);
+    toast(`${def.name} acquired${def.side ? ` (${def.side} only)` : ''}.`);
     finishBuy();
     return true;
   }
@@ -5956,6 +6193,7 @@ function endRound(winner, reason) {
   state.spectating = false;
   firingHeld = false;
   state.grenade = null;
+  state.grenadeWindup = null;
   updateUtilityHud();
   updateAmmo();
   ui.deathScreen.hidden = true;
@@ -6029,6 +6267,8 @@ function nextRound() {
   const halfStart = isHalfStartRound(next);
   let sideDrops = [];
   let sideRefund = 0;
+  let sideNades = [];
+  let sideNadeRefund = 0;
   if (halfStart) {
     if (overtime) {
       state.otPeriod = (state.otPeriod || 0) + 1;
@@ -6038,23 +6278,28 @@ function nextRound() {
     // A side-restricted weapon cannot stay after the swap: drop it and
     // refund the money paid for it, on top of the half's start money.
     const restricted = collectSideRestrictedWeapons();
+    const restrictedNades = collectSideRestrictedGrenades();
     sideDrops = restricted.removed;
     sideRefund = restricted.refund;
-    state.money = clamp((overtime ? OT_START_MONEY : START_MONEY) + sideRefund, 0, MAX_MONEY);
+    sideNades = restrictedNades.removed;
+    sideNadeRefund = restrictedNades.refund;
+    state.money = clamp((overtime ? OT_START_MONEY : START_MONEY) + sideRefund + sideNadeRefund, 0, MAX_MONEY);
     state.lossStreak = 1;
     resetLoadoutForHalf();
   } else if (state.playerSide !== previousSide) {
     const fixed = fixPlayerLoadoutAfterSideSwap();
     sideDrops = fixed.removed;
-    sideRefund = fixed.refund;
-    if (sideRefund > 0) addMoney(sideRefund);
+    sideRefund = Math.max(0, fixed.refund - (fixed.nades || []).reduce((sum, item) => sum + item.refund, 0));
+    sideNades = fixed.nades || [];
+    sideNadeRefund = fixed.refund - sideRefund;
+    if (fixed.refund > 0) addMoney(fixed.refund);
   }
   startBuyPhase();
   // startBuyPhase clears old ground drops, so place the new drops after it.
   if (sideDrops.length) dropCollectedWeapons(sideDrops, player.pos.x, player.pos.z);
   const sideName = state.playerSide === 'CT' ? 'Counter-Terrorists' : 'Terrorists';
-  const droppedNote = sideDrops.length
-    ? ` Dropped ${[...new Set(sideDrops.map((item) => WEAPONS[item.id]?.name || item.id))].join(', ')} (not allowed for ${sideName})${sideRefund ? ` and refunded $${sideRefund}` : ''}.`
+  const droppedNote = sideDrops.length || sideNades.length
+    ? ` Not allowed for ${sideName}:${sideDrops.length ? ` dropped ${[...new Set(sideDrops.map((item) => WEAPONS[item.id]?.name || item.id))].join(', ')}` : ''}${sideDrops.length && sideNades.length ? ',' : ''}${sideNades.length ? ` removed ${[...new Set(sideNades.map((item) => GRENADES[item.id]?.name || item.id))].join(', ')}` : ''}${sideRefund + sideNadeRefund ? ` — $${sideRefund + sideNadeRefund} refunded` : ''}.`
     : '';
   if (next === 13) {
     toast(`HALFTIME — sides swapped. You are now Counter-Terrorist. $800 and pistols.${droppedNote}`, 5200);
@@ -6358,6 +6603,7 @@ function updateVitals() {
 }
 
 function updateAmmo() {
+  updateGrenadeTouchButton();
   const selected = selectedGrenade();
   ui.ammoBox.classList.toggle('grenade-mode', !!selected);
   if (selected) {
@@ -6406,7 +6652,11 @@ function buyMenuEntries() {
     entries.push({ ...gear, kind: gear.id === 'ammo' ? 'ammo' : 'gear' });
   }
   for (const [id, def] of Object.entries(GRENADES)) {
-    entries.push({ id, name: def.name, price: def.price, category: def.category, sub: def.sub, kind: 'grenade' });
+    if (!sideAllowsGrenade(id, state.playerSide)) continue;
+    entries.push({
+      id, name: def.name, price: def.price, category: def.category, kind: 'grenade',
+      sub: `${def.sub} · 1 max · ${MAX_GRENADES} total`
+    });
   }
   return entries;
 }
@@ -6440,6 +6690,7 @@ function renderBuyMenu(force = false) {
       button.dataset.category = category;
       button.dataset.price = String(entry.price);
       button.dataset.kind = entry.kind || 'gear';
+      if (entry.kind === 'grenade') button.dataset.limit = '1';
       if (hotkeyIndex < 9) button.dataset.hotkey = String(hotkeyIndex + 1);
       const icon = document.createElement('span');
       icon.className = 'bi-ico';
@@ -6517,7 +6768,7 @@ function updateBuyUI() {
       owned = equipped.length > 0 && equipped.every((id) => player.reserve[id] >= WEAPONS[id].reserveMax);
       price = AMMO_PRICE;
     } else if (GRENADES[item]) {
-      owned = player.grenades[item] >= (GRENADES[item].maxCarry || 1);
+      owned = player.grenades[item] >= 1;
       price = GRENADES[item].price;
     }
     const slotsFull = !!GRENADES[item] && !owned && totalGrenades() >= MAX_GRENADES;
@@ -6709,6 +6960,12 @@ function bindUi() {
     audio.resume();
     audio.uiClick();
     deploy();
+  });
+
+  ui.btnGrenade?.addEventListener('click', (event) => {
+    event.preventDefault();
+    audio.resume();
+    touchGrenadeTap();
   });
 
   ui.resumeBtn.addEventListener('click', () => {
@@ -7015,6 +7272,11 @@ function stateSnapshot() {
     lossStreak: state.lossStreak,
     lastMvp: state.lastMvp,
     grenade: state.grenade,
+    grenadeWindup: state.grenadeWindup ? {
+      type: state.grenadeWindup.type,
+      underhand: state.grenadeWindup.underhand,
+      progress: +(state.grenadeWindup.t / state.grenadeWindup.duration).toFixed(2)
+    } : null,
     headshots: state.headshots,
     shots: state.shots,
     hits: state.hits,
@@ -7126,7 +7388,12 @@ function hudSnapshot() {
     startHidden: ui.startScreen.hidden,
     buyHidden: ui.buyMenu.hidden,
     roundBannerHidden: ui.roundBanner.hidden,
-    matchHidden: ui.matchOver.hidden
+    matchHidden: ui.matchOver.hidden,
+    touchGrenade: ui.btnGrenade ? {
+      visible: getComputedStyle(ui.btnGrenade).display !== 'none' && ui.btnGrenade.getBoundingClientRect().width > 0,
+      label: ui.btnGrenadeLabel ? ui.btnGrenadeLabel.textContent : '',
+      disabled: !!ui.btnGrenade.disabled
+    } : null
   };
 }
 
@@ -7230,6 +7497,11 @@ function installDebugApi() {
     utility() {
       return {
         selected: state.grenade,
+        windup: state.grenadeWindup ? {
+          type: state.grenadeWindup.type,
+          underhand: state.grenadeWindup.underhand,
+          progress: +(state.grenadeWindup.t / state.grenadeWindup.duration).toFixed(2)
+        } : null,
         projectiles: utilityProjectiles.length,
         airborne: utilityProjectiles.map((item) => ({
           type: item.type,
@@ -7244,11 +7516,66 @@ function installDebugApi() {
           vz: +item.vel.z.toFixed(2)
         })),
         smokes: smokeClouds.length,
-        clouds: smokeClouds.map((cloud) => ({ x: +cloud.x.toFixed(2), z: +cloud.z.toFixed(2), r: cloud.r })),
+        clouds: smokeClouds.map((cloud) => ({
+          x: +cloud.x.toFixed(2), z: +cloud.z.toFixed(2), r: cloud.r,
+          born: +cloud.born.toFixed(2), bloomAt: +cloud.bloomAt.toFixed(2), until: +cloud.until.toFixed(2),
+          deployIn: +Math.max(0, cloud.bloomAt - state.time).toFixed(2),
+          remaining: +Math.max(0, cloud.until - state.time).toFixed(2),
+          active: state.time >= cloud.bloomAt,
+          phase: state.time < cloud.bloomAt ? 'deploying' : 'active',
+          puffs: cloud.group.children.length,
+          visible: cloud.group.visible
+        })),
         fires: fireZones.length,
+        fireList: fireZones.map((zone) => ({
+          x: +zone.x.toFixed(2), z: +zone.z.toFixed(2), r: zone.r, type: zone.type, team: zone.team,
+          remaining: +Math.max(0, zone.until - state.time).toFixed(2),
+          dps: +(FIRE_TICK_DAMAGE / FIRE_TICK).toFixed(1)
+        })),
         decoys: decoys.length,
         grenades: { ...player.grenades }
       };
+    },
+    heDamage(distanceMeters) {
+      return +heGrenadeDamage(Math.max(0, Number(distanceMeters) || 0)).toFixed(2);
+    },
+    heStats() {
+      return {
+        maxDamage: HE_MAX_DAMAGE, armorMaxDamage: HE_ARMOR_DAMAGE, armorMult: +HE_ARMOR_MULT.toFixed(4),
+        radiusUnits: HE_RADIUS_UNITS, radiusMeters: +HE_RADIUS.toFixed(3)
+      };
+    },
+    smokeBlocked(x1, z1, x2, z2) {
+      return smokeBlocks(Number(x1), Number(z1), Number(x2), Number(z2));
+    },
+    spawnUtility(type, x, z, team = state.playerSide) {
+      if (!GRENADES[type] || !Number.isFinite(Number(x)) || !Number.isFinite(Number(z))) return false;
+      const px = Number(x);
+      const pz = Number(z);
+      const ground = world.groundAt(px, pz, 3);
+      const group = new THREE.Group();
+      group.add(new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 8, 6),
+        new THREE.MeshStandardMaterial({ color: GRENADE_COLORS[type], roughness: 0.55, metalness: 0.25 })
+      ));
+      group.position.set(px, ground + 0.1, pz);
+      scene.add(group);
+      utilityProjectiles.push({
+        type, team: team === 'CT' ? 'CT' : 'T', owner: null, underhand: false, group,
+        originX: px, originZ: pz, vel: new THREE.Vector3(0, 0, 0), fuse: 0
+      });
+      updateUtility(0);
+      return true;
+    },
+    botSeesPoint(index, x, z, eyeY = 1.55) {
+      const bot = bots[index];
+      if (!bot || !bot.alive) return false;
+      const px = Number(x), pz = Number(z), py = Number.isFinite(Number(eyeY)) ? Number(eyeY) : 1.55;
+      const prevYaw = bot.yaw;
+      bot.yaw = Math.atan2(px - bot.pos.x, pz - bot.pos.z);
+      const seen = botCanSeePoint(bot, px, pz, py);
+      bot.yaw = prevYaw;
+      return seen;
     },
     teleport(x, z, y) {
       player.pos.set(x, typeof y === 'number' ? y : world.groundAt(x, z, 2.8), z);
