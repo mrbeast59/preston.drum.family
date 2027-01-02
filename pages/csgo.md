@@ -1660,6 +1660,14 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   }
   .bi-name { color: #f0eadc; font-size: 13px; font-weight: 800; }
   .bi-sub { color: #8d99a0; font: 600 8px/1.4 var(--mono); letter-spacing: .03em; }
+  .bi-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 3px; }
+  .bi-acc-scope { grid-column: 1 / -1; font: 700 6px/1 var(--mono); font-style: normal; letter-spacing: .12em; color: #8fa0aa; }
+  .bi-acc-cell { display: flex; flex-direction: column; gap: 1px; padding: 2px 3px; border-radius: 2px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(255, 255, 255, .05); }
+  .bi-acc-cell i { font: 700 6.5px/1 var(--mono); font-style: normal; letter-spacing: .08em; color: #7f8c94; }
+  .bi-acc-cell b { font: 800 10px/1.1 var(--mono); color: #d8d2c4; font-variant-numeric: tabular-nums; }
+  .bi-acc-cell[data-cell="still"] b { color: #a9e884; }
+  .bi-acc-cell[data-cell="walk"] b { color: #e6b45a; }
+  .bi-acc-cell[data-cell="run"] b { color: #e07a6a; }
   .bi-price { color: #a9e884; font: 800 11px/1 var(--mono); }
   .buy-item.owned { border-color: rgba(127, 191, 77, .45); background: rgba(127, 191, 77, .07); }
   .buy-item[disabled] .bi-ico { opacity: .4; }
@@ -1692,8 +1700,9 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     .start-card, .buy-card, .panel-card { padding: 20px 16px; }
     .start-card { text-align: left; }
     .logo { font-size: clamp(48px, 15vw, 84px); }
-    .buy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 44vh; }
+    .buy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 36vh; }
     .buy-item { min-height: 96px; padding: 9px 10px 28px; }
+    .bi-acc-cell b { font-size: 9px; }
     #topbar { top: 8px; gap: 0; }
     .team { min-width: 66px; padding: 5px 8px; gap: 6px; }
     .team b { font-size: 18px; }
@@ -1703,6 +1712,10 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     #freezeBanner b { font-size: 10px; letter-spacing: .16em; }
     #freezeBanner .fb-sub { font-size: 8px; letter-spacing: .04em; }
     #killfeed { top: 106px; right: 10px; max-width: 62vw; }
+  }
+  /* Short phones (360x640 and the like): keep START ROUND on screen. */
+  @media (max-width: 780px) and (max-height: 700px) {
+    .buy-grid { max-height: 27vh; }
   }
   @media (max-width: 620px) {
     #money { right: 12px; bottom: 82px; }
@@ -2027,7 +2040,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <div id="buyFeed" aria-live="polite" aria-label="Recent purchases"></div>
     <div class="buy-tabs" id="buyTabs" role="tablist" aria-label="Buy categories"></div>
     <div class="buy-grid" id="buyGrid"></div>
-    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades (1 of each type). Press 1–9 to quick-buy in the open tab. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
+    <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades (1 of each type). Press 1–9 to quick-buy in the open tab. Gun cards show the first-shot spread for still, walking and running (lower is better); scoped guns show scoped values. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>
     <button id="buyDeploy" class="primary" type="button">START ROUND</button>
   </div>
 </section>

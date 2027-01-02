@@ -1524,14 +1524,31 @@ const CS_DEG = Math.PI / 180;
 const CS_PLAYER_SPEED_UNITS = 215; // PLAYER.speed (5.461 m/s) in CS:GO units/s
 const CS_CROUCH_SPEED_UNITS = 85;
 const CS_WALK_SPEED_UNITS = 130;
-// Bullet tagging: hit zone → slow time (s) and speed scale. A leg hit slows
-// more and longer than a chest hit.
+// Bullet tagging: hit zone → base slow time (s) and speed scale. A leg hit
+// slows more and longer than a chest hit. The attacker's weapon scales the slow
+// (CS:GO flinch modifiers): rifles, snipers and LMGs tag hardest, SMGs and
+// shotguns a little less, and pistols are the lightest tag. Fire, HE, the knife
+// and the Zeus do not tag.
 const TAG_RULES = {
   legs: { time: 0.65, scale: 0.38 },
   head: { time: 0.5, scale: 0.5 },
   body: { time: 0.45, scale: 0.56 }
 };
-const tagRule = (zone) => TAG_RULES[zone] || TAG_RULES.body;
+const TAG_WEAPON_STRENGTH = { pistol: 0.55, smg: 0.8, rifle: 1, m4: 1, sniper: 1, shotgun: 0.8, lmg: 1 };
+function tagStrengthFor(weaponId) {
+  const def = WEAPONS[weaponId];
+  if (!def || def.melee || def.category === 'Gear') return 0;
+  return TAG_WEAPON_STRENGTH[def.model] ?? 0;
+}
+function tagRule(zone, weaponId) {
+  const base = TAG_RULES[zone] || TAG_RULES.body;
+  const strength = tagStrengthFor(weaponId);
+  if (strength <= 0) return null;
+  return {
+    time: base.time * (0.8 + 0.2 * strength),
+    scale: 1 - (1 - base.scale) * strength
+  };
+}
 
 function accuracyFor(name) {
   return CS_ACCURACY[name] || CS_ACCURACY.rifle;
@@ -1548,10 +1565,22 @@ function activeAccuracy(name = player.weapon) {
   return state.scoped && acc.scoped ? acc.scoped : acc;
 }
 
+// On-ground inaccuracy in thousandths of a radian: stance base + the movement
+// ramp (34 % to 95 % of the weapon's max speed, fourth-root curve). Used by the
+// live shot and by the buy-menu readout, so the two cannot disagree.
+function groundInaccuracyUnits(acc, uSpeed, stanceBase = acc.stand) {
+  let value = stanceBase;
+  const lo = acc.speed * CS_MOVE_INACCURACY_START;
+  const hi = acc.speed * CS_MOVE_INACCURACY_FULL;
+  const f = uSpeed <= lo ? 0 : uSpeed >= hi ? 1 : (uSpeed - lo) / (hi - lo);
+  if (f > 0) value += acc.move * Math.pow(f, CS_MOVE_CURVE_EXP);
+  return value;
+}
+
 // CS:GO inaccuracy in thousandths of a radian. On the ground: stance base + the movement
-// ramp (34 % to 95 % of the weapon's max speed, fourth-root curve) + fire/landing penalty.
-// In the air: standing base + at least the jump (apex) penalty + a vertical-speed term that
-// is zero near the apex and reaches jumpInit at full jump speed (up to 2× when falling fast).
+// ramp + fire/landing penalty. In the air: standing base + at least the jump (apex) penalty
+// + a vertical-speed term that is zero near the apex and reaches jumpInit at full jump
+// speed (up to 2× when falling fast).
 function currentInaccuracyUnits() {
   const acc = activeAccuracy();
   const penalty = player.accPenalty || 0;
@@ -1561,19 +1590,33 @@ function currentInaccuracyUnits() {
     const t = jumpInit > 0 && vz > 0 ? clamp((Math.sqrt(vz / CS_JUMP_IMPULSE_UNITS) - 0.25) / 0.75, 0, 2) : 0;
     return acc.stand + Math.max(penalty, acc.jump) + jumpInit * t;
   }
-  let value = player.crouching ? acc.crouch : acc.stand;
   const uSpeed = Math.hypot(player.vel.x, player.vel.z) * CS_UNITS_PER_METRE;
-  const lo = acc.speed * CS_MOVE_INACCURACY_START;
-  const hi = acc.speed * CS_MOVE_INACCURACY_FULL;
-  const f = uSpeed <= lo ? 0 : uSpeed >= hi ? 1 : (uSpeed - lo) / (hi - lo);
-  if (f > 0) value += acc.move * Math.pow(f, CS_MOVE_CURVE_EXP);
-  return value + penalty;
+  return groundInaccuracyUnits(acc, uSpeed, player.crouching ? acc.crouch : acc.stand) + penalty;
 }
 
 // Radians for the current shot: the inaccuracy disc radius and the per-pellet spread radius.
 function currentSpread() {
   const acc = activeAccuracy();
   return { inaccuracy: currentInaccuracyUnits() * CS_INACCURACY_UNIT, spread: acc.spread * CS_INACCURACY_UNIT };
+}
+
+// Buy-menu accuracy readout: the first-shot cone (inaccuracy disc + pellet
+// spread) in thousandths of a radian, still, at walk speed and at full run
+// speed. Scoped weapons show their scoped accuracy and are marked SCOPED.
+function weaponAccuracyReadout(id) {
+  const base = accuracyFor(id);
+  const scoped = !!base.scoped;
+  const acc = base.scoped || base;
+  const spread = acc.spread || 0;
+  return {
+    scoped,
+    still: groundInaccuracyUnits(acc, 0) + spread,
+    walk: groundInaccuracyUnits(acc, acc.speed * (CS_WALK_SPEED_UNITS / CS_PLAYER_SPEED_UNITS)) + spread,
+    run: groundInaccuracyUnits(acc, acc.speed) + spread
+  };
+}
+function formatInaccuracy(value) {
+  return value >= 100 ? String(Math.round(value)) : value.toFixed(1);
 }
 
 // One draw inside an inaccuracy disc: a random point (right, up in radians) of that radius.
@@ -1613,22 +1656,29 @@ function csRandom(seed) {
 }
 
 const recoilTables = new Map();
+const CS_RECOIL_SWEEP = 16; // shots per left/right sweep of the pattern
+const CS_RECOIL_SWEEP_SCALE = 0.8; // keeps the climb strong while the kick sweeps
 function recoilTableFor(name) {
   if (recoilTables.has(name)) return recoilTables.get(name);
   const acc = accuracyFor(name);
   const rnd = csRandom(acc.seed);
   const table = [];
-  let angle = acc.angle;
+  const phase = rnd() * Math.PI * 2;
+  let noise = 0;
   for (let i = 0; i < CS_RECOIL_TABLE; i++) {
-    // Early shots climb almost straight; the walk opens up over the first five shots.
-    const freedom = Math.min(1, i / 5);
-    angle += (rnd() * 2 - 1) * acc.angleVar * 0.35 * freedom;
-    const lo = acc.angle - acc.angleVar;
-    const hi = acc.angle + acc.angleVar;
-    if (angle < lo) angle = lo + (lo - angle) * 0.5;
-    if (angle > hi) angle = hi - (angle - hi) * 0.5;
+    // First shots climb almost straight. The kick direction then sweeps left and
+    // right across the weapon's angle band in alternating lobes, with seeded
+    // noise and phase so every weapon has its own fixed pattern.
+    const ramp = clamp((i - 2) / 5, 0, 1);
+    noise += ((rnd() * 2 - 1) - noise) * 0.35;
+    const sweep = Math.sin(((i - 2) * Math.PI * 2) / CS_RECOIL_SWEEP + phase);
+    const dir = clamp((sweep * CS_RECOIL_SWEEP_SCALE + noise * 0.2) * ramp, -1, 1);
+    // A small band floor gives weapons with no scripted variance (USP-S,
+    // P2000) a slight left/right sway instead of a dead-straight pull.
+    const band = Math.max(acc.angleVar, 10);
+    const angle = (acc.angle + dir * band) * CS_DEG;
     const mag = Math.max(0, acc.mag + (rnd() * 2 - 1) * acc.magVar);
-    table.push({ angle: angle * CS_DEG, mag });
+    table.push({ angle, mag });
   }
   recoilTables.set(name, table);
   return table;
@@ -1798,14 +1848,17 @@ function showHitArc(source) {
 
 function damagePlayer(amount, source) {
   if (state.god || !player.alive || state.phase !== 'live') return;
-  // Bullet tagging: a leg hit slows more and longer than a chest hit. Fire
-  // (ignoreArmor) and HE (armorMult) do not tag.
+  // Bullet tagging: a leg hit slows more and longer than a chest hit, and a
+  // rifle hit slows harder than a pistol hit. Fire (ignoreArmor) and HE
+  // (armorMult) do not tag.
   if (source && !source.ignoreArmor && typeof source.armorMult !== 'number') {
     const zone = source.zone || (source.lastHeadshot ? 'head' : 'body');
-    const tag = tagRule(zone);
-    if (state.tagSlow <= 0) state.tagScale = 1;
-    state.tagSlow = Math.max(state.tagSlow, tag.time);
-    state.tagScale = Math.min(state.tagScale || 1, tag.scale);
+    const tag = tagRule(zone, source.weapon);
+    if (tag) {
+      if (state.tagSlow <= 0) state.tagScale = 1;
+      state.tagSlow = Math.max(state.tagSlow, tag.time);
+      state.tagScale = Math.min(state.tagScale || 1, tag.scale);
+    }
   }
   const raw = amount;
   let remaining = amount;
@@ -2773,7 +2826,21 @@ function startInspect() {
   state.inspect = 1;
 }
 
+// Cancel the current spray and aim punch so the next shot starts from the top
+// of the weapon's pattern. Used when switching weapons or reloading.
+function resetSpray() {
+  player.recoilPitch = 0;
+  player.recoilYaw = 0;
+  player.recoilVelPitch = 0;
+  player.recoilVelYaw = 0;
+  player.recoilIndex = 0;
+  player.lastShotAt = -99;
+  player.viewKick = 0;
+}
+
 function switchWeapon(slot) {
+  // A reload is committed: only death stops it. Switching waits for it to end.
+  if (player.reloading > 0) return;
   if (state.grenade) exitGrenadeMode();
   let name = null;
   if (slot === 'primary' || slot === 'rifle') name = player.primary;
@@ -2786,13 +2853,11 @@ function switchWeapon(slot) {
   }
   if (name !== player.primary && name !== player.secondary && name !== 'knife') return;
   if (player.weapon === name) return;
-  if (player.reloading > 0) player.reloading = 0;
   setScoped(false);
   player.weapon = name;
-  player.recoilIndex = 0;
-  player.recoilVelPitch = 0;
-  player.recoilVelYaw = 0;
-  player.lastShotAt = -99;
+  // Switching cancels the current spray: the punch and the pattern index reset,
+  // so the next shot starts from the top of the pattern.
+  resetSpray();
   player.switching = 0.42;
   player.fireCooldown = Math.max(player.fireCooldown, 0.2);
   state.inspect = 0;
@@ -2891,7 +2956,7 @@ function nearestDroppedWeapon() {
 }
 
 function autoPickupDroppedWeapon() {
-  if (!player.alive || (state.phase !== 'live' && state.phase !== 'practice') || state.paused || state.spectating) return;
+  if (!player.alive || player.reloading > 0 || (state.phase !== 'live' && state.phase !== 'practice') || state.paused || state.spectating) return;
   for (const drop of droppedWeapons) {
     const distance = Math.hypot(player.pos.x - drop.group.position.x, player.pos.z - drop.group.position.z);
     if (distance > AUTO_PICKUP_ARM_RADIUS) {
@@ -2913,10 +2978,7 @@ function autoPickupDroppedWeapon() {
 function setHeldWeapon(name) {
   exitGrenadeMode();
   player.weapon = name;
-  player.recoilIndex = 0;
-  player.recoilVelPitch = 0;
-  player.recoilVelYaw = 0;
-  player.lastShotAt = -99;
+  resetSpray();
   player.reloading = 0;
   state.inspect = 0;
   player.switching = 0.35;
@@ -2929,6 +2991,7 @@ function setHeldWeapon(name) {
 
 function dropActiveWeapon() {
   if (!player.alive || (state.phase !== 'live' && !state.practice) || state.paused) return false;
+  if (player.reloading > 0) return false;
   if (state.grenade) exitGrenadeMode();
   if (player.weapon === 'knife') {
     toast('You cannot drop your knife.', 1400);
@@ -2959,7 +3022,7 @@ function dropActiveWeapon() {
 }
 
 function tryPickupDroppedWeapon() {
-  if (!player.alive || (state.phase !== 'live' && !state.practice) || state.paused || state.spectating) return false;
+  if (!player.alive || player.reloading > 0 || (state.phase !== 'live' && !state.practice) || state.paused || state.spectating) return false;
   const target = nearestDroppedWeapon();
   if (!target) return false;
   const current = player[target.slot];
@@ -3046,15 +3109,9 @@ function reload() {
   const mag = player.mag[player.weapon];
   const reserve = player.reserve[player.weapon];
   if (mag >= w.magSize || reserve <= 0) return;
-  // Reloading cancels the current spray: the punch and the pattern index reset
-  // so the first shot after the reload starts from the top of the pattern.
-  player.recoilPitch = 0;
-  player.recoilYaw = 0;
-  player.recoilVelPitch = 0;
-  player.recoilVelYaw = 0;
-  player.recoilIndex = 0;
-  player.lastShotAt = -99;
-  player.viewKick = 0;
+  // Reloading cancels the current spray so the first shot after it starts from
+  // the top of the pattern.
+  resetSpray();
   player.reloading = w.reload;
   ui.ammoBox.classList.add('reloading');
   audio.reload(w.reload);
@@ -5184,9 +5241,12 @@ function botFindCover(bot, enemy) {
   return best;
 }
 
-// Bullet tagging for bots: a leg hit slows more and longer than a chest hit.
-function applyBotTag(bot, zone) {
-  const tag = tagRule(zone);
+// Bullet tagging for bots: same rules as the player. A leg hit slows more and
+// longer than a chest hit, and the player's rifle slows a bot harder than a
+// pistol does.
+function applyBotTag(bot, zone, weaponId) {
+  const tag = tagRule(zone, weaponId);
+  if (!tag) return;
   if (state.time >= (bot.tagUntil || 0)) bot.tagScale = 1;
   bot.tagUntil = Math.max(bot.tagUntil || 0, state.time + tag.time);
   bot.tagScale = Math.min(bot.tagScale || 1, tag.scale);
@@ -6222,7 +6282,7 @@ function transferTBomb(bot) {
 function damageBot(bot, amount, headshot, source) {
   if (!bot.alive) return null;
   const raw = amount;
-  if (source && source.zone) applyBotTag(bot, source.zone);
+  if (source && source.zone) applyBotTag(bot, source.zone, source.weapon);
   amount = botArmorDamage(bot, amount, headshot, source || {});
   const sourceName = source && source.name ? source.name : 'YOU';
   const sourceX = source && typeof source.x === 'number' ? source.x : player.pos.x;
@@ -6372,7 +6432,7 @@ function killBot(bot, headshot, source) {
 function damageTBot(bot, amount, headshot, source) {
   if (!bot.alive) return null;
   const raw = amount;
-  if (source && source.zone) applyBotTag(bot, source.zone);
+  if (source && source.zone) applyBotTag(bot, source.zone, source.weapon);
   amount = botArmorDamage(bot, amount, headshot, source || {});
   const sourceName = source && source.name ? source.name : '';
   const hpBefore = bot.hp;
@@ -7823,6 +7883,37 @@ function buyMenuEntries() {
   return entries;
 }
 
+// Small buy-menu card row: still, walking and running first-shot cone, with a
+// SCOPED marker when the numbers come from the scoped accuracy block.
+function createAccuracyReadout(id) {
+  const readout = weaponAccuracyReadout(id);
+  const wrap = document.createElement('span');
+  wrap.className = 'bi-acc';
+  wrap.title = `First-shot spread in thousandths of a radian (lower is better): still, walking, running.${readout.scoped ? ' Scoped values.' : ''} Includes pellet spread.`;
+  wrap.dataset.still = readout.still.toFixed(2);
+  wrap.dataset.walk = readout.walk.toFixed(2);
+  wrap.dataset.run = readout.run.toFixed(2);
+  if (readout.scoped) {
+    wrap.dataset.scoped = 'true';
+    const tag = document.createElement('em');
+    tag.className = 'bi-acc-scope';
+    tag.textContent = 'SCOPED';
+    wrap.append(tag);
+  }
+  for (const [key, label] of [['still', 'STILL'], ['walk', 'WALK'], ['run', 'RUN']]) {
+    const cell = document.createElement('span');
+    cell.className = 'bi-acc-cell';
+    cell.dataset.cell = key;
+    const name = document.createElement('i');
+    name.textContent = label;
+    const value = document.createElement('b');
+    value.textContent = formatInaccuracy(readout[key]);
+    cell.append(name, value);
+    wrap.append(cell);
+  }
+  return wrap;
+}
+
 function renderBuyMenu(force = false) {
   if (!ui.buyGrid || !ui.buyTabs) return;
   // The weapon tabs depend on the player's side, so rebuild them after a swap.
@@ -7866,7 +7957,13 @@ function renderBuyMenu(force = false) {
       const price = document.createElement('span');
       price.className = 'bi-price';
       price.textContent = entry.price ? `$${entry.price}` : 'INCLUDED';
-      button.append(icon, name, sub, price);
+      button.append(icon, name, sub);
+      // Small accuracy readout for guns: still, walking and running first-shot spread.
+      const weaponDef = WEAPONS[entry.id];
+      if (weaponDef && !weaponDef.melee && weaponDef.category !== 'Gear') {
+        button.append(createAccuracyReadout(entry.id));
+      }
+      button.append(price);
       if (hotkeyIndex < 9) {
         const key = document.createElement('kbd');
         key.className = 'bi-key';
@@ -9037,21 +9134,18 @@ function installDebugApi() {
     damageBot(index, amount = 34, head = false, zone = 'body', weapon) {
       const bot = bots[index];
       if (!bot || !bot.alive) return false;
-      const source = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'T', zone };
-      if (weapon) source.weapon = weapon;
+      const source = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'T', zone, weapon: weapon || player.weapon };
       return damageBot(bot, amount, head, source);
     },
     damageTBot(index, amount = 34, head = false, zone = 'body', weapon) {
       const bot = tBots[index];
       if (!bot || !bot.alive) return false;
-      const source = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT', zone };
-      if (weapon) source.weapon = weapon;
+      const source = { name: 'YOU', x: player.pos.x, z: player.pos.z, team: 'CT', zone, weapon: weapon || player.weapon };
       return damageTBot(bot, amount, head, source);
     },
     hurtPlayer(amount = 20, headshot = false, x, z, zone, weapon) {
-      const source = { name: 'TEST', lastHeadshot: !!headshot, zone: zone || (headshot ? 'head' : 'body') };
+      const source = { name: 'TEST', lastHeadshot: !!headshot, zone: zone || (headshot ? 'head' : 'body'), weapon: weapon || player.weapon };
       if (Number.isFinite(x) && Number.isFinite(z)) { source.x = x; source.z = z; }
-      if (weapon) source.weapon = weapon;
       damagePlayer(amount, source);
     },
     setKey(code, down) {
