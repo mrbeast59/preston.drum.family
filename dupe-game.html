@@ -161,7 +161,7 @@
   body.touch #crosshair { opacity: .9; }
 
   /* ---------------- overlays ---------------- */
-  #menu, #picker, #furnace, #chest, #enchant, #error, #death {
+  #menu, #picker, #furnace, #chest, #enchant, #trade, #error, #death {
     position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
     padding: 16px; overflow-y: auto;
     background: radial-gradient(110% 90% at 50% 0%, rgba(46, 62, 30, .38), rgba(6, 8, 7, .72) 70%);
@@ -218,7 +218,28 @@
   }
   .fine { margin: 12px 0 0; color: #636b64; font-size: 10px; line-height: 1.5; }
 
-  #picker, #furnace, #chest, #enchant { z-index: 40; }
+  #picker, #furnace, #chest, #enchant, #trade { z-index: 40; }
+  .trade-card { width: min(500px, 100%); text-align: left; }
+  .trade-card .picker-head h2 { font-size: clamp(20px, 3.6vw, 26px); }
+  .trade-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; max-height: min(58vh, 420px); overflow-y: auto; padding-right: 2px; }
+  .trade-row { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 10px; color: #e6e0d3; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); border-radius: 8px; cursor: pointer; text-align: left; font: inherit; }
+  .trade-row .tr-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .trade-row .ti { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 2px; background: rgba(0, 0, 0, .3); border-radius: 6px; font: 700 11px/1.15 "Segoe UI", system-ui, sans-serif; }
+  .trade-row .ti canvas { width: 22px; height: 22px; image-rendering: pixelated; display: block; flex: none; }
+  .trade-row .tr-plus { color: #8f978f; font: 800 11px/1 ui-monospace, Consolas, monospace; }
+  .trade-row .tr-arrow { color: #f0a03c; font: 800 14px/1 ui-monospace, Consolas, monospace; }
+  .trade-row .tr-st { font: 600 9px/1.35 ui-monospace, Consolas, monospace; color: #9aa29a; letter-spacing: .02em; }
+  .trade-row .tr-st.ok { color: #9bd45a; }
+  .trade-row .tr-st.bad { color: #ef9a90; }
+  .trade-row.off { opacity: .48; cursor: default; }
+  .trade-row.locked { opacity: .32; }
+  .trade-row:not(.off):hover, .trade-row:not(.off):focus-visible { border-color: rgba(155, 212, 90, .7); background: rgba(155, 212, 90, .12); outline: none; }
+  .trade-row.off:hover { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+  @media (max-width: 420px) {
+    .trade-row { min-height: 50px; padding: 7px 8px; }
+    .trade-list { max-height: min(62vh, 440px); }
+    .trade-row .ti { font-size: 10.5px; }
+  }
   .ench-card { width: min(460px, 100%); text-align: left; }
   .ench-items { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -ms-overflow-style: none; }
   .ench-items::-webkit-scrollbar { display: none; }
@@ -434,13 +455,14 @@
       <button id="btnMenuTool" class="btn ghost" type="button">TOOL: HAND</button>
     </div>
     <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place / use furnace · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> next tool · <kbd>F</kbd> use furnace · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
-    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it. With the bow equipped, hold BREAK to draw and let go to shoot; tap WEAR on armor in BAG to put it on. Hold BREAK on a mob to hit it. With a bucket equipped, hold BREAK on water or lava to fill it, and tap PLACE to pour it out.</p>
+    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it. With the bow equipped, hold BREAK to draw and let go to shoot; tap WEAR on armor in BAG to put it on. Hold BREAK on a mob to hit it. With a bucket equipped, hold BREAK on water or lava to fill it, and tap PLACE to pour it out. Tap a villager to open its trades.</p>
     <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day, and are rarer in the desert and snow. Zombies, creepers, skeletons and spiders come out at night and in dark caves. Zombies, skeletons and creepers burn up when the sun rises; spiders do not. Skeletons keep their distance and shoot arrows at you; spiders are fast and jump at you. Mobs keep clear of cliffs and lit houses and do not walk into each other. Hold LMB or BREAK on a mob to hit it; a sword hits hardest, but swings have a short cooldown. Killed mobs drop loot: cows drop leather, spiders drop string and spider eyes, skeletons drop bones and arrows.</p>
     <p class="help"><b>Bow &amp; armor:</b> Craft a bow from 3 sticks and 3 string, and arrows from flint, stick and feather. Flint drops from gravel now and then. Equip the bow (tap it in BAG or press T), then hold LMB or BREAK to draw and release to shoot where you look; a longer draw flies further and hits harder. Craft leather armor from leather and iron armor from iron ingots: helmet, chestplate, leggings and boots. Tap armor in BAG to wear it (tap again to take it off). Each piece adds armor points, lowers the damage you take, wears out with hits, and shows on your body and in the armor bar above your hearts.</p>
     <p class="help"><b>Lava &amp; buckets:</b> Lava pools wait in caves and a deep sea of lava sits far under the world; it glows bright orange and lights the walls around it. Walking into lava hurts fast and sets you on fire, and the fire keeps burning for a few seconds after you climb out. Fire damage stops in water, and rain puts the fire out. Lava flows slowly down and out, and turns to obsidian (a lava source) or stone (flowing lava) where it meets water. Mobs fall in and die, and undead mobs burn. Craft a bucket from 3 iron ingots, equip it (tap it in BAG or press T), hold LMB or BREAK on water or lava to scoop it up, and use RMB or PLACE to pour it out. A lava bucket that lands on a mob sets it on fire. Obsidian can only be mined with a diamond pickaxe, and it takes a long time.</p>
     <p class="help"><b>Experience &amp; enchanting:</b> Mining ores, smelting, killing mobs and breeding animals drops green experience orbs that fly to you. The green bar under your hearts shows your level; levels pay for enchanting. Craft an enchanting table from 4 obsidian, 2 diamonds and 1 book (3 paper + 1 leather; paper comes from 3 sugar cane, which grows beside water). Right-click or press F on the table to open it: pick an item, then pick one of three choices costing 1, 2 or 3 levels. Sharpness goes on swords, Efficiency on pickaxes, Protection on armor, Power on the bow, and Unbreaking on any tool. Enchanted items show the enchantment on their name and keep it when saved. When you die, your levels drop as orbs at the death spot so you can pick some back up. Sugar cane can be planted, and wheat seeds from tall grass or ripe wheat grow into wheat (about 25 s) — feed wheat to two of the same animal nearby to breed a baby for experience.</p>
     <p class="help"><b>The Nether &amp; portals:</b> Craft flint and steel from 1 iron ingot and 1 flint. Use it (right-click, or PLACE on touch) on the ground to light a fire, or on an obsidian frame to open a portal: build a frame of obsidian at least 4 wide and 5 tall (a 2 by 3 opening in the middle, plus one obsidian on every side; the four corners can stay open like in Minecraft) and use flint and steel on it. Stand in the purple portal for a moment and it carries you to the Nether, and the portal on the other side brings you back to the same spot. The Nether has netherrack ground over a lava sea, soul sand, glowing glowstone on its roof, quartz ore, and nether brick ruins with a chest. The sky is hot red, it never rains, and there is no day or night. Zombie pigmen leave you alone until you hit one; then it and the pigmen near it chase you. Magma cubes hop at you and hurt on touch. Netherrack mines fast, quartz ore drops quartz, glowstone drops itself and lights the dark, and obsidian still needs a diamond pickaxe. Lava hurts the same there, and if you die in the Nether you respawn in the overworld while your dropped bag stays in the Nether.</p>
-    <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world. Villages of 4 to 8 houses stand in the plains and desert; open the chest in one house for useful things. Cave mouths open on hills, and ores hide in the cave walls. Days are longer than nights, with sunrise and sunset colour, a moon and stars, and rain or snow now and then.</p>
+    <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world. Villages of 4 to 8 houses stand in the plains and desert; villagers live there and trade, and the chest in one house holds useful things. Cave mouths open on hills, and ores hide in the cave walls. Days are longer than nights, with sunrise and sunset colour, a moon and stars, and rain or snow now and then.</p>
+    <p class="help"><b>Villagers &amp; emeralds:</b> Villagers live in the villages: farmers, librarians, tool smiths, butchers and clerics. By day they stand at their job spot near the lamp post; at night, or when a hostile mob comes close, they run home and wait inside. They can be pushed aside, and they never fight. Walk up to one and tap or click it (right-click, or tap PLACE while looking at it) to open its trades: tap a bright trade to do it, and a grey one shows why it is off. Each trade can be used a limited number of times; when it runs out the villager restocks after about 45 seconds. Every trade earns the villager experience: levels 1 to 5 make prices a little better and unlock new trades. Emerald ore hides deep in stone, most often under hills and mountains; mine it with an iron pickaxe or better for emeralds.</p>
     <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it. Your bag has 36 slots (9 hotbar and 27 bag) and the same item stacks up to 64; tools, armor and buckets hold one each and show a small count in the corner. Tap a stack to pick it up, tap a slot to put it down, right-click or tap SPLIT on a phone to take half, shift-tap to move a whole stack between the hotbar and the bag, or drag a stack onto another slot.</p>
     <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
     <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Food fills hunger at once and heals your health over 3 seconds. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
@@ -521,6 +543,21 @@
     </div>
     <div id="chestItems" class="inv-items" style="margin-top:12px"></div>
     <button id="chestTake" class="btn primary" style="margin-top:12px;width:100%" type="button">TAKE ALL</button>
+  </div>
+</div>
+
+<div id="trade" hidden>
+  <div class="picker-card trade-card" role="dialog" aria-modal="true" aria-label="Villager trades">
+    <div class="picker-head">
+      <div>
+        <p class="kicker">Villager</p>
+        <h2 id="tradeName">Villager</h2>
+        <p class="picker-sub" id="tradeSub">Farmer · Level 1</p>
+      </div>
+      <button id="tradeClose" class="btn ghost small" type="button">CLOSE</button>
+    </div>
+    <div id="tradeList" class="trade-list"></div>
+    <p class="furn-msg" id="tradeMsg"></p>
   </div>
 </div>
 
@@ -625,7 +662,7 @@ var AIR=0, GRASS=1, DIRT=2, STONE=3, COBBLE=4, SAND=5, GRAVEL=6, LOG=7, PLANKS=8
     FOREST_GRASS=24, SPRUCE_LOG=25, SPRUCE_LEAVES=26, TALL_GRASS=27, FLOWER_RED=28, FLOWER_YELLOW=29, ROCK=30,
     TORCH=31, DOOR=32, LAVA=33, LAVA1=34, LAVA2=35, LAVA3=36, OBSIDIAN=37,
     SUGAR_CANE=38, WHEAT_SMALL=39, WHEAT=40, ENCHANT_TABLE=41,
-    NETHERRACK=42, SOUL_SAND=43, QUARTZ_ORE=44, GLOWSTONE=45, NETHER_BRICK=46, PORTAL=47, FIRE=48;
+    NETHERRACK=42, SOUL_SAND=43, QUARTZ_ORE=44, GLOWSTONE=45, NETHER_BRICK=46, PORTAL=47, FIRE=48, EMERALD_ORE=49;
 
 // tier: pickaxe tier needed for a drop (0 = any tool or hand). tool: which tool kind mines it faster.
 var BLOCKS = [
@@ -677,7 +714,8 @@ var BLOCKS = [
   { id:GLOWSTONE, name:'Glowstone', top:'glowstone', bottom:'glowstone', side:'glowstone', opaque:true, hardness:0.3, tool:'hand', glowBlock:true },
   { id:NETHER_BRICK, name:'Nether Brick', top:'nether_brick', bottom:'nether_brick', side:'nether_brick', opaque:true, hardness:2.0, tool:'pick', tier:1 },
   { id:PORTAL, name:'Portal', top:'portal', bottom:'portal', side:'portal', opaque:false, portal:true, hardness:-1, tool:'none' },
-  { id:FIRE, name:'Fire', top:'fire', bottom:'fire', side:'fire', opaque:false, plant:true, hardness:0.05, tool:'hand', noDrop:true }
+  { id:FIRE, name:'Fire', top:'fire', bottom:'fire', side:'fire', opaque:false, plant:true, hardness:0.05, tool:'hand', noDrop:true },
+  { id:EMERALD_ORE, name:'Emerald Ore', top:'emerald_ore', bottom:'emerald_ore', side:'emerald_ore', opaque:true, hardness:3.0, tool:'pick', tier:3, drop:'iemerald' }
 ];
 var LAVA_LEVEL = {}; LAVA_LEVEL[LAVA] = 4; LAVA_LEVEL[LAVA1] = 3; LAVA_LEVEL[LAVA2] = 2; LAVA_LEVEL[LAVA3] = 1;
 function isLavaId(id) { return !!(BLOCKS[id] && BLOCKS[id].lava); }
@@ -701,7 +739,8 @@ var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log
   'lava','obsidian','bucket','water_bucket','lava_bucket',
   'sugar_cane','wheat_small','wheat','ench_top','ench_side','paper','book','seeds','xp_orb',
   'netherrack','soul_sand','quartz_ore','glowstone','nether_brick','portal','fire','quartz','flint_steel',
-  'pigman_skin','pigman_face','pigman_shirt','pigman_pants','magma_skin','magma_face'];
+  'pigman_skin','pigman_face','pigman_shirt','pigman_pants','magma_skin','magma_face',
+  'emerald_ore','emerald','apple','bread','ench_book','villager_robe','villager_skin','villager_face'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 8;
@@ -1533,6 +1572,66 @@ function buildTiles() {
     return [64 + v, 28 + v * 0.6, 22 + v * 0.6];
   });
 
+  // ---- villagers, emeralds, apples, bread and enchanted books ----
+  rawTile('emerald_ore', function (x, y, r) {
+    var spots = [[3, 4], [4, 3], [10, 6], [11, 7], [12, 5], [6, 11], [7, 12], [3, 12], [13, 12], [8, 3]];
+    for (var i = 0; i < spots.length; i++) {
+      var dx = x - spots[i][0], dy = y - spots[i][1], d2 = dx * dx + dy * dy;
+      if (d2 <= 2) { var v = (r - 0.5) * 24; return [40 + v, 198 + v * 0.6, 96 + v * 0.6]; }
+      if (d2 <= 5) return [26, 132, 66];
+    }
+    var sv = (r - 0.5) * 22;
+    return [126 + sv, 126 + sv, 130 + sv];
+  });
+  rawTile('emerald', function (x, y, r) {
+    var d = Math.abs(x - 7.5) * 0.82 + Math.abs(y - 7.5) * 0.66;
+    if (d > 6.0) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 20;
+    if (d > 4.4) return [26, 132, 66, 255];
+    if (x < 7 && y < 7 && (x + y) % 3 === 0) return [190 + v * 0.4, 255 + v * 0.2, 214 + v * 0.3, 255];
+    return [44 + v, 206 + v * 0.6, 108 + v * 0.6, 255];
+  });
+  rawTile('apple', function (x, y, r) {
+    if (y <= 1 && x >= 7 && x <= 9) return [90, 62, 32, 255];
+    if (y >= 1 && y <= 3 && x >= 9 && x <= 12) return [72, 168 + (r - 0.5) * 20, 58, 255];
+    var ex = (x - 7.5) / 5.4, ey = (y - 9.2) / 4.7, dd = ex * ex + ey * ey;
+    if (dd > 1.15) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 22;
+    if (dd > 0.85) return [140 + v * 0.5, 20, 26, 255];
+    if (x <= 5 && y <= 7) return [236 + v * 0.4, 96 + v * 0.4, 86 + v * 0.4, 255];
+    return [204 + v, 34 + v * 0.5, 38 + v * 0.5, 255];
+  });
+  rawTile('bread', function (x, y, r) {
+    var ex = (x - 7.5) / 6.2, ey = (y - 8) / 4.0, dd = ex * ex + ey * ey;
+    if (dd > 1.15) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 22;
+    if (dd > 0.8) return [128 + v * 0.5, 82 + v * 0.5, 38 + v * 0.5, 255];
+    if (((x + y * 2) % 5 === 0) && y < 9) return [232 + v * 0.4, 190 + v * 0.4, 120 + v * 0.4, 255];
+    return [196 + v, 146 + v, 84 + v, 255];
+  });
+  rawTile('ench_book', function (x, y, r) {
+    if (x < 2 || x > 13 || y < 2 || y > 13) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 24;
+    if (x === 2) return [226 + v * 0.4, 218 + v * 0.4, 238 + v * 0.4, 255];
+    if (y === 2 || y === 13) return [58 + v * 0.4, 28 + v * 0.4, 92 + v * 0.4, 255];
+    if (y >= 6 && y <= 9 && (x === 8 || x === 9)) return [246 + v * 0.2, 208 + v * 0.3, 96 + v * 0.3, 255];
+    if ((x + y) % 5 === 0 && y > 3 && y < 12 && x > 3) return [190 + v * 0.4, 140 + v * 0.4, 238 + v * 0.4, 255];
+    return [112 + v, 62 + v, 172 + v, 255];
+  });
+  rawTile('villager_robe', function (x, y, r) {
+    var v = (r - 0.5) * 20;
+    if (y === 7 || y === 8) return [72 + v, 46 + v * 0.6, 24 + v * 0.6, 255];
+    return [126 + v, 86 + v * 0.8, 50 + v * 0.7, 255];
+  });
+  rawTile('villager_skin', function (x, y, r) { var v = (r - 0.5) * 18; return [198 + v, 154 + v, 122 + v, 255]; });
+  rawTile('villager_face', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (y === 5 && x >= 3 && x <= 12) return [66, 46, 32, 255];
+    if (y === 6 && (x === 4 || x === 5 || x === 10 || x === 11)) return [46, 112, 56, 255];
+    if (x >= 6 && x <= 9 && y >= 7 && y <= 10) return [178 + v, 134 + v, 104 + v, 255];
+    return [200 + v, 156 + v, 124 + v, 255];
+  });
+
   // crack stages
   var ord = new Float32Array(TS * TS); ord.fill(2);
   var crnd = mulberry32(0xC0FFEE);
@@ -1695,7 +1794,7 @@ function villageHouses(v, sd) {
   var out = [];
   for (var k = 0; k < idx.length && out.length < n; k++) {
     var s = slots[idx[k]];
-    out.push({ x: v.x + s[0] - 3, z: v.z + s[1] - 3, hasChest: out.length === 0 });
+    out.push({ x: v.x + s[0] - 3, z: v.z + s[1] - 3, sx: s[0], sz: s[1], hasChest: out.length === 0 });
   }
   return out;
 }
@@ -2038,7 +2137,7 @@ function generateChunkData(cx, cz) {
     var bp = biomePick(wx, wz, seed);
     var vn = villageNear(wx, wz, seed), inPad = false;
     if (vn) { var vdx = wx - vn.x, vdz = wz - vn.z; inPad = (vdx * vdx + vdz * vdz <= VFLAT * VFLAT); if (inPad) bp = vn.biome; }
-    var top, sub, subDepth, deepSub = STONE;
+    var top, sub, subDepth, deepSub = STONE, mtn = h >= SEA + 15;
     if (h <= SEA) {
       top = h >= SEA - 3 ? SAND : (vnoise2(wx * 0.11, wz * 0.11, seed + 55) > 0.5 ? GRAVEL : SAND);
       sub = top === SAND ? SAND : GRAVEL; subDepth = 3;
@@ -2069,6 +2168,7 @@ function generateChunkData(cx, cz) {
         else if (y < 44 && r < 0.024) id = IRON_ORE;
         else if (y < 16 && r < 0.0255) id = DIAMOND_ORE;
         else if (y < 20 && r < 0.027) id = GOLD_ORE;
+        else if (y > 1 && ihash(wx, y, wz, seed + 733) < (mtn ? 0.016 : 0.0026)) id = EMERALD_ORE;
       }
       blocks[cidx(x, y, z)] = id;
     }
@@ -2077,7 +2177,7 @@ function generateChunkData(cx, cz) {
     if (h > SEA + 2 && !inPad && vnoise2(wx * 0.031 + 17, wz * 0.031 + 29, seed + 404) > 0.665) caveMax = h;
     for (y = 2; y <= caveMax; y++) {
       var cbid = blocks[cidx(x, y, z)];
-      if (cbid === AIR || cbid === BEDROCK || cbid === COAL_ORE || cbid === IRON_ORE || cbid === GOLD_ORE || cbid === DIAMOND_ORE) continue;
+      if (cbid === AIR || cbid === BEDROCK || cbid === COAL_ORE || cbid === IRON_ORE || cbid === GOLD_ORE || cbid === DIAMOND_ORE || cbid === EMERALD_ORE) continue;
       if (isCave(wx, y, wz, seed)) blocks[cidx(x, y, z)] = AIR;
     }
     // water
@@ -2094,7 +2194,7 @@ function generateChunkData(cx, cz) {
       }
     }
     // cactus on desert sand
-    if (bp === BIOME_DESERT && h > SEA + 1 && h < SEA + 9 && top === SAND && blocks[cidx(x, h, z)] === SAND && ihash(wx, 7, wz, seed + 611) < 0.008) {
+    if (bp === BIOME_DESERT && !inPad && h > SEA + 1 && h < SEA + 9 && top === SAND && blocks[cidx(x, h, z)] === SAND && ihash(wx, 7, wz, seed + 611) < 0.008) {
       var ch = 1 + Math.floor(ihash(wx, 8, wz, seed + 612) * 3);
       for (var cy = h + 1; cy <= h + ch && cy < WH; cy++) blocks[cidx(x, cy, z)] = CACTUS;
     }
@@ -3482,7 +3582,10 @@ function updateActions(dt) {
   if (state === 'playing' && digging) {
     if (mobTarget) {
       digState.key = null; digState.progress = 0;
-      if (attackCd <= 0) {
+      if (mobTarget.type === 'villager') {
+        // clicking a villager opens its trade screen instead of hitting it
+        if (attackCd <= 0) { attackCd = 0.5; openTrade(mobTarget); }
+      } else if (attackCd <= 0) {
         var heldIt = tool !== 'hand' ? ITEMS[tool.slice(1)] : null;
         attackCd = (heldIt && heldIt.kind === 'sword') ? 0.62 : 0.45;
         var pdx = mobTarget.x - player.pos.x, pdz = mobTarget.z - player.pos.z, pl = Math.hypot(pdx, pdz) || 1;
@@ -3513,8 +3616,8 @@ function updateActions(dt) {
             showToast(BLOCKS[bid].name + ' needs ' + pickNeedText(BLOCKS[bid].tier) + ' for a drop');
           }
           // experience from ores and a seed back from ripe wheat
-          if (bid === COAL_ORE || bid === IRON_ORE || bid === GOLD_ORE || bid === DIAMOND_ORE || bid === QUARTZ_ORE) {
-            var oxp = bid === COAL_ORE ? 1 : (bid === IRON_ORE ? 2 : (bid === GOLD_ORE ? 3 : (bid === DIAMOND_ORE ? 4 : 1)));
+          if (bid === COAL_ORE || bid === IRON_ORE || bid === GOLD_ORE || bid === DIAMOND_ORE || bid === QUARTZ_ORE || bid === EMERALD_ORE) {
+            var oxp = bid === COAL_ORE ? 1 : (bid === IRON_ORE ? 2 : (bid === GOLD_ORE ? 3 : (bid === DIAMOND_ORE ? 4 : (bid === EMERALD_ORE ? 4 : 1))));
             spawnXpOrbs(bx + 0.5, by + 0.5, bz + 0.5, oxp + Math.floor(Math.random() * 2));
           }
           if (bid === WHEAT) { invAdd('iseeds', 1); showToast('+1 Wheat, +1 Wheat Seeds'); }
@@ -3537,6 +3640,12 @@ function updateActions(dt) {
 function placeBlock() {
   if (state !== 'playing') return false;
   if (isSteelTool()) return useFlintSteel();
+  // right-click or tap PLACE on a villager opens its trades
+  var mhitV = rayMob(eyePos(), lookDir(), 4.2);
+  if (mhitV && mhitV.mob.type === 'villager') {
+    var thitV = raycast(eyePos(), lookDir(), 5.0);
+    if (!thitV || mhitV.t < thitV.dist) { openTrade(mhitV.mob); return true; }
+  }
   var hit = raycast(eyePos(), lookDir(), 5.0);
   if (!hit || !hit.n) return false;
   // feed a nearby passive mob with wheat
@@ -3886,9 +3995,13 @@ var ITEMS = {
   seeds:       { name:'Wheat Seeds',     tile:'seeds',        food:0 },
   wheat:       { name:'Wheat',           tile:'wheat',        food:0 },
   quartz:      { name:'Nether Quartz',   tile:'quartz',       food:0 },
-  flint_steel: { name:'Flint & Steel',   tile:'flint_steel',  kind:'steel', tier:1, speed:1, dmg:1, dur:64, head:'flint', food:0 }
+  flint_steel: { name:'Flint & Steel',   tile:'flint_steel',  kind:'steel', tier:1, speed:1, dmg:1, dur:64, head:'flint', food:0 },
+  emerald:     { name:'Emerald',         tile:'emerald',      food:0 },
+  apple:       { name:'Apple',           tile:'apple',        food:4, hunger:4 },
+  bread:       { name:'Bread',           tile:'bread',        food:5, hunger:5 },
+  ench_book:   { name:'Enchanted Book',  tile:'ench_book',    food:0 }
 };
-var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond', 'string', 'flint', 'leather', 'bone', 'spider_eye', 'arrow', 'sugar_cane', 'paper', 'book', 'seeds', 'wheat', 'quartz', 'flint_steel',
+var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond', 'emerald', 'string', 'flint', 'leather', 'bone', 'spider_eye', 'arrow', 'sugar_cane', 'paper', 'book', 'ench_book', 'seeds', 'wheat', 'apple', 'bread', 'quartz', 'flint_steel',
   'wood_pick', 'wood_axe', 'wood_shovel', 'stone_pick', 'stone_axe', 'stone_shovel',
   'iron_pick', 'iron_axe', 'iron_shovel', 'iron_sword', 'bow', 'bucket', 'water_bucket', 'lava_bucket',
   'diamond_pick', 'diamond_axe', 'diamond_shovel', 'diamond_sword',
@@ -4334,6 +4447,34 @@ function refreshEnchant() {
     });
     ch.appendChild(b);
   });
+  // an Enchanted Book from the librarian works as a free enchant for the next level
+  if (invCount('iench_book') > 0) {
+    var nb = enchOffers(enchSel), bp = null;
+    for (var bi = 0; bi < nb.length; bi++) if (nb[bi].id) { bp = nb[bi]; break; }
+    var bookBtn = document.createElement('button'); bookBtn.type = 'button'; bookBtn.id = 'enchBook';
+    bookBtn.className = 'ench-choice' + (bp ? '' : ' off');
+    var bkn = document.createElement('span'); bkn.className = 'ec-n'; bkn.textContent = bp ? ('Enchanted Book · ' + bp.label) : 'Enchanted Book · nothing left to add';
+    var bkc = document.createElement('span'); bkc.className = 'ec-c'; bkc.textContent = '1 book (' + invCount('iench_book') + ')';
+    bookBtn.appendChild(bkn); bookBtn.appendChild(bkc);
+    bookBtn.addEventListener('click', function () { applyBookEnchant(enchSel); });
+    ch.appendChild(bookBtn);
+  }
+}
+function applyBookEnchant(key) {
+  var it = ITEMS[key.slice(1)];
+  if (!it || !enchKindFor(it)) return false;
+  var os = enchOffers(key), pick = null;
+  for (var i = 0; i < os.length; i++) if (os[i].id) { pick = os[i]; break; }
+  if (!pick) { enchMsg('This item is already maxed out'); return false; }
+  if (invCount('iench_book') <= 0) { enchMsg('No Enchanted Book in your bag'); return false; }
+  invAddN('iench_book', -1);
+  if (!ench[key]) ench[key] = {};
+  ench[key][pick.id] = Math.max(ench[key][pick.id] || 0, pick.lvl);
+  playSfx('enchant');
+  showToast('Book used: ' + pick.label + ' on ' + it.name);
+  enchMsg(pick.label + ' added to ' + itemLabel(key) + ' · used 1 Enchanted Book');
+  invChanged(); refreshTool(); refreshEnchant(); scheduleSave();
+  return true;
 }
 function feedMob(m) {
   if (!m || m.dead || invCount('iwheat') <= 0) return false;
@@ -4606,6 +4747,7 @@ var MOB_TYPES = {
   cow:     { name:'Cow',     hostile:false, hp:10, speed:1.2,  panic:2.1, half:0.38, height:1.2,  drops:[{ key:'beef', min:1, max:2 }, { key:'leather', min:1, max:2 }] },
   sheep:   { name:'Sheep',   hostile:false, hp:8,  speed:1.25, panic:2.3, half:0.36, height:1.0,  drops:[{ key:'wool', min:1, max:1 }] },
   chicken: { name:'Chicken', hostile:false, hp:4,  speed:1.6,  panic:2.7, half:0.2,  height:0.7,  drops:[{ key:'feather', min:1, max:1 }] },
+  villager:{ name:'Villager',hostile:false, hp:20, speed:1.15, panic:1.9, half:0.3,  height:1.85, drops:[] },
   zombie:  { name:'Zombie',  hostile:true,  hp:20, speed:2.0,  half:0.3,  height:1.9,  damage:3, drops:[{ key:'rotten', min:1, max:1 }] },
   creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drops:[{ key:'gunpowder', min:1, max:1 }] },
   skeleton:{ name:'Skeleton', hostile:true, hp:20, speed:1.6,  half:0.3,  height:1.9,  damage:3, arrowDmg:3, drops:[{ key:'bone', min:1, max:2 }, { key:'arrow', min:1, max:2 }] },
@@ -4711,6 +4853,20 @@ function buildMobModels() {
     { kind: 'legA', pivot: [0, 0.24, 0.02], swing: 0.9, vao: mobPart([
       [-0.12, 0.0, -0.02, -0.06, 0.24, 0.04, { all: 'chicken_body' }],
       [0.06, 0.0, -0.02, 0.12, 0.24, 0.04, { all: 'chicken_body' }]
+    ]) }
+  ] };
+  mobModels.villager = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.28, 0.22, -0.17, 0.28, 1.28, 0.17, { all: 'villager_robe' }],
+      [-0.25, 1.28, -0.25, 0.25, 1.80, 0.25, { all: 'villager_skin', front: 'villager_face' }],
+      [-0.06, 1.38, -0.36, 0.06, 1.58, -0.24, { all: 'villager_skin' }],
+      [-0.27, 0.94, -0.31, 0.27, 1.08, -0.17, { all: 'villager_robe' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.22, 0], swing: 0.55, vao: mobPart([
+      [-0.24, 0.0, -0.12, -0.03, 0.22, 0.12, { all: 'villager_robe' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.22, 0], swing: 0.55, vao: mobPart([
+      [0.03, 0.0, -0.12, 0.24, 0.22, 0.12, { all: 'villager_robe' }]
     ]) }
   ] };
   mobModels.zombie = { parts: [
@@ -4973,7 +5129,7 @@ function pickWander(m, tMin, tMax, idleChance) {
 }
 function mobMoveAxis(m, axis, d) {
   if (d === 0) return false;
-  var half = m.def.half, H = m.def.height;
+  var half = m.def.half, H = m.def.height, prev = m[axis], cand;
   m[axis] += d;
   var x0 = Math.floor(m.x - half), x1 = Math.ceil(m.x + half) - 1;
   var y0 = Math.floor(m.y), y1 = Math.ceil(m.y + H) - 1;
@@ -4982,11 +5138,17 @@ function mobMoveAxis(m, axis, d) {
   for (var iy = y0; iy <= y1; iy++) for (var iz = z0; iz <= z1; iz++) for (var ix = x0; ix <= x1; ix++) {
     if (!isSolidBlock(ix, iy, iz)) continue;
     hit = true;
-    if (axis === 'x') { if (d > 0) m.x = Math.min(m.x, ix - half); else m.x = Math.max(m.x, ix + 1 + half); }
-    else if (axis === 'z') { if (d > 0) m.z = Math.min(m.z, iz - half); else m.z = Math.max(m.z, iz + 1 + half); }
-    else {
-      if (d > 0) m.y = Math.min(m.y, iy - H);
-      else { m.y = Math.max(m.y, iy + 1); m.onGround = true; }
+    if (axis === 'x') {
+      cand = d > 0 ? Math.min(m.x, ix - half) : Math.max(m.x, ix + 1 + half);
+      // a mob that already overlaps a block must not be pushed to its far side
+      m.x = (d > 0 ? cand >= prev - 1e-6 : cand <= prev + 1e-6) ? cand : prev;
+    } else if (axis === 'z') {
+      cand = d > 0 ? Math.min(m.z, iz - half) : Math.max(m.z, iz + 1 + half);
+      m.z = (d > 0 ? cand >= prev - 1e-6 : cand <= prev + 1e-6) ? cand : prev;
+    } else {
+      if (d > 0) { cand = Math.min(m.y, iy - H); m.y = cand >= prev - 1e-6 ? cand : prev; }
+      else if (prev >= iy + 1 - 0.001) { m.y = Math.max(m.y, iy + 1); m.onGround = true; }
+      else { m.y = prev; m.vy = 0; }   // a block the head already overlaps from the side must not pop the mob on top of it
     }
   }
   if (hit) {
@@ -5005,7 +5167,8 @@ function spawnMob(type, x, y, z, yaw) {
     attackCd: 0, burnCd: Math.random() * 0.3, panic: 0, age: 0, dead: false,
     shootCd: 0.4 + Math.random() * 0.8, drawT: 0, leapCd: 0, leaping: 0, strafeDir: Math.random() < 0.5 ? 1 : -1, strafeT: 0,
     lavaT: 0, fireT: 0, fireCd: 0, fed: false, loveT: 0, baby: false, growT: 0,
-    angry: false, hopCd: 0.4 + Math.random() * 0.6
+    angry: false, hopCd: 0.4 + Math.random() * 0.6,
+    vid: null, job: 0, vdata: null, jobPos: null, homePath: null, jobPath: null, homeI: 0, jobI: 0, tripHome: false, nameIdx: 0, dangerT: 0, homeY: 0
   };
   mobs.push(m);
   return m;
@@ -5061,6 +5224,7 @@ function angerPigmen(m) {
 }
 function hitMob(m, dmg, kx, kz, knock) {
   if (!m || m.dead) return;
+  if (m.type === 'villager') return;   // villagers trade; they never fight or get hurt
   var kn = knock === undefined ? 1 : knock;
   m.hp -= dmg; m.hurt = 0.45; m.panic = 3;
   if (m.type === 'pigman') angerPigmen(m);
@@ -5187,7 +5351,7 @@ function creeperExplode(m) {
   if (d < 9) hurtFlash = Math.max(hurtFlash, 0.5 * (1 - d / 9));
   for (var i = 0; i < mobs.length; i++) {
     var o = mobs[i];
-    if (o === m || o.dead) continue;
+    if (o === m || o.dead || o.type === 'villager') continue;
     var ox = o.x - ex, oz = o.z - ez;
     if (Math.hypot(ox, o.y + 0.8 - ey, oz) < 3.6) {
       var ol = Math.hypot(ox, oz) || 1;
@@ -5224,6 +5388,134 @@ function fireSkeletonArrow(m) {
   });
   playSfx('bow', 0.7);
 }
+/* ======================================================================
+   villagers: jobs, trades, levels and restock
+   ====================================================================== */
+var JOBS = [
+  { id:'farmer', title:'Farmer', offers: [
+    { give:[['emerald',1]], get:[['bread',6]], max:8, lv:1 },
+    { give:[['wheat',3]], get:[['emerald',1]], max:12, lv:1 },
+    { give:[['emerald',1]], get:[['wheat',10]], max:6, lv:2 },
+    { give:[['emerald',1]], get:[['apple',4]], max:6, lv:2 },
+    { give:[['apple',6]], get:[['emerald',2]], max:8, lv:3 },
+    { give:[['emerald',2]], get:[['bread',16]], max:6, lv:4 }
+  ] },
+  { id:'librarian', title:'Librarian', offers: [
+    { give:[['emerald',1]], get:[['paper',4]], max:10, lv:1 },
+    { give:[['paper',6]], get:[['emerald',1]], max:12, lv:1 },
+    { give:[['emerald',1]], get:[['book',2]], max:8, lv:2 },
+    { give:[['emerald',3]], get:[['book',3]], max:6, lv:3 },
+    { give:[['emerald',24]], get:[['ench_book',1]], max:2, lv:4 }
+  ] },
+  { id:'toolsmith', title:'Tool Smith', offers: [
+    { give:[['emerald',3]], get:[['iron_pick',1]], max:3, lv:1 },
+    { give:[['coal',15]], get:[['emerald',1]], max:12, lv:1 },
+    { give:[['iron_ingot',4]], get:[['emerald',1]], max:12, lv:1 },
+    { give:[['emerald',4]], get:[['iron_sword',1]], max:3, lv:2 },
+    { give:[['coal',8],['iron_ingot',1]], get:[['emerald',2]], max:8, lv:3 }
+  ] },
+  { id:'butcher', title:'Butcher', offers: [
+    { give:[['emerald',1]], get:[['cooked_pork',4]], max:10, lv:1 },
+    { give:[['porkchop',4]], get:[['emerald',1]], max:12, lv:1 },
+    { give:[['beef',4]], get:[['emerald',1]], max:12, lv:1 },
+    { give:[['emerald',1]], get:[['cooked_pork',8]], max:6, lv:2 },
+    { give:[['emerald',2]], get:[['cooked_pork',14]], max:6, lv:3 },
+    { give:[['beef',8]], get:[['emerald',2]], max:8, lv:4 }
+  ] },
+  { id:'cleric', title:'Cleric', offers: [
+    { give:[['emerald',1]], get:[['glowstone',2]], max:8, lv:1 },
+    { give:[['emerald',2]], get:[['xp',8]], max:8, lv:1 },
+    { give:[['rotten',6]], get:[['emerald',1]], max:12, lv:2 },
+    { give:[['emerald',1]], get:[['glowstone',4]], max:6, lv:3 },
+    { give:[['emerald',4]], get:[['xp',30]], max:4, lv:4 }
+  ] }
+];
+var VILLAGER_NAMES = ['Aldric','Bram','Cora','Della','Edric','Fina','Gorm','Hilda','Ivo','Juna','Kell','Lena','Milo','Nora','Oswin','Pia'];
+var VILLAGER_LV_XP = [0, 12, 32, 70, 130];
+var VILLAGER_LV_NAMES = ['Novice', 'Apprentice', 'Journeyman', 'Expert', 'Master'];
+var VILLAGER_SPOTS = [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5], [2.5, 0.5]];
+var RESTOCK_MS = 45000;
+var villagerData = {};            // villager id ("vi,vj,idx") -> { lv, xp, uses: [], restockAt }
+var tradeMob = null, lastTradeUI = 0, tradeOpenAt = 0, lastVilTick = 0;
+function vilXpLevel(xp) { var l = 1; for (var i = 1; i < VILLAGER_LV_XP.length; i++) if (xp >= VILLAGER_LV_XP[i]) l = i + 1; return l; }
+function checkVillagerRestock(d) {
+  if (d && d.restockAt && Date.now() >= d.restockAt) { d.uses = []; d.restockAt = 0; return true; }
+  return false;
+}
+function vilData(v, idx) {
+  var id = v.vi + ',' + v.vj + ',' + idx;
+  var d = villagerData[id];
+  if (!d || typeof d !== 'object') d = villagerData[id] = { lv: 1, xp: 0, uses: [], restockAt: 0 };
+  if (!Array.isArray(d.uses)) d.uses = [];
+  d.xp = Math.max(0, Math.floor(+d.xp || 0));
+  d.lv = clamp(vilXpLevel(d.xp), 1, 5);
+  d.restockAt = +d.restockAt || 0;
+  checkVillagerRestock(d);
+  return d;
+}
+function villagerHomePath(v, hs) {
+  // job spot (village centre) -> one-block lanes between the houses -> front door -> inside
+  var cx = v.x + 0.5, cz = v.z + 0.5, sx = hs.sx || 0, sz = hs.sz || 0;
+  var laneX = cx + (sx > 0 ? 4 : (sx < 0 ? -4 : 0));   // free lane blocks are columns v.x + 4 and v.x - 4
+  var laneZ = sz < 0 ? cz - 4 : cz + 4;               // free lane blocks are rows v.z - 4 and v.z + 4
+  var doorX = v.x + sx + 0.5, doorZ = v.z + sz + 4.5;
+  var pts = [];
+  if (sx === 0) {
+    if (sz > 0) { pts.push({ x: cx, z: cz + 4 }); pts.push({ x: cx + 4, z: cz + 4 }); pts.push({ x: cx + 4, z: doorZ }); }
+  } else {
+    pts.push({ x: laneX, z: laneZ });
+    if (sz !== 0 && Math.abs(laneZ - doorZ) > 0.6) pts.push({ x: laneX, z: doorZ });
+  }
+  pts.push({ x: doorX, z: doorZ });
+  pts.push({ x: doorX, z: v.z + sz + 0.5 });
+  return pts;
+}
+function villagerSpots(v) {
+  var out = [];
+  for (var k = 0; k < JOBS.length; k++) {
+    var sp = VILLAGER_SPOTS[k];
+    var x = v.x + sp[0], z = v.z + sp[1], y = v.y + 1;
+    for (var yy = v.y + 2; yy >= v.y - 2; yy--) {
+      if (isSolidBlock(Math.floor(x), yy, Math.floor(z)) && !isSolidBlock(Math.floor(x), yy + 1, Math.floor(z)) && !isSolidBlock(Math.floor(x), yy + 2, Math.floor(z))) { y = yy + 1; break; }
+    }
+    var hs = v.houses[k % v.houses.length];
+    out.push({ idx: k, id: v.vi + ',' + v.vj + ',' + k, x: x, y: y, z: z, path: villagerHomePath(v, hs) });
+  }
+  return out;
+}
+function syncVillageVillagers() {
+  if (dim !== 'overworld') return 0;
+  var v = villageNear(player.pos.x, player.pos.z, seed);
+  if (!v) return 0;
+  if (!chunks.has(Math.floor(v.x / CS) + ',' + Math.floor(v.z / CS))) return 0;
+  var have = {};
+  for (var i = 0; i < mobs.length; i++) if (mobs[i].type === 'villager' && !mobs[i].dead && mobs[i].vid) have[mobs[i].vid] = 1;
+  var spots = villagerSpots(v), made = 0;
+  for (var k = 0; k < spots.length; k++) {
+    var sp = spots[k];
+    if (have[sp.id]) continue;
+    var d = vilData(v, sp.idx);
+    var m = spawnMob('villager', sp.x, sp.y, sp.z, Math.random() * Math.PI * 2);
+    if (!m) continue;
+    m.vid = sp.id; m.job = sp.idx; m.vdata = d;
+    m.nameIdx = Math.floor(ihash(v.vi, 900 + sp.idx, v.vj, seed + 1310) * VILLAGER_NAMES.length) % VILLAGER_NAMES.length;
+    m.jobPos = { x: sp.x, z: sp.z };
+    m.homeY = sp.y;
+    m.homePath = sp.path;
+    m.jobPath = sp.path.slice().reverse().concat([{ x: sp.x, z: sp.z }]);
+    m.jobI = m.jobPath.length - 1;   // starts at the job spot; the exit route is only used when leaving home
+    m.homeI = 0; m.tripHome = false; m.moving = false; m.aiT = 0;
+    made++;
+  }
+  return made;
+}
+function villagerTick() {
+  for (var i = 0; i < mobs.length; i++) {
+    var m = mobs[i];
+    if (!m.dead && m.type === 'villager' && m.vdata) checkVillagerRestock(m.vdata);
+  }
+}
+
 function updateMobs(dt) {
   var sky = dim === 'nether' ? netherSky() : skyState(dayTime);
   var px = player.pos.x, py = player.pos.y, pz = player.pos.z;
@@ -5336,6 +5628,56 @@ function updateMobs(dt) {
         if (m.aiT <= 0) pickWander(m, 2, 4, 0.5);
         speed = def.speed * 0.45; wantMove = m.moving;
       }
+    } else if (m.type === 'villager') {
+      if (m.vdata) checkVillagerRestock(m.vdata);
+      // run home at night or when a hostile mob is near; otherwise stand at the job spot
+      var danger = false;
+      for (var vi2 = 0; vi2 < mobs.length; vi2++) {
+        var vo = mobs[vi2];
+        if (vo.dead || !vo.def.hostile) continue;
+        var vdx = vo.x - m.x, vdz = vo.z - m.z;
+        if (vdx * vdx + vdz * vdz < 11 * 11) { danger = true; break; }
+      }
+      if (danger) m.dangerT = 6; else if (m.dangerT > 0) m.dangerT = Math.max(0, m.dangerT - dt);
+      var goHome = sky.day < 0.45 || m.dangerT > 0;
+      if (m.tripHome !== goHome) {
+        m.tripHome = goHome;
+        if (goHome) m.homeI = 0;
+        else if (m.jobPath && m.jobPath.length > 1) {
+          // morning: step out of the front door, then walk to the job spot
+          m.x = m.jobPath[1].x; m.z = m.jobPath[1].z; m.y = m.homeY; m.vx = m.vy = m.vz = 0; m.jobI = 1;
+        }
+      }
+      var vpath = goHome ? m.homePath : m.jobPath;
+      var pi = goHome ? m.homeI : m.jobI;
+      var spV = danger ? def.speed * 1.9 : def.speed;
+      if (!vpath || !vpath.length) { speed = 0; wantMove = false; }
+      else {
+        while (pi < vpath.length) {
+          var wpn = vpath[pi], wdx = wpn.x - m.x, wdz = wpn.z - m.z;
+          if (Math.hypot(wdx, wdz) < (pi === vpath.length - 1 ? 0.36 : 0.3)) {
+            if (goHome && pi === vpath.length - 2) {
+              // at the front door: step through it into the house
+              var hin = vpath[vpath.length - 1];
+              m.x = hin.x; m.z = hin.z; m.y = m.homeY; m.vx = m.vy = m.vz = 0;
+              pi = vpath.length; break;
+            }
+            pi++; continue;
+          }
+          break;
+        }
+        if (pi >= vpath.length) {
+          // arrived: wait at home (night or danger) or stand at the job spot by day
+          if (!goHome && hd < 7) m.yaw = angleLerp(m.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 4));
+          speed = 0; wantMove = false;
+        } else {
+          var wpv = vpath[pi], wx2 = wpv.x - m.x, wz2 = wpv.z - m.z, wl = Math.hypot(wx2, wz2) || 1;
+          m.dirX = wx2 / wl; m.dirZ = wz2 / wl;
+          speed = (!goHome && pi >= vpath.length - 1) ? spV * 0.8 : spV;
+          wantMove = true;
+        }
+      }
+      if (goHome) m.homeI = pi; else m.jobI = pi;
     } else if (m.panic > 0 && !m.baby) {
       m.panic -= dt;
       var ax = m.x - px, az = m.z - pz, al = Math.hypot(ax, az) || 1;
@@ -5380,7 +5722,10 @@ function updateMobs(dt) {
     // hop over 1-block steps (spiders climb them quickly)
     if (blockedH && m.onGround && wantMove && speed > 0) {
       var bx = Math.floor(m.x + m.dirX * 0.55), bz = Math.floor(m.z + m.dirZ * 0.55), by = Math.floor(m.y + 0.1);
-      if (isSolidBlock(bx, by, bz) && !isSolidBlock(bx, by + 1, bz) && !isSolidBlock(bx, by + 2, bz)) { m.vy = m.type === 'spider' ? 9.2 : 8.4; m.onGround = false; }
+      if (isSolidBlock(bx, by, bz) && !isSolidBlock(bx, by + 1, bz) && !isSolidBlock(bx, by + 2, bz)) {
+        if (m.type === 'villager') { m.y = by + 1; m.vy = 0; m.onGround = true; }   // villagers just step up onto a 1-block obstacle
+        else { m.vy = m.type === 'spider' ? 9.2 : 8.4; m.onGround = false; }
+      }
     }
     m.phase += Math.hypot(m.vx, m.vz) * dt * 3.2;
     if (m.y < -10) m.dead = true;
@@ -5400,6 +5745,20 @@ function updateMobs(dt) {
       var push = Math.min(0.08, (minD - sd) * 0.5);
       if (mobGroundSafe(ma, ma.x - ux * 0.3, ma.z - uz * 0.3)) { mobMoveAxis(ma, 'x', -ux * push); mobMoveAxis(ma, 'z', -uz * push); }
       if (mobGroundSafe(mb, mb.x + ux * 0.3, mb.z + uz * 0.3)) { mobMoveAxis(mb, 'x', ux * push); mobMoveAxis(mb, 'z', uz * push); }
+    }
+  }
+  // the player can push villagers aside by walking into them
+  if (state === 'playing') {
+    for (var pv2 = 0; pv2 < mobs.length; pv2++) {
+      var pvm = mobs[pv2];
+      if (pvm.dead || pvm.type !== 'villager') continue;
+      var pdx3 = pvm.x - px, pdz3 = pvm.z - pz, pd3 = Math.hypot(pdx3, pdz3), min3 = pvm.def.half + 0.42;
+      if (pd3 >= min3 || Math.abs(pvm.y - py) > 1.8) continue;
+      var pux = pd3 < 0.001 ? 1 : pdx3 / pd3, puz = pd3 < 0.001 ? 0 : pdz3 / pd3;
+      var pushAmt = Math.min(0.07, (min3 - pd3) * 0.65);
+      if (mobGroundSafe(pvm, pvm.x + pux * 0.25, pvm.z + puz * 0.25)) {
+        mobMoveAxis(pvm, 'x', pux * pushAmt); mobMoveAxis(pvm, 'z', puz * pushAmt);
+      }
     }
   }
   for (var j = mobs.length - 1; j >= 0; j--) if (mobs[j].dead) mobs.splice(j, 1);
@@ -5578,6 +5937,7 @@ function updateSpawning(dt) {
   if (spawnTimer > 0) return;
   spawnTimer = IS_TOUCH ? 2.4 : 1.5;
   if (dim === 'nether') { spawnNetherMobs(); return; }
+  syncVillageVillagers();
   if (mobs.length >= 20) return;
   var sky = skyState(dayTime);
   var c = countMobs();
@@ -5950,7 +6310,7 @@ function saveGame() {
       hp: player.hp, hunger: player.hunger, inv: inv, furnaces: furnaces,
       chests: chestLoot, weather: { raining: weather.raining, amt: weather.amt, t: weather.t },
       armor: armor, armorDur: armorDur, healPool: player.healPool, healRate: player.healRate,
-      xp: player.xp, level: player.level, ench: ench
+      xp: player.xp, level: player.level, ench: ench, villagers: villagerData
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* storage can be blocked */ }
@@ -6126,6 +6486,20 @@ function applySave(d) {
       chestLoot[ck] = clist;
     }
   }
+  villagerData = {};
+  if (d.villagers && typeof d.villagers === 'object') {
+    for (var vk in d.villagers) {
+      if (!Object.prototype.hasOwnProperty.call(d.villagers, vk) || !/^-?\d+,-?\d+,[0-4]$/.test(vk)) continue;
+      var vv = d.villagers[vk];
+      if (!vv || typeof vv !== 'object') continue;
+      var vu = [];
+      if (Array.isArray(vv.uses)) for (var vui = 0; vui < vv.uses.length && vui < 16; vui++) vu.push(Math.max(0, Math.floor(+vv.uses[vui] || 0)));
+      villagerData[vk] = { lv: clamp(Math.floor(+vv.lv || 1), 1, 5), xp: Math.max(0, Math.floor(+vv.xp || 0)), uses: vu, restockAt: Math.max(0, +vv.restockAt || 0) };
+      var vd2 = villagerData[vk];
+      vd2.lv = clamp(vilXpLevel(vd2.xp), 1, 5);
+      checkVillagerRestock(vd2);
+    }
+  }
   if (d.weather && typeof d.weather === 'object') {
     weather.raining = !!d.weather.raining;
     weather.amt = clamp(+d.weather.amt || 0, 0, 1);
@@ -6212,7 +6586,7 @@ function newWorld() {
   seed = (Math.random() * 0x7fffffff) >>> 0;
   OVER = makeStore(); NETHER = makeStore(); dim = 'overworld'; bindStore(OVER); portalLinks = [];
   document.body.classList.remove('nether', 'underwater');
-  villageCache.clear(); chestLoot = {};
+  villageCache.clear(); chestLoot = {}; villagerData = {}; tradeMob = null;
   weather = { raining: false, t: 55 + Math.random() * 40, amt: 0 };
   armor = { head: null, chest: null, legs: null, feet: null }; armorDur = {};
   arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
@@ -7032,6 +7406,188 @@ function breakChestAt(x, y, z) {
   chestLoot[k] = [];
 }
 
+/* ---- villagers: trade screen ---- */
+function tradeMsg(t) { var el = $('#tradeMsg'); if (el) el.textContent = t || ''; }
+function itemTile(k) { return k === 'xp' ? 'xp_orb' : (ITEMS[k] ? ITEMS[k].tile : 'stone'); }
+function itemName(k) { return k === 'xp' ? 'Experience' : (ITEMS[k] ? ITEMS[k].name : k); }
+function fmtClock(sec) { sec = Math.max(0, Math.ceil(sec)); var m = Math.floor(sec / 60), r2 = sec % 60; return m + ':' + (r2 < 10 ? '0' : '') + r2; }
+function invCanAdd(key, n) {
+  var mx = maxStack(key), room = 0;
+  for (var i = 0; i < SLOT_COUNT && room < n; i++) {
+    var s = slots[i];
+    if (!s) room += mx;
+    else if (s.key === key) room += Math.max(0, mx - s.n);
+  }
+  return room >= n;
+}
+function tradePrice(offer, lv) {
+  // prices get a little better with each level: fewer emeralds, more goods, or more emeralds for your goods
+  var give = offer.give.map(function (p) { return [p[0], p[1]]; });
+  var get = offer.get.map(function (p) { return [p[0], p[1]]; });
+  var up = Math.floor((lv - 1) / 2);
+  if (up <= 0) return { give: give, get: get };
+  var gi = -1, ei = -1, ii, gk;
+  for (ii = 0; ii < give.length; ii++) if (give[ii][0] === 'emerald') gi = ii;
+  for (ii = 0; ii < get.length; ii++) if (get[ii][0] === 'emerald') ei = ii;
+  if (gi >= 0) {
+    var cut = Math.min(up, give[gi][1] - 1);
+    give[gi][1] -= cut;
+    var rest = up - cut;
+    if (rest > 0) {
+      for (ii = 0; ii < get.length; ii++) { gk = get[ii][0]; if (gk !== 'emerald' && gk !== 'xp') { get[ii][1] += rest; break; } }
+      if (ii >= get.length) for (ii = 0; ii < get.length; ii++) if (get[ii][0] === 'xp') { get[ii][1] += rest * 4; break; }
+    }
+  } else if (ei >= 0) {
+    get[ei][1] += Math.min(up, 2);
+  }
+  return { give: give, get: get };
+}
+function vilDisplayName(m) {
+  var J = JOBS[m.job];
+  return J.title + ' ' + VILLAGER_NAMES[(m.nameIdx || 0) % VILLAGER_NAMES.length];
+}
+function openTrade(m) {
+  if (state !== 'playing' || !m || m.dead || m.type !== 'villager') return false;
+  var ddx = m.x - player.pos.x, ddz = m.z - player.pos.z, ddy = m.y - player.pos.y;
+  if (ddx * ddx + ddz * ddz > 6.5 * 6.5 || Math.abs(ddy) > 5) { showToast('Walk closer to the villager to trade'); return false; }
+  tradeMob = m; tradeOpenAt = performance.now(); hadLock = false;
+  if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+  state = 'trade';
+  document.body.classList.remove('playing', 'underwater');
+  keys = Object.create(null); mouse.left = mouse.right = false; touchBreak = false; touchJump = false; touchDown = false;
+  joy.x = 0; joy.y = 0; joy.active = false; setKnob(0, 0);
+  $('#picker').hidden = true; $('#menu').hidden = true; $('#death').hidden = true; $('#furnace').hidden = true; $('#chest').hidden = true; $('#enchant').hidden = true;
+  $('#trade').hidden = false;
+  tradeMsg('');
+  refreshTrade();
+  return true;
+}
+function closeTrade() {
+  $('#trade').hidden = true;
+  tradeMob = null;
+  if (state !== 'trade') return;
+  state = 'playing'; started = true;
+  document.body.classList.add('playing');
+  refreshTool();
+  if (!IS_TOUCH) requestLock();
+  saveGame();
+}
+function tradeOfferState(m, i) {
+  // shared check for the screen and the trade itself
+  var d = m.vdata, J = JOBS[m.job], offer = J.offers[i];
+  if (!offer) return null;
+  var price = tradePrice(offer, d.lv), used = d.uses[i] || 0, miss = [], k;
+  for (k = 0; k < price.give.length; k++) {
+    var need = price.give[k][1], have = invCount('i' + price.give[k][0]);
+    if (have < need) miss.push({ k: price.give[k][0], n: need - have });
+  }
+  var room = true;
+  for (k = 0; k < price.get.length; k++) if (price.get[k][0] !== 'xp' && !invCanAdd('i' + price.get[k][0], price.get[k][1])) room = false;
+  var unlocked = d.lv >= offer.lv, out = unlocked && used >= offer.max;
+  return { offer: offer, price: price, used: used, left: Math.max(0, offer.max - used), miss: miss, room: room, unlocked: unlocked, out: out,
+    can: unlocked && !out && miss.length === 0 && room, restockIn: d.restockAt ? Math.max(0, Math.ceil((d.restockAt - Date.now()) / 1000)) : 0 };
+}
+function refreshTrade() {
+  var m = tradeMob;
+  if (!m || m.dead || m.type !== 'villager' || state !== 'trade') { if (state === 'trade') closeTrade(); return; }
+  var d = m.vdata, J = JOBS[m.job];
+  if (checkVillagerRestock(d)) tradeMsg('The ' + J.title.toLowerCase() + ' restocked');
+  $('#tradeName').textContent = vilDisplayName(m);
+  var nextXp = d.lv < 5 ? VILLAGER_LV_XP[d.lv] : 0;
+  $('#tradeSub').textContent = J.title + ' · Level ' + d.lv + ' · ' + VILLAGER_LV_NAMES[d.lv - 1] + (d.lv < 5 ? ' · ' + d.xp + '/' + nextXp + ' XP' : ' · top level');
+  var list = $('#tradeList'); list.innerHTML = '';
+  for (var i = 0; i < J.offers.length; i++) {
+    var st = tradeOfferState(m, i);
+    if (!st) continue;
+    var b = document.createElement('button'); b.type = 'button';
+    b.className = 'trade-row' + (st.can ? '' : ' off') + (st.unlocked ? '' : ' locked');
+    b.setAttribute('data-i', String(i));
+    var line = document.createElement('span'); line.className = 'tr-line';
+    var mkPill = function (k, n) {
+      var e = document.createElement('span'); e.className = 'ti';
+      e.appendChild(tileCanvas(itemTile(k), 22));
+      var tx = document.createElement('b'); tx.textContent = n + ' ' + itemName(k);
+      e.appendChild(tx); return e;
+    };
+    for (var g = 0; g < st.price.give.length; g++) {
+      if (g > 0) { var pl = document.createElement('span'); pl.className = 'tr-plus'; pl.textContent = '+'; line.appendChild(pl); }
+      line.appendChild(mkPill(st.price.give[g][0], st.price.give[g][1]));
+    }
+    var ar = document.createElement('span'); ar.className = 'tr-arrow'; ar.textContent = '\u2192'; line.appendChild(ar);
+    for (var gg = 0; gg < st.price.get.length; gg++) line.appendChild(mkPill(st.price.get[gg][0], st.price.get[gg][1]));
+    var status = document.createElement('span');
+    status.className = 'tr-st ' + (!st.unlocked ? '' : (st.can ? 'ok' : 'bad'));
+    if (!st.unlocked) status.textContent = 'Unlocks at level ' + st.offer.lv;
+    else if (st.out) status.textContent = 'Out of stock · restocks in ' + fmtClock(st.restockIn);
+    else if (st.miss.length) status.textContent = 'Need ' + st.miss.map(function (x) { return x.n + ' more ' + itemName(x.k); }).join(', ');
+    else if (!st.room) status.textContent = 'Your bag is full';
+    else status.textContent = 'TAP TO TRADE · ' + st.left + ' left' + (st.restockIn > 0 ? ' · restock in ' + fmtClock(st.restockIn) : '');
+    b.appendChild(line); b.appendChild(status);
+    bindTradeRow(b, m, i);
+    list.appendChild(b);
+  }
+}
+function bindTradeRow(btn, mob, idx) {
+  btn.addEventListener('click', function (ev) { ev.preventDefault(); doTrade(mob, idx); });
+}
+function doTrade(m, i) {
+  if (!m || m.dead || m.type !== 'villager' || state !== 'trade' || m !== tradeMob) return false;
+  var d = m.vdata, J = JOBS[m.job];
+  checkVillagerRestock(d);
+  var st = tradeOfferState(m, i);
+  if (!st) return false;
+  if (!st.unlocked) { tradeMsg(J.title + ' unlocks this trade at level ' + st.offer.lv); return false; }
+  if (st.out) { tradeMsg('Out of stock · the ' + J.title.toLowerCase() + ' restocks in ' + fmtClock(st.restockIn)); refreshTrade(); return false; }
+  if (st.miss.length) { tradeMsg('You need ' + st.miss.map(function (x) { return x.n + ' more ' + itemName(x.k); }).join(', ')); return false; }
+  if (!st.room) { tradeMsg('Your bag is full · make room for the goods'); return false; }
+  var k;
+  for (k = 0; k < st.price.give.length; k++) invAddN('i' + st.price.give[k][0], -st.price.give[k][1]);
+  var gotTxt = [];
+  for (k = 0; k < st.price.get.length; k++) {
+    var gk = st.price.get[k][0], gn = st.price.get[k][1];
+    if (gk === 'xp') { xpAdd(gn); gotTxt.push(gn + ' experience'); }
+    else { invAddN('i' + gk, gn); gotTxt.push(gn + ' ' + itemName(gk)); }
+  }
+  d.uses[i] = st.used + 1;
+  if (d.uses[i] >= st.offer.max && !d.restockAt) d.restockAt = Date.now() + RESTOCK_MS;
+  var oldLv = d.lv, oldName = VILLAGER_LV_NAMES[d.lv - 1];
+  d.xp += 4 + st.offer.lv;
+  d.lv = clamp(vilXpLevel(d.xp), 1, 5);
+  var upTxt = '';
+  if (d.lv > oldLv) upTxt = ' · ' + J.title + ' is now level ' + d.lv + ' (' + VILLAGER_LV_NAMES[d.lv - 1] + ')';
+  playSfx(d.lv > oldLv ? 'levelup' : 'eat');
+  invChanged(); refreshTool(); scheduleSave();
+  refreshTrade();
+  var msg = 'Traded: got ' + gotTxt.join(', ') + upTxt;
+  if (d.uses[i] >= st.offer.max) msg += ' · that trade is out of stock';
+  tradeMsg(msg);
+  showToast('Traded with ' + vilDisplayName(m));
+  return true;
+}
+function tryTapVillager(cx, cy) {
+  // touch: a short tap on a villager on screen opens its trades
+  if (state !== 'playing') return false;
+  var r = canvas.getBoundingClientRect();
+  if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return false;
+  var nx = ((cx - r.left) / Math.max(1, r.width)) * 2 - 1, ny = 1 - ((cy - r.top) / Math.max(1, r.height)) * 2;
+  var vpw = mat4Mul(mat4Perspective(72 * Math.PI / 180, canvas.width / Math.max(1, canvas.height), 0.08, 1000), mat4View(eyePos(), yaw, pitch));
+  var inv = mat4Invert(vpw);
+  if (!inv) return false;
+  var un = function (z) {
+    var x = inv[0] * nx + inv[4] * ny + inv[8] * z + inv[12];
+    var y = inv[1] * nx + inv[5] * ny + inv[9] * z + inv[13];
+    var zz = inv[2] * nx + inv[6] * ny + inv[10] * z + inv[14];
+    var w = inv[3] * nx + inv[7] * ny + inv[11] * z + inv[15];
+    return w ? [x / w, y / w, zz / w] : null;
+  };
+  var a = un(-1), b = un(1);
+  if (!a || !b) return false;
+  var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], dl = Math.hypot(dx, dy, dz) || 1;
+  var hit = rayMob(a, [dx / dl, dy / dl, dz / dl], 4.2);
+  if (!hit || hit.mob.type !== 'villager') return false;
+  return openTrade(hit.mob);
+}
+
 /* ---- hotbar scroll & middle click ---- */
 canvas.addEventListener('wheel', function (e) {
   if (state !== 'playing') return;
@@ -7087,6 +7643,10 @@ window.addEventListener('keydown', function (e) {
     if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closeEnchant(); }
     return;
   }
+  if (state === 'trade') {
+    if (code === 'Escape' || code === 'KeyE' || code === 'KeyF') { e.preventDefault(); closeTrade(); }
+    return;
+  }
   if (state === 'picker') {
     if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closePicker(false); return; }
     if (code.indexOf('Digit') === 0) { var pn = +code.slice(5); if (pn >= 1 && pn <= 9) { e.preventDefault(); selectSlot(pn - 1); refreshInv(); } }
@@ -7133,7 +7693,7 @@ function toggleDebug() {
 /* ---- touch controls ---- */
 var stickEl = $('#stick'), knobEl = $('#stickKnob');
 function setKnob(x, y) { knobEl.style.transform = 'translate(' + Math.round(x * 42) + 'px,' + Math.round(y * 42) + 'px)'; }
-var touchMoveId = null, touchLookId = null, lookLastX = 0, lookLastY = 0;
+var touchMoveId = null, touchLookId = null, lookLastX = 0, lookLastY = 0, tapT = 0, tapMoved = 0;
 function findTouch(list, id) { for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i]; return null; }
 function onTouchStart(e) {
   if (state !== 'playing') return;
@@ -7144,7 +7704,7 @@ function onTouchStart(e) {
       touchMoveId = t.identifier; joy.active = true;
       updateJoy(t);
     } else if (touchLookId === null) {
-      touchLookId = t.identifier; lookLastX = t.clientX; lookLastY = t.clientY;
+      touchLookId = t.identifier; lookLastX = t.clientX; lookLastY = t.clientY; tapT = performance.now(); tapMoved = 0;
     }
   }
   e.preventDefault();
@@ -7165,6 +7725,7 @@ function onTouchMove(e) {
     if (t.identifier === touchMoveId) updateJoy(t);
     else if (t.identifier === touchLookId) {
       var dx = t.clientX - lookLastX, dy = t.clientY - lookLastY;
+      tapMoved += Math.abs(dx) + Math.abs(dy);
       lookLastX = t.clientX; lookLastY = t.clientY;
       yaw -= dx * 0.0042;
       pitch = clamp(pitch - dy * 0.0042, -1.55, 1.55);
@@ -7176,7 +7737,12 @@ function onTouchEnd(e) {
   for (var i = 0; i < e.changedTouches.length; i++) {
     var t = e.changedTouches[i];
     if (t.identifier === touchMoveId) { touchMoveId = null; joy.active = false; joy.x = 0; joy.y = 0; setKnob(0, 0); }
-    if (t.identifier === touchLookId) touchLookId = null;
+    if (t.identifier === touchLookId) {
+      touchLookId = null;
+      // a short tap (not a drag) on a villager opens its trades
+      // a short tap (not a drag) on a villager opens its trades; the time window is loose so a slow frame cannot swallow it
+      if (state === 'playing' && performance.now() - tapT < 1500 && tapMoved < 16) tryTapVillager(t.clientX, t.clientY);
+    }
   }
   if (state === 'playing') e.preventDefault();
 }
@@ -7234,6 +7800,8 @@ $('#furnace').addEventListener('click', function (e) { if (e.target === $('#furn
 $('#chestClose').addEventListener('click', closeChest);
 $('#chestTake').addEventListener('click', takeChestAll);
 $('#chest').addEventListener('click', function (e) { if (e.target === $('#chest') && performance.now() - chestOpenAt > 450) closeChest(); });
+$('#tradeClose').addEventListener('click', function () { closeTrade(); });
+$('#trade').addEventListener('click', function (e) { if (e.target === $('#trade') && performance.now() - tradeOpenAt > 450) closeTrade(); });
 $('#enchClose').addEventListener('click', function () { closeEnchant(); });
 $('#enchant').addEventListener('click', function (e) { if (e.target === $('#enchant') && performance.now() - enchOpenAt > 450) closeEnchant(); });
 $('#btnMenu').addEventListener('click', function () {
@@ -7339,6 +7907,8 @@ function frame(now) {
     if (now - lastPeriodicSave > 5000) { lastPeriodicSave = now; scheduleSave(); }
   }
   if (state === 'playing' || state === 'furnace') updateFurnaces(dt);
+  if (state === 'trade' && now - lastTradeUI > 250) { lastTradeUI = now; refreshTrade(); }
+  if (state === 'playing' && now - lastVilTick > 900) { lastVilTick = now; villagerTick(); }
   if (state === 'furnace' && now - lastFurnUI > 200) {
     lastFurnUI = now; refreshFurnace();
     if (now - lastFurnSave > 2000) { lastFurnSave = now; scheduleSave(); }
@@ -7498,13 +8068,13 @@ window.__dupe = {
   blockName: function (id) { return BLOCKS[id] ? BLOCKS[id].name : null; },
   blockInfo: function (id) { var d = BLOCKS[id]; return d ? { id: d.id, name: d.name, hardness: d.hardness, tool: d.tool, tier: d.tier || 0, drop: d.drop || null, dropBlock: d.dropBlock === undefined ? null : d.dropBlock } : null; },
   oreScan: function () {
-    var o = { coal: { n: 0, minY: 999 }, iron: { n: 0, minY: 999 }, diamond: { n: 0, minY: 999 }, gold: { n: 0, minY: 999 } };
+    var o = { coal: { n: 0, minY: 999 }, iron: { n: 0, minY: 999 }, diamond: { n: 0, minY: 999 }, gold: { n: 0, minY: 999 }, emerald: { n: 0, minY: 999 } };
     chunks.forEach(function (ch) {
       var b = ch.blocks;
       for (var i = 0; i < b.length; i++) {
         var id = b[i];
-        if (id !== COAL_ORE && id !== IRON_ORE && id !== DIAMOND_ORE && id !== GOLD_ORE) continue;
-        var y = i >> 8, k = id === COAL_ORE ? 'coal' : id === IRON_ORE ? 'iron' : id === DIAMOND_ORE ? 'diamond' : 'gold';
+        if (id !== COAL_ORE && id !== IRON_ORE && id !== DIAMOND_ORE && id !== GOLD_ORE && id !== EMERALD_ORE) continue;
+        var y = i >> 8, k = id === COAL_ORE ? 'coal' : id === IRON_ORE ? 'iron' : id === DIAMOND_ORE ? 'diamond' : (id === EMERALD_ORE ? 'emerald' : 'gold');
         o[k].n++; if (y < o[k].minY) o[k].minY = y;
       }
     });
@@ -7593,6 +8163,37 @@ window.__dupe = {
     for (var i = 0; i < mobs.length; i++) if (mobs[i].type === 'pigman') q++;
     return { chunks: c, glow: g, lava: l, pigmen: q, mobs: mobs.length, links: portalLinks.length, glowPos: Array.prototype.slice.call(glowPos) };
   },
+  villagers: function () {
+    var out = [];
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (m.type !== 'villager' || m.dead) continue;
+      var vd = m.vdata || { lv: 1, xp: 0, uses: [], restockAt: 0 };
+      out.push({ idx: i, vid: m.vid, job: JOBS[m.job].id, jobTitle: JOBS[m.job].title, name: vilDisplayName(m), lv: vd.lv, xp: vd.xp, uses: vd.uses.slice(), restockAt: vd.restockAt, restockIn: vd.restockAt ? Math.max(0, Math.round((vd.restockAt - Date.now()) / 1000)) : 0,
+        x: m.x, y: m.y, z: m.z, hp: m.hp, jobPos: m.jobPos, home: m.homePath ? m.homePath[m.homePath.length - 1] : null, homePath: m.homePath, tripHome: !!m.tripHome, pathI: m.tripHome ? m.homeI : m.jobI, dist: Math.hypot(m.x - player.pos.x, m.z - player.pos.z) });
+    }
+    return out;
+  },
+  spawnVillagers: function () { return syncVillageVillagers(); },
+  openTrade: function (i) { var m = mobs[i]; return m ? openTrade(m) : false; },
+  openTradeNear: function () { for (var i = 0; i < mobs.length; i++) if (mobs[i].type === 'villager' && !mobs[i].dead) return openTrade(mobs[i]); return false; },
+  tradeState: function () { return { state: state, mob: tradeMob ? tradeMob.vid : null, name: $('#tradeName') ? $('#tradeName').textContent : '', sub: $('#tradeSub') ? $('#tradeSub').textContent : '', open: !$('#trade').hidden }; },
+  tradeInfo: function () {
+    if (state !== 'trade' || !tradeMob) return null;
+    var m = tradeMob, d = m.vdata, J = JOBS[m.job], out = [];
+    var rows = document.querySelectorAll('#tradeList .trade-row');
+    for (var i = 0; i < J.offers.length; i++) {
+      var st = tradeOfferState(m, i), btn = rows[i];
+      out.push({ i: i, lv: st.offer.lv, give: st.price.give, get: st.price.get, max: st.offer.max, used: st.used, left: st.left, can: st.can, unlocked: st.unlocked, out: st.out, off: btn ? btn.classList.contains('off') : null, locked: btn ? btn.classList.contains('locked') : null, disabled: btn ? btn.disabled : null, text: btn ? btn.textContent : '' });
+    }
+    return { vid: m.vid, job: J.id, lv: d.lv, xp: d.xp, uses: d.uses.slice(), restockIn: d.restockAt ? Math.max(0, Math.round((d.restockAt - Date.now()) / 1000)) : 0, offers: out };
+  },
+  tradeClick: function (i) { var b = document.querySelectorAll('#tradeList .trade-row')[i]; if (!b) return false; b.click(); return true; },
+  closeTrade: function () { closeTrade(); },
+  tradeMsg: function () { return $('#tradeMsg') ? $('#tradeMsg').textContent : ''; },
+  tapVillager: function (cx, cy) { return tryTapVillager(cx, cy); },
+  vilDbg: function () { return JSON.parse(JSON.stringify(villagerData)); },
+  enchBook: function (key) { return applyBookEnchant(key); },
   forceArrive: function (d, x, y, z, ax) { arrivePortal(d === 'nether' ? 'nether' : 'overworld', { x: x, y: y, z: z, ax: ax || 0 }); return { x: player.pos.x, y: player.pos.y, z: player.pos.z, dim: dim }; }
 };
 
