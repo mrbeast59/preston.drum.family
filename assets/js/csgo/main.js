@@ -383,6 +383,7 @@ const ui = {
   audioVolume: $('#audioVolume'),
   audioVolumeVal: $('#audioVolumeVal'),
   audioMute: $('#audioMute'),
+  pauseMute: $('#pauseMute'),
   testSoundBtn: $('#testSoundBtn'),
   settingsBtnStart: $('#settingsBtnStart'),
   settingsBtn: $('#settingsBtn'),
@@ -484,6 +485,8 @@ const world = createWorld(THREE);
 scene.add(world.group);
 
 const audio = createAudio();
+// WebAudio starts only after the first click or tap (a user gesture the browser allows).
+window.addEventListener('pointerdown', () => audio.resume(), { capture: true, passive: true });
 const radar = createRadar(ui.radar);
 
 // ---------------------------------------------------------------- effects
@@ -698,6 +701,7 @@ function emitImpactParticles(point, normal, type) {
 function spawnImpact(point, headshot = false, normal = null, kind = 'wall') {
   if (kind === 'flesh') {
     emitImpactParticles(point, null, 'flesh');
+    audio.impact('flesh', { x: point.x, z: point.z });
     return;
   }
   const n = surfaceNormalAt(point, normal);
@@ -716,6 +720,7 @@ function spawnImpact(point, headshot = false, normal = null, kind = 'wall') {
   imp.mesh.visible = true;
   imp.life = imp.max;
   emitImpactParticles(point, n, kind);
+  audio.impact(kind, { x: point.x, z: point.z });
 }
 
 function updateImpacts(dt) {
@@ -980,6 +985,7 @@ const state = {
   money: START_MONEY,
   timer: 0,
   buyTimer: 0,
+  lastBuyWarnSec: 0,
   phaseTimer: 0,
   roundWinner: null,
   spectating: false,
@@ -1527,6 +1533,10 @@ function applyAudioSettings() {
   if (ui.audioVolume) ui.audioVolume.value = String(settings.audio.volume);
   if (ui.audioVolumeVal) ui.audioVolumeVal.textContent = `${settings.audio.volume}%`;
   if (ui.audioMute) ui.audioMute.checked = settings.audio.muted;
+  if (ui.pauseMute) {
+    ui.pauseMute.textContent = settings.audio.muted ? 'SOUND MUTED' : 'MUTE SOUND';
+    ui.pauseMute.setAttribute('aria-pressed', settings.audio.muted ? 'true' : 'false');
+  }
   if (ui.volume) ui.volume.value = String(state.volume);
   if (ui.volVal) ui.volVal.textContent = `${settings.audio.volume}%`;
 }
@@ -2249,6 +2259,7 @@ function switchWeapon(slot) {
   player.fireCooldown = Math.max(player.fireCooldown, 0.2);
   state.inspect = 0;
   firingHeld = false;
+  audio.switchWeapon();
   updateAmmo();
   updateViewmodelWeapon();
 }
@@ -2509,7 +2520,7 @@ function reload() {
   if (mag >= w.magSize || reserve <= 0) return;
   player.reloading = w.reload;
   ui.ammoBox.classList.add('reloading');
-  audio.reload();
+  audio.reload(w.reload);
   updateAmmo();
 }
 
@@ -2717,6 +2728,17 @@ function meleeAttack(heavy) {
   announceHit(behind);
 }
 
+// Weapon classes each get their own gunshot voice.
+function shotKindFor(name, def) {
+  const w = def || WEAPONS[name];
+  if (!w) return 'rifle';
+  if (w.model === 'pistol') return 'pistol';
+  if (w.model === 'smg') return 'smg';
+  if (w.model === 'sniper') return name === 'awp' ? 'awp' : 'sniper';
+  if (w.model === 'shotgun') return 'shotgun';
+  return 'rifle';
+}
+
 function tryFire() {
   if (!player.alive || (state.phase !== 'live' && state.phase !== 'practice') || state.paused) return;
   if (state.grenade) { throwGrenade(false); return; }
@@ -2738,7 +2760,7 @@ function tryFire() {
     state.shots++;
   }
   player.fireCooldown = 60 / w.rpm;
-  const shotKind = w.model === 'pistol' ? 'pistol' : w.model === 'sniper' ? 'sniper' : w.model === 'shotgun' ? 'shotgun' : 'rifle';
+  const shotKind = shotKindFor(name, w);
   audio.shot(shotKind);
   playerNoise(player.pos, w.model === 'sniper' ? 70 : w.model === 'shotgun' ? 52 : 46);
   flashTime = 0.055;
@@ -2972,7 +2994,7 @@ function updatePlayer(dt) {
     player.stepDist += horizSpeed * dt;
     if (player.stepDist > (keys.ShiftLeft ? 2.6 : 2.1)) {
       player.stepDist = 0;
-      audio.footstep(horizSpeed > 4 && !player.crouching);
+      audio.footstep(horizSpeed > 4 && !player.crouching, { surface: footstepSurfaceAt(player.pos.x, player.pos.z, player.pos.y) });
       const footRadius = player.crouching ? 4 : keys.ShiftLeft ? 8 : 16;
       playerNoise(player.pos, footRadius);
     }
@@ -3172,8 +3194,8 @@ function plantBomb(site, x = player.pos.x, z = player.pos.z, planter = 'player')
   bomb.plant = PLANT_TIME;
   bomb.defuse = 0;
   state.bombBeep = 0.9;
-  audio.plant();
-  audio.beep(true);
+  audio.plant({ x: bomb.x, z: bomb.z });
+  audio.beep(true, { x: bomb.x, z: bomb.z });
   const model = createBombModel(THREE);
   scene.add(model.group);
   model.group.position.set(bomb.x, 0, bomb.z);
@@ -4585,6 +4607,21 @@ function botLineBlockedByAlly(bot, enemy) {
   return false;
 }
 
+// A shot line that passes close to the player's head makes a whizz cue.
+function shotPassPoint(from, end) {
+  if (!player.alive) return null;
+  const dx = end.x - from.x;
+  const dz = end.z - from.z;
+  const len2 = dx * dx + dz * dz;
+  if (len2 < 0.01) return null;
+  const t = clamp(((player.pos.x - from.x) * dx + (player.pos.z - from.z) * dz) / len2, 0, 1);
+  if (t < 0.03) return null;
+  const nx = from.x + dx * t;
+  const nz = from.z + dz * t;
+  if (Math.hypot(player.pos.x - nx, player.pos.z - nz) > 1.6) return null;
+  return { x: nx, z: nz };
+}
+
 function botShoot(bot, diff, enemy = bot.enemy) {
   if (!enemy || !enemy.entity || !enemy.entity.alive || state.time < bot.reactionAt) return;
   const dist = Math.hypot(enemy.x - bot.pos.x, enemy.z - bot.pos.z);
@@ -4616,9 +4653,25 @@ function botShoot(bot, diff, enemy = bot.enemy) {
   const end = hit ? to : to.clone().add(new THREE.Vector3(rand(-1.8, 1.8), rand(-0.8, 1.4), rand(-1.8, 1.8)));
   spawnTracer(from, end, bot.team === 'T' ? 0xffc56a : 0xff8b6a);
   const botGun = WEAPONS[bot.weapon];
-  const botModel = botGun ? botGun.model : 'rifle';
-  const botShotKind = botModel === 'pistol' ? 'pistol' : botModel === 'sniper' ? 'sniper' : botModel === 'shotgun' ? 'shotgun' : 'rifle';
+  const botShotKind = shotKindFor(bot.weapon, botGun);
   audio.shot(botShotKind, { x: bot.pos.x, z: bot.pos.z });
+  // Incoming fire also chips walls: play the first surface the shot hits.
+  const shotDx = end.x - from.x, shotDy = end.y - from.y, shotDz = end.z - from.z;
+  const shotLen = Math.hypot(shotDx, shotDy, shotDz);
+  if (shotLen > 0.2) {
+    const shotTrace = world.traceBullet(from.x, from.y, from.z, shotDx / shotLen, shotDy / shotLen, shotDz / shotLen, shotLen, 1);
+    if (shotTrace.impacts.length) {
+      const imp = shotTrace.impacts[0];
+      audio.impact(imp.wall ? 'wall' : (imp.box && imp.box.kind === 'metal' ? 'metal' : 'wood'), {
+        x: from.x + (shotDx / shotLen) * imp.t,
+        z: from.z + (shotDz / shotLen) * imp.t
+      });
+    }
+  }
+  if (!(hit && enemy.kind === 'player') && bot.team !== state.playerSide) {
+    const near = shotPassPoint(from, end);
+    if (near) audio.whizz(near);
+  }
   bot.spotUntil = state.time + 1.4;
   if (bot.team === 'T') {
     tNoise(bot.pos, 40);
@@ -4804,6 +4857,18 @@ function updateBots(dt) {
   if (botTeam.active && state.time - botTeam.lastKnownAt > 10) botTeam.active = false;
 }
 
+// Footstep surface: wood on crates and counters, metal on the car and barrels, sand on the ground.
+function footstepSurfaceAt(x, z, feetY = 0) {
+  let top = null;
+  for (const c of world.colliders || []) {
+    if (x + 0.01 < c.minX || x - 0.01 > c.maxX || z + 0.01 < c.minZ || z - 0.01 > c.maxZ) continue;
+    if (c.maxY > feetY + 0.3 || c.maxY < feetY - 0.3) continue;
+    if (!top || c.maxY > top.maxY) top = c;
+  }
+  if (top) return top.kind === 'metal' ? 'metal' : 'wood';
+  return 'sand';
+}
+
 // Enemy steps are positional: audio.js handles reach, pan and distance.
 function updateEnemyFootsteps(dt) {
   if (!player.alive || state.phase !== 'live') return;
@@ -4814,7 +4879,19 @@ function updateEnemyFootsteps(dt) {
     bot.stepDist = (bot.stepDist || 0) + speed * dt;
     if (bot.stepDist >= 2.1) {
       bot.stepDist = 0;
-      audio.footstep(speed > 3.0, { x: bot.pos.x, z: bot.pos.z });
+      audio.footstep(speed > 3.0, { x: bot.pos.x, z: bot.pos.z, surface: footstepSurfaceAt(bot.pos.x, bot.pos.z, bot.pos.y || 0) });
+    }
+  }
+  // Allied bots use the same positional steps, so nearby teammates are audible too.
+  const allies = state.playerSide === 'T' ? tBots : bots;
+  for (const bot of allies) {
+    if (!bot.alive) { bot.stepDist = 0; continue; }
+    const speed = Math.hypot(bot.velX || 0, bot.velZ || 0);
+    if (speed < 1.4 || speed > 9) { bot.stepDist = 0; continue; }
+    bot.stepDist = (bot.stepDist || 0) + speed * dt;
+    if (bot.stepDist >= 2.1) {
+      bot.stepDist = 0;
+      audio.footstep(speed > 3.0, { x: bot.pos.x, z: bot.pos.z, surface: footstepSurfaceAt(bot.pos.x, bot.pos.z, bot.pos.y || 0) });
     }
   }
 }
@@ -5315,7 +5392,7 @@ function killBot(bot, headshot, source) {
     if (typeof source.kills === 'number') source.kills++;
 
   }
-  audio.kill();
+  audio.kill(byPlayer && headshot);
   addKillFeed({ attacker, victim: bot.name, weapon: killFeedWeaponFor(source, byPlayer) }, headshot, byPlayer);
   if (bomb.state === 'planted') {
     assignRetakeRoles();
@@ -5362,6 +5439,7 @@ function killTBot(bot, headshot, source) {
     const rewardWeapon = source && source.weapon && (WEAPONS[source.weapon] || GRENADES[source.weapon]) ? source.weapon : player.weapon;
     addMoney(killRewardFor(rewardWeapon));
     updateAmmo();
+    audio.kill(headshot);
   } else if (source && typeof source.roundKills === 'number') {
     source.roundKills++;
     if (typeof source.kills === 'number') source.kills++;
@@ -5497,6 +5575,7 @@ function throwGrenade(underhand = false) {
   state.inspect = 0;
   setScoped(false);
   firingHeld = false;
+  audio.pin();
   audio.uiClick();
   updateUtilityHud();
   updateAmmo();
@@ -5700,7 +5779,7 @@ function detonateGrenade(item) {
   const throwTeam = item.team === 'CT' ? 'CT' : 'T';
   if (item.type === 'he') {
     spawnUtilityBurst(center, 0xff9a3c, 7, 0.38);
-    audio.explode();
+    audio.heExplosion({ x: center.x, z: center.z });
     state.shake = Math.max(state.shake, 0.7);
     flashScreen(0.4, 220);
     const ownerName = item.owner && item.owner.name ? item.owner.name : 'YOU';
@@ -5742,24 +5821,27 @@ function detonateGrenade(item) {
       entity.blindUntil = state.time + blindSeconds;
       entity.reactionAt = Math.max(entity.reactionAt || 0, state.time + 0.55);
     }
+    let playerFlashed = false;
     if (player.alive && Math.hypot(player.pos.x - center.x, player.pos.z - center.z) < 15
       && world.canSee(center.x, center.z, player.pos.x, player.pos.z, 1.2, 1.5)) {
       // Same timing as the original blind: whiteout and soft HUD fade together.
+      playerFlashed = true;
       flashScreen(1, playerBlindMs);
       document.body.classList.add('flashed');
       setTimeout(() => document.body.classList.remove('flashed'), playerBlindMs);
     }
-    audio.beep(true);
+    audio.flashBang({ x: center.x, z: center.z });
+    if (playerFlashed) audio.flashRing(playerBlindMs / 1000 + 1.1);
   } else if (item.type === 'smoke') {
     spawnSmokeCloud(center);
-    audio.defuseTick();
+    audio.smokeHiss({ x: center.x, z: center.z });
   } else if (isFireGrenade(item.type)) {
     spawnFireZone(center, item);
-    audio.explode();
+    audio.molotovIgnite({ x: center.x, z: center.z });
     state.shake = Math.max(state.shake, 0.35);
   } else if (item.type === 'decoy') {
     spawnDecoy(center);
-    audio.beep(false);
+    audio.beep(false, { x: center.x, z: center.z });
   }
 }
 
@@ -5771,19 +5853,25 @@ function updateUtility(dt) {
     const res = world.move(item.group.position, item.vel.x * dt, item.vel.z * dt, 0.09, 0.2);
     item.group.position.x = res.x;
     item.group.position.z = res.z;
-    if (res.blockedX) item.vel.x *= -0.35;
-    if (res.blockedZ) item.vel.z *= -0.35;
+    let bounceSpeed = 0;
+    if (res.blockedX) { bounceSpeed = Math.max(bounceSpeed, Math.abs(item.vel.x)); item.vel.x *= -0.35; }
+    if (res.blockedZ) { bounceSpeed = Math.max(bounceSpeed, Math.abs(item.vel.z)); item.vel.z *= -0.35; }
     let y = item.group.position.y + item.vel.y * dt;
     const ground = world.groundAt(item.group.position.x, item.group.position.z, y + 1.2);
     let onGround = false;
     if (y <= ground + 0.09) {
       y = ground + 0.09;
       onGround = true;
+      if (item.vel.y < -0.6) bounceSpeed = Math.max(bounceSpeed, -item.vel.y);
       item.vel.y = item.vel.y < -0.6 ? item.vel.y * -0.38 : 0;
       item.vel.x *= 0.68;
       item.vel.z *= 0.68;
     }
     item.group.position.y = y;
+    if (bounceSpeed > 1.1 && state.time - (item.lastBounceSound || -9) > 0.07) {
+      item.lastBounceSound = state.time;
+      audio.bounce({ x: item.group.position.x, z: item.group.position.z }, clamp(bounceSpeed / 14, 0.25, 1));
+    }
     item.group.rotation.x += dt * 5;
     item.group.rotation.z += dt * 3.5;
     const smoke = item.type === 'smoke';
@@ -5818,6 +5906,10 @@ function updateUtility(dt) {
   for (let i = smokeClouds.length - 1; i >= 0; i--) {
     const cloud = smokeClouds[i];
     if (state.time >= cloud.bloomAt) {
+      if (!cloud.popped) {
+        cloud.popped = true;
+        audio.smokePop({ x: cloud.x, z: cloud.z });
+      }
       cloud.group.visible = true;
       const grow = clamp((state.time - cloud.bloomAt) / 0.5, 0, 1);
       cloud.group.scale.setScalar(0.15 + 0.85 * (1 - Math.pow(1 - grow, 3)));
@@ -5839,6 +5931,11 @@ function updateUtility(dt) {
       flame.scale.y = 0.85 + wave * 0.28;
       flame.scale.x = 0.92 + Math.sin(state.time * 8 + index) * 0.12;
     });
+    zone.soundAt = (zone.soundAt == null ? rand(0.05, 0.25) : zone.soundAt) - dt;
+    if (zone.soundAt <= 0) {
+      zone.soundAt = rand(0.09, 0.24);
+      audio.fireCrackle({ x: zone.x, z: zone.z });
+    }
     zone.tick -= dt;
     if (zone.tick <= 0) {
       zone.tick = FIRE_TICK;
@@ -5876,7 +5973,7 @@ function updateUtility(dt) {
     decoy.next -= dt;
     if (decoy.next <= 0) {
       decoy.next = rand(0.55, 0.9);
-      audio.shot('pistol');
+      audio.shot('pistol', { x: decoy.x, z: decoy.z });
       playerNoise({ x: decoy.x, z: decoy.z }, 44);
     }
     if (state.time > decoy.until) {
@@ -5991,6 +6088,7 @@ function startBuyPhase() {
   pickRoundStrategies();
   state.phase = 'buy';
   state.buyTimer = BUY_TIME;
+  state.lastBuyWarnSec = 0;
   state.timer = BUY_TIME;
   state.paused = false;
   state.spectating = false;
@@ -6098,6 +6196,7 @@ function equipWeapon(id) {
   player.fireCooldown = 0.1;
   firingHeld = false;
   setScoped(false);
+  audio.switchWeapon();
 }
 
 function finishBuy() {
@@ -6380,6 +6479,7 @@ function endMatch() {
   closeScoreboard();
   document.exitPointerLock?.();
   const won = playerScoreDiff() > 0;
+  audio.matchEnd(won);
   const delta = settleRankedMatch(won);
   const accuracy = state.shots > 0 ? Math.round((state.hits / state.shots) * 100) : 0;
   const rank = rankFor(ranked.elo);
@@ -6403,6 +6503,11 @@ function updateRound(dt) {
   if (state.phase === 'buy') {
     state.buyTimer -= dt;
     state.timer = state.buyTimer;
+    const sec = Math.ceil(Math.max(0, state.buyTimer));
+    if (sec >= 1 && sec <= 3 && sec !== state.lastBuyWarnSec) {
+      state.lastBuyWarnSec = sec;
+      audio.freezeWarning(sec === 1);
+    }
     if (state.buyTimer <= 0) deploy();
   } else if (state.phase === 'live') {
     state.timer = Math.max(0, state.timer - dt);
@@ -6437,8 +6542,8 @@ function updateBomb(dt) {
     ui.plantPrompt.hidden = true;
     state.bombBeep -= dt;
     if (state.bombBeep <= 0) {
-      audio.beep(bomb.timer < 10);
-      state.bombBeep = bomb.timer < 10 ? 0.26 : clamp(bomb.timer / 45, 0.28, 0.9);
+      audio.beep(bomb.timer < 10, { x: bomb.x, z: bomb.z });
+      state.bombBeep = clamp(bomb.timer / 45, 0.16, 0.9);
     }
     if (bomb.model) {
       const fast = bomb.timer < 10;
@@ -6492,7 +6597,7 @@ function updateBomb(dt) {
       ui.defuseBar.style.width = `${(bomb.defuse / defuseTime) * 100}%`;
       state.defuseTick -= dt;
       if (state.defuseTick <= 0) {
-        audio.defuseTick();
+        audio.defuseTick({ x: bomb.x, z: bomb.z });
         state.defuseTick = 0.55;
       }
       if (bomb.defuse >= defuseTime) {
@@ -6587,7 +6692,7 @@ function explodeBomb() {
 function defuseBomb() {
   if (bomb.state !== 'planted') return;
   bomb.state = 'defused';
-  audio.defused();
+  audio.defused({ x: bomb.x, z: bomb.z });
   ui.defusePrompt.hidden = true;
   if (bomb.model) bomb.model.led.visible = false;
   endRound('CT', 'Bomb defused');
@@ -7001,6 +7106,14 @@ function bindUi() {
     saveSettings();
   });
 
+  ui.pauseMute?.addEventListener('click', () => {
+    audio.resume();
+    settings.audio.muted = !settings.audio.muted;
+    applyAudioSettings();
+    saveSettings();
+    audio.uiClick();
+  });
+
   bindSettingsUi();
 }
 
@@ -7353,6 +7466,7 @@ function bombSnapshot() {
     x: bomb.x,
     z: bomb.z,
     timer: bomb.timer,
+    nextBeep: +state.bombBeep.toFixed(3),
     plant: bomb.plant,
     defuse: bomb.defuse,
     site: bomb.site ? bomb.site.name : null,
@@ -7479,6 +7593,16 @@ function installDebugApi() {
         inside: x > world.bounds.minX && x < world.bounds.maxX && z > world.bounds.minZ && z < world.bounds.maxZ,
         ground: world.groundAt(x, z, 2.8)
       };
+    },
+    audio() {
+      return {
+        ...audio.debugState(),
+        settings: { volume: settings.audio.volume, muted: settings.audio.muted },
+        pauseMute: ui.pauseMute ? { text: ui.pauseMute.textContent, pressed: ui.pauseMute.getAttribute('aria-pressed') } : null
+      };
+    },
+    surfaceAt(x, z, feetY = 0) {
+      return footstepSurfaceAt(Number(x) || 0, Number(z) || 0, Number(feetY) || 0);
     },
     wallTrace(x, y, z, dx, dy, dz, maxDist = 60, budget = 1) {
       const len = Math.hypot(dx, dy, dz) || 1;
@@ -7680,6 +7804,11 @@ function installDebugApi() {
       if (state.phase !== 'live') return false;
       plantBomb(site, site.x, site.z, planter === 'player' ? 'player' : 'T-BOT');
       return true;
+    },
+    setBombTime(seconds) {
+      if (bomb.state !== 'planted') return false;
+      bomb.timer = Math.max(0.5, Number(seconds) || 0.5);
+      return +bomb.timer.toFixed(2);
     },
     jumpToRound(round, scoreT = state.scoreT, scoreCT = state.scoreCT) {
       if (!state.started || state.practice) return false;

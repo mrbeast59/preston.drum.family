@@ -1025,6 +1025,8 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   .slider-row label { color: #a8b0a8; font-size: 11px; letter-spacing: .04em; }
   .slider-row input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--t); }
   .slider-row output { color: #e6dfd2; font: 700 11px/1 var(--mono); }
+  .pause-mute { width: 100%; margin: 10px 0 0; }
+  #pauseMute[aria-pressed="true"] { border-color: rgba(242, 165, 65, .65); color: #f2a541; }
   .pause-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
   .pause-actions .primary { margin-top: 0; }
   .pause-note { margin: 12px 0 0; color: #6f7870; font-size: 9px; line-height: 1.5; }
@@ -1839,6 +1841,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     <p class="kicker">Paused</p><h2>Take a breath</h2>
     <div class="slider-row"><label for="sens">Mouse sensitivity</label><input id="sens" type="range" min="0.2" max="3" step="0.05" value="1"><output id="sensVal">1.00</output></div>
     <div class="slider-row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step="0.05" value="0.7"><output id="volVal">70%</output></div>
+    <button id="pauseMute" class="ghost pause-mute" type="button" aria-pressed="false">MUTE SOUND</button>
     <div class="pause-actions"><button id="resumeBtn" class="primary" type="button">RESUME</button><button id="restartBtn" class="ghost" type="button">RESTART MATCH</button></div>
     <button id="settingsBtn" class="ghost pause-settings" type="button">ALL SETTINGS</button>
     <p class="pause-note">Esc releases the mouse. Resume recaptures it. Restart or leaving the page during a ranked match counts as a loss.</p>
@@ -1921,7 +1924,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
           <div class="setting-row"><div class="setting-label">Master volume</div><div class="setting-control"><input id="audioVolume" type="range" min="0" max="100" step="1" value="70"><output id="audioVolumeVal">70%</output></div></div>
           <div class="setting-row"><div class="setting-label">Mute<small>Mutes weapon, footstep and interface sounds.</small></div><div class="setting-control"><label class="check"><input id="audioMute" type="checkbox"> Muted</label></div></div>
           <div class="setting-row"><div class="setting-label">Test audio</div><div class="setting-control"><button id="testSoundBtn" class="ghost small" type="button">PLAY TEST SOUND</button></div></div>
-          <p class="settings-note">Audio starts after your first click or key press. Footsteps and gunfire share this master volume, so set it at a comfortable level.</p>
+          <p class="settings-note">Audio starts after your first click. Every sound is generated in your browser; nothing is downloaded. Footsteps and gunfire share this master volume, so set it at a comfortable level.</p>
         </section>
       </div>
     </div>
