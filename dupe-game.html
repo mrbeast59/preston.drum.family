@@ -22,6 +22,13 @@
   body.underwater #waterTint { opacity: 1; }
   #hurtTint { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(190, 20, 20, 0) 42%, rgba(190, 20, 20, .62) 100%); }
   #status { position: absolute; top: 50px; left: 12px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  .vitcol { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  #armor { display: flex; gap: 2px; align-items: center; }
+  .a { display: block; width: 13px; height: 13px; }
+  .a svg { display: block; width: 100%; height: 100%; }
+  .a .ap { fill: #e2e8f0; stroke: #2a2e35; stroke-width: 1; }
+  .a.half .ap { fill: #8f98a4; }
+  .a.empty .ap { fill: rgba(255, 255, 255, .22); stroke: rgba(0, 0, 0, .35); }
   #hearts { display: flex; gap: 2px; align-items: center; font: 700 15px/1 "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
   #hearts .h.full { color: #e5534b; }
   #hearts .h.half { color: #9c443e; }
@@ -133,7 +140,10 @@
   body.touch #hearts { font-size: 11px; gap: 1px; }
   body.touch #hunger { gap: 1px; }
   body.touch .f { width: 10px; height: 10px; }
-  body.touch #air { top: 29px; left: 50%; transform: translateX(-50%); gap: 2px; }
+  body.touch .a { width: 9px; height: 9px; }
+  body.touch #armor { gap: 1px; }
+  body.touch .vitcol { gap: 2px; align-items: center; }
+  body.touch #air { top: 40px; left: 50%; transform: translateX(-50%); gap: 2px; }
   body.touch .bub { width: 7px; height: 7px; border-width: 1px; }
   body.touch #toolPill { padding: 5px 8px; font-size: 9px; letter-spacing: .03em; min-height: 28px; }
   body.touch #toolPill .tlabel { display: none; }
@@ -345,7 +355,7 @@
 
 <div id="hud">
   <div id="crosshair" aria-hidden="true"></div>
-  <div id="status" aria-hidden="true"><div id="hearts"></div><div id="hunger"></div></div>
+  <div id="status" aria-hidden="true"><div class="vitcol"><div id="armor" hidden></div><div id="hearts"></div></div><div id="hunger"></div></div>
   <div id="air" aria-hidden="true" hidden></div>
   <div id="toolPill" class="pill" role="button" tabindex="0" title="Next tool (T)"><span class="tlabel">TOOL: </span><b id="toolName">HAND</b></div>
   <button id="btnMenu" class="pill" type="button" title="Menu (Esc)">MENU</button>
@@ -378,12 +388,13 @@
       <button id="btnMenuTool" class="btn ghost" type="button">TOOL: HAND</button>
     </div>
     <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place / use furnace · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> next tool · <kbd>F</kbd> use furnace · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
-    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it.</p>
-    <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day, and are rarer in the desert and snow. Zombies and creepers come out at night and in the dark, and burn up when the sun rises. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
+    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it. With the bow equipped, hold BREAK to draw and let go to shoot; tap WEAR on armor in BAG to put it on. Hold BREAK on a mob to hit it.</p>
+    <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day, and are rarer in the desert and snow. Zombies, creepers, skeletons and spiders come out at night and in dark caves. Zombies, skeletons and creepers burn up when the sun rises; spiders do not. Skeletons keep their distance and shoot arrows at you; spiders are fast and jump at you. Mobs keep clear of cliffs and lit houses and do not walk into each other. Hold LMB or BREAK on a mob to hit it; a sword hits hardest, but swings have a short cooldown. Killed mobs drop loot: cows drop leather, spiders drop string and spider eyes, skeletons drop bones and arrows.</p>
+    <p class="help"><b>Bow &amp; armor:</b> Craft a bow from 3 sticks and 3 string, and arrows from flint, stick and feather. Flint drops from gravel now and then. Equip the bow (tap it in BAG or press T), then hold LMB or BREAK to draw and release to shoot where you look; a longer draw flies further and hits harder. Craft leather armor from leather and iron armor from iron ingots: helmet, chestplate, leggings and boots. Tap armor in BAG to wear it (tap again to take it off). Each piece adds armor points, lowers the damage you take, wears out with hits, and shows on your body and in the armor bar above your hearts.</p>
     <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world. Villages of 4 to 8 houses stand in the plains and desert; open the chest in one house for useful things. Cave mouths open on hills, and ores hide in the cave walls. Days are longer than nights, with sunrise and sunset colour, a moon and stars, and rain or snow now and then.</p>
     <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
     <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
-    <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
+    <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Food fills hunger at once and heals your health over 3 seconds. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
     <p class="fine">No libraries, no build step. Seed, block changes and your position save in this browser.</p>
   </div>
 </div>
@@ -588,7 +599,13 @@ var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log
   'iron_pick','diamond_pick','wood_axe','stone_axe','iron_axe','diamond_axe',
   'wood_shovel','stone_shovel','iron_shovel','diamond_shovel','iron_sword','diamond_sword',
   'forest_grass_top','forest_grass_side','snow_side','spruce_log_side','spruce_log_top','spruce_leaves',
-  'tall_grass','flower_red','flower_yellow','small_rock','door'];
+  'tall_grass','flower_red','flower_yellow','small_rock','door',
+  'string','flint','bone','spider_eye','leather','bow','arrow',
+  'leather_helmet','leather_chest','leather_legs','leather_boots',
+  'iron_helmet','iron_chest','iron_legs','iron_boots',
+  'leather_armor','iron_armor',
+  'skeleton_skin','skeleton_face','spider_skin','spider_face',
+  'player_skin','player_face','player_shirt','player_pants'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 10;
@@ -750,6 +767,153 @@ function buildTiles() {
     if (y === 5 || y === 11) return [112 + v, 78 + v, 44 + v];
     if (((x >= 3 && x <= 6) || (x >= 10 && x <= 12)) && y >= 7 && y <= 9) return [52 + v, 38 + v, 22 + v];
     return [150 + v, 112 + v, 66 + v];
+  });
+  // ---- bow, arrows, spider and skeleton loot, leather and armor ----
+  rawTile('string', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (x >= 2 && x <= 13 && y >= 2 && y <= 13) {
+      var l1 = Math.abs((x + y) - 16), l2 = Math.abs(x - y);
+      if (l1 < 1.4 || l2 < 1.1) return [228 + v, 228 + v, 222 + v];
+    }
+    return [0, 0, 0, 0];
+  });
+  rawTile('flint', function (x, y, r) {
+    var d = Math.abs(x - 7.5) / 5.2 + Math.abs(y - 8) / 6.4 + (r - 0.5) * 0.16;
+    if (d > 1) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 20;
+    if (d > 0.78) return [34 + v, 34 + v, 40 + v];
+    if (x < 8 && y < 7) return [120 + v, 122 + v, 132 + v];
+    return [66 + v, 66 + v, 74 + v];
+  });
+  rawTile('bone', function (x, y, r) {
+    var v = (r - 0.5) * 14;
+    if (x >= 3 && x <= 12 && y >= 6 && y <= 9) return [236 + v, 232 + v, 218 + v];
+    var k = [[3, 6], [3, 9], [12, 6], [12, 9]];
+    for (var bi = 0; bi < 4; bi++) { if (Math.hypot(x - k[bi][0], y - k[bi][1]) < 1.7) return [232 + v, 228 + v, 212 + v]; }
+    return [0, 0, 0, 0];
+  });
+  rawTile('spider_eye', function (x, y, r) {
+    var d = Math.hypot(x - 7.5, y - 7.5) + (r - 0.5) * 0.5;
+    if (d > 5.6) return [0, 0, 0, 0];
+    if (d > 4.2) return [58, 16, 16];
+    if (x < 8 && y < 8 && d < 2.6) return [244, 140, 120];
+    return [168 + (r - 0.5) * 16, 34, 30];
+  });
+  rawTile('leather', function (x, y, r) {
+    var d = Math.abs(x - 7.5) / 6.2 + Math.abs(y - 8) / 5.4 + (r - 0.5) * 0.2;
+    if (d > 1) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 18;
+    if (d > 0.82) return [96 + v, 58 + v, 30 + v];
+    if ((x + y) % 5 === 0) return [172 + v, 114 + v, 66 + v];
+    return [142 + v, 92 + v, 50 + v];
+  });
+  rawTile('bow', function (x, y, r) {
+    var v = (r - 0.5) * 12;
+    var cx = Math.hypot(x - 10.5, y - 7.5);
+    if (Math.abs(cx - 6.4) < 1.15 && x < 11) {
+      if (Math.abs(cx - 6.4) < 0.6) return [116 + v, 82 + v, 44 + v];
+      return [158 + v, 112 + v, 62 + v];
+    }
+    if (Math.abs(x - 4) < 0.75 && y >= 2 && y <= 13) return [232 + v, 232 + v, 226 + v];
+    return [0, 0, 0, 0];
+  });
+  rawTile('arrow', function (x, y, r) {
+    var v = (r - 0.5) * 12;
+    var d = x + y - 16;
+    if (Math.abs(d) < 1.05 && x >= 3 && x <= 13) {
+      if (x >= 11) return [218 + v, 222 + v, 228 + v];
+      return [150 + v, 110 + v, 64 + v];
+    }
+    if (x <= 5 && y >= 11 && Math.abs(d) < 2.2) return [236 + v, 236 + v, 230 + v];
+    return [0, 0, 0, 0];
+  });
+  function armorIcon(name, col, kind) {
+    rawTile(name, function (x, y, r) {
+      var v = (r - 0.5) * 16, c = col, on = false, hi = false;
+      if (kind === 'helmet') {
+        if (y >= 4 && y <= 8 && Math.abs(x - 7.5) <= 5.2 - (8 - y) * 0.55) { on = true; if (y <= 5) hi = true; }
+        if (y >= 8 && y <= 11 && (x === 3 || x === 4 || x === 11 || x === 12)) on = true;
+        if (y === 6 && (x === 2 || x === 3 || x === 12 || x === 13)) on = true;
+      } else if (kind === 'chest') {
+        if (x >= 4 && x <= 11 && y >= 5 && y <= 13 && !(x >= 7 && x <= 8 && y <= 5)) { on = true; if (y <= 6) hi = true; }
+        if (y >= 5 && y <= 9 && (x === 2 || x === 3 || x === 12 || x === 13)) on = true;
+      } else if (kind === 'legs') {
+        if (x >= 4 && x <= 11 && y >= 3 && y <= 5) { on = true; if (y === 3) hi = true; }
+        if (y >= 5 && y <= 13 && ((x >= 4 && x <= 6) || (x >= 9 && x <= 11))) on = true;
+      } else {
+        if (y >= 8 && y <= 12 && ((x >= 3 && x <= 6) || (x >= 9 && x <= 12))) on = true;
+        if (y >= 11 && y <= 12 && ((x >= 3 && x <= 7) || (x >= 9 && x <= 13))) on = true;
+        if (y === 8) hi = true;
+      }
+      if (!on) return [0, 0, 0, 0];
+      var sh = hi ? 18 : -10;
+      return [clamp(c[0] + v + sh, 0, 255), clamp(c[1] + v + sh, 0, 255), clamp(c[2] + v + sh, 0, 255)];
+    });
+  }
+  var LEA_C = [150, 96, 52], IRO_C = [206, 214, 224];
+  armorIcon('leather_helmet', LEA_C, 'helmet'); armorIcon('leather_chest', LEA_C, 'chest');
+  armorIcon('leather_legs', LEA_C, 'legs'); armorIcon('leather_boots', LEA_C, 'boots');
+  armorIcon('iron_helmet', IRO_C, 'helmet'); armorIcon('iron_chest', IRO_C, 'chest');
+  armorIcon('iron_legs', IRO_C, 'legs'); armorIcon('iron_boots', IRO_C, 'boots');
+  rawTile('leather_armor', function (x, y, r) {
+    var v = (r - 0.5) * 18, c = [140, 90, 48];
+    if ((x === 0 || x === 15 || y === 0 || y === 15)) c = [96, 58, 30];
+    else if (x === 7 || x === 8) c = [112, 70, 36];
+    else if (y === 7 && x >= 2 && x <= 6) c = [168, 116, 70];
+    return [c[0] + v, c[1] + v, c[2] + v];
+  });
+  rawTile('iron_armor', function (x, y, r) {
+    var v = (r - 0.5) * 16, c = [196, 204, 214];
+    if (x === 0 || x === 15 || y === 0 || y === 15) c = [112, 120, 132];
+    else if (x === y || x + y === 15) c = [232, 238, 244];
+    else if ((x + y * 3) % 11 === 0) c = [150, 158, 170];
+    return [c[0] + v, c[1] + v, c[2] + v];
+  });
+  rawTile('skeleton_skin', function (x, y, r) {
+    var v = (r - 0.5) * 20;
+    if ((x === 7 || x === 8) && (y === 4 || y === 11)) return [150 + v, 148 + v, 140 + v];
+    if (y === 7 && (x === 1 || x === 2 || x === 3)) return [150 + v, 148 + v, 140 + v];
+    return [214 + v, 212 + v, 200 + v];
+  });
+  rawTile('skeleton_face', function (x, y, r) {
+    var v = (r - 0.5) * 18;
+    if ((y === 6 || y === 7) && (x === 4 || x === 5 || x === 10 || x === 11)) return [26, 28, 30];
+    if (y === 11 && x >= 5 && x <= 10 && x !== 7 && x !== 8) return [40, 40, 42];
+    if (y === 9 && x >= 6 && x <= 9) return [138 + v, 136 + v, 128 + v];
+    return [218 + v, 216 + v, 204 + v];
+  });
+  rawTile('spider_skin', function (x, y, r) {
+    var v = (r - 0.5) * 22, d = r < 0.16 ? -16 : 0;
+    if ((x + y * 2) % 5 === 0 && y < 6) return [96 + v, 70 + v, 58 + v];
+    return [58 + v + d, 42 + v + d, 38 + v * 0.8 + d];
+  });
+  rawTile('spider_face', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if ((y === 6 || y === 7) && (x === 3 || x === 4 || x === 11 || x === 12)) return [220, 36, 30];
+    if (y === 9 && (x === 6 || x === 9)) return [244, 80, 52];
+    if (y === 10 && (x === 5 || x === 10)) return [180, 30, 26];
+    return [48 + v, 34 + v, 30 + v];
+  });
+  rawTile('player_skin', function (x, y, r) { var v = (r - 0.5) * 16; return [198 + v, 150 + v, 112 + v * 0.8]; });
+  rawTile('player_face', function (x, y, r) {
+    var v = (r - 0.5) * 14;
+    if (y >= 6 && y <= 7 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) {
+      if (x === 4 || x === 11) return [32, 40, 66];
+      return [244, 240, 232];
+    }
+    if (y === 10 && x >= 6 && x <= 9) return [138, 78, 64];
+    return [200 + v, 152 + v, 114 + v * 0.8];
+  });
+  rawTile('player_shirt', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if ((x === 7 || x === 8) && y < 3) return [26, 104, 108];
+    if (y === 13 && (x % 4 === 0)) return [28, 112, 116];
+    return [40 + v, 146 + v, 150 + v];
+  });
+  rawTile('player_pants', function (x, y, r) {
+    var v = (r - 0.5) * 16;
+    if (x === 7 || x === 8) return [36, 44, 86];
+    return [52 + v, 62 + v, 118 + v];
   });
   rawTile('brick', function (x, y, r) {
     var row = y >> 2;
@@ -1419,10 +1583,18 @@ var player = {
   vel: { x: 0, y: 0, z: 0 },
   onGround: false, flying: false, inWater: false, headWater: false,
   hp: 20, maxHp: 20, invuln: 0, lastHurt: -100, regenT: 0,
-  hunger: 20, exhaustion: 0, air: 15, drownT: 0, starveT: 0
+  hunger: 20, exhaustion: 0, air: 15, drownT: 0, starveT: 0,
+  healPool: 0, healRate: 0
 };
 var HUNGER_MAX = 20, AIR_MAX = 15;
 var fallStart = null, deathCause = 'You died';
+/* ---- armor, arrows and bow ---- */
+var armor = { head: null, chest: null, legs: null, feet: null };
+var armorDur = {};               // durability of armor pieces in the bag
+var arrows = [];                 // arrows in the air
+var ARROW_G = 14, BOW_DRAW_TIME = 1.0, HEAL_TIME = 3;
+var bowDraw = 0, bowHeld = false, bowWarned = false, bowShots = 0, bowHits = 0;
+var playerWalk = 0;
 var yaw = 0, pitch = 0;
 var P_HALF = 0.3, P_H = 1.8, P_EYE = 1.62;
 var GRAV = 32, JUMP_V = Math.sqrt(2 * GRAV * 1.252);
@@ -1476,6 +1648,46 @@ function audioTick() {
   var t = audio.ctx.currentTime;
   audio.gain.gain.setTargetAtTime(g, t, 0.35);
   if (audio.lp) audio.lp.frequency.setTargetAtTime(k === 2 ? 700 : 2400, t, 0.4);
+}
+/* ---- short sound effects: hit, bow shot, hurt, eating ---- */
+function noiseBurst(ctx, t0, dur, freq, q, gain, type) {
+  var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var f = ctx.createBiquadFilter(); f.type = type || 'lowpass'; f.frequency.value = freq; f.Q.value = q || 0.7;
+  var g = ctx.createGain(); g.gain.value = gain;
+  src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t0);
+}
+function playSfx(kind, v) {
+  var ctx = audio.ctx;
+  if (!ctx) return;
+  try {
+    var t0 = ctx.currentTime;
+    if (kind === 'hit') {
+      noiseBurst(ctx, t0, 0.09, 900, 0.7, 0.34, 'lowpass');
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(155, t0); o.frequency.exponentialRampToValueAtTime(55, t0 + 0.09);
+      og.gain.setValueAtTime(0.26, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.1);
+      o.connect(og); og.connect(ctx.destination); o.start(t0); o.stop(t0 + 0.11);
+    } else if (kind === 'bow') {
+      var dr = v === undefined ? 1 : v;
+      noiseBurst(ctx, t0, 0.16, 1300 + dr * 900, 1.6, 0.2 + 0.14 * dr, 'bandpass');
+      var o2 = ctx.createOscillator(), og2 = ctx.createGain();
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(300 + dr * 130, t0); o2.frequency.exponentialRampToValueAtTime(105, t0 + 0.12);
+      og2.gain.setValueAtTime(0.15, t0); og2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+      o2.connect(og2); og2.connect(ctx.destination); o2.start(t0); o2.stop(t0 + 0.15);
+    } else if (kind === 'hurt') {
+      noiseBurst(ctx, t0, 0.14, 420, 0.8, 0.32, 'lowpass');
+      var o3 = ctx.createOscillator(), og3 = ctx.createGain();
+      o3.type = 'square'; o3.frequency.setValueAtTime(190, t0); o3.frequency.exponentialRampToValueAtTime(90, t0 + 0.13);
+      og3.gain.setValueAtTime(0.07, t0); og3.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+      o3.connect(og3); og3.connect(ctx.destination); o3.start(t0); o3.stop(t0 + 0.16);
+    } else if (kind === 'eat') {
+      noiseBurst(ctx, t0, 0.07, 1500, 1.3, 0.24, 'bandpass');
+      noiseBurst(ctx, t0 + 0.11, 0.07, 1200, 1.3, 0.2, 'bandpass');
+    }
+  } catch (e) {}
 }
 
 /* ======================================================================
@@ -2246,6 +2458,15 @@ function updatePlayer(dt) {
       }
     } else p.regenT = 0;
   } else p.regenT = 0;
+  // food heals over a few seconds
+  if (p.healPool > 0 && p.hp > 0) {
+    var row = Math.min(p.healPool, Math.max(p.healRate, p.healPool / HEAL_TIME) * dt);
+    p.hp = Math.min(p.maxHp, p.hp + row);
+    p.healPool -= row;
+    if (p.hp >= p.maxHp - 0.001 || p.healPool <= 0.001) { p.hp = Math.min(p.maxHp, p.hp); p.healPool = 0; p.healRate = 0; }
+    refreshHearts();
+  }
+  playerWalk += Math.hypot(p.vel.x, p.vel.z) * dt * 2.6;
 
   var kf = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
   var kr = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
@@ -2274,14 +2495,14 @@ function updatePlayer(dt) {
   // starving: health slowly drains, down to 1
   if (p.hunger <= 0 && p.hp > 1) {
     p.starveT += dt;
-    if (p.starveT >= 4) { p.starveT = 0; damagePlayer(1, 0, 0, true, 'You starved to death', true); }
+    if (p.starveT >= 4) { p.starveT = 0; damagePlayer(1, 0, 0, true, 'You starved to death', true, true); }
   } else p.starveT = 0;
   // air runs out under water, then drowning hurts once a second
   if (p.headWater && !p.flying) {
     p.air = Math.max(0, p.air - dt);
     if (p.air <= 0) {
       p.drownT += dt;
-      if (p.drownT >= 1) { p.drownT = 0; damagePlayer(2, 0, 0, true, 'You drowned', true); }
+      if (p.drownT >= 1) { p.drownT = 0; damagePlayer(2, 0, 0, true, 'You drowned', true, true); }
     } else p.drownT = 0;
   } else if (p.air < AIR_MAX) {
     p.air = Math.min(AIR_MAX, p.air + dt * 6);
@@ -2333,7 +2554,7 @@ function updatePlayer(dt) {
     fallStart = null;
     if (fell > 3.05 && !isWaterAt(p.pos.x, p.pos.y + 0.05, p.pos.z)) {
       var fd = Math.floor(fell - 3);
-      if (fd > 0) damagePlayer(fd, 0, 0, true, 'You fell from a high place', true);
+      if (fd > 0) damagePlayer(fd, 0, 0, true, 'You fell from a high place', true, true);
     }
   }
   if (p.pos.y < -20) { respawnPlayer(); }
@@ -2346,6 +2567,7 @@ function respawnPlayer() {
   player.flying = false;
   document.body.classList.remove('flying');
   fallStart = null; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0;
+  player.healPool = 0; player.healRate = 0;
   yaw = 0; pitch = 0;
 }
 function findSpawn() {
@@ -2381,6 +2603,7 @@ function blockDrop(bid, tkey) {
   }
   if (def.noDrop) return null;
   if (def.drop) return { key: def.drop, n: 1 };
+  if (bid === GRAVEL && Math.random() < 0.25) return { key: 'iflint', n: 1 };
   if (def.dropBlock !== undefined) return { key: bk(def.dropBlock), n: 1 };
   if (bid === WATER || bid === BEDROCK) return null;
   return { key: bk(bid), n: 1 };
@@ -2388,23 +2611,108 @@ function blockDrop(bid, tkey) {
 function pickNeedText(tier) {
   return tier >= 3 ? 'an iron pickaxe' : (tier === 2 ? 'a stone pickaxe' : 'a wooden pickaxe');
 }
+function isBowTool() {
+  return tool !== 'hand' && ITEMS[tool.slice(1)] && ITEMS[tool.slice(1)].kind === 'bow';
+}
+function fireBow() {
+  if (invCount('iarrow') <= 0) return false;
+  var d = lookDir(), dr = clamp(bowDraw, 0, 1);
+  var speed = 16 + 26 * dr, dmg = 2 + 8 * dr;
+  var ex = eyePos();
+  invAdd('iarrow', -1);
+  arrows.push({
+    x: ex[0] + d[0] * 0.45, y: ex[1] + d[1] * 0.45, z: ex[2] + d[2] * 0.45,
+    vx: d[0] * speed, vy: d[1] * speed, vz: d[2] * speed,
+    owner: 'player', dmg: dmg, draw: dr, life: 6, stuck: 0, dead: false
+  });
+  bowShots++;
+  wearTool(1);
+  placeSwing = 1;
+  playSfx('bow', dr);
+  invChanged(); scheduleSave();
+  return true;
+}
+function updateArrows(dt) {
+  for (var i = 0; i < arrows.length; i++) {
+    var a = arrows[i];
+    if (a.dead) continue;
+    a.life -= dt;
+    if (a.life <= 0) { a.dead = true; continue; }
+    if (a.stuck > 0) { a.stuck -= dt; if (a.stuck <= 0) a.dead = true; continue; }
+    var speed = Math.hypot(a.vx, a.vy, a.vz);
+    var steps = Math.max(1, Math.ceil(speed * dt / 0.3));
+    var sdt = dt / steps, hit = false;
+    for (var s = 0; s < steps && !hit; s++) {
+      a.vy -= ARROW_G * sdt;
+      var nx = a.x + a.vx * sdt, ny = a.y + a.vy * sdt, nz = a.z + a.vz * sdt;
+      if (isSolidBlock(Math.floor(nx), Math.floor(ny), Math.floor(nz))) {
+        a.x = nx; a.y = ny; a.z = nz; a.vx = 0; a.vy = 0; a.vz = 0; a.stuck = 2.5; hit = true; break;
+      }
+      if (a.owner === 'player') {
+        for (var j = 0; j < mobs.length; j++) {
+          var m = mobs[j];
+          if (m.dead) continue;
+          var hw = m.def.half + 0.18;
+          var t = rayBox(a.x, a.y, a.z, a.vx, a.vy, a.vz, m.x - hw, m.y - 0.08, m.z - hw, m.x + hw, m.y + m.def.height + 0.12, m.z + hw);
+          if (t >= 0 && t <= sdt + 0.01) {
+            var l = Math.hypot(a.vx, a.vz) || 1;
+            hitMob(m, a.dmg, a.vx / l, a.vz / l, 0.45);
+            bowHits++;
+            playSfx('hit');
+            a.dead = true; hit = true; break;
+          }
+        }
+      } else {
+        var pd = rayBox(a.x, a.y, a.z, a.vx, a.vy, a.vz,
+          player.pos.x - 0.34, player.pos.y - 0.05, player.pos.z - 0.34,
+          player.pos.x + 0.34, player.pos.y + P_H + 0.1, player.pos.z + 0.34);
+        if (pd >= 0 && pd <= sdt + 0.01 && state === 'playing') {
+          damagePlayer(a.dmg, a.x - a.vx * 0.05, a.z - a.vz * 0.05, false, 'You were shot by a skeleton');
+          a.dead = true; hit = true; break;
+        }
+      }
+      a.x = nx; a.y = ny; a.z = nz;
+    }
+    if (a.y < -10) a.dead = true;
+  }
+  for (var k = arrows.length - 1; k >= 0; k--) if (arrows[k].dead) arrows.splice(k, 1);
+}
 function updateActions(dt) {
   ensureTool();
+  if (attackCd > 0) attackCd = Math.max(0, attackCd - dt);
   var eye = eyePos(), dir = lookDir();
+  var digging = IS_TOUCH ? touchBreak : mouse.left;
+  if (state === 'playing' && isBowTool()) {
+    // hold to draw the bow, release to shoot where you look
+    target = null; mobTarget = null; digState.key = null; digState.progress = 0;
+    if (digging) {
+      if (invCount('iarrow') > 0) {
+        bowDraw = Math.min(1, bowDraw + dt / BOW_DRAW_TIME);
+        bowHeld = true;
+      } else if (!bowWarned) { bowWarned = true; showToast('No arrows · craft arrows from flint, stick and feather'); }
+    } else {
+      if (bowHeld && bowDraw >= 0.12) fireBow();
+      bowDraw = 0; bowHeld = false; bowWarned = false;
+    }
+    if (placeSwing > 0) placeSwing = Math.max(0, placeSwing - dt * 5);
+    mineSwing += dt * (digging ? 2.5 : 0);
+    return;
+  }
+  bowDraw = 0; bowHeld = false; bowWarned = false;
   var hit = raycast(eye, dir, 5.0);
   var mhit = state === 'playing' ? rayMob(eye, dir, 4.0) : null;
   mobTarget = (mhit && (!hit || mhit.t < hit.dist)) ? mhit.mob : null;
   if (mobTarget) hit = null;
   target = hit;
-  var digging = IS_TOUCH ? touchBreak : mouse.left;
   if (state === 'playing' && digging) {
     if (mobTarget) {
       digState.key = null; digState.progress = 0;
-      if (attackCd > 0) attackCd -= dt;
       if (attackCd <= 0) {
-        attackCd = 0.42;
+        var heldIt = tool !== 'hand' ? ITEMS[tool.slice(1)] : null;
+        attackCd = (heldIt && heldIt.kind === 'sword') ? 0.62 : 0.45;
         var pdx = mobTarget.x - player.pos.x, pdz = mobTarget.z - player.pos.z, pl = Math.hypot(pdx, pdz) || 1;
-        hitMob(mobTarget, toolDamage(), pdx / pl, pdz / pl);
+        hitMob(mobTarget, toolDamage(), pdx / pl, pdz / pl, 1);
+        playSfx('hit');
         if (tool !== 'hand') wearTool(1);
         placeSwing = 1;
       }
@@ -2437,7 +2745,6 @@ function updateActions(dt) {
     } else { digState.key = null; digState.progress = 0; }
   } else {
     digState.key = null; digState.progress = 0;
-    attackCd = 0;
   }
   if (state === 'playing' && mouse.right) {
     placeTimer -= dt;
@@ -2515,12 +2822,29 @@ var ITEMS = {
   wool:        { name:'Wool',            tile:'sheep_wool',   food:0 },
   feather:     { name:'Feather',         tile:'chicken_body', food:0 },
   rotten:      { name:'Rotten Flesh',    tile:'zombie_skin',  food:1, hunger:2 },
-  gunpowder:   { name:'Gunpowder',       tile:'creeper_skin', food:0 }
+  gunpowder:   { name:'Gunpowder',       tile:'creeper_skin', food:0 },
+  string:      { name:'String',          tile:'string',       food:0 },
+  flint:       { name:'Flint',           tile:'flint',        food:0 },
+  leather:     { name:'Leather',         tile:'leather',      food:0 },
+  bone:        { name:'Bone',            tile:'bone',         food:0 },
+  spider_eye:  { name:'Spider Eye',      tile:'spider_eye',   food:0 },
+  arrow:       { name:'Arrow',           tile:'arrow',        food:0 },
+  bow:         { name:'Bow',             tile:'bow',          kind:'bow',   tier:1, speed:1, dmg:1, dur:384, head:'bow', food:0 },
+  leather_helmet:{ name:'Leather Cap',      tile:'leather_helmet', armor:1, slot:'head',  dur:55,  food:0 },
+  leather_chest: { name:'Leather Tunic',    tile:'leather_chest',  armor:3, slot:'chest', dur:80,  food:0 },
+  leather_legs:  { name:'Leather Pants',    tile:'leather_legs',   armor:2, slot:'legs',  dur:75,  food:0 },
+  leather_boots: { name:'Leather Boots',    tile:'leather_boots',  armor:1, slot:'feet',  dur:65,  food:0 },
+  iron_helmet:   { name:'Iron Helmet',      tile:'iron_helmet',    armor:2, slot:'head',  dur:165, food:0 },
+  iron_chest:    { name:'Iron Chestplate',  tile:'iron_chest',     armor:6, slot:'chest', dur:240, food:0 },
+  iron_legs:     { name:'Iron Leggings',    tile:'iron_legs',      armor:5, slot:'legs',  dur:225, food:0 },
+  iron_boots:    { name:'Iron Boots',       tile:'iron_boots',     armor:2, slot:'feet',  dur:195, food:0 }
 };
-var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond',
+var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond', 'string', 'flint', 'leather', 'bone', 'spider_eye', 'arrow',
   'wood_pick', 'wood_axe', 'wood_shovel', 'stone_pick', 'stone_axe', 'stone_shovel',
-  'iron_pick', 'iron_axe', 'iron_shovel', 'iron_sword',
+  'iron_pick', 'iron_axe', 'iron_shovel', 'iron_sword', 'bow',
   'diamond_pick', 'diamond_axe', 'diamond_shovel', 'diamond_sword',
+  'leather_helmet', 'leather_chest', 'leather_legs', 'leather_boots',
+  'iron_helmet', 'iron_chest', 'iron_legs', 'iron_boots',
   'porkchop', 'beef', 'cooked_pork', 'wool', 'feather', 'rotten', 'gunpowder'];
 var inv = {};                 // 'b<blockId>' or 'i<itemKey>' -> count
 var STARTER_GRASS = 8;
@@ -2544,7 +2868,7 @@ function keyTile(key) {
 }
 /* ---- equipped tool, tool tiers and durability ---- */
 var toolDur = {};               // 'iwood_pick' -> durability left
-var TOOL_KINDS = ['pick', 'axe', 'shovel', 'sword'];
+var TOOL_KINDS = ['pick', 'axe', 'shovel', 'sword', 'bow'];
 function toolMaxDur(k) { var it = (typeof k === 'string' && k.charAt(0) === 'i') ? ITEMS[k.slice(1)] : null; return it && it.dur ? it.dur : 0; }
 function toolDurOf(k) {
   var mx = toolMaxDur(k);
@@ -2662,7 +2986,37 @@ var RECIPES = [
     note:'1 diamond + 2 sticks' },
   { id:'diamond_sword', name:'Diamond Sword', outKey:'idiamond_sword', outN:1,
     grid:grid3(null,'idiamond',null, null,'idiamond',null, null,'istick',null),
-    note:'2 diamonds + 1 stick' }
+    note:'2 diamonds + 1 stick' },
+  { id:'bow', name:'Bow', outKey:'ibow', outN:1,
+    grid:grid3(null,'istick','istring', 'istick',null,'istring', null,'istick','istring'),
+    note:'3 sticks + 3 string' },
+  { id:'arrow', name:'Arrows', outKey:'iarrow', outN:4,
+    grid:grid3('iflint',null,null, 'istick',null,null, 'ifeather',null,null),
+    note:'flint + stick + feather → 4 arrows' },
+  { id:'leather_helmet', name:'Leather Cap', outKey:'ileather_helmet', outN:1,
+    grid:grid3('ileather','ileather','ileather', 'ileather',null,'ileather', null,null,null),
+    note:'5 leather' },
+  { id:'leather_chest', name:'Leather Tunic', outKey:'ileather_chest', outN:1,
+    grid:grid3('ileather',null,'ileather', 'ileather','ileather','ileather', 'ileather','ileather','ileather'),
+    note:'8 leather' },
+  { id:'leather_legs', name:'Leather Pants', outKey:'ileather_legs', outN:1,
+    grid:grid3('ileather','ileather','ileather', 'ileather',null,'ileather', 'ileather',null,'ileather'),
+    note:'7 leather' },
+  { id:'leather_boots', name:'Leather Boots', outKey:'ileather_boots', outN:1,
+    grid:grid3(null,null,null, 'ileather',null,'ileather', 'ileather',null,'ileather'),
+    note:'4 leather' },
+  { id:'iron_helmet', name:'Iron Helmet', outKey:'iiron_helmet', outN:1,
+    grid:grid3('iiron_ingot','iiron_ingot','iiron_ingot', 'iiron_ingot',null,'iiron_ingot', null,null,null),
+    note:'5 iron ingots' },
+  { id:'iron_chest', name:'Iron Chestplate', outKey:'iiron_chest', outN:1,
+    grid:grid3('iiron_ingot',null,'iiron_ingot', 'iiron_ingot','iiron_ingot','iiron_ingot', 'iiron_ingot','iiron_ingot','iiron_ingot'),
+    note:'8 iron ingots' },
+  { id:'iron_legs', name:'Iron Leggings', outKey:'iiron_legs', outN:1,
+    grid:grid3('iiron_ingot','iiron_ingot','iiron_ingot', 'iiron_ingot',null,'iiron_ingot', 'iiron_ingot',null,'iiron_ingot'),
+    note:'7 iron ingots' },
+  { id:'iron_boots', name:'Iron Boots', outKey:'iiron_boots', outN:1,
+    grid:grid3(null,null,null, 'iiron_ingot',null,'iiron_ingot', 'iiron_ingot',null,'iiron_ingot'),
+    note:'4 iron ingots' }
 ];
 var selectedRecipe = 0;
 function recipeNeed(r) {
@@ -2718,13 +3072,21 @@ function eatItem(key) {
   var it = ITEMS[key];
   if (!it || !it.food) return false;
   if (invCount('i' + key) <= 0) return false;
-  var needH = player.hp < player.maxHp, needF = player.hunger < HUNGER_MAX - 1;
+  var needH = player.hp + player.healPool < player.maxHp, needF = player.hunger < HUNGER_MAX - 1;
   if (!needH && !needF) { showToast('Not hungry · health is full'); return false; }
   invAdd('i' + key, -1);
-  if (needH) player.hp = Math.min(player.maxHp, player.hp + it.food);
+  var healAdd = 0;
+  if (needH) {
+    // health comes back slowly over 3 seconds, not at once
+    healAdd = Math.min(it.food, player.maxHp - player.hp - player.healPool);
+    if (healAdd < 0) healAdd = 0;
+    player.healPool += healAdd;
+    player.healRate = player.healPool / HEAL_TIME;
+  }
   if (needF) player.hunger = Math.min(HUNGER_MAX, player.hunger + it.hunger);
   refreshHearts();
-  showToast('Ate ' + it.name + ' · +' + it.hunger + ' food' + (needH ? ', +' + it.food + ' health' : ''));
+  playSfx('eat');
+  showToast('Ate ' + it.name + ' · +' + it.hunger + ' food' + (healAdd > 0 ? ', healing +' + healAdd + ' health over ' + HEAL_TIME + ' s' : ''));
   scheduleSave();
   refreshInv();
   return true;
@@ -2786,14 +3148,17 @@ function breakFurnaceAt(x, y, z) {
    mobs: passive animals, hostile mobs, drops, player health
    ====================================================================== */
 var MOB_TYPES = {
-  pig:     { name:'Pig',     hostile:false, hp:10, speed:1.35, panic:2.3, half:0.34, height:0.84, drop:'porkchop' },
-  cow:     { name:'Cow',     hostile:false, hp:10, speed:1.2,  panic:2.1, half:0.38, height:1.2,  drop:'beef' },
-  sheep:   { name:'Sheep',   hostile:false, hp:8,  speed:1.25, panic:2.3, half:0.36, height:1.0,  drop:'wool' },
-  chicken: { name:'Chicken', hostile:false, hp:4,  speed:1.6,  panic:2.7, half:0.2,  height:0.7,  drop:'feather' },
-  zombie:  { name:'Zombie',  hostile:true,  hp:20, speed:2.0,  half:0.3,  height:1.9,  damage:3, drop:'rotten' },
-  creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drop:'gunpowder' }
+  pig:     { name:'Pig',     hostile:false, hp:10, speed:1.35, panic:2.3, half:0.34, height:0.84, drops:[{ key:'porkchop', min:1, max:2 }] },
+  cow:     { name:'Cow',     hostile:false, hp:10, speed:1.2,  panic:2.1, half:0.38, height:1.2,  drops:[{ key:'beef', min:1, max:2 }, { key:'leather', min:1, max:2 }] },
+  sheep:   { name:'Sheep',   hostile:false, hp:8,  speed:1.25, panic:2.3, half:0.36, height:1.0,  drops:[{ key:'wool', min:1, max:1 }] },
+  chicken: { name:'Chicken', hostile:false, hp:4,  speed:1.6,  panic:2.7, half:0.2,  height:0.7,  drops:[{ key:'feather', min:1, max:1 }] },
+  zombie:  { name:'Zombie',  hostile:true,  hp:20, speed:2.0,  half:0.3,  height:1.9,  damage:3, drops:[{ key:'rotten', min:1, max:1 }] },
+  creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drops:[{ key:'gunpowder', min:1, max:1 }] },
+  skeleton:{ name:'Skeleton', hostile:true, hp:20, speed:1.6,  half:0.3,  height:1.9,  damage:3, arrowDmg:3, drops:[{ key:'bone', min:1, max:2 }, { key:'arrow', min:1, max:2 }] },
+  spider:  { name:'Spider',  hostile:true,  hp:16, speed:3.4,  half:0.42, height:0.62, damage:2, burns:false, drops:[{ key:'string', min:1, max:2 }, { key:'spider_eye', min:1, max:1, chance:0.6 }] }
 };
 var PASSIVE_TYPES = ['pig', 'cow', 'sheep', 'chicken'];
+var HOSTILE_TYPES = ['zombie', 'zombie', 'creeper', 'skeleton', 'skeleton', 'spider', 'spider'];
 // mob damage comes from the equipped tool: toolDamage()
 var mobs = [], drops = [];
 var mobModels = {}, dropVaos = {};
@@ -2919,6 +3284,101 @@ function buildMobModels() {
       [0.02, 0.0, 0.04, 0.24, 0.45, 0.26, { all: 'creeper_skin' }]
     ]) }
   ] };
+  mobModels.skeleton = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.21, 0.72, -0.11, 0.21, 1.42, 0.11, { all: 'skeleton_skin' }],
+      [-0.25, 1.42, -0.25, 0.25, 1.92, 0.25, { all: 'skeleton_skin', front: 'skeleton_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.72, 0], swing: 0.7, vao: mobPart([
+      [-0.20, 0.0, -0.09, -0.02, 0.72, 0.09, { all: 'skeleton_skin' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.72, 0], swing: 0.7, vao: mobPart([
+      [0.02, 0.0, -0.09, 0.20, 0.72, 0.09, { all: 'skeleton_skin' }]
+    ]) },
+    { kind: 'arm', pivot: [0.30, 1.38, 0], swing: 0.14, vao: mobPart([
+      [0.21, 0.72, -0.08, 0.37, 1.38, 0.08, { all: 'skeleton_skin' }]
+    ]) },
+    { kind: 'arm', pivot: [-0.30, 1.38, 0], swing: 0.14, vao: mobPart([
+      [-0.37, 0.72, -0.08, -0.21, 1.38, 0.08, { all: 'skeleton_skin' }]
+    ]) }
+  ] };
+  mobModels.spider = { parts: [
+    { kind: 'static', vao: mobPart([
+      [-0.38, 0.16, -0.34, 0.38, 0.50, 0.40, { all: 'spider_skin' }],
+      [-0.24, 0.18, -0.72, 0.24, 0.50, -0.30, { all: 'spider_skin', front: 'spider_face' }]
+    ]) },
+    { kind: 'legA', pivot: [0, 0.44, 0], swing: 0.55, vao: mobPart([
+      [-0.86, 0.0, -0.30, -0.36, 0.40, -0.20, { all: 'spider_skin' }],
+      [-0.86, 0.0, -0.06, -0.36, 0.40, 0.04, { all: 'spider_skin' }],
+      [0.36, 0.0, -0.30, 0.86, 0.40, -0.20, { all: 'spider_skin' }],
+      [0.36, 0.0, -0.06, 0.86, 0.40, 0.04, { all: 'spider_skin' }]
+    ]) },
+    { kind: 'legB', pivot: [0, 0.44, 0], swing: 0.55, vao: mobPart([
+      [-0.86, 0.0, 0.14, -0.36, 0.40, 0.24, { all: 'spider_skin' }],
+      [-0.86, 0.0, 0.36, -0.36, 0.40, 0.46, { all: 'spider_skin' }],
+      [0.36, 0.0, 0.14, 0.86, 0.40, 0.24, { all: 'spider_skin' }],
+      [0.36, 0.0, 0.36, 0.86, 0.40, 0.46, { all: 'spider_skin' }]
+    ]) }
+  ] };
+}
+/* ---- the player's own body, with armor showing on it ---- */
+var playerBody = null;
+function buildPlayerBody() {
+  var mats = { none: null, leather: 'leather_armor', iron: 'iron_armor' };
+  var pb = { mats: mats, torso: {}, head: {}, armA: {}, armB: {}, legA: {}, legB: {}, legCache: {} };
+  var names = ['none', 'leather', 'iron'];
+  for (var i = 0; i < names.length; i++) {
+    var m = names[i], mt = mats[m];
+    if (m === 'none') {
+      pb.torso[m] = mobPart([[-0.25, 0.72, -0.13, 0.25, 1.40, 0.13, { all: 'player_shirt' }]]);
+      pb.head[m] = mobPart([[-0.25, 1.42, -0.25, 0.25, 1.92, 0.25, { all: 'player_skin', front: 'player_face' }]]);
+      pb.armA[m] = mobPart([[0.27, 0.72, -0.11, 0.45, 1.40, 0.11, { all: 'player_skin' }]]);
+      pb.armB[m] = mobPart([[-0.45, 0.72, -0.11, -0.27, 1.40, 0.11, { all: 'player_skin' }]]);
+    } else {
+      pb.torso[m] = mobPart([[-0.28, 0.74, -0.16, 0.28, 1.40, 0.16, { all: mt }]]);
+      pb.head[m] = mobPart([[-0.29, 1.44, -0.29, 0.29, 1.96, 0.29, { all: mt, front: 'player_face' }]]);
+      pb.armA[m] = mobPart([[0.27, 0.86, -0.13, 0.48, 1.40, 0.13, { all: mt }]]);
+      pb.armB[m] = mobPart([[-0.48, 0.86, -0.13, -0.27, 1.40, 0.13, { all: mt }]]);
+    }
+  }
+  playerBody = pb;
+}
+function legPartVao(side, legMat, bootMat) {
+  var key = side + '|' + legMat + '|' + bootMat;
+  if (playerBody && playerBody.legCache[key]) return playerBody.legCache[key];
+  var mats = { none: null, leather: 'leather_armor', iron: 'iron_armor' };
+  var lt = legMat === 'none' ? 'player_pants' : mats[legMat];
+  var boxes = [];
+  var s = side === 'A' ? -1 : 1;
+  boxes.push([s < 0 ? -0.24 : 0.02, 0.0, -0.11, s < 0 ? -0.02 : 0.24, 0.72, 0.11, { all: lt }]);
+  if (bootMat !== 'none') {
+    var bt = mats[bootMat];
+    boxes.push([s < 0 ? -0.26 : 0.00, 0.0, -0.14, s < 0 ? 0.00 : 0.26, 0.28, 0.14, { all: bt }]);
+  }
+  var vao = mobPart(boxes);
+  if (playerBody) playerBody.legCache[key] = vao;
+  return vao;
+}
+function drawPlayerBody(vp, eye, planes) {
+  if (state !== 'playing' || !playerBody) return;
+  var p = player.pos, c = Math.cos(yaw), s = Math.sin(yaw);
+  var model = new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, p.x, p.y, p.z, 1]);
+  var mh = armorMat('head'), mc = armorMat('chest'), ml = armorMat('legs'), mf = armorMat('feet');
+  var sp = Math.min(1, Math.hypot(player.vel.x, player.vel.z) / 2.2);
+  gl.uniform4f(terrainProg.u.uTint, 0, 0, 0, 0);
+  function drawPart(mesh, mtx) {
+    gl.uniformMatrix4fv(terrainProg.u.uModel, false, mtx);
+    gl.bindVertexArray(mesh.vao);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+  }
+  drawPart(playerBody.torso[mc], model);
+  drawPart(playerBody.head[mh], model);
+  var armSwing = Math.sin(playerWalk) * 0.55 * sp;
+  drawPart(playerBody.armA[mc], mat4Mul(model, partRot([0.33, 1.38, 0], armSwing)));
+  drawPart(playerBody.armB[mc], mat4Mul(model, partRot([-0.33, 1.38, 0], -armSwing)));
+  var legSwing = Math.sin(playerWalk) * 0.65 * sp;
+  drawPart(legPartVao('A', ml, mf), mat4Mul(model, partRot([0, 0.72, 0], legSwing)));
+  drawPart(legPartVao('B', ml, mf), mat4Mul(model, partRot([0, 0.72, 0], -legSwing)));
 }
 function mobMatrix(m) {
   var k = 1 + (m.fuse > 0 ? m.fuse * 0.2 : 0);
@@ -2962,7 +3422,10 @@ function drawMobs(vp, sky, eye, planes, fs, fe, fogCol, now) {
         var ang = 0;
         if (pt.kind === 'legA') ang = Math.sin(m.phase) * pt.swing * sp;
         else if (pt.kind === 'legB') ang = -Math.sin(m.phase) * pt.swing * sp;
-        else if (pt.kind === 'arm') ang = 1.32 + Math.sin(m.phase) * pt.swing * sp;
+        else if (pt.kind === 'arm') {
+          ang = 1.32 + Math.sin(m.phase) * pt.swing * sp;
+          if (m.type === 'skeleton' && m.drawT > 0) ang = 1.55 - Math.min(1, m.drawT) * 0.55;
+        }
         mat = mat4Mul(model, partRot(pt.pivot, ang));
       }
       gl.uniformMatrix4fv(terrainProg.u.uModel, false, mat);
@@ -2981,6 +3444,21 @@ function drawMobs(vp, sky, eye, planes, fs, fe, fogCol, now) {
     gl.bindVertexArray(dv.vao);
     gl.drawElements(gl.TRIANGLES, dv.count, gl.UNSIGNED_INT, 0);
   }
+  // arrows in the air
+  for (var ai = 0; ai < arrows.length; ai++) {
+    var ar = arrows[ai];
+    if (ar.dead) continue;
+    if (!sphereInFrustum(planes, [ar.x, ar.y, ar.z], 0.7)) continue;
+    var avx = ar.vx, avy = ar.vy, avz = ar.vz, avl = Math.hypot(avx, avy, avz);
+    if (avl < 0.001) { avx = 0; avy = 0; avz = -1; avl = 1; }
+    var ayaw = Math.atan2(avx, avz), apit = -Math.asin(clamp(avy / avl, -1, 1));
+    var am = mat4Mul(mat4Translate(ar.x, ar.y, ar.z), mat4Mul(mat4RotY(ayaw), mat4Mul(mat4RotX(apit), mat4Scale(0.1, 0.1, 0.62))));
+    gl.uniformMatrix4fv(terrainProg.u.uModel, false, am);
+    var avao = dropVao('arrow');
+    gl.bindVertexArray(avao.vao);
+    gl.drawElements(gl.TRIANGLES, avao.count, gl.UNSIGNED_INT, 0);
+  }
+  drawPlayerBody(vp, eye, planes);
   gl.uniformMatrix4fv(terrainProg.u.uModel, false, IDENT);
 }
 
@@ -3029,7 +3507,8 @@ function spawnMob(type, x, y, z, yaw) {
     yaw: yaw === undefined ? Math.random() * Math.PI * 2 : yaw,
     hp: def.hp, maxHp: def.hp, onGround: false, phase: Math.random() * 6,
     aiT: 0, dirX: 0, dirZ: 0, moving: false, hurt: 0, burn: 0, fuse: 0,
-    attackCd: 0, burnCd: Math.random() * 0.3, panic: 0, age: 0, dead: false
+    attackCd: 0, burnCd: Math.random() * 0.3, panic: 0, age: 0, dead: false,
+    shootCd: 0.4 + Math.random() * 0.8, drawT: 0, leapCd: 0, leaping: 0, strafeDir: Math.random() < 0.5 ? 1 : -1, strafeT: 0
   };
   mobs.push(m);
   return m;
@@ -3055,28 +3534,46 @@ function exposedToSky(x, y, z) {
 function killMob(m, byPlayer, kx, kz) {
   if (m.dead) return;
   m.dead = true;
-  if (byPlayer && m.def.drop) {
-    drops.push({
-      x: m.x + (kx || 0) * 0.3, y: m.y + 0.5, z: m.z + (kz || 0) * 0.3,
-      vx: (Math.random() - 0.5) * 2.2 + (kx || 0) * 1.2, vy: 3.6, vz: (Math.random() - 0.5) * 2.2 + (kz || 0) * 1.2,
-      key: 'i' + m.def.drop, item: m.def.drop, tile: ITEMS[m.def.drop].tile, n: 1, age: 0, ttl: 180, dead: false
-    });
+  if (byPlayer && m.def.drops) {
+    for (var i = 0; i < m.def.drops.length; i++) {
+      var dr = m.def.drops[i];
+      if (dr.chance !== undefined && Math.random() > dr.chance) continue;
+      var n = dr.min + Math.floor(Math.random() * ((dr.max || dr.min) - dr.min + 1));
+      if (n <= 0 || !ITEMS[dr.key]) continue;
+      drops.push({
+        x: m.x + (kx || 0) * 0.3, y: m.y + 0.5, z: m.z + (kz || 0) * 0.3,
+        vx: (Math.random() - 0.5) * 2.2 + (kx || 0) * 1.2, vy: 3.6, vz: (Math.random() - 0.5) * 2.2 + (kz || 0) * 1.2,
+        key: 'i' + dr.key, item: dr.key, tile: ITEMS[dr.key].tile, n: n, age: 0, ttl: 180, dead: false
+      });
+    }
   }
 }
-function hitMob(m, dmg, kx, kz) {
+function hitMob(m, dmg, kx, kz, knock) {
   if (!m || m.dead) return;
+  var kn = knock === undefined ? 1 : knock;
   m.hp -= dmg; m.hurt = 0.45; m.panic = 3;
-  m.vx += (kx || 0) * 3.0; m.vz += (kz || 0) * 3.0; m.vy = 2.8; m.onGround = false;
+  m.vx += (kx || 0) * 3.0 * kn; m.vz += (kz || 0) * 3.0 * kn; m.vy = 2.8 * Math.min(1.25, 0.35 + kn * 0.75); m.onGround = false;
   if (m.fuse > 0) m.fuse = 0;
   if (m.hp <= 0) killMob(m, true, kx, kz);
 }
-function damagePlayer(amount, sx, sz, force, cause, noKnock) {
+function damagePlayer(amount, sx, sz, force, cause, noKnock, noArmor) {
   if (state !== 'playing' || player.hp <= 0) return;
   if (player.invuln > 0 && !force) return;
+  var raw = amount;
+  if (!noArmor) {
+    // armor lowers damage: each point is about 4% off, less against big hits (like the real game)
+    var ap = Math.min(20, armorPts());
+    if (ap > 0) {
+      var eff = Math.max(ap / 5, ap - raw / (2 + ap / 25));
+      amount = raw * (1 - eff / 25);
+      wearArmor(1);
+    }
+  }
   player.hp = Math.max(0, player.hp - amount);
   player.invuln = noKnock ? 0.4 : 0.5;
   player.lastHurt = performance.now() / 1000;
   hurtFlash = Math.max(hurtFlash, 0.85);
+  playSfx('hurt');
   if (!noKnock) {
     var dx = player.pos.x - sx, dz = player.pos.z - sz, l = Math.hypot(dx, dz);
     if (l > 0.001) { player.vel.x += dx / l * 4.5; player.vel.z += dz / l * 4.5; }
@@ -3113,6 +3610,7 @@ function die(cause) {
   inv = {};
   tool = 'hand';
   fallStart = null;
+  bowDraw = 0; bowHeld = false; player.healPool = 0; player.healRate = 0;
   refreshHotbar(); refreshTool(); refreshHearts();
   $('#deathCause').textContent = deathCause;
   $('#deathNote').textContent = anyDrop
@@ -3129,7 +3627,7 @@ function respawn() {
   $('#death').hidden = true;
   respawnPlayer();
   player.hp = player.maxHp; player.hunger = HUNGER_MAX; player.exhaustion = 0;
-  player.invuln = 3; player.lastHurt = -100; player.regenT = 0;
+  player.invuln = 3; player.lastHurt = -100; player.regenT = 0; player.healPool = 0; player.healRate = 0;
   for (var i = mobs.length - 1; i >= 0; i--) {
     var m = mobs[i];
     if (!m.def.hostile) continue;
@@ -3162,6 +3660,35 @@ function creeperExplode(m) {
     }
   }
 }
+function mobHazardId(id) { return !!(BLOCKS[id] && (BLOCKS[id].lava || BLOCKS[id].hot)); }
+function mobGroundSafe(m, x, z) {
+  // true if there is solid ground within 3 blocks below at x,z and no lava or other hot block there
+  var bx = Math.floor(x), bz = Math.floor(z), fy = Math.floor(m.y + 0.01);
+  if (mobHazardId(getBlock(bx, fy, bz)) || mobHazardId(getBlock(bx, fy + 1, bz)) || mobHazardId(getBlock(bx, fy - 1, bz))) return false;
+  for (var d = 0; d <= 3; d++) if (isSolidBlock(bx, fy - 1 - d, bz)) return true;
+  for (d = 0; d <= 3; d++) if (getBlock(bx, fy - 1 - d, bz) === WATER) return true;
+  return false;
+}
+function mobLOS(m, tx, ty, tz) {
+  var ox = m.x, oy = m.y + 1.5, oz = m.z;
+  var dx = tx - ox, dy = ty - oy, dz = tz - oz;
+  var d = Math.hypot(dx, dy, dz);
+  if (d < 0.6) return true;
+  return !raycast([ox, oy, oz], [dx / d, dy / d, dz / d], Math.max(0.1, d - 0.7));
+}
+function fireSkeletonArrow(m) {
+  var ox = m.x, oy = m.y + 1.5, oz = m.z;
+  var tx = player.pos.x, ty = player.pos.y + 1.0, tz = player.pos.z;
+  var dx = tx - ox, dy = ty - oy, dz = tz - oz, d = Math.hypot(dx, dy, dz) || 1;
+  var sp = 24;
+  var jx = (Math.random() - 0.5) * 0.05, jy = (Math.random() - 0.5) * 0.04, jz = (Math.random() - 0.5) * 0.05;
+  arrows.push({
+    x: ox + dx / d * 0.5, y: oy + dy / d * 0.5, z: oz + dz / d * 0.5,
+    vx: (dx / d + jx) * sp, vy: (dy / d + jy) * sp + 1.2, vz: (dz / d + jz) * sp,
+    owner: 'skeleton', dmg: (m.def.arrowDmg || 3), draw: 0.7, life: 6, stuck: 0, dead: false
+  });
+  playSfx('bow', 0.7);
+}
 function updateMobs(dt) {
   var sky = skyState(dayTime);
   var px = player.pos.x, py = player.pos.y, pz = player.pos.z;
@@ -3175,7 +3702,7 @@ function updateMobs(dt) {
     var dx = px - m.x, dz = pz - m.z, dy = py - m.y;
     var hd = Math.hypot(dx, dz);
     if (m.age > 3 && (hd > 64 || (def.hostile && sky.day > 0.6 && hd > 34))) { m.dead = true; continue; }
-    if (def.hostile) {
+    if (def.hostile && def.burns !== false) {
       m.burnCd -= dt;
       if (m.burnCd <= 0) {
         m.burnCd = 0.3;
@@ -3188,6 +3715,8 @@ function updateMobs(dt) {
     var speed = 0, wantMove = false, chasing = false;
     if (def.hostile) {
       if (m.attackCd > 0) m.attackCd -= dt;
+      if (m.leapCd > 0) m.leapCd -= dt;
+      if (m.leaping > 0) m.leaping = Math.max(0, m.leaping - dt);
       if (m.type === 'creeper' && m.fuse > 0) {
         m.fuse += dt; speed = 0;
         m.vx *= Math.exp(-10 * dt); m.vz *= Math.exp(-10 * dt);
@@ -3201,6 +3730,38 @@ function updateMobs(dt) {
         if (m.type === 'creeper') {
           if (hd < 2.6 && Math.abs(dy) < 2.2) { m.fuse = dt; speed = 0; }
           else { speed = def.speed; wantMove = true; }
+        } else if (m.type === 'skeleton') {
+          // keeps its distance, draws the bow, shoots, then pauses a moment before the next shot
+          if (m.drawT > 0) {
+            m.drawT += dt; speed = 0; wantMove = false;
+            if (m.drawT >= 1.0) { fireSkeletonArrow(m); m.drawT = 0; m.shootCd = 1.35; }
+          } else if (m.shootCd > 0) {
+            m.shootCd -= dt; speed = 0; wantMove = false;
+            if (hd < 6.5) { m.dirX = -nx; m.dirZ = -nz; speed = 2.1; wantMove = true; }
+            else if (hd > 13) { speed = 1.5; wantMove = true; }
+            else {
+              m.strafeT -= dt;
+              if (m.strafeT <= 0) { m.strafeT = 1.2 + Math.random() * 1.4; m.strafeDir = Math.random() < 0.5 ? 1 : -1; }
+              m.dirX = -nz * m.strafeDir; m.dirZ = nx * m.strafeDir; speed = 1.2; wantMove = true;
+            }
+          } else if (hd >= 3.4 && hd <= 22 && Math.abs(dy) < 8 && mobLOS(m, px, py + 1.0, pz)) {
+            m.drawT = 0.001; speed = 0; wantMove = false;
+          } else {
+            speed = def.speed; wantMove = hd > 5.5;
+          }
+          if (m.drawT > 0 || (wantMove === false && speed === 0 && m.shootCd <= 0)) m.yaw = angleLerp(m.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 8));
+        } else if (m.type === 'spider') {
+          // fast, and jumps at you from a few blocks away
+          if (hd < 1.6 && Math.abs(dy) < 1.6) {
+            if (m.attackCd <= 0) { m.attackCd = 0.9; damagePlayer(def.damage, m.x, m.z, false, 'You were slain by a spider'); }
+            speed = 0;
+          } else {
+            speed = def.speed; wantMove = true;
+            if (m.onGround && m.leaping <= 0 && m.leapCd <= 0 && hd < 4.4 && hd > 1.5 && Math.abs(dy) < 1.6 && mobGroundSafe(m, m.x + m.dirX * 2.4, m.z + m.dirZ * 2.4)) {
+              m.leapCd = 1.7; m.leaping = 0.55; m.onGround = false;
+              m.vx = m.dirX * 6.4 + player.vel.x * 0.3; m.vz = m.dirZ * 6.4 + player.vel.z * 0.3; m.vy = 7.4;
+            }
+          }
         } else if (hd < 1.5 && Math.abs(dy) < 1.7) {
           if (m.attackCd <= 0) { m.attackCd = 1.05; damagePlayer(def.damage, m.x, m.z, false, 'You were slain by a ' + def.name.toLowerCase()); }
         } else { speed = def.speed; wantMove = hd > 1.0; }
@@ -3220,17 +3781,23 @@ function updateMobs(dt) {
       speed = def.speed; wantMove = m.moving;
     }
     if (wantMove) m.yaw = angleLerp(m.yaw, Math.atan2(-m.dirX, -m.dirZ), Math.min(1, dt * (chasing ? 8 : 5)));
-    if (wantMove && m.onGround && !chasing && !(m.panic > 0) && speed > 0) {
-      var fx = Math.floor(m.x + m.dirX * 0.6), fz = Math.floor(m.z + m.dirZ * 0.6), fy = Math.floor(m.y) - 1;
-      if (!isSolidBlock(fx, fy, fz) || isWaterAt(m.x + m.dirX * 0.9, m.y + 0.2, m.z + m.dirZ * 0.9)) {
-        m.dirX = -m.dirX; m.dirZ = -m.dirZ;
-        m.aiT = Math.min(m.aiT, 0.9);
-        if (!def.hostile) m.moving = Math.random() < 0.7;
+    // keep away from cliff edges and hot blocks: turn around, or stop chasing at the edge
+    if (wantMove && m.onGround && !(m.panic > 0) && speed > 0 && !(m.leaping > 0)) {
+      var ahead = chasing ? 0.6 : 0.85;
+      if (!mobGroundSafe(m, m.x + m.dirX * ahead, m.z + m.dirZ * ahead)) {
+        if (chasing) { speed = 0; wantMove = false; }
+        else {
+          m.dirX = -m.dirX; m.dirZ = -m.dirZ;
+          m.aiT = Math.min(m.aiT, 0.9);
+          if (!def.hostile) m.moving = Math.random() < 0.7;
+        }
       }
     }
     var tvx = wantMove ? m.dirX * speed : 0, tvz = wantMove ? m.dirZ * speed : 0;
-    var kk = 1 - Math.exp(-(m.onGround ? 12 : 3) * dt);
-    m.vx += (tvx - m.vx) * kk; m.vz += (tvz - m.vz) * kk;
+    if (m.leaping <= 0) {
+      var kk = 1 - Math.exp(-(m.onGround ? 12 : 3) * dt);
+      m.vx += (tvx - m.vx) * kk; m.vz += (tvz - m.vz) * kk;
+    }
     if (isWaterAt(m.x, m.y + 0.4, m.z)) {
       m.vy += 26 * dt; if (m.vy > 2.2) m.vy = 2.2; m.vy *= Math.exp(-2.5 * dt);
     } else {
@@ -3244,12 +3811,30 @@ function updateMobs(dt) {
       if (mobMoveAxis(m, 'z', m.vz * sdt)) blockedH = true;
       mobMoveAxis(m, 'y', m.vy * sdt);
     }
+    // hop over 1-block steps (spiders climb them quickly)
     if (blockedH && m.onGround && wantMove && speed > 0) {
       var bx = Math.floor(m.x + m.dirX * 0.55), bz = Math.floor(m.z + m.dirZ * 0.55), by = Math.floor(m.y + 0.1);
-      if (isSolidBlock(bx, by, bz) && !isSolidBlock(bx, by + 1, bz) && !isSolidBlock(bx, by + 2, bz)) { m.vy = 8.4; m.onGround = false; }
+      if (isSolidBlock(bx, by, bz) && !isSolidBlock(bx, by + 1, bz) && !isSolidBlock(bx, by + 2, bz)) { m.vy = m.type === 'spider' ? 9.2 : 8.4; m.onGround = false; }
     }
     m.phase += Math.hypot(m.vx, m.vz) * dt * 3.2;
     if (m.y < -10) m.dead = true;
+  }
+  // mobs push apart so they do not stack on top of each other
+  for (var a = 0; a < mobs.length; a++) {
+    var ma = mobs[a];
+    if (ma.dead) continue;
+    for (var b = a + 1; b < mobs.length; b++) {
+      var mb = mobs[b];
+      if (mb.dead) continue;
+      var sdx = mb.x - ma.x, sdz = mb.z - ma.z, sd = Math.hypot(sdx, sdz);
+      var minD = ma.def.half + mb.def.half + 0.12;
+      if (sd >= minD || Math.abs(mb.y - ma.y) > Math.max(ma.def.height, mb.def.height)) continue;
+      var ux, uz;
+      if (sd < 0.001) { ux = 1; uz = 0; } else { ux = sdx / sd; uz = sdz / sd; }
+      var push = Math.min(0.08, (minD - sd) * 0.5);
+      if (mobGroundSafe(ma, ma.x - ux * 0.3, ma.z - uz * 0.3)) { mobMoveAxis(ma, 'x', -ux * push); mobMoveAxis(ma, 'z', -uz * push); }
+      if (mobGroundSafe(mb, mb.x + ux * 0.3, mb.z + uz * 0.3)) { mobMoveAxis(mb, 'x', ux * push); mobMoveAxis(mb, 'z', uz * push); }
+    }
   }
   for (var j = mobs.length - 1; j >= 0; j--) if (mobs[j].dead) mobs.splice(j, 1);
 }
@@ -3300,6 +3885,7 @@ function spawnPassive() {
     var ch = pickChunk(10, 30);
     if (!ch) return false;
     var x = ch.cx * CS + ((Math.random() * CS) | 0), z = ch.cz * CS + ((Math.random() * CS) | 0);
+    if (Math.hypot(x + 0.5 - player.pos.x, z + 0.5 - player.pos.z) < 9) continue;
     for (var y = WH - 4; y > 1; y--) {
       var id = getBlock(x, y, z);
       if (id === AIR || id === WATER || isPlantId(id)) continue;
@@ -3315,8 +3901,22 @@ function spawnPassive() {
   }
   return false;
 }
+function nearTorch(x, y, z, r) {
+  for (var dy = -r; dy <= r; dy += 2) for (var dz = -r; dz <= r; dz += 2) for (var dx = -r; dx <= r; dx += 2) {
+    if (getBlock(x + dx, y + dy, z + dz) === TORCH) return true;
+  }
+  return false;
+}
+function hostileSpawnOk(x, y, z) {
+  // never right next to the player, never in a lit village house or beside a torch
+  var dx = x + 0.5 - player.pos.x, dz = z + 0.5 - player.pos.z;
+  if (dx * dx + dz * dz < 12 * 12) return false;
+  if (villageNear(x, z, seed)) return false;
+  if (nearTorch(x, y, z, 7)) return false;
+  return true;
+}
 function spawnHostile(sky) {
-  var types = ['zombie', 'zombie', 'creeper'];
+  var types = HOSTILE_TYPES;
   for (var a = 0; a < 16; a++) {
     var ch = pickChunk(12, 34);
     if (!ch) return false;
@@ -3326,7 +3926,7 @@ function spawnHostile(sky) {
       var y = 2 + ((Math.random() * Math.max(1, maxY - 2)) | 0);
       for (var t2 = 0; t2 < 4; t2++) {
         if (y < 2) break;
-        if (getBlock(x, y, z) === AIR && getBlock(x, y + 1, z) === AIR && isSolidBlock(x, y - 1, z) && !exposedToSky(x, y, z)) {
+        if (getBlock(x, y, z) === AIR && getBlock(x, y + 1, z) === AIR && isSolidBlock(x, y - 1, z) && !exposedToSky(x, y, z) && hostileSpawnOk(x, y, z)) {
           spawnMob(types[(Math.random() * types.length) | 0], x + 0.5, y, z + 0.5);
           return true;
         }
@@ -3339,6 +3939,7 @@ function spawnHostile(sky) {
         if (id === AIR || id === WATER || isPlantId(id)) continue;
         if (id === LEAVES || id === SPRUCE_LEAVES || id === CACTUS || id === GLASS || BLOCKS[id].liquid) break;
         if (getBlock(x, yy + 1, z) !== AIR || getBlock(x, yy + 2, z) !== AIR) break;
+        if (!hostileSpawnOk(x, yy + 1, z)) break;
         spawnMob(types[(Math.random() * types.length) | 0], x + 0.5, yy + 1, z + 0.5);
         return true;
       }
@@ -3602,8 +4203,35 @@ function render(now) {
   base = mat4Mul(base, mat4RotX(-0.18));
   base = mat4Mul(base, mat4RotY(-0.52 + swing * 0.35));
   base = mat4Mul(base, mat4RotZ(swing * 0.85 + 0.1));
+  // first-person arm: bare skin, or the chestplate sleeve when armor is worn
+  var cmat = armorMat('chest');
+  var sleeveTile = cmat === 'iron' ? 'iron_armor' : (cmat === 'leather' ? 'leather_armor' : 'player_skin');
+  var armM = mat4Mul(mat4Translate(0.68 * hw, by - 0.30 * hh, bz + 0.06), mat4RotZ(-0.42 + swing * 0.3));
+  armM = mat4Mul(armM, mat4RotX(-0.35 + swing * 0.25));
+  armM = mat4Mul(armM, mat4Translate(0, 0.30, 0));
+  armM = mat4Mul(armM, mat4Scale(0.17, 0.44, 0.17));
+  gl.uniformMatrix4fv(terrainProg.u.uModel, false, armM);
+  gl.bindVertexArray(pickVao(sleeveTile));
+  gl.drawArrays(gl.TRIANGLES, 0, 36);
   var heldTool = tool !== 'hand' && ITEMS[tool.slice(1)] && ITEMS[tool.slice(1)].kind ? ITEMS[tool.slice(1)] : null;
-  if (heldTool) {
+  if (heldTool && heldTool.kind === 'bow') {
+    // held bow: pulls back toward the middle of the screen while drawing
+    var bp2 = bowDraw;
+    base = mat4Mul(base, mat4Translate(-0.14 - bp2 * 0.05, 0.02 + bp2 * 0.02, -bp2 * 0.06));
+    base = mat4Mul(base, mat4Scale(0.6, 0.72, 0.6));
+    var bmat = mat4Mul(base, mat4RotY(0.55));
+    gl.uniformMatrix4fv(terrainProg.u.uModel, false, bmat);
+    gl.bindVertexArray(pickVao('bow'));
+    gl.drawArrays(gl.TRIANGLES, 0, 36);
+    if (bp2 > 0.05) {
+      var amat = mat4Mul(base, mat4Translate(0.02, 0.02, 0.02));
+      amat = mat4Mul(amat, mat4RotZ(-0.75));
+      amat = mat4Mul(amat, mat4Scale(0.09, 0.86, 0.09));
+      gl.uniformMatrix4fv(terrainProg.u.uModel, false, amat);
+      gl.bindVertexArray(pickVao('arrow'));
+      gl.drawArrays(gl.TRIANGLES, 0, 36);
+    }
+  } else if (heldTool) {
     base = mat4Mul(base, mat4Translate(-0.17, 0.02, 0));
     base = mat4Mul(base, mat4Scale(0.52, 0.52, 0.52));
     var m1 = mat4Mul(base, mat4Translate(-0.10, -0.10, 0));
@@ -3665,7 +4293,8 @@ function saveGame() {
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
       time: dayTime, sel: sel, tool: tool, equip: tool, dur: toolDur, hotbar: hotbar.slice(),
       hp: player.hp, hunger: player.hunger, inv: inv, furnaces: furnaces,
-      chests: chestLoot, weather: { raining: weather.raining, amt: weather.amt, t: weather.t }
+      chests: chestLoot, weather: { raining: weather.raining, amt: weather.amt, t: weather.t },
+      armor: armor, armorDur: armorDur, healPool: player.healPool, healRate: player.healRate
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* storage can be blocked */ }
@@ -3793,9 +4422,33 @@ function applySave(d) {
     weather.amt = clamp(+d.weather.amt || 0, 0, 1);
     weather.t = isFinite(d.weather.t) ? Math.min(600, Math.max(1, +d.weather.t)) : 60;
   } else { weather.raining = false; weather.amt = 0; weather.t = 60 + Math.random() * 40; }
+  // armor worn on the body and durability of armor still in the bag
+  armor = { head: null, chest: null, legs: null, feet: null };
+  if (d.armor && typeof d.armor === 'object') {
+    for (var asl in armor) {
+      var av = d.armor[asl];
+      if (!av || typeof av.key !== 'string' || av.key.charAt(0) !== 'i') continue;
+      var ait = ITEMS[av.key.slice(1)];
+      if (!ait || !ait.armor || ait.slot !== asl) continue;
+      armor[asl] = { key: av.key, dur: clamp(Math.floor(+av.dur || ait.dur), 1, ait.dur) };
+    }
+  }
+  armorDur = {};
+  if (d.armorDur && typeof d.armorDur === 'object') {
+    for (var adk in d.armorDur) {
+      if (!Object.prototype.hasOwnProperty.call(d.armorDur, adk) || adk.charAt(0) !== 'i') continue;
+      var adit = ITEMS[adk.slice(1)];
+      if (!adit || !adit.armor || !isFinite(d.armorDur[adk])) continue;
+      armorDur[adk] = clamp(Math.floor(d.armorDur[adk]), 1, adit.dur);
+    }
+  }
+  player.healPool = isFinite(d.healPool) ? clamp(+d.healPool, 0, player.maxHp) : 0;
+  player.healRate = isFinite(d.healRate) ? clamp(+d.healRate, 0, 20) : 0;
+  arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
   villageCache.clear();
   furnaceKey = null;
   document.body.classList.toggle('flying', player.flying);
+  refreshArmor();
   refreshHearts();
   invChanged();
 }
@@ -3808,7 +4461,7 @@ function clearWorld() {
   chunks.clear();
   target = null; mobTarget = null;
   digState.key = null; digState.progress = 0;
-  mobs.length = 0; drops.length = 0;
+  mobs.length = 0; drops.length = 0; arrows.length = 0;
 }
 function generateAround(radius) {
   var pcx = Math.floor(player.pos.x / CS), pcz = Math.floor(player.pos.z / CS);
@@ -3830,14 +4483,18 @@ function newWorld() {
   edits.clear(); chunkEdits.clear();
   villageCache.clear(); chestLoot = {};
   weather = { raining: false, t: 55 + Math.random() * 40, amt: 0 };
+  armor = { head: null, chest: null, legs: null, feet: null }; armorDur = {};
+  arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
   dayTime = 0.32;
   hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand'; toolDur = {}; furnaces = {}; furnaceKey = null;
   $('#furnace').hidden = true; $('#death').hidden = true;
   player.hp = player.maxHp; player.invuln = 0; player.lastHurt = -100; player.regenT = 0;
   player.hunger = HUNGER_MAX; player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
+  player.healPool = 0; player.healRate = 0;
   inv = {};
   inv[bk(GRASS)] = STARTER_GRASS;
+  refreshArmor();
   refreshHearts();
   document.body.classList.remove('flying');
   clearWorld();
@@ -3898,6 +4555,7 @@ function selectSlot(i) {
 function toolLabel(tk) {
   if (tk === 'hand' || !ITEMS[tk.slice(1)]) return 'HAND';
   var it = ITEMS[tk.slice(1)];
+  if (it.kind === 'bow') return 'BOW';
   if (IS_TOUCH && it.kind) return ['', 'WOOD', 'STONE', 'IRON', 'DIA'][it.tier] + ' ' + it.kind.toUpperCase();
   return it.name.toUpperCase();
 }
@@ -3926,6 +4584,66 @@ function equipTool(key) {
   if (invBuilt && !$('#picker').hidden) refreshInv();
   scheduleSave();
 }
+/* ---- armor: leather and iron pieces worn on the body ---- */
+function armorPts() {
+  var n = 0;
+  for (var s in armor) {
+    var a = armor[s];
+    if (!a) continue;
+    var it = ITEMS[a.key.slice(1)];
+    if (it && it.armor) n += it.armor;
+  }
+  return n;
+}
+function armorMat(slot) {
+  var a = armor[slot];
+  if (!a) return 'none';
+  return a.key.indexOf('ileather') === 0 ? 'leather' : 'iron';
+}
+function armorDurLeft(a) {
+  if (!a) return 0;
+  var it = ITEMS[a.key.slice(1)];
+  return clamp(a.dur === undefined ? it.dur : a.dur, 0, it.dur);
+}
+function equipArmor(key) {
+  var it = ITEMS[key], ik = 'i' + key;
+  if (!it || !it.armor) return false;
+  var slot = it.slot;
+  if (armor[slot] && armor[slot].key === ik) {
+    // take the piece off and put it back in the bag with its remaining durability
+    armorDur[ik] = armorDurLeft(armor[slot]);
+    armor[slot] = null;
+    invAdd(ik, 1);
+    showToast('Took off ' + it.name);
+  } else {
+    if (invCount(ik) <= 0) { showToast('No ' + it.name + ' yet · craft it in your bag'); return false; }
+    if (armor[slot]) {
+      var old = armor[slot];
+      armorDur[old.key] = armorDurLeft(old);
+      invAdd(old.key, 1);
+    }
+    var d = armorDur[ik] === undefined ? it.dur : clamp(armorDur[ik], 1, it.dur);
+    delete armorDur[ik];
+    invAdd(ik, -1);
+    armor[slot] = { key: ik, dur: d };
+    showToast('Wearing ' + it.name + ' · armor +' + it.armor + ' (total ' + armorPts() + ')');
+  }
+  refreshArmor(); refreshTool(); invChanged(); scheduleSave();
+  return true;
+}
+function wearArmor(n) {
+  for (var s in armor) {
+    var a = armor[s];
+    if (!a) continue;
+    a.dur = armorDurLeft(a) - (n || 1);
+    if (a.dur <= 0) {
+      var it = ITEMS[a.key.slice(1)];
+      showToast((it ? it.name : 'Armor') + ' broke');
+      armor[s] = null;
+    }
+  }
+  refreshArmor();
+}
 function toggleFly() {
   player.flying = !player.flying;
   if (player.flying) player.vel.y = 0;
@@ -3935,8 +4653,10 @@ function toggleFly() {
   scheduleSave();
 }
 /* ---- hearts & loot ---- */
-var heartEls = [], hungerEls = [], airEls = [];
+var heartEls = [], hungerEls = [], airEls = [], armorEls = [];
 var hurtEl = $('#hurtTint'), lastHurtStyle = '0';
+var ARMOR_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="ap" d="M3 2 L13 2 L13 7 C13 11 10.5 13.2 8 14.5 C5.5 13.2 3 11 3 7 Z"/></svg>';
+var armorCache = -1;
 var FOOD_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="bone" d="M4.6 11.6 L2.3 13.9"/><circle class="bone" cx="2.1" cy="14" r="1.5"/><ellipse class="meat" cx="9.6" cy="6.2" rx="5.4" ry="4.5" transform="rotate(-45 9.6 6.2)"/></svg>';
 var vitCache = { hp: -1, hunger: -1, air: -1 };
 function buildHearts() {
@@ -3969,8 +4689,31 @@ function buildHearts() {
     ae.appendChild(b);
     airEls.push(b);
   }
+  var ae2 = $('#armor');
+  ae2.innerHTML = '';
+  armorEls = [];
+  for (i = 0; i < 10; i++) {
+    var a = document.createElement('span');
+    a.className = 'a empty';
+    a.innerHTML = ARMOR_SVG;
+    ae2.appendChild(a);
+    armorEls.push(a);
+  }
   vitCache.hp = vitCache.hunger = vitCache.air = -1;
+  armorCache = -1;
+  refreshArmor();
   refreshHearts();
+}
+function refreshArmor() {
+  var pts = armorPts();
+  var ae = $('#armor');
+  if (ae) ae.hidden = pts <= 0;
+  if (pts === armorCache || armorEls.length !== 10) return;
+  armorCache = pts;
+  for (var i = 0; i < 10; i++) {
+    var v = pts - i * 2;
+    armorEls[i].className = 'a ' + (v >= 2 ? 'full' : (v >= 1 ? 'half' : 'empty'));
+  }
 }
 function refreshHearts() {
   var i;
@@ -4118,7 +4861,7 @@ function buildInventory() {
   ITEM_ORDER.forEach(function (key) {
     var it = ITEMS[key];
     var b = document.createElement('button');
-    b.className = 'inv-item' + (it.food ? ' food' : '') + (it.kind ? ' tool' : '');
+    b.className = 'inv-item' + (it.food ? ' food' : '') + ((it.kind || it.armor) ? ' tool' : '');
     b.type = 'button';
     b.appendChild(tileCanvas(it.tile, 26));
     var tx = document.createElement('span'); tx.className = 'tx';
@@ -4136,6 +4879,10 @@ function buildInventory() {
       eq = document.createElement('span'); eq.className = 'eq'; eq.textContent = 'EQUIP';
       b.appendChild(eq);
       b.addEventListener('click', function () { equipTool(key); });
+    } else if (it.armor) {
+      eq = document.createElement('span'); eq.className = 'eq'; eq.textContent = 'WEAR';
+      b.appendChild(eq);
+      b.addEventListener('click', function () { equipArmor(key); });
     }
     itEl.appendChild(b);
     invUI.items[key] = { el: b, ct: ct, eq: eq };
@@ -4215,12 +4962,20 @@ function refreshInv() {
   }
   for (i = 0; i < ITEM_ORDER.length; i++) {
     var k = ITEM_ORDER[i], u = invUI.items[k], c = invCount('i' + k), it = ITEMS[k];
-    u.el.classList.toggle('zero', c <= 0);
-    u.el.classList.toggle('on', !!it.kind && tool === 'i' + k);
+    var worn = !!it.armor && !!armor[it.slot] && armor[it.slot].key === 'i' + k;
+    u.el.classList.toggle('zero', c <= 0 && !worn);
+    u.el.classList.toggle('on', (!!it.kind && tool === 'i' + k) || worn);
     if (it.kind) u.ct.textContent = '× ' + c + ' · ' + toolDurOf('i' + k) + '/' + it.dur + ' dur';
+    else if (it.armor) {
+      var al = worn ? armorDurLeft(armor[it.slot]) : (armorDur['i' + k] === undefined ? it.dur : clamp(armorDur['i' + k], 1, it.dur));
+      u.ct.textContent = '× ' + c + ' · armor +' + it.armor + ' · ' + al + '/' + it.dur + ' dur';
+    }
     else if (it.food) u.ct.textContent = '× ' + c + ' · food +' + it.hunger + ' · health +' + it.food;
     else u.ct.textContent = '× ' + c;
-    if (u.eq) u.eq.textContent = tool === 'i' + k ? 'ON' : 'EQUIP';
+    if (u.eq) {
+      if (it.kind) u.eq.textContent = tool === 'i' + k ? 'ON' : 'EQUIP';
+      else u.eq.textContent = worn ? 'ON' : 'WEAR';
+    }
   }
   for (i = 0; i < RECIPES.length; i++) {
     var r = RECIPES[i], row = invUI.recipes[i];
@@ -4697,8 +5452,8 @@ function updateDebug(dt) {
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
     'Tool: ' + (tool === 'hand' ? 'hand' : (ITEMS[tool.slice(1)].name + ' (' + toolDurOf(tool) + '/' + toolMaxDur(tool) + ')')) + '  Mode: ' + mode,
     'Edits: ' + edits.size + '  Chunks: ' + chunks.size,
-    'Health: ' + player.hp + '/' + player.maxHp + '  Hunger: ' + player.hunger.toFixed(1) + '  Air: ' + player.air.toFixed(1) + '  Items: ' + lootTotal(),
-    'Mobs: ' + countMobs().passive + ' passive, ' + countMobs().hostile + ' hostile'
+    'Health: ' + player.hp.toFixed(1) + '/' + player.maxHp + '  Hunger: ' + player.hunger.toFixed(1) + '  Air: ' + player.air.toFixed(1) + '  Armor: ' + armorPts() + '  Items: ' + lootTotal(),
+    'Mobs: ' + countMobs().passive + ' passive, ' + countMobs().hostile + ' hostile  Arrows: ' + arrows.length + '  Bow draw: ' + bowDraw.toFixed(2)
   ];
   $('#debug').textContent = lines.join('\n');
 }
@@ -4716,6 +5471,7 @@ try { buildTiles(); initGL(); } catch (err) {
 buildHotbar();
 buildInventory();
 buildMobModels();
+buildPlayerBody();
 buildHearts();
 
 var saved = loadGame();
@@ -4743,6 +5499,7 @@ function frame(now) {
   if (state === 'playing') {
     updatePlayer(dt);
     updateMobs(dt);
+    updateArrows(dt);
     updateSpawning(dt);
     updateDrops(dt);
     updateActions(dt);
@@ -4784,9 +5541,19 @@ window.__dupe = {
       target: target ? { x: target.x, y: target.y, z: target.z, id: target.id, name: target.name, n: target.n } : null,
       hp: player.hp, hunger: player.hunger, air: player.air, cause: state === 'dead' ? deathCause : null,
       mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug,
-      raining: weather.raining, rain: weather.amt, weatherKind: weatherKindAt(player.pos.x, player.pos.z)
+      raining: weather.raining, rain: weather.amt, weatherKind: weatherKindAt(player.pos.x, player.pos.z),
+      armor: armorPts(), arrows: arrows.length, bowDraw: bowDraw, arrowsLeft: invCount('iarrow'), healPool: player.healPool
     };
   },
+  armor: function () { return { pts: armorPts(), head: armor.head, chest: armor.chest, legs: armor.legs, feet: armor.feet, dur: armorDur }; },
+  equipArmor: function (key) { return equipArmor(key); },
+  arrows: function () { return arrows.map(function (a) { return { x: a.x, y: a.y, z: a.z, vx: a.vx, vy: a.vy, vz: a.vz, owner: a.owner, dmg: a.dmg, life: a.life, stuck: a.stuck }; }); },
+  setBow: function (draw) { bowDraw = clamp(draw === undefined ? 1 : draw, 0, 1); return bowDraw; },
+  fireBow: function () { return fireBow(); },
+  bowStats: function () { return { shots: bowShots, hits: bowHits }; },
+  nearTorch: function (x, y, z, r) { return nearTorch(x, y, z, r === undefined ? 7 : r); },
+  hostileSpawnOk: function (x, y, z) { return hostileSpawnOk(x, y, z); },
+  mobSafe: function (i, x, z) { var m = mobs[i]; return m ? mobGroundSafe(m, x, z) : null; },
   look: function (y, p) { yaw = y; pitch = clamp(p, -1.55, 1.55); },
   setPos: function (x, y, z) { player.pos.x = x; player.pos.y = y; player.pos.z = z; player.vel.x = player.vel.y = player.vel.z = 0; fallStart = null; },
   blockAt: function (x, y, z) { return getBlock(x, y, z); },
@@ -4794,7 +5561,7 @@ window.__dupe = {
   setTime: function (t) { dayTime = ((t % 1) + 1) % 1; },
   openMenu: function () { openMenu(); },
   hp: function () { return player.hp; },
-  mobs: function () { return mobs.map(function (m) { return { type: m.type, x: m.x, y: m.y, z: m.z, hp: m.hp, maxHp: m.maxHp, hostile: m.def.hostile, fuse: m.fuse, dead: m.dead }; }); },
+  mobs: function () { return mobs.map(function (m) { return { type: m.type, x: m.x, y: m.y, z: m.z, hp: m.hp, maxHp: m.maxHp, hostile: m.def.hostile, fuse: m.fuse, dead: m.dead, draw: m.drawT, shootCd: m.shootCd, burn: m.burn, onGround: m.onGround }; }); },
   drops: function () { return drops.map(function (d) { return { x: d.x, y: d.y, z: d.z, key: d.key || ('i' + d.item), item: d.key || d.item, tile: d.tile, n: d.n || 1 }; }); },
   spawnMob: function (type, x, y, z) { return !!spawnMob(type, x, y, z); },
   hitMob: function (i, dmg) { var m = mobs[i]; if (m) hitMob(m, dmg === undefined ? 2 : dmg, 0, 0); return m ? m.hp : null; },
