@@ -140,7 +140,7 @@
   body.touch #crosshair { opacity: .9; }
 
   /* ---------------- overlays ---------------- */
-  #menu, #picker, #error, #death {
+  #menu, #picker, #furnace, #error, #death {
     position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
     padding: 16px; overflow-y: auto;
     background: radial-gradient(110% 90% at 50% 0%, rgba(46, 62, 30, .38), rgba(6, 8, 7, .72) 70%);
@@ -197,7 +197,7 @@
   }
   .fine { margin: 12px 0 0; color: #636b64; font-size: 10px; line-height: 1.5; }
 
-  #picker { z-index: 40; }
+  #picker, #furnace { z-index: 40; }
   #death { z-index: 50; background: radial-gradient(110% 90% at 50% 0%, rgba(140, 24, 24, .45), rgba(7, 5, 5, .88) 72%); }
   .death-card { border-color: rgba(229, 83, 75, .45); }
   .death-title { margin: 8px 0 0; font: 900 clamp(40px, 10vw, 66px)/.95 "Segoe UI", system-ui, Arial, sans-serif; font-style: italic; letter-spacing: -.03em; text-transform: uppercase; color: #f2ebe0; }
@@ -232,17 +232,46 @@
   .inv-hotbar .slot { width: 42px; height: 42px; }
   .inv-hotbar .slot canvas { width: 28px; height: 28px; }
   .inv-blocks { max-height: none; overflow: visible; margin-top: 0; padding-right: 0; }
-  .inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
   .inv-item { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 7px; color: #e6e0d3; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); border-radius: 7px; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: default; }
   .inv-item canvas { width: 26px; height: 26px; image-rendering: pixelated; display: block; flex: none; }
   .inv-item .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .inv-item .nm { font-size: 10px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inv-item .nm { font-size: 10px; font-weight: 700; line-height: 1.15; white-space: normal; overflow-wrap: break-word; }
   .inv-item .ct { font: 600 8.5px/1.2 ui-monospace, Consolas, monospace; color: #aab3aa; }
   .inv-item .eat { flex: none; padding: 4px 5px; color: #12200a; background: #9bd45a; border-radius: 4px; font: 800 8px/1 ui-monospace, Consolas, monospace; letter-spacing: .05em; }
   .inv-item.zero { opacity: .36; }
   .inv-item.zero .eat { display: none; }
   .inv-item.food { cursor: pointer; }
   .inv-item.food:not(.zero):hover, .inv-item.food:not(.zero):focus-visible { border-color: rgba(155, 212, 90, .7); background: rgba(155, 212, 90, .12); outline: none; }
+  .inv-item.tool { cursor: pointer; }
+  .inv-item.tool:not(.zero):hover, .inv-item.tool:not(.zero):focus-visible { border-color: rgba(240, 160, 60, .7); background: rgba(240, 160, 60, .1); outline: none; }
+  .inv-item .eq { flex: none; padding: 4px 5px; color: #3a2406; background: rgba(240, 160, 60, .55); border-radius: 4px; font: 800 8px/1 ui-monospace, Consolas, monospace; letter-spacing: .05em; }
+  .inv-item.on { border-color: #f0a03c; }
+  .inv-item.on .eq { background: #f0a03c; color: #12200a; }
+  .inv-item.zero .eq { display: none; }
+
+  /* ---------------- furnace ---------------- */
+  .furn-card { width: min(460px, 100%); text-align: left; }
+  .furn-flow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .furn-box { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; min-width: 84px; color: #e6e0d3; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); border-radius: 8px; font: inherit; }
+  .furn-box .fl { font: 800 8px/1 ui-monospace, Consolas, monospace; letter-spacing: .14em; color: #9aa29a; text-align: center; }
+  .furn-box .fi { display: grid; place-items: center; width: 40px; height: 40px; }
+  .furn-box .fi canvas { width: 34px; height: 34px; image-rendering: pixelated; display: block; }
+  .furn-box .fn { font: 700 11px/1 ui-monospace, Consolas, monospace; }
+  .furn-box.out { border-color: rgba(155, 212, 90, .4); cursor: pointer; }
+  .furn-box.out:hover, .furn-box.out:focus-visible { background: rgba(155, 212, 90, .12); border-color: #9bd45a; outline: none; }
+  .furn-arrow { color: #f0a03c; font: 800 16px/1 ui-monospace, Consolas, monospace; }
+  .furn-bar { height: 8px; margin-top: 12px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .12); border-radius: 5px; overflow: hidden; }
+  .furn-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #f0a03c, #f6d36a); }
+  .furn-status { margin: 8px 0 0; color: #b9c0b9; font-size: 11px; line-height: 1.5; min-height: 32px; }
+  .furn-msg { margin: 4px 0 0; color: #f0a03c; font-size: 11px; line-height: 1.4; min-height: 15px; }
+  .furn-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .furn-acts .btn { letter-spacing: .06em; padding: 8px 6px; }
+  .btn:disabled { opacity: .38; cursor: default; }
+  @media (max-width: 420px) {
+    .furn-box { min-width: 76px; padding: 7px 5px; }
+    .furn-flow { gap: 5px; }
+  }
   .craft-wrap { display: flex; gap: 12px; align-items: flex-start; }
   .craft-left { flex: none; width: 158px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .craft-grid { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; padding: 5px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px; }
@@ -318,7 +347,7 @@
   <div id="crosshair" aria-hidden="true"></div>
   <div id="status" aria-hidden="true"><div id="hearts"></div><div id="hunger"></div></div>
   <div id="air" aria-hidden="true" hidden></div>
-  <div id="toolPill" class="pill" role="button" tabindex="0" title="Switch hand or pickaxe (T)"><span class="tlabel">TOOL: </span><b id="toolName">HAND</b></div>
+  <div id="toolPill" class="pill" role="button" tabindex="0" title="Next tool (T)"><span class="tlabel">TOOL: </span><b id="toolName">HAND</b></div>
   <button id="btnMenu" class="pill" type="button" title="Menu (Esc)">MENU</button>
   <button id="btnBag" class="pill" type="button" title="Inventory and crafting (E)">BAG</button>
   <div id="debug" hidden></div>
@@ -348,10 +377,11 @@
       <button id="btnPicker" class="btn ghost" type="button">INVENTORY &amp; CRAFT</button>
       <button id="btnMenuTool" class="btn ghost" type="button">TOOL: HAND</button>
     </div>
-    <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> hand/pickaxe · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
-    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint.</p>
+    <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place / use furnace · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> next tool · <kbd>F</kbd> use furnace · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
+    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it.</p>
     <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day. Zombies and creepers come out at night and in the dark. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
     <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
+    <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
     <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
     <p class="fine">No libraries, no build step. Seed, block changes and your position save in this browser.</p>
   </div>
@@ -380,8 +410,36 @@
       </div>
       <p class="inv-h">Blocks <span class="inv-note">mined and crafted blocks you can place</span></p>
       <div id="pickerGrid" class="picker-grid inv-blocks"></div>
-      <p class="inv-h">Items <span class="inv-note">mob loot and crafted items · tap food to eat it</span></p>
+      <p class="inv-h">Items <span class="inv-note">mob loot, ores and tools · tap food to eat it · tap a tool to equip it</span></p>
       <div id="invItems" class="inv-items"></div>
+    </div>
+  </div>
+</div>
+
+<div id="furnace" hidden>
+  <div class="picker-card furn-card" role="dialog" aria-modal="true" aria-label="Furnace">
+    <div class="picker-head">
+      <div>
+        <p class="kicker">Furnace</p>
+        <h2>Furnace</h2>
+        <p class="picker-sub">1 coal burns for 8 items · 10 s per item</p>
+      </div>
+      <button id="furnaceClose" class="btn ghost small" type="button">CLOSE</button>
+    </div>
+    <div class="furn-flow">
+      <div class="furn-box"><span class="fl">FUEL</span><div class="fi" id="furnFuelIcon"></div><span class="fn" id="furnFuelN">0</span></div>
+      <div class="furn-box"><span class="fl">INPUT</span><div class="fi" id="furnInIcon"></div><span class="fn" id="furnInN">0</span></div>
+      <span class="furn-arrow" aria-hidden="true">&#8594;</span>
+      <div class="furn-box out" id="furnOut" role="button" tabindex="0" title="Take output"><span class="fl">OUTPUT · TAP</span><div class="fi" id="furnOutIcon"></div><span class="fn" id="furnOutN">0</span></div>
+    </div>
+    <div class="furn-bar"><i id="furnBar"></i></div>
+    <p class="furn-status" id="furnStatus">Add coal and raw iron or raw porkchop from your bag.</p>
+    <p class="furn-msg" id="furnMsg"></p>
+    <div class="furn-acts">
+      <button class="btn ghost small" id="furnAddCoal" type="button">ADD COAL</button>
+      <button class="btn ghost small" id="furnAddIron" type="button">ADD RAW IRON</button>
+      <button class="btn ghost small" id="furnAddPork" type="button">ADD RAW PORKCHOP</button>
+      <button class="btn ghost small" id="furnTake" type="button">TAKE OUTPUT</button>
     </div>
   </div>
 </div>
@@ -465,42 +523,48 @@ function mat4View(pos, yaw, pitch) {
    ====================================================================== */
 var AIR=0, GRASS=1, DIRT=2, STONE=3, COBBLE=4, SAND=5, GRAVEL=6, LOG=7, PLANKS=8, LEAVES=9,
     GLASS=10, WATER=11, BEDROCK=12, SANDSTONE=13, SNOW=14, BRICK=15, COAL_ORE=16, IRON_ORE=17, GOLD_ORE=18, CACTUS=19,
-    CRAFTING_TABLE=20, CHEST=21;
+    CRAFTING_TABLE=20, CHEST=21, DIAMOND_ORE=22, FURNACE=23;
 
+// tier: pickaxe tier needed for a drop (0 = any tool or hand). tool: which tool kind mines it faster.
 var BLOCKS = [
   null,
-  { id:GRASS, name:'Grass', top:'grass_top', bottom:'dirt', side:'grass_side', opaque:true, hardness:0.6, tool:'hand' },
-  { id:DIRT, name:'Dirt', top:'dirt', bottom:'dirt', side:'dirt', opaque:true, hardness:0.5, tool:'hand' },
-  { id:STONE, name:'Stone', top:'stone', bottom:'stone', side:'stone', opaque:true, hardness:1.5, tool:'pick' },
-  { id:COBBLE, name:'Cobblestone', top:'cobble', bottom:'cobble', side:'cobble', opaque:true, hardness:2.0, tool:'pick' },
-  { id:SAND, name:'Sand', top:'sand', bottom:'sand', side:'sand', opaque:true, hardness:0.5, tool:'hand' },
-  { id:GRAVEL, name:'Gravel', top:'gravel', bottom:'gravel', side:'gravel', opaque:true, hardness:0.6, tool:'hand' },
-  { id:LOG, name:'Oak Log', top:'log_top', bottom:'log_top', side:'log_side', opaque:true, hardness:1.5, tool:'hand' },
-  { id:PLANKS, name:'Planks', top:'planks', bottom:'planks', side:'planks', opaque:true, hardness:1.5, tool:'hand' },
+  { id:GRASS, name:'Grass', top:'grass_top', bottom:'dirt', side:'grass_side', opaque:true, hardness:0.6, tool:'shovel' },
+  { id:DIRT, name:'Dirt', top:'dirt', bottom:'dirt', side:'dirt', opaque:true, hardness:0.5, tool:'shovel' },
+  { id:STONE, name:'Stone', top:'stone', bottom:'stone', side:'stone', opaque:true, hardness:1.5, tool:'pick', tier:1, dropBlock:COBBLE },
+  { id:COBBLE, name:'Cobblestone', top:'cobble', bottom:'cobble', side:'cobble', opaque:true, hardness:2.0, tool:'pick', tier:1 },
+  { id:SAND, name:'Sand', top:'sand', bottom:'sand', side:'sand', opaque:true, hardness:0.5, tool:'shovel' },
+  { id:GRAVEL, name:'Gravel', top:'gravel', bottom:'gravel', side:'gravel', opaque:true, hardness:0.6, tool:'shovel' },
+  { id:LOG, name:'Oak Log', top:'log_top', bottom:'log_top', side:'log_side', opaque:true, hardness:1.5, tool:'axe' },
+  { id:PLANKS, name:'Planks', top:'planks', bottom:'planks', side:'planks', opaque:true, hardness:1.5, tool:'axe' },
   { id:LEAVES, name:'Leaves', top:'leaves', bottom:'leaves', side:'leaves', opaque:true, hardness:0.2, tool:'hand' },
   { id:GLASS, name:'Glass', top:'glass', bottom:'glass', side:'glass', opaque:false, hardness:0.3, tool:'hand' },
   { id:WATER, name:'Water', top:'water', bottom:'water', side:'water', opaque:false, liquid:true, hardness:0, tool:'none' },
   { id:BEDROCK, name:'Bedrock', top:'bedrock', bottom:'bedrock', side:'bedrock', opaque:true, hardness:-1, tool:'none' },
-  { id:SANDSTONE, name:'Sandstone', top:'sandstone_top', bottom:'sandstone_top', side:'sandstone_side', opaque:true, hardness:0.8, tool:'pick' },
-  { id:SNOW, name:'Snow', top:'snow', bottom:'snow', side:'snow', opaque:true, hardness:0.2, tool:'hand' },
-  { id:BRICK, name:'Brick', top:'brick', bottom:'brick', side:'brick', opaque:true, hardness:2.0, tool:'pick' },
-  { id:COAL_ORE, name:'Coal Ore', top:'coal_ore', bottom:'coal_ore', side:'coal_ore', opaque:true, hardness:3.0, tool:'pick' },
-  { id:IRON_ORE, name:'Iron Ore', top:'iron_ore', bottom:'iron_ore', side:'iron_ore', opaque:true, hardness:3.0, tool:'pick' },
-  { id:GOLD_ORE, name:'Gold Ore', top:'gold_ore', bottom:'gold_ore', side:'gold_ore', opaque:true, hardness:3.0, tool:'pick' },
+  { id:SANDSTONE, name:'Sandstone', top:'sandstone_top', bottom:'sandstone_top', side:'sandstone_side', opaque:true, hardness:0.8, tool:'pick', tier:1 },
+  { id:SNOW, name:'Snow', top:'snow', bottom:'snow', side:'snow', opaque:true, hardness:0.2, tool:'shovel' },
+  { id:BRICK, name:'Brick', top:'brick', bottom:'brick', side:'brick', opaque:true, hardness:2.0, tool:'pick', tier:1 },
+  { id:COAL_ORE, name:'Coal Ore', top:'coal_ore', bottom:'coal_ore', side:'coal_ore', opaque:true, hardness:3.0, tool:'pick', tier:1, drop:'icoal' },
+  { id:IRON_ORE, name:'Iron Ore', top:'iron_ore', bottom:'iron_ore', side:'iron_ore', opaque:true, hardness:3.0, tool:'pick', tier:2, drop:'iraw_iron' },
+  { id:GOLD_ORE, name:'Gold Ore', top:'gold_ore', bottom:'gold_ore', side:'gold_ore', opaque:true, hardness:3.0, tool:'pick', tier:3 },
   { id:CACTUS, name:'Cactus', top:'cactus_top', bottom:'cactus_top', side:'cactus_side', opaque:true, hardness:0.4, tool:'hand' },
-  { id:CRAFTING_TABLE, name:'Crafting Table', top:'craft_top', bottom:'planks', side:'craft_side', opaque:true, hardness:1.0, tool:'hand' },
-  { id:CHEST, name:'Chest', top:'chest_top', bottom:'chest_top', side:'chest_side', front:'chest_front', opaque:true, hardness:1.5, tool:'hand' }
+  { id:CRAFTING_TABLE, name:'Crafting Table', top:'craft_top', bottom:'planks', side:'craft_side', opaque:true, hardness:1.0, tool:'axe' },
+  { id:CHEST, name:'Chest', top:'chest_top', bottom:'chest_top', side:'chest_side', front:'chest_front', opaque:true, hardness:1.5, tool:'axe' },
+  { id:DIAMOND_ORE, name:'Diamond Ore', top:'diamond_ore', bottom:'diamond_ore', side:'diamond_ore', opaque:true, hardness:3.0, tool:'pick', tier:3, drop:'idiamond' },
+  { id:FURNACE, name:'Furnace', top:'furnace_top', bottom:'furnace_side', side:'furnace_side', front:'furnace_front', opaque:true, hardness:3.5, tool:'pick', tier:1 }
 ];
 var WATER_ID = WATER, BEDROCK_ID = BEDROCK;
 
 var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log_top','leaves','water','glass','planks','cobble','bedrock','sandstone_top','sandstone_side','gravel','snow','brick','coal_ore','iron_ore','gold_ore','cactus_side','cactus_top',
   'pig_side','pig_face','cow_side','cow_face','sheep_wool','sheep_face','chicken_body','chicken_face','zombie_skin','zombie_face','zombie_shirt','zombie_pants','creeper_skin','creeper_face',
-  'craft_top','craft_side','chest_top','chest_side','chest_front','coal','stick','wood_pick','stone_pick','torch','cooked_pork'];
+  'craft_top','craft_side','chest_top','chest_side','chest_front','coal','stick','wood_pick','stone_pick','torch','cooked_pork',
+  'diamond_ore','furnace_top','furnace_side','furnace_front','raw_iron','iron_ingot','diamond','iron_head','diamond_head',
+  'iron_pick','diamond_pick','wood_axe','stone_axe','iron_axe','diamond_axe',
+  'wood_shovel','stone_shovel','iron_shovel','diamond_shovel','iron_sword','diamond_sword'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 10;
-var ATLAS_COLS = 16, TS = 16, AW = 256, AH = 64;
-var TILE_COUNT = CRACK_BASE + CRACK_COUNT; // 58 tiles, fits 16 x 4
+var ATLAS_COLS = 16, TS = 16, AW = 256, AH = 128;
+var TILE_COUNT = CRACK_BASE + CRACK_COUNT; // tiles fit 16 x 8
 
 function tileUV(i) {
   var col = i % ATLAS_COLS, row = Math.floor(i / ATLAS_COLS);
@@ -591,6 +655,7 @@ function buildTiles() {
   oreTile('coal_ore', [34, 34, 38]);
   oreTile('iron_ore', [208, 174, 138]);
   oreTile('gold_ore', [242, 206, 62]);
+  oreTile('diamond_ore', [86, 228, 222]);
   rawTile('cactus_side', function (x, y, r) {
     var v = (r - 0.5) * 16;
     if (x === 0 || x === 15) return [40 + v, 96 + v, 44 + v];
@@ -779,17 +844,86 @@ function buildTiles() {
     '..##............',
     '................'
   ];
-  function toolTile(name, headCol) {
+  var AXE_ART = [
+    '................',
+    '..HHHHHH........',
+    '.HHHHHHHH.......',
+    '.HHHHHHHH.......',
+    '.HHHHHHH#.......',
+    '..HHHHH.#.......',
+    '...HHH..#.......',
+    '.......#........',
+    '.......#........',
+    '.......#........',
+    '......#.........',
+    '.....#..........',
+    '....#...........',
+    '...#............',
+    '..#.............',
+    '................'
+  ];
+  var SHOVEL_ART = [
+    '................',
+    '......HHHH......',
+    '.....HHHHHH.....',
+    '.....HHHHHH.....',
+    '.....HHHHHH.....',
+    '......HHHH......',
+    '.......##.......',
+    '.......#........',
+    '......#.........',
+    '......#.........',
+    '.....#..........',
+    '.....#..........',
+    '....#...........',
+    '...#............',
+    '..#.............',
+    '................'
+  ];
+  var SWORD_ART = [
+    '................',
+    '.............HH.',
+    '............HHH.',
+    '...........HHH..',
+    '..........HHH...',
+    '.........HHH....',
+    '........HHH.....',
+    '.......HHH......',
+    '..H...HHH.......',
+    '...HHHHH........',
+    '....HHH.........',
+    '....##..........',
+    '...#............',
+    '..#.............',
+    '.#..............',
+    '................'
+  ];
+  function toolTile(name, headCol, art) {
     rawTile(name, function (x, y, r) {
-      var ch = PICK_ART[y].charAt(x);
+      var ch = art[y].charAt(x);
       var v = (r - 0.5) * 14;
       if (ch === 'H') { var sh = y <= 3 ? 14 : -10; return [headCol[0] + v + sh, headCol[1] + v + sh, headCol[2] + v + sh]; }
       if (ch === '#') return [146 + v, 108 + v, 62 + v];
       return [0, 0, 0, 0];
     });
   }
-  toolTile('wood_pick', [176, 132, 76]);
-  toolTile('stone_pick', [154, 154, 160]);
+  var WOOD_C = [176, 132, 76], STONE_C = [154, 154, 160], IRON_C = [222, 226, 232], DIAMOND_C = [84, 224, 218];
+  toolTile('wood_pick', WOOD_C, PICK_ART);
+  toolTile('stone_pick', STONE_C, PICK_ART);
+  toolTile('iron_pick', IRON_C, PICK_ART);
+  toolTile('diamond_pick', DIAMOND_C, PICK_ART);
+  toolTile('wood_axe', WOOD_C, AXE_ART);
+  toolTile('stone_axe', STONE_C, AXE_ART);
+  toolTile('iron_axe', IRON_C, AXE_ART);
+  toolTile('diamond_axe', DIAMOND_C, AXE_ART);
+  toolTile('wood_shovel', WOOD_C, SHOVEL_ART);
+  toolTile('stone_shovel', STONE_C, SHOVEL_ART);
+  toolTile('iron_shovel', IRON_C, SHOVEL_ART);
+  toolTile('diamond_shovel', DIAMOND_C, SHOVEL_ART);
+  toolTile('iron_sword', IRON_C, SWORD_ART);
+  toolTile('diamond_sword', DIAMOND_C, SWORD_ART);
+  rawTile('iron_head', function (x, y, r) { var v = (r - 0.5) * 14; return [222 + v, 226 + v, 232 + v]; });
+  rawTile('diamond_head', function (x, y, r) { var v = (r - 0.5) * 14; return [84 + v, 224 + v, 218 + v]; });
   rawTile('torch', function (x, y, r) {
     var v = (r - 0.5) * 12;
     if (x >= 7 && x <= 8 && y >= 6 && y <= 14) {
@@ -809,6 +943,49 @@ function buildTiles() {
     if (d > 0.82) return [122 + v, 74 + v, 44 + v];
     if ((x + y) % 5 === 0) return [196 + v, 142 + v, 92 + v];
     return [176 + v, 118 + v, 68 + v * 0.8];
+  });
+  rawTile('raw_iron', function (x, y, r) {
+    var d = Math.hypot((x - 8) / 6.2, (y - 8) / 4.8) + (r - 0.5) * 0.45;
+    if (d > 1) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 26;
+    if (d > 0.8) return [126 + v, 106 + v, 90 + v];
+    if ((x + y * 2) % 6 === 0) return [224 + v, 206 + v, 186 + v];
+    return [188 + v, 166 + v, 144 + v];
+  });
+  rawTile('iron_ingot', function (x, y, r) {
+    var v = (r - 0.5) * 18, yy = y - (x - 8) * 0.28;
+    if (x < 3 || x > 13 || yy < 5.5 || yy > 10.5) return [0, 0, 0, 0];
+    if (yy < 6.6) return [242 + v, 244 + v, 248 + v];
+    if (yy > 9.4) return [152 + v, 156 + v, 164 + v];
+    return [212 + v, 216 + v, 222 + v];
+  });
+  rawTile('diamond', function (x, y, r) {
+    var d = Math.abs(x - 7.5) + Math.abs(y - 7.5) * 0.9;
+    if (d > 5.8) return [0, 0, 0, 0];
+    if (d > 4.5) return [30 + (r - 0.5) * 10, 146, 152];
+    if (x < 8 && y < 8) return [196, 252, 250];
+    return [84 + (r - 0.5) * 10, 220, 216];
+  });
+  rawTile('furnace_side', function (x, y, r) {
+    var v = (r - 0.5) * 26;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [84 + v, 84 + v, 88 + v];
+    if (x === 1 || x === 14 || y === 1 || y === 14) return [102 + v, 102 + v, 106 + v];
+    if ((x * 3 + y * 5) % 9 === 0) return [110 + v, 110 + v, 114 + v];
+    return [126 + v, 126 + v, 131 + v];
+  });
+  rawTile('furnace_top', function (x, y, r) {
+    var v = (r - 0.5) * 22;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [84 + v, 84 + v, 88 + v];
+    if (x >= 3 && x <= 12 && y >= 3 && y <= 12) return [112 + v, 112 + v, 117 + v];
+    return [132 + v, 132 + v, 136 + v];
+  });
+  rawTile('furnace_front', function (x, y, r) {
+    var v = (r - 0.5) * 22;
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [84 + v, 84 + v, 88 + v];
+    if (y === 9 || y === 10) return [140 + v, 140 + v, 144 + v];
+    if (y >= 4 && y <= 8 && x >= 4 && x <= 11) return y >= 6 ? [48, 32, 22] : [28, 22, 18];
+    if (y >= 11 && y <= 13 && x >= 5 && x <= 10) return [34, 26, 20];
+    return [124 + v, 124 + v, 129 + v];
   });
 
   // crack stages
@@ -1005,9 +1182,10 @@ function generateChunkData(cx, cz) {
       else {
         id = STONE;
         var r = ihash(wx, y, wz, seed + 501);
-        if (y < 44 && r < 0.012) id = COAL_ORE;
-        else if (y < 30 && r > 0.012 && r < 0.020) id = IRON_ORE;
-        else if (y < 16 && r > 0.020 && r < 0.024) id = GOLD_ORE;
+        if (y < 52 && r < 0.014) id = COAL_ORE;
+        else if (y < 44 && r < 0.024) id = IRON_ORE;
+        else if (y < 16 && r < 0.0255) id = DIAMOND_ORE;
+        else if (y < 20 && r < 0.027) id = GOLD_ORE;
       }
       blocks[cidx(x, y, z)] = id;
     }
@@ -1661,15 +1839,31 @@ function findSpawn() {
 /* ======================================================================
    actions: mining, placing, picking
    ====================================================================== */
-function breakTime(id, tl) {
+function breakTime(id, tkey) {
   var def = BLOCKS[id];
   if (!def || def.hardness <= 0 || def.tool === 'none') return 0;
-  var soft = def.tool === 'hand';
-  if (tl === 'hand') return def.hardness / (soft ? 1 : 0.3);
-  var spd = pickSpeed() || 3;
-  return def.hardness / (soft ? 1 : spd);
+  var soft = !(def.tier > 0);
+  var it = (typeof tkey === 'string' && tkey !== 'hand') ? ITEMS[tkey.slice(1)] : null;
+  if (it && it.kind && it.kind === def.tool) return def.hardness / it.speed;
+  return def.hardness / (soft ? 1 : 0.3);
+}
+function blockDrop(bid, tkey) {
+  var def = BLOCKS[bid];
+  if (!def || def.hardness <= 0) return null;
+  if (def.tier > 0) {
+    var it = (typeof tkey === 'string' && tkey !== 'hand') ? ITEMS[tkey.slice(1)] : null;
+    if (!it || it.kind !== def.tool || (it.tier || 0) < def.tier) return null;
+  }
+  if (def.drop) return { key: def.drop, n: 1 };
+  if (def.dropBlock !== undefined) return { key: bk(def.dropBlock), n: 1 };
+  if (bid === WATER || bid === BEDROCK) return null;
+  return { key: bk(bid), n: 1 };
+}
+function pickNeedText(tier) {
+  return tier >= 3 ? 'an iron pickaxe' : (tier === 2 ? 'a stone pickaxe' : 'a wooden pickaxe');
 }
 function updateActions(dt) {
+  ensureTool();
   var eye = eyePos(), dir = lookDir();
   var hit = raycast(eye, dir, 5.0);
   var mhit = state === 'playing' ? rayMob(eye, dir, 4.0) : null;
@@ -1684,7 +1878,8 @@ function updateActions(dt) {
       if (attackCd <= 0) {
         attackCd = 0.42;
         var pdx = mobTarget.x - player.pos.x, pdz = mobTarget.z - player.pos.z, pl = Math.hypot(pdx, pdz) || 1;
-        hitMob(mobTarget, MOB_ATTACK_DMG[tool] || 2, pdx / pl, pdz / pl);
+        hitMob(mobTarget, toolDamage(), pdx / pl, pdz / pl);
+        if (tool !== 'hand') wearTool(1);
         placeSwing = 1;
       }
     } else if (hit) {
@@ -1698,12 +1893,15 @@ function updateActions(dt) {
           digState.key = null; digState.progress = 0;
           setBlock(bx, by, bz, AIR);
           placeSwing = 1;
-          if (bid === COAL_ORE) {
-            invAdd('icoal', 1);
-            showToast('+1 Coal (' + invCount('icoal') + ')');
-          } else if (bid !== BEDROCK) {
-            invAdd(bk(bid), 1);
+          if (bid === FURNACE) breakFurnaceAt(bx, by, bz);
+          var dr = blockDrop(bid, tool);
+          if (dr) {
+            invAdd(dr.key, dr.n);
+            if (dr.key.charAt(0) === 'i') showToast('+' + dr.n + ' ' + keyLabel(dr.key) + ' (' + invCount(dr.key) + ')');
+          } else if (BLOCKS[bid].tier > 0) {
+            showToast(BLOCKS[bid].name + ' needs ' + pickNeedText(BLOCKS[bid].tier) + ' for a drop');
           }
+          if (tool !== 'hand') wearTool(1);
           invChanged();
           scheduleSave();
         }
@@ -1724,6 +1922,7 @@ function placeBlock() {
   if (state !== 'playing') return false;
   var hit = raycast(eyePos(), lookDir(), 5.0);
   if (!hit || !hit.n) return false;
+  if (hit.id === FURNACE) return openFurnace(hit.x, hit.y, hit.z);
   var x = hit.x + hit.n[0], y = hit.y + hit.n[1], z = hit.z + hit.n[2];
   if (y < 0 || y >= WH) return false;
   var cur = getBlock(x, y, z);
@@ -1764,8 +1963,23 @@ var ITEMS = {
   coal:        { name:'Coal',            tile:'coal',         food:0 },
   stick:       { name:'Stick',           tile:'stick',        food:0 },
   torch:       { name:'Torch',           tile:'torch',        food:0 },
-  wood_pick:   { name:'Wooden Pickaxe',  tile:'wood_pick',    pick:2, food:0 },
-  stone_pick:  { name:'Stone Pickaxe',   tile:'stone_pick',   pick:4, food:0 },
+  raw_iron:    { name:'Raw Iron',        tile:'raw_iron',     food:0 },
+  iron_ingot:  { name:'Iron Ingot',      tile:'iron_ingot',   food:0 },
+  diamond:     { name:'Diamond',         tile:'diamond',      food:0 },
+  wood_pick:   { name:'Wooden Pickaxe',  tile:'wood_pick',    kind:'pick',   tier:1, speed:2,   dmg:2, dur:60,   head:'planks',       food:0 },
+  stone_pick:  { name:'Stone Pickaxe',   tile:'stone_pick',   kind:'pick',   tier:2, speed:4,   dmg:3, dur:132,  head:'stone',        food:0 },
+  iron_pick:   { name:'Iron Pickaxe',    tile:'iron_pick',    kind:'pick',   tier:3, speed:6,   dmg:4, dur:251,  head:'iron_head',    food:0 },
+  diamond_pick:{ name:'Diamond Pickaxe', tile:'diamond_pick', kind:'pick',   tier:4, speed:8,   dmg:5, dur:1561, head:'diamond_head', food:0 },
+  wood_axe:    { name:'Wooden Axe',      tile:'wood_axe',     kind:'axe',    tier:1, speed:2,   dmg:3, dur:60,   head:'planks',       food:0 },
+  stone_axe:   { name:'Stone Axe',       tile:'stone_axe',    kind:'axe',    tier:2, speed:4,   dmg:4, dur:132,  head:'stone',        food:0 },
+  iron_axe:    { name:'Iron Axe',        tile:'iron_axe',     kind:'axe',    tier:3, speed:6,   dmg:5, dur:251,  head:'iron_head',    food:0 },
+  diamond_axe: { name:'Diamond Axe',     tile:'diamond_axe',  kind:'axe',    tier:4, speed:8,   dmg:6, dur:1561, head:'diamond_head', food:0 },
+  wood_shovel: { name:'Wooden Shovel',   tile:'wood_shovel',  kind:'shovel', tier:1, speed:2,   dmg:2, dur:60,   head:'planks',       food:0 },
+  stone_shovel:{ name:'Stone Shovel',    tile:'stone_shovel', kind:'shovel', tier:2, speed:4,   dmg:2, dur:132,  head:'stone',        food:0 },
+  iron_shovel: { name:'Iron Shovel',     tile:'iron_shovel',  kind:'shovel', tier:3, speed:6,   dmg:2, dur:251,  head:'iron_head',    food:0 },
+  diamond_shovel:{ name:'Diamond Shovel',tile:'diamond_shovel', kind:'shovel', tier:4, speed:8, dmg:2, dur:1561, head:'diamond_head', food:0 },
+  iron_sword:  { name:'Iron Sword',      tile:'iron_sword',   kind:'sword',  tier:3, speed:1.5, dmg:6, dur:251,  head:'iron_head',    food:0 },
+  diamond_sword:{ name:'Diamond Sword',  tile:'diamond_sword', kind:'sword', tier:4, speed:1.5, dmg:8, dur:1561, head:'diamond_head', food:0 },
   porkchop:    { name:'Porkchop',        tile:'pig_face',     food:3, hunger:3 },
   beef:        { name:'Beef',            tile:'cow_side',     food:3, hunger:3 },
   cooked_pork: { name:'Cooked Porkchop', tile:'cooked_pork',  food:8, hunger:8 },
@@ -1774,7 +1988,11 @@ var ITEMS = {
   rotten:      { name:'Rotten Flesh',    tile:'zombie_skin',  food:1, hunger:2 },
   gunpowder:   { name:'Gunpowder',       tile:'creeper_skin', food:0 }
 };
-var ITEM_ORDER = ['coal', 'stick', 'torch', 'wood_pick', 'stone_pick', 'porkchop', 'beef', 'cooked_pork', 'wool', 'feather', 'rotten', 'gunpowder'];
+var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond',
+  'wood_pick', 'wood_axe', 'wood_shovel', 'stone_pick', 'stone_axe', 'stone_shovel',
+  'iron_pick', 'iron_axe', 'iron_shovel', 'iron_sword',
+  'diamond_pick', 'diamond_axe', 'diamond_shovel', 'diamond_sword',
+  'porkchop', 'beef', 'cooked_pork', 'wool', 'feather', 'rotten', 'gunpowder'];
 var inv = {};                 // 'b<blockId>' or 'i<itemKey>' -> count
 var STARTER_GRASS = 8;
 
@@ -1795,41 +2013,127 @@ function keyTile(key) {
   if (key.charAt(0) === 'b') { var d = BLOCKS[+key.slice(1)]; return d ? d.side : 'stone'; }
   var it = ITEMS[key.slice(1)]; return it ? it.tile : 'stone';
 }
-function hasPickaxe() { return invCount('iwood_pick') > 0 || invCount('istone_pick') > 0; }
-function pickSpeed() {
-  if (invCount('istone_pick') > 0) return ITEMS.stone_pick.pick;
-  if (invCount('iwood_pick') > 0) return ITEMS.wood_pick.pick;
-  return 0;
+/* ---- equipped tool, tool tiers and durability ---- */
+var toolDur = {};               // 'iwood_pick' -> durability left
+var TOOL_KINDS = ['pick', 'axe', 'shovel', 'sword'];
+function toolMaxDur(k) { var it = (typeof k === 'string' && k.charAt(0) === 'i') ? ITEMS[k.slice(1)] : null; return it && it.dur ? it.dur : 0; }
+function toolDurOf(k) {
+  var mx = toolMaxDur(k);
+  if (!mx) return 0;
+  var d = toolDur[k];
+  if (d === undefined) { d = mx; toolDur[k] = d; }
+  return clamp(d, 0, mx);
+}
+function bestTool(kind) {
+  var best = null, bt = 0;
+  for (var key in ITEMS) {
+    var it = ITEMS[key];
+    if (it.kind !== kind || invCount('i' + key) <= 0) continue;
+    if (it.tier > bt) { bt = it.tier; best = 'i' + key; }
+  }
+  return best;
+}
+function toolList() {
+  var out = [];
+  for (var ki = 0; ki < TOOL_KINDS.length; ki++) {
+    var kind = TOOL_KINDS[ki];
+    for (var t = 1; t <= 4; t++) {
+      for (var key in ITEMS) {
+        var it = ITEMS[key];
+        if (it.kind === kind && it.tier === t && invCount('i' + key) > 0) out.push('i' + key);
+      }
+    }
+  }
+  return out;
+}
+function ensureTool() {
+  if (tool === 'hand') return;
+  if (!ITEMS[tool.slice(1)] || !ITEMS[tool.slice(1)].kind || invCount(tool) <= 0) tool = 'hand';
+}
+function toolDamage() {
+  if (tool === 'hand') return 2;
+  var it = ITEMS[tool.slice(1)];
+  return (it && it.dmg) || 2;
+}
+function wearTool(n) {
+  if (tool === 'hand') return;
+  var it = ITEMS[tool.slice(1)];
+  if (!it || !it.dur) return;
+  var k = tool, kind = it.kind, nm = it.name;
+  var d = toolDurOf(k) - (n || 1);
+  if (d > 0) { toolDur[k] = d; return; }
+  invAdd(k, -1);
+  if (invCount(k) > 0) toolDur[k] = it.dur; else delete toolDur[k];
+  showToast(nm + ' broke');
+  if (invCount(k) <= 0) tool = bestTool(kind) || 'hand';
+  refreshTool(); invChanged();
 }
 function lootTotal() { var n = 0; for (var k in inv) if (k.charAt(0) === 'i') n += inv[k]; return n; }
 function itemSummary() { var o = {}; for (var k in inv) if (k.charAt(0) === 'i') o[ITEMS[k.slice(1)].name] = inv[k]; return o; }
 function invChanged() { refreshHotbar(); if (invBuilt && !$('#picker').hidden) refreshInv(); }
 
+function grid3(a, b, c, d, e, f, g, h, i) { return [[a, b, c], [d, e, f], [g, h, i]]; }
 var RECIPES = [
   { id:'planks', name:'Planks', outKey:bk(PLANKS), outN:4,
-    grid:[[bk(LOG),null,null],[null,null,null],[null,null,null]],
+    grid:grid3(bk(LOG),null,null, null,null,null, null,null,null),
     note:'1 log → 4 planks' },
   { id:'sticks', name:'Sticks', outKey:'istick', outN:4,
-    grid:[[bk(PLANKS),null,null],[bk(PLANKS),null,null],[null,null,null]],
+    grid:grid3(bk(PLANKS),null,null, bk(PLANKS),null,null, null,null,null),
     note:'2 planks → 4 sticks' },
   { id:'craft_table', name:'Crafting Table', outKey:bk(CRAFTING_TABLE), outN:1,
-    grid:[[bk(PLANKS),bk(PLANKS),null],[bk(PLANKS),bk(PLANKS),null],[null,null,null]],
+    grid:grid3(bk(PLANKS),bk(PLANKS),null, bk(PLANKS),bk(PLANKS),null, null,null,null),
     note:'4 planks' },
-  { id:'wood_pick', name:'Wooden Pickaxe', outKey:'iwood_pick', outN:1,
-    grid:[[bk(PLANKS),bk(PLANKS),bk(PLANKS)],[null,'istick',null],[null,'istick',null]],
-    note:'3 planks + 2 sticks' },
-  { id:'stone_pick', name:'Stone Pickaxe', outKey:'istone_pick', outN:1,
-    grid:[[bk(COBBLE),bk(COBBLE),bk(COBBLE)],[null,'istick',null],[null,'istick',null]],
-    note:'3 cobblestone + 2 sticks' },
-  { id:'torch', name:'Torches', outKey:'itorch', outN:4,
-    grid:[['icoal',null,null],['istick',null,null],[null,null,null]],
-    note:'1 coal + 1 stick → 4 torches' },
+  { id:'furnace', name:'Furnace', outKey:bk(FURNACE), outN:1,
+    grid:grid3(bk(COBBLE),bk(COBBLE),bk(COBBLE), bk(COBBLE),null,bk(COBBLE), bk(COBBLE),bk(COBBLE),bk(COBBLE)),
+    note:'8 cobblestone' },
   { id:'chest', name:'Chest', outKey:bk(CHEST), outN:1,
-    grid:[[bk(PLANKS),bk(PLANKS),bk(PLANKS)],[bk(PLANKS),null,bk(PLANKS)],[bk(PLANKS),bk(PLANKS),bk(PLANKS)]],
+    grid:grid3(bk(PLANKS),bk(PLANKS),bk(PLANKS), bk(PLANKS),null,bk(PLANKS), bk(PLANKS),bk(PLANKS),bk(PLANKS)),
     note:'8 planks' },
-  { id:'cooked_pork', name:'Cooked Porkchop', outKey:'icooked_pork', outN:1,
-    grid:[['iporkchop','icoal',null],[null,null,null],[null,null,null]],
-    note:'1 porkchop + 1 coal · food' }
+  { id:'torch', name:'Torches', outKey:'itorch', outN:4,
+    grid:grid3('icoal',null,null, 'istick',null,null, null,null,null),
+    note:'1 coal + 1 stick → 4 torches' },
+  { id:'wood_pick', name:'Wooden Pickaxe', outKey:'iwood_pick', outN:1,
+    grid:grid3(bk(PLANKS),bk(PLANKS),bk(PLANKS), null,'istick',null, null,'istick',null),
+    note:'3 planks + 2 sticks' },
+  { id:'wood_axe', name:'Wooden Axe', outKey:'iwood_axe', outN:1,
+    grid:grid3(bk(PLANKS),bk(PLANKS),null, bk(PLANKS),'istick',null, null,'istick',null),
+    note:'3 planks + 2 sticks' },
+  { id:'wood_shovel', name:'Wooden Shovel', outKey:'iwood_shovel', outN:1,
+    grid:grid3(null,bk(PLANKS),null, null,'istick',null, null,'istick',null),
+    note:'1 plank + 2 sticks' },
+  { id:'stone_pick', name:'Stone Pickaxe', outKey:'istone_pick', outN:1,
+    grid:grid3(bk(COBBLE),bk(COBBLE),bk(COBBLE), null,'istick',null, null,'istick',null),
+    note:'3 cobblestone + 2 sticks' },
+  { id:'stone_axe', name:'Stone Axe', outKey:'istone_axe', outN:1,
+    grid:grid3(bk(COBBLE),bk(COBBLE),null, bk(COBBLE),'istick',null, null,'istick',null),
+    note:'3 cobblestone + 2 sticks' },
+  { id:'stone_shovel', name:'Stone Shovel', outKey:'istone_shovel', outN:1,
+    grid:grid3(null,bk(COBBLE),null, null,'istick',null, null,'istick',null),
+    note:'1 cobblestone + 2 sticks' },
+  { id:'iron_pick', name:'Iron Pickaxe', outKey:'iiron_pick', outN:1,
+    grid:grid3('iiron_ingot','iiron_ingot','iiron_ingot', null,'istick',null, null,'istick',null),
+    note:'3 iron ingots + 2 sticks' },
+  { id:'iron_axe', name:'Iron Axe', outKey:'iiron_axe', outN:1,
+    grid:grid3('iiron_ingot','iiron_ingot',null, 'iiron_ingot','istick',null, null,'istick',null),
+    note:'3 iron ingots + 2 sticks' },
+  { id:'iron_shovel', name:'Iron Shovel', outKey:'iiron_shovel', outN:1,
+    grid:grid3(null,'iiron_ingot',null, null,'istick',null, null,'istick',null),
+    note:'1 iron ingot + 2 sticks' },
+  { id:'iron_sword', name:'Iron Sword', outKey:'iiron_sword', outN:1,
+    grid:grid3(null,'iiron_ingot',null, null,'iiron_ingot',null, null,'istick',null),
+    note:'2 iron ingots + 1 stick' },
+  { id:'diamond_pick', name:'Diamond Pickaxe', outKey:'idiamond_pick', outN:1,
+    grid:grid3('idiamond','idiamond','idiamond', null,'istick',null, null,'istick',null),
+    note:'3 diamonds + 2 sticks' },
+  { id:'diamond_axe', name:'Diamond Axe', outKey:'idiamond_axe', outN:1,
+    grid:grid3('idiamond','idiamond',null, 'idiamond','istick',null, null,'istick',null),
+    note:'3 diamonds + 2 sticks' },
+  { id:'diamond_shovel', name:'Diamond Shovel', outKey:'idiamond_shovel', outN:1,
+    grid:grid3(null,'idiamond',null, null,'istick',null, null,'istick',null),
+    note:'1 diamond + 2 sticks' },
+  { id:'diamond_sword', name:'Diamond Sword', outKey:'idiamond_sword', outN:1,
+    grid:grid3(null,'idiamond',null, null,'idiamond',null, null,'istick',null),
+    note:'2 diamonds + 1 stick' }
 ];
 var selectedRecipe = 0;
 function recipeNeed(r) {
@@ -1852,7 +2156,6 @@ function recipeMissing(r) {
 function recipeCan(r) { return recipeMissing(r).length === 0; }
 function craftRecipe(r) {
   if (!recipeCan(r)) return false;
-  var prevBest = pickSpeed();
   for (var k in r.need) invAdd(k, -r.need[k]);
   invAdd(r.outKey, r.outN);
   if (r.outKey.charAt(0) === 'b') {
@@ -1869,10 +2172,11 @@ function craftRecipe(r) {
     showToast('Crafted ' + r.outN + ' ' + pluralName(BLOCKS[id].name, r.outN) + ' → slot ' + (slot + 1));
   } else {
     var ik = r.outKey.slice(1);
-    if (ITEMS[ik].pick) {
-      if (ITEMS[ik].pick >= prevBest) tool = 'pickaxe';
+    if (ITEMS[ik].kind) {
+      if (toolDur['i' + ik] === undefined) toolDur['i' + ik] = ITEMS[ik].dur;
+      tool = 'i' + ik;
       refreshTool();
-      showToast('Crafted ' + ITEMS[ik].name + (tool === 'pickaxe' ? ' · equipped' : ''));
+      showToast('Crafted ' + ITEMS[ik].name + ' · equipped');
     } else {
       showToast('Crafted ' + r.outN + ' ' + pluralName(ITEMS[ik].name, r.outN));
     }
@@ -1898,6 +2202,58 @@ function eatItem(key) {
 }
 
 /* ======================================================================
+   furnaces: coal fuel smelts raw iron and raw porkchop
+   ====================================================================== */
+var furnaces = {};              // "x,y,z" -> { fuel, inK, inN, outK, outN, burn, prog }
+var SMELT = { iraw_iron: 'iiron_ingot', iporkchop: 'icooked_pork' };
+var SMELT_TIME = 10, COAL_BURN = 80, FURN_CAP = 64;
+var furnaceKey = null, lastFurnUI = 0, lastFurnSave = 0, furnOpenAt = 0;
+function furnAt(x, y, z) {
+  var k = x + ',' + y + ',' + z;
+  if (!furnaces[k]) furnaces[k] = { fuel: 0, inK: null, inN: 0, outK: null, outN: 0, burn: 0, prog: 0 };
+  return furnaces[k];
+}
+function stepFurnace(f, dt) {
+  var smeltKey = f.inK ? SMELT[f.inK] : null;
+  var can = !!(smeltKey && f.inN > 0 && (!f.outK || f.outK === smeltKey) && f.outN < FURN_CAP);
+  if (f.burn <= 0) {
+    if (can && f.fuel > 0) { f.fuel--; f.burn = COAL_BURN; }
+    else { f.prog = 0; return; }
+  }
+  if (can) {
+    f.prog += dt;
+    if (f.prog >= SMELT_TIME) {
+      var n = Math.min(Math.floor(f.prog / SMELT_TIME), f.inN, FURN_CAP - f.outN);
+      f.prog -= n * SMELT_TIME;
+      f.inN -= n;
+      f.outK = smeltKey;
+      f.outN += n;
+      if (f.inN <= 0) { f.inK = null; f.inN = 0; f.prog = 0; }
+    }
+  } else f.prog = 0;
+  f.burn = Math.max(0, f.burn - dt);
+}
+function updateFurnaces(dt) {
+  for (var k in furnaces) { if (Object.prototype.hasOwnProperty.call(furnaces, k)) stepFurnace(furnaces[k], dt); }
+}
+function breakFurnaceAt(x, y, z) {
+  var k = x + ',' + y + ',' + z, f = furnaces[k];
+  if (!f) return;
+  var px = x + 0.5, py = y + 0.9, pz = z + 0.5;
+  function drop(kk, n) {
+    if (!kk || n <= 0) return;
+    drops.push({
+      x: px + (Math.random() - 0.5) * 0.3, y: py, z: pz + (Math.random() - 0.5) * 0.3,
+      vx: (Math.random() - 0.5) * 1.6, vy: 2.8, vz: (Math.random() - 0.5) * 1.6,
+      key: kk, tile: keyTile(kk), n: n, age: 0, ttl: 900, dead: false
+    });
+  }
+  drop('icoal', f.fuel); drop(f.inK, f.inN); drop(f.outK, f.outN);
+  delete furnaces[k];
+  if (furnaceKey === k) closeFurnace();
+}
+
+/* ======================================================================
    mobs: passive animals, hostile mobs, drops, player health
    ====================================================================== */
 var MOB_TYPES = {
@@ -1909,7 +2265,7 @@ var MOB_TYPES = {
   creeper: { name:'Creeper', hostile:true,  hp:20, speed:2.1,  half:0.3,  height:1.6,  damage:8, drop:'gunpowder' }
 };
 var PASSIVE_TYPES = ['pig', 'cow', 'sheep', 'chicken'];
-var MOB_ATTACK_DMG = { hand: 2, pickaxe: 3 };
+// mob damage comes from the equipped tool: toolDamage()
 var mobs = [], drops = [];
 var mobModels = {}, dropVaos = {};
 var mobTarget = null, attackCd = 0, hurtFlash = 0;
@@ -2677,7 +3033,8 @@ function render(now) {
   base = mat4Mul(base, mat4RotX(-0.18));
   base = mat4Mul(base, mat4RotY(-0.52 + swing * 0.35));
   base = mat4Mul(base, mat4RotZ(swing * 0.85 + 0.1));
-  if (tool === 'pickaxe') {
+  var heldTool = tool !== 'hand' && ITEMS[tool.slice(1)] && ITEMS[tool.slice(1)].kind ? ITEMS[tool.slice(1)] : null;
+  if (heldTool) {
     base = mat4Mul(base, mat4Translate(-0.17, 0.02, 0));
     base = mat4Mul(base, mat4Scale(0.52, 0.52, 0.52));
     var m1 = mat4Mul(base, mat4Translate(-0.10, -0.10, 0));
@@ -2688,11 +3045,24 @@ function render(now) {
     gl.drawArrays(gl.TRIANGLES, 0, 36);
     var m2 = mat4Mul(base, mat4Translate(-0.10, -0.10, 0));
     m2 = mat4Mul(m2, mat4RotZ(-0.7));
-    m2 = mat4Mul(m2, mat4Translate(0.0, 0.48, 0));
-    m2 = mat4Mul(m2, mat4RotZ(-1.5708));
-    m2 = mat4Mul(m2, mat4Scale(0.72, 0.17, 0.17));
+    if (heldTool.kind === 'pick') {
+      m2 = mat4Mul(m2, mat4Translate(0.0, 0.48, 0));
+      m2 = mat4Mul(m2, mat4RotZ(-1.5708));
+      m2 = mat4Mul(m2, mat4Scale(0.72, 0.17, 0.17));
+    } else if (heldTool.kind === 'axe') {
+      m2 = mat4Mul(m2, mat4Translate(-0.10, 0.38, 0));
+      m2 = mat4Mul(m2, mat4RotZ(0.7));
+      m2 = mat4Mul(m2, mat4Scale(0.30, 0.44, 0.15));
+    } else if (heldTool.kind === 'shovel') {
+      m2 = mat4Mul(m2, mat4Translate(0.0, 0.50, 0));
+      m2 = mat4Mul(m2, mat4RotZ(-0.7));
+      m2 = mat4Mul(m2, mat4Scale(0.28, 0.32, 0.13));
+    } else {
+      m2 = mat4Mul(m2, mat4Translate(0.0, 0.30, 0));
+      m2 = mat4Mul(m2, mat4Scale(0.11, 0.82, 0.11));
+    }
     gl.uniformMatrix4fv(terrainProg.u.uModel, false, m2);
-    gl.bindVertexArray(pickVao(invCount('istone_pick') > 0 ? 'stone' : 'planks'));
+    gl.bindVertexArray(pickVao(heldTool.head));
     gl.drawArrays(gl.TRIANGLES, 0, 36);
   } else {
     var hm = mat4Mul(base, mat4Scale(0.34, 0.34, 0.34));
@@ -2724,8 +3094,8 @@ function saveGame() {
     var data = {
       v: 1, seed: seed, edits: ed,
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
-      time: dayTime, sel: sel, tool: tool, hotbar: hotbar.slice(),
-      hp: player.hp, hunger: player.hunger, inv: inv
+      time: dayTime, sel: sel, tool: tool, equip: tool, dur: toolDur, hotbar: hotbar.slice(),
+      hp: player.hp, hunger: player.hunger, inv: inv, furnaces: furnaces
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* storage can be blocked */ }
@@ -2764,7 +3134,6 @@ function applySave(d) {
   } else { respawnPlayer(); }
   if (isFinite(d.time)) dayTime = ((d.time % 1) + 1) % 1;
   if (isFinite(d.sel)) sel = clamp(d.sel | 0, 0, 8);
-  if (d.tool === 'pickaxe' || d.tool === 'hand') tool = d.tool;
   if (Array.isArray(d.hotbar) && d.hotbar.length === 9) {
     for (var h = 0; h < 9; h++) if (BLOCKS[d.hotbar[h]]) hotbar[h] = d.hotbar[h];
   }
@@ -2798,7 +3167,44 @@ function applySave(d) {
       }
     }
   }
-  if (tool === 'pickaxe' && !hasPickaxe()) tool = 'hand';
+  // equipped tool, tool durability and furnaces
+  toolDur = {};
+  if (d.dur && typeof d.dur === 'object') {
+    for (var dk in d.dur) {
+      if (!Object.prototype.hasOwnProperty.call(d.dur, dk) || !isFinite(d.dur[dk])) continue;
+      var dkey = dk.charAt(0) === 'i' ? dk : 'i' + dk;
+      var dit = ITEMS[dkey.slice(1)];
+      if (!dit || !dit.dur) continue;
+      toolDur[dkey] = clamp(Math.floor(d.dur[dk]), 1, dit.dur);
+    }
+  }
+  for (var tk in ITEMS) {
+    if (ITEMS[tk].kind && invCount('i' + tk) > 0 && toolDur['i' + tk] === undefined) toolDur['i' + tk] = ITEMS[tk].dur;
+  }
+  if (typeof d.equip === 'string' && d.equip.charAt(0) === 'i' && ITEMS[d.equip.slice(1)] && ITEMS[d.equip.slice(1)].kind && invCount(d.equip) > 0) tool = d.equip;
+  else if (d.tool === 'pickaxe') tool = bestTool('pick') || 'hand';
+  else tool = 'hand';
+  ensureTool();
+  furnaces = {};
+  if (d.furnaces && typeof d.furnaces === 'object') {
+    for (var fk in d.furnaces) {
+      if (!Object.prototype.hasOwnProperty.call(d.furnaces, fk)) continue;
+      var fs = d.furnaces[fk];
+      if (!fs || typeof fs !== 'object') continue;
+      furnaces[fk] = {
+        fuel: clamp(Math.floor(+fs.fuel || 0), 0, FURN_CAP),
+        inK: (fs.inK && SMELT[fs.inK]) ? fs.inK : null,
+        inN: clamp(Math.floor(+fs.inN || 0), 0, FURN_CAP),
+        outK: (typeof fs.outK === 'string' && ITEMS[fs.outK.slice(1)]) ? fs.outK : null,
+        outN: clamp(Math.floor(+fs.outN || 0), 0, FURN_CAP),
+        burn: Math.max(0, +fs.burn || 0),
+        prog: clamp(+fs.prog || 0, 0, SMELT_TIME)
+      };
+      if (!furnaces[fk].inK) furnaces[fk].inN = 0;
+      if (!furnaces[fk].outK) furnaces[fk].outN = 0;
+    }
+  }
+  furnaceKey = null;
   document.body.classList.toggle('flying', player.flying);
   refreshHearts();
   invChanged();
@@ -2834,7 +3240,8 @@ function newWorld() {
   edits.clear(); chunkEdits.clear();
   dayTime = 0.32;
   hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
-  sel = 0; tool = 'hand';
+  sel = 0; tool = 'hand'; toolDur = {}; furnaces = {}; furnaceKey = null;
+  $('#furnace').hidden = true; $('#death').hidden = true;
   player.hp = player.maxHp; player.invuln = 0; player.lastHurt = -100; player.regenT = 0;
   player.hunger = HUNGER_MAX; player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
   inv = {};
@@ -2896,20 +3303,35 @@ function selectSlot(i) {
   if (invBuilt && !$('#picker').hidden) refreshInv();
   scheduleSave();
 }
+function toolLabel(tk) {
+  if (tk === 'hand' || !ITEMS[tk.slice(1)]) return 'HAND';
+  var it = ITEMS[tk.slice(1)];
+  if (IS_TOUCH && it.kind) return ['', 'WOOD', 'STONE', 'IRON', 'DIA'][it.tier] + ' ' + it.kind.toUpperCase();
+  return it.name.toUpperCase();
+}
 function refreshTool() {
-  var label = tool === 'hand' ? 'HAND' : (invCount('istone_pick') > 0 ? 'STONE PICK' : (invCount('iwood_pick') > 0 ? 'WOOD PICK' : 'PICKAXE'));
+  ensureTool();
+  var label = toolLabel(tool);
   $('#toolName').textContent = label;
   $('#btnMenuTool').textContent = 'TOOL: ' + label;
   var tp = $('#toolPill');
   tp.classList.toggle('flying', player.flying);
 }
 function toggleTool() {
-  if (tool === 'hand') {
-    if (!hasPickaxe()) { showToast('No pickaxe yet · craft one in your bag (E)'); return; }
-    tool = 'pickaxe';
-  } else tool = 'hand';
+  var list = ['hand'].concat(toolList());
+  if (list.length === 1) { showToast('No tools yet · craft one in your bag (E)'); return; }
+  var i = list.indexOf(tool);
+  tool = list[(i + 1) % list.length];
   refreshTool();
-  showToast('Tool: ' + (tool === 'hand' ? 'Hand' : 'Pickaxe'));
+  showToast('Tool: ' + (tool === 'hand' ? 'Hand' : ITEMS[tool.slice(1)].name));
+  scheduleSave();
+}
+function equipTool(key) {
+  var k = 'i' + key;
+  if (invCount(k) <= 0) { showToast('No ' + ITEMS[key].name + ' yet'); return; }
+  tool = k;
+  refreshTool();
+  if (invBuilt && !$('#picker').hidden) refreshInv();
   scheduleSave();
 }
 function toggleFly() {
@@ -3103,7 +3525,7 @@ function buildInventory() {
   ITEM_ORDER.forEach(function (key) {
     var it = ITEMS[key];
     var b = document.createElement('button');
-    b.className = 'inv-item' + (it.food ? ' food' : '');
+    b.className = 'inv-item' + (it.food ? ' food' : '') + (it.kind ? ' tool' : '');
     b.type = 'button';
     b.appendChild(tileCanvas(it.tile, 26));
     var tx = document.createElement('span'); tx.className = 'tx';
@@ -3116,8 +3538,14 @@ function buildInventory() {
       b.appendChild(eat);
       b.addEventListener('click', function () { eatItem(key); });
     }
+    var eq = null;
+    if (it.kind) {
+      eq = document.createElement('span'); eq.className = 'eq'; eq.textContent = 'EQUIP';
+      b.appendChild(eq);
+      b.addEventListener('click', function () { equipTool(key); });
+    }
     itEl.appendChild(b);
-    invUI.items[key] = { el: b, ct: ct };
+    invUI.items[key] = { el: b, ct: ct, eq: eq };
   });
   // 3x3 crafting grid
   var cg = $('#craftGrid');
@@ -3195,7 +3623,11 @@ function refreshInv() {
   for (i = 0; i < ITEM_ORDER.length; i++) {
     var k = ITEM_ORDER[i], u = invUI.items[k], c = invCount('i' + k), it = ITEMS[k];
     u.el.classList.toggle('zero', c <= 0);
-    u.ct.textContent = '× ' + c + (it.food ? ' · food +' + it.hunger + ' · health +' + it.food : (it.pick ? ' · pickaxe' : ''));
+    u.el.classList.toggle('on', !!it.kind && tool === 'i' + k);
+    if (it.kind) u.ct.textContent = '× ' + c + ' · ' + toolDurOf('i' + k) + '/' + it.dur + ' dur';
+    else if (it.food) u.ct.textContent = '× ' + c + ' · food +' + it.hunger + ' · health +' + it.food;
+    else u.ct.textContent = '× ' + c;
+    if (u.eq) u.eq.textContent = tool === 'i' + k ? 'ON' : 'EQUIP';
   }
   for (i = 0; i < RECIPES.length; i++) {
     var r = RECIPES[i], row = invUI.recipes[i];
@@ -3254,6 +3686,109 @@ function closePicker(resume) {
   }
 }
 
+/* ---- furnace screen ---- */
+function furnMsg(t) { var el = $('#furnMsg'); if (el) el.textContent = t; }
+function furnSlot(iconId, countId, tileName, n) {
+  var ic = $(iconId);
+  ic.innerHTML = '';
+  if (tileName && n > 0) ic.appendChild(tileCanvas(tileName, 34));
+  $(countId).textContent = n > 0 ? String(n) : '0';
+}
+function refreshFurnace() {
+  if (!furnaceKey) return;
+  var f = furnaces[furnaceKey];
+  if (!f) return;
+  var p = furnaceKey.split(','), x = +p[0], y = +p[1], z = +p[2];
+  if (getBlock(x, y, z) !== FURNACE) { closeFurnace(); return; }
+  var inIt = f.inK ? ITEMS[f.inK.slice(1)] : null;
+  var outIt = f.outK ? ITEMS[f.outK.slice(1)] : null;
+  furnSlot('#furnFuelIcon', '#furnFuelN', 'coal', f.fuel);
+  furnSlot('#furnInIcon', '#furnInN', inIt ? inIt.tile : null, f.inN);
+  furnSlot('#furnOutIcon', '#furnOutN', outIt ? outIt.tile : null, f.outN);
+  var smeltKey = f.inK ? SMELT[f.inK] : null;
+  $('#furnBar').style.width = Math.round(clamp(f.prog / SMELT_TIME, 0, 1) * 100) + '%';
+  var parts = [];
+  if (f.outN > 0) parts.push('Ready: ' + f.outN + ' ' + pluralName(keyLabel(f.outK), f.outN) + ' · tap TAKE OUTPUT');
+  if (f.burn > 0) parts.push('Fuel burning: ' + Math.ceil(f.burn) + ' s left');
+  if (smeltKey && f.inN > 0) {
+    if (f.burn > 0) parts.push('Smelting ' + keyLabel(f.inK) + ' × ' + f.inN + ' · ' + Math.round(clamp(f.prog / SMELT_TIME, 0, 1) * 100) + '%');
+    else parts.push(f.fuel > 0 ? 'Waiting for fuel' : 'Out of coal · add coal to smelt ' + keyLabel(f.inK));
+  } else if (!f.outN && !f.inK) {
+    parts.push(f.fuel > 0 ? 'Has ' + f.fuel + ' coal. Add raw iron or raw porkchop.' : 'Add coal and raw iron or raw porkchop from your bag.');
+  } else if (f.inK && !smeltKey) {
+    parts.push('Cannot smelt ' + keyLabel(f.inK));
+  }
+  $('#furnStatus').textContent = parts.join(' · ');
+  $('#furnAddCoal').textContent = 'ADD COAL (' + invCount('icoal') + ')';
+  $('#furnAddIron').textContent = 'ADD RAW IRON (' + invCount('iraw_iron') + ')';
+  $('#furnAddPork').textContent = 'ADD RAW PORKCHOP (' + invCount('iporkchop') + ')';
+  $('#furnTake').disabled = f.outN <= 0;
+}
+function openFurnace(x, y, z) {
+  if (state !== 'playing') return false;
+  furnaceKey = x + ',' + y + ',' + z;
+  furnAt(x, y, z);
+  state = 'furnace';
+  furnOpenAt = performance.now();
+  hadLock = false;
+  if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+  document.body.classList.remove('playing', 'underwater');
+  keys = Object.create(null); mouse.left = mouse.right = false; touchBreak = false; touchJump = false; touchDown = false;
+  joy.x = 0; joy.y = 0; joy.active = false; setKnob(0, 0);
+  $('#picker').hidden = true; $('#menu').hidden = true; $('#death').hidden = true;
+  $('#furnace').hidden = false;
+  furnMsg('');
+  refreshFurnace();
+  return true;
+}
+function closeFurnace() {
+  $('#furnace').hidden = true;
+  if (state !== 'furnace') { furnaceKey = null; return; }
+  furnaceKey = null;
+  state = 'playing';
+  started = true;
+  document.body.classList.add('playing');
+  refreshTool();
+  if (!IS_TOUCH) requestLock();
+  saveGame();
+}
+function addFurnCoal() {
+  if (!furnaceKey || !furnaces[furnaceKey]) return;
+  var f = furnaces[furnaceKey], have = invCount('icoal');
+  if (have <= 0) { furnMsg('No coal in your bag · mine coal ore with a pickaxe'); return; }
+  var mv = Math.min(have, FURN_CAP - f.fuel);
+  if (mv <= 0) { furnMsg('The fuel slot is full'); return; }
+  invAdd('icoal', -mv); f.fuel += mv;
+  furnMsg('Added ' + mv + ' coal');
+  invChanged(); scheduleSave(); refreshFurnace();
+}
+function addFurnInput(key) {
+  if (!furnaceKey || !furnaces[furnaceKey]) return;
+  var f = furnaces[furnaceKey], ik = 'i' + key, it = ITEMS[key], have = invCount(ik);
+  if (have <= 0) { furnMsg('No ' + it.name + ' in your bag'); return; }
+  if (f.inK && f.inK !== ik) { furnMsg('The furnace already holds ' + keyLabel(f.inK)); return; }
+  var mv = Math.min(have, FURN_CAP - f.inN);
+  if (mv <= 0) { furnMsg('The input slot is full'); return; }
+  invAdd(ik, -mv); f.inK = ik; f.inN += mv;
+  furnMsg('Added ' + mv + ' ' + pluralName(it.name, mv) + (f.fuel > 0 || f.burn > 0 ? '' : ' · add coal to start'));
+  invChanged(); scheduleSave(); refreshFurnace();
+}
+function takeFurnOut() {
+  if (!furnaceKey || !furnaces[furnaceKey]) return;
+  var f = furnaces[furnaceKey];
+  if (f.outN <= 0 || !f.outK) { furnMsg('Nothing smelted yet'); return; }
+  var n = f.outN, k = f.outK;
+  invAdd(k, n); f.outN = 0; f.outK = null;
+  furnMsg('Took ' + n + ' ' + pluralName(keyLabel(k), n));
+  invChanged(); scheduleSave(); refreshFurnace();
+}
+function useFurnaceTarget() {
+  var hit = raycast(eyePos(), lookDir(), 5.0);
+  if (hit && hit.id === FURNACE) { openFurnace(hit.x, hit.y, hit.z); return true; }
+  showToast('Look at a furnace, then press F or right-click to use it');
+  return false;
+}
+
 /* ---- hotbar scroll & middle click ---- */
 canvas.addEventListener('wheel', function (e) {
   if (state !== 'playing') return;
@@ -3297,6 +3832,10 @@ window.addEventListener('keydown', function (e) {
     if (code === 'Enter' || code === 'Space') { e.preventDefault(); respawn(); }
     return;
   }
+  if (state === 'furnace') {
+    if (code === 'Escape' || code === 'KeyE' || code === 'KeyF') { e.preventDefault(); closeFurnace(); }
+    return;
+  }
   if (state === 'picker') {
     if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closePicker(false); }
     return;
@@ -3317,6 +3856,7 @@ window.addEventListener('keydown', function (e) {
   keys[code] = true;
   if (code.indexOf('Digit') === 0) { var n = +code.slice(5); if (n >= 1 && n <= 9) selectSlot(n - 1); }
   if (code === 'KeyT' && !e.repeat) toggleTool();
+  if (code === 'KeyF' && !e.repeat) useFurnaceTarget();
   if (code === 'KeyE' && !e.repeat) { e.preventDefault(); openPicker(); }
   if (code === 'Space' && !e.repeat) {
     var now = e.timeStamp || performance.now();
@@ -3431,6 +3971,14 @@ $('#btnPicker').addEventListener('click', function () { openPicker(); });
 $('#btnBag').addEventListener('click', function () { if (state === 'playing') openPicker(); });
 $('#btnMenuTool').addEventListener('click', function () { toggleTool(); });
 $('#pickerClose').addEventListener('click', function () { closePicker(false); });
+$('#furnaceClose').addEventListener('click', function () { closeFurnace(); });
+$('#furnAddCoal').addEventListener('click', addFurnCoal);
+$('#furnAddIron').addEventListener('click', function () { addFurnInput('raw_iron'); });
+$('#furnAddPork').addEventListener('click', function () { addFurnInput('porkchop'); });
+$('#furnTake').addEventListener('click', takeFurnOut);
+$('#furnOut').addEventListener('click', takeFurnOut);
+$('#furnOut').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); takeFurnOut(); } });
+$('#furnace').addEventListener('click', function (e) { if (e.target === $('#furnace') && performance.now() - furnOpenAt > 450) closeFurnace(); });
 $('#btnMenu').addEventListener('click', function () {
   if (state === 'playing') { saveGame(); if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} } else openMenu(); }
 });
@@ -3465,7 +4013,7 @@ function updateDebug(dt) {
     'Seed: ' + seed,
     'Time: ' + dayTime.toFixed(3) + ' (' + (skyState(dayTime).day > 0.5 ? 'day' : 'night') + ')',
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
-    'Tool: ' + (tool === 'hand' ? 'hand' : 'pickaxe') + '  Mode: ' + mode,
+    'Tool: ' + (tool === 'hand' ? 'hand' : (ITEMS[tool.slice(1)].name + ' (' + toolDurOf(tool) + '/' + toolMaxDur(tool) + ')')) + '  Mode: ' + mode,
     'Edits: ' + edits.size + '  Chunks: ' + chunks.size,
     'Health: ' + player.hp + '/' + player.maxHp + '  Hunger: ' + player.hunger.toFixed(1) + '  Air: ' + player.air.toFixed(1) + '  Items: ' + lootTotal(),
     'Mobs: ' + countMobs().passive + ' passive, ' + countMobs().hostile + ' hostile'
@@ -3519,6 +4067,11 @@ function frame(now) {
     dayTime = (dayTime + dt / DAY_LEN) % 1;
     if (now - lastPeriodicSave > 5000) { lastPeriodicSave = now; scheduleSave(); }
   }
+  if (state === 'playing' || state === 'furnace') updateFurnaces(dt);
+  if (state === 'furnace' && now - lastFurnUI > 200) {
+    lastFurnUI = now; refreshFurnace();
+    if (now - lastFurnSave > 2000) { lastFurnSave = now; scheduleSave(); }
+  }
   if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 2.2);
   if (hurtEl) {
     var ho = hurtFlash > 0.01 ? hurtFlash.toFixed(2) : '0';
@@ -3552,7 +4105,6 @@ window.__dupe = {
   look: function (y, p) { yaw = y; pitch = clamp(p, -1.55, 1.55); },
   setPos: function (x, y, z) { player.pos.x = x; player.pos.y = y; player.pos.z = z; player.vel.x = player.vel.y = player.vel.z = 0; fallStart = null; },
   blockAt: function (x, y, z) { return getBlock(x, y, z); },
-  breakTime: function (id, tl) { return breakTime(id, tl); },
   save: function () { saveGame(); },
   setTime: function (t) { dayTime = ((t % 1) + 1) % 1; },
   openMenu: function () { openMenu(); },
@@ -3579,8 +4131,63 @@ window.__dupe = {
   eat: function (key) { return eatItem(key); },
   openInv: function () { openPicker(); },
   closeInv: function () { closePicker(true); },
-  clearInv: function () { inv = {}; invChanged(); scheduleSave(); },
-  clearMobs: function () { mobs.length = 0; drops.length = 0; mobTarget = null; }
+  clearInv: function () { inv = {}; refreshTool(); invChanged(); scheduleSave(); },
+  clearMobs: function () { mobs.length = 0; drops.length = 0; mobTarget = null; },
+  tool: function () { return tool; },
+  equip: function (key) {
+    if (key === 'hand') { tool = 'hand'; refreshTool(); return tool; }
+    var k = key.charAt(0) === 'i' ? key : 'i' + key;
+    if (!ITEMS[k.slice(1)] || !ITEMS[k.slice(1)].kind || invCount(k) <= 0) return null;
+    tool = k; refreshTool(); return tool;
+  },
+  toolList: function () { return toolList(); },
+  dur: function (k) { if (k === undefined) k = tool; return k === 'hand' ? 0 : toolDurOf(k); },
+  setDur: function (n) { if (tool === 'hand') return 0; toolDur[tool] = clamp(n, 1, toolMaxDur(tool)); return toolDur[tool]; },
+  breakTime: function (id, tk) { return breakTime(id, tk === undefined ? tool : tk); },
+  blockDrop: function (id, tk) { return blockDrop(id, tk === undefined ? tool : tk); },
+  setBlock: function (x, y, z, id) { setBlock(x, y, z, id); return getBlock(x, y, z); },
+  blockInfo: function (id) { var d = BLOCKS[id]; return d ? { id: d.id, name: d.name, hardness: d.hardness, tool: d.tool, tier: d.tier || 0, drop: d.drop || null, dropBlock: d.dropBlock === undefined ? null : d.dropBlock } : null; },
+  oreScan: function () {
+    var o = { coal: { n: 0, minY: 999 }, iron: { n: 0, minY: 999 }, diamond: { n: 0, minY: 999 }, gold: { n: 0, minY: 999 } };
+    chunks.forEach(function (ch) {
+      var b = ch.blocks;
+      for (var i = 0; i < b.length; i++) {
+        var id = b[i];
+        if (id !== COAL_ORE && id !== IRON_ORE && id !== DIAMOND_ORE && id !== GOLD_ORE) continue;
+        var y = i >> 8, k = id === COAL_ORE ? 'coal' : id === IRON_ORE ? 'iron' : id === DIAMOND_ORE ? 'diamond' : 'gold';
+        o[k].n++; if (y < o[k].minY) o[k].minY = y;
+      }
+    });
+    return o;
+  },
+  findBlock: function (id) {
+    var found = null;
+    chunks.forEach(function (ch) {
+      if (found) return;
+      var b = ch.blocks;
+      for (var i = 0; i < b.length; i++) {
+        if (b[i] !== id) continue;
+        var lx = i & 15, lz = (i >> 4) & 15, y = i >> 8;
+        found = { x: ch.cx * CS + lx, y: y, z: ch.cz * CS + lz };
+        return;
+      }
+    });
+    return found;
+  },
+  useFurnace: function (x, y, z) { return openFurnace(x, y, z); },
+  closeFurnace: function () { closeFurnace(); },
+  furnaceOpen: function () { return furnaceKey; },
+  furnace: function (x, y, z) {
+    var k = (x === undefined) ? furnaceKey : (x + ',' + y + ',' + z);
+    var f = k ? furnaces[k] : null;
+    if (!f) return null;
+    return { key: k, fuel: f.fuel, inK: f.inK, inN: f.inN, outK: f.outK, outN: f.outN, burn: f.burn, prog: f.prog };
+  },
+  tickFurnace: function (sec) {
+    for (var fk in furnaces) { if (Object.prototype.hasOwnProperty.call(furnaces, fk)) stepFurnace(furnaces[fk], sec); }
+    if (state === 'furnace') refreshFurnace();
+  },
+  fstate: function () { return state; }
 };
 
 requestAnimationFrame(function (t) { lastTime = t; fpsTime = t; requestAnimationFrame(frame); });
