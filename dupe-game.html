@@ -379,7 +379,8 @@
     </div>
     <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place / use furnace · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> next tool · <kbd>F</kbd> use furnace · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
     <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it.</p>
-    <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day. Zombies and creepers come out at night and in the dark. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
+    <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day, and are rarer in the desert and snow. Zombies and creepers come out at night and in the dark. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
+    <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world.</p>
     <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
     <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
     <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
@@ -523,7 +524,8 @@ function mat4View(pos, yaw, pitch) {
    ====================================================================== */
 var AIR=0, GRASS=1, DIRT=2, STONE=3, COBBLE=4, SAND=5, GRAVEL=6, LOG=7, PLANKS=8, LEAVES=9,
     GLASS=10, WATER=11, BEDROCK=12, SANDSTONE=13, SNOW=14, BRICK=15, COAL_ORE=16, IRON_ORE=17, GOLD_ORE=18, CACTUS=19,
-    CRAFTING_TABLE=20, CHEST=21, DIAMOND_ORE=22, FURNACE=23;
+    CRAFTING_TABLE=20, CHEST=21, DIAMOND_ORE=22, FURNACE=23,
+    FOREST_GRASS=24, SPRUCE_LOG=25, SPRUCE_LEAVES=26, TALL_GRASS=27, FLOWER_RED=28, FLOWER_YELLOW=29, ROCK=30;
 
 // tier: pickaxe tier needed for a drop (0 = any tool or hand). tool: which tool kind mines it faster.
 var BLOCKS = [
@@ -541,7 +543,7 @@ var BLOCKS = [
   { id:WATER, name:'Water', top:'water', bottom:'water', side:'water', opaque:false, liquid:true, hardness:0, tool:'none' },
   { id:BEDROCK, name:'Bedrock', top:'bedrock', bottom:'bedrock', side:'bedrock', opaque:true, hardness:-1, tool:'none' },
   { id:SANDSTONE, name:'Sandstone', top:'sandstone_top', bottom:'sandstone_top', side:'sandstone_side', opaque:true, hardness:0.8, tool:'pick', tier:1 },
-  { id:SNOW, name:'Snow', top:'snow', bottom:'snow', side:'snow', opaque:true, hardness:0.2, tool:'shovel' },
+  { id:SNOW, name:'Snow', top:'snow', bottom:'dirt', side:'snow_side', opaque:true, hardness:0.2, tool:'shovel' },
   { id:BRICK, name:'Brick', top:'brick', bottom:'brick', side:'brick', opaque:true, hardness:2.0, tool:'pick', tier:1 },
   { id:COAL_ORE, name:'Coal Ore', top:'coal_ore', bottom:'coal_ore', side:'coal_ore', opaque:true, hardness:3.0, tool:'pick', tier:1, drop:'icoal' },
   { id:IRON_ORE, name:'Iron Ore', top:'iron_ore', bottom:'iron_ore', side:'iron_ore', opaque:true, hardness:3.0, tool:'pick', tier:2, drop:'iraw_iron' },
@@ -550,7 +552,14 @@ var BLOCKS = [
   { id:CRAFTING_TABLE, name:'Crafting Table', top:'craft_top', bottom:'planks', side:'craft_side', opaque:true, hardness:1.0, tool:'axe' },
   { id:CHEST, name:'Chest', top:'chest_top', bottom:'chest_top', side:'chest_side', front:'chest_front', opaque:true, hardness:1.5, tool:'axe' },
   { id:DIAMOND_ORE, name:'Diamond Ore', top:'diamond_ore', bottom:'diamond_ore', side:'diamond_ore', opaque:true, hardness:3.0, tool:'pick', tier:3, drop:'idiamond' },
-  { id:FURNACE, name:'Furnace', top:'furnace_top', bottom:'furnace_side', side:'furnace_side', front:'furnace_front', opaque:true, hardness:3.5, tool:'pick', tier:1 }
+  { id:FURNACE, name:'Furnace', top:'furnace_top', bottom:'furnace_side', side:'furnace_side', front:'furnace_front', opaque:true, hardness:3.5, tool:'pick', tier:1 },
+  { id:FOREST_GRASS, name:'Forest Grass', top:'forest_grass_top', bottom:'dirt', side:'forest_grass_side', opaque:true, hardness:0.6, tool:'shovel' },
+  { id:SPRUCE_LOG, name:'Spruce Log', top:'spruce_log_top', bottom:'spruce_log_top', side:'spruce_log_side', opaque:true, hardness:1.5, tool:'axe' },
+  { id:SPRUCE_LEAVES, name:'Snowy Spruce Leaves', top:'spruce_leaves', bottom:'spruce_leaves', side:'spruce_leaves', opaque:true, hardness:0.2, tool:'hand' },
+  { id:TALL_GRASS, name:'Tall Grass', top:'tall_grass', bottom:'tall_grass', side:'tall_grass', opaque:false, plant:true, hardness:0.05, tool:'hand', noDrop:true },
+  { id:FLOWER_RED, name:'Red Flower', top:'flower_red', bottom:'flower_red', side:'flower_red', opaque:false, plant:true, hardness:0.05, tool:'hand' },
+  { id:FLOWER_YELLOW, name:'Yellow Flower', top:'flower_yellow', bottom:'flower_yellow', side:'flower_yellow', opaque:false, plant:true, hardness:0.05, tool:'hand' },
+  { id:ROCK, name:'Small Rock', top:'small_rock', bottom:'small_rock', side:'small_rock', opaque:false, plant:true, hardness:0.4, tool:'pick', dropBlock:COBBLE }
 ];
 var WATER_ID = WATER, BEDROCK_ID = BEDROCK;
 
@@ -559,7 +568,9 @@ var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log
   'craft_top','craft_side','chest_top','chest_side','chest_front','coal','stick','wood_pick','stone_pick','torch','cooked_pork',
   'diamond_ore','furnace_top','furnace_side','furnace_front','raw_iron','iron_ingot','diamond','iron_head','diamond_head',
   'iron_pick','diamond_pick','wood_axe','stone_axe','iron_axe','diamond_axe',
-  'wood_shovel','stone_shovel','iron_shovel','diamond_shovel','iron_sword','diamond_sword'];
+  'wood_shovel','stone_shovel','iron_shovel','diamond_shovel','iron_sword','diamond_sword',
+  'forest_grass_top','forest_grass_side','snow_side','spruce_log_side','spruce_log_top','spruce_leaves',
+  'tall_grass','flower_red','flower_yellow','small_rock'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 10;
@@ -647,6 +658,73 @@ function buildTiles() {
     return [196 + band * 12 + v, 176 + band * 10 + v, 130 + band * 8 + v];
   });
   rawTile('snow', function (x, y, r) { var v = (r - 0.5) * 10; return [236 + v, 242 + v, 250 + v]; });
+  rawTile('forest_grass_top', function (x, y, r) {
+    var v = (r - 0.5) * 24, dark = r < 0.2 ? -14 : 0, moss = ((x * 5 + y * 3) % 11 === 0) ? 12 : 0;
+    return [50 + v * 0.6 + dark + moss, 106 + v + dark + moss, 40 + v * 0.5 + dark + moss * 0.5];
+  });
+  rawTile('forest_grass_side', function (x, y, r) {
+    var depth = 3 + ((x * 5 + (x >> 1)) % 3);
+    if (y < depth) { var g = (r - 0.5) * 20; return [48 + g * 0.6, 102 + g, 38 + g * 0.5]; }
+    var v = (r - 0.5) * 28; return [120 + v, 86 + v * 0.8, 60 + v * 0.6];
+  });
+  rawTile('snow_side', function (x, y, r) {
+    var depth = 4 + ((x * 3 + (x >> 2)) % 3), v = (r - 0.5) * 12;
+    if (y < depth) return [236 + v, 242 + v, 250 + v];
+    if (y === depth && (x % 3 === 0)) return [224 + v, 232 + v, 242 + v];
+    var d = (r - 0.5) * 28; return [122 + d, 88 + d * 0.8, 60 + d * 0.6];
+  });
+  rawTile('spruce_log_side', function (x, y, r) {
+    var stripe = (x * 3 + (y >> 2) * 2) % 5, b = stripe === 0 ? [46, 34, 22] : (stripe === 2 ? [88, 68, 48] : [68, 52, 36]);
+    var v = (r - 0.5) * 14; return [b[0] + v, b[1] + v, b[2] + v];
+  });
+  rawTile('spruce_log_top', function (x, y, r) {
+    var d = Math.hypot(x - 7.5, y - 7.5);
+    if (d > 7) return [58, 44, 30];
+    var v = (r - 0.5) * 12, ring = Math.floor(d) % 3 === 0;
+    return ring ? [104 + v, 82 + v, 56 + v] : [134 + v, 108 + v, 76 + v];
+  });
+  rawTile('spruce_leaves', function (x, y, r) {
+    var v = (r - 0.5) * 14;
+    if (r < 0.1) return [54 + v, 96 + v, 62 + v];
+    if ((x + y * 2) % 7 === 0) return [196 + v, 212 + v, 226 + v];
+    return [232 + v, 240 + v, 250 + v];
+  });
+  rawTile('tall_grass', function (x, y, r) {
+    var top = 16;
+    if (Math.abs(x - 3) <= 1) top = 7 + ((x * 3) % 2);
+    else if (Math.abs(x - 7) <= 1) top = 4 + (x % 2);
+    else if (Math.abs(x - 11) <= 1) top = 8 + (x % 2);
+    else if (x === 5 && y >= 10) top = 10;
+    else if (x === 9 && y >= 11) top = 11;
+    if (y >= top && y < 16) {
+      if (x === 3 || x === 7 || x === 11) { var v = (r - 0.5) * 16; return [92 + v, 168 + v, 70 + v]; }
+      var d = (r - 0.5) * 16; return [62 + d, 134 + d, 50 + d];
+    }
+    return [0, 0, 0, 0];
+  });
+  rawTile('flower_red', function (x, y, r) {
+    if (x >= 7 && x <= 8 && y >= 7) return [64 + (r - 0.5) * 12, 128, 54];
+    if (x >= 8 && x <= 9 && y >= 10 && y <= 11) return [66, 138, 56];
+    var d = Math.hypot(x - 7.5, y - 5) + (r - 0.5) * 0.8;
+    if (d < 1.4) return [246, 206, 70];
+    if (d < 3.6) { var v = (r - 0.5) * 18; return (x + y) % 2 === 0 ? [226 + v, 54, 50] : [196 + v, 36, 40]; }
+    return [0, 0, 0, 0];
+  });
+  rawTile('flower_yellow', function (x, y, r) {
+    if (x >= 7 && x <= 8 && y >= 7) return [64 + (r - 0.5) * 12, 128, 54];
+    var d = Math.hypot(x - 7.5, y - 5) + (r - 0.5) * 0.8;
+    if (d < 1.6) return [176, 132, 42];
+    if (d < 3.6) { var v = (r - 0.5) * 18; return [246 + v, 216 + v * 0.5, 66]; }
+    return [0, 0, 0, 0];
+  });
+  rawTile('small_rock', function (x, y, r) {
+    var d = Math.hypot((x - 7.5) / 5.6, (y - 12.5) / 3.4) + (r - 0.5) * 0.22;
+    if (d > 1) return [0, 0, 0, 0];
+    var v = (r - 0.5) * 30;
+    if (d > 0.8) return [74 + v, 74 + v, 78 + v];
+    if (d < 0.45) return [162 + v, 162 + v, 168 + v];
+    return [124 + v, 124 + v, 128 + v];
+  });
   rawTile('brick', function (x, y, r) {
     var row = y >> 2;
     if ((y % 4 === 0) || (((x + (row % 2) * 4) % 8) === 0)) return [186, 182, 176];
@@ -1078,11 +1156,51 @@ function fbm2(x, y, seed, oct) {
   for (var i = 0; i < oct; i++) { s += a * vnoise2(x * f, y * f, seed + i * 31); n += a; a *= 0.5; f *= 2; }
   return s / n;
 }
-function terrainHeight(x, z, seed) {
-  var cont = fbm2(x * 0.006 + 100, z * 0.006 + 100, seed, 3);
-  var hills = fbm2(x * 0.02, z * 0.02, seed + 7, 4);
-  var detail = vnoise2(x * 0.09, z * 0.09, seed + 13);
-  return 35 + (cont - 0.5) * 20 + (hills - 0.5) * 14 + (detail - 0.5) * 2.5;
+function terrainHeight(x, z, sd) {
+  var cont = fbm2(x * 0.0045 + 100, z * 0.0045 + 100, sd, 3);
+  var hills = fbm2(x * 0.018, z * 0.018, sd + 7, 4);
+  var detail = vnoise2(x * 0.09, z * 0.09, sd + 13);
+  // low mountains: a slow noise that lifts some hill areas higher
+  var mt = fbm2(x * 0.008 + 37, z * 0.008 + 59, sd + 41, 3);
+  var m = Math.max(0, (mt - 0.55) / 0.45);
+  var mount = m * m * (14 + 14 * hills);
+  var h = 36 + (cont - 0.5) * 20 + (hills - 0.5) * 11 + (detail - 0.5) * 2.5 + mount;
+  // small rivers: narrow valleys cut down to just below sea level, only in low land
+  var rn = fbm2(x * 0.0052 + 13, z * 0.0052 + 71, sd + 77, 2) - 0.5;
+  var rd = Math.abs(rn);
+  if (rd < 0.03) {
+    var rf = 1 - rd / 0.03; rf = rf * rf * (3 - 2 * rf);
+    rf *= 1 - smoothstep(46, 56, h);
+    var target = SEA - 2.4;
+    if (h > target) h += (target - h) * rf * 0.94;
+  }
+  return h;
+}
+// biomes: weights [plains, forest, desert, snowy], all in 0..1 and they add up to 1
+var BIOME_PLAINS = 0, BIOME_FOREST = 1, BIOME_DESERT = 2, BIOME_SNOW = 3;
+var BIOME_NAMES = ['Plains', 'Forest', 'Desert', 'Snowy'];
+function biomeWeights(x, z, sd) {
+  var t = fbm2(x * 0.0052 + 210, z * 0.0052 + 210, sd + 911, 3);
+  var mo = fbm2(x * 0.0052 + 60, z * 0.0052 + 330, sd + 922, 3);
+  var cold = smoothstep(0.50, 0.26, t);
+  var hot = smoothstep(0.50, 0.74, t);
+  var dry = smoothstep(0.59, 0.35, mo);
+  var wet = smoothstep(0.41, 0.65, mo);
+  var wS = cold;
+  var wD = (1 - wS) * hot * dry;
+  var wF = (1 - wS - wD) * wet;
+  var wP = 1 - wS - wD - wF;
+  if (wP < 0) wP = 0;
+  return [wP, wF, wD, wS];
+}
+// pick one biome per column with a dither so borders mix gradually (no hard seam)
+function biomePick(x, z, sd) {
+  var w = biomeWeights(x, z, sd);
+  var r = 0.7 * ihash(x, 91, z, sd + 934) + 0.3 * vnoise2(x * 0.3 + 5, z * 0.3 + 8, sd + 933);
+  if (r < w[3]) return BIOME_SNOW;
+  if (r < w[3] + w[2]) return BIOME_DESERT;
+  if (r < w[3] + w[2] + w[1]) return BIOME_FOREST;
+  return BIOME_PLAINS;
 }
 function isCave(x, y, z, seed) {
   if (y < 2) return false;
@@ -1146,7 +1264,8 @@ function getBlock(x, y, z) {
   var lx = x - cx * CS, lz = z - cz * CS;
   return ch.blocks[lx + (lz << 4) + (y << 8)];
 }
-function isSolidBlock(x, y, z) { var id = getBlock(x, y, z); return id !== AIR && id !== WATER; }
+function isSolidBlock(x, y, z) { var id = getBlock(x, y, z); return id !== AIR && id !== WATER && !(BLOCKS[id] && BLOCKS[id].plant); }
+function isPlantId(id) { return !!(BLOCKS[id] && BLOCKS[id].plant); }
 function opaqueAt(x, y, z) { var id = getBlock(x, y, z); return id !== AIR && BLOCKS[id].opaque ? 1 : 0; }
 function isWaterAt(x, y, z) { return getBlock(Math.floor(x), Math.floor(y), Math.floor(z)) === WATER; }
 
@@ -1160,25 +1279,31 @@ function generateChunkData(cx, cz) {
     h = Math.floor(hf);
     if (h < 1) h = 1;
     if (h > WH - 18) h = WH - 18;
-    var top, sub, subDepth;
+    var bp = biomePick(wx, wz, seed);
+    var top, sub, subDepth, deepSub = STONE;
     if (h <= SEA) {
       top = h >= SEA - 3 ? SAND : (vnoise2(wx * 0.11, wz * 0.11, seed + 55) > 0.5 ? GRAVEL : SAND);
       sub = top === SAND ? SAND : GRAVEL; subDepth = 3;
-    } else if (h <= SEA + 1) {
-      top = SAND; sub = SAND; subDepth = 4;
-    } else if (h >= 47) {
-      top = SNOW; sub = STONE; subDepth = 2;
+      deepSub = SANDSTONE;
+    } else if (h <= SEA + 1 || (h === SEA + 2 && ihash(wx, 3, wz, seed + 41) < 0.45)) {
+      // beach where the land meets water
+      top = SAND; sub = SAND; subDepth = 4; deepSub = SANDSTONE;
+    } else if (bp === BIOME_DESERT) {
+      top = SAND; sub = SAND; subDepth = 3; deepSub = SANDSTONE;
+    } else if (bp === BIOME_SNOW) {
+      top = SNOW; sub = DIRT; subDepth = 3 + (ihash(wx, 0, wz, seed + 71) < 0.5 ? 1 : 0);
+    } else if (bp === BIOME_FOREST) {
+      top = FOREST_GRASS; sub = DIRT; subDepth = 3 + (ihash(wx, 0, wz, seed + 71) < 0.5 ? 1 : 0);
     } else {
       top = GRASS; sub = DIRT; subDepth = 3 + (ihash(wx, 0, wz, seed + 71) < 0.5 ? 1 : 0);
     }
-    var deepSub = (top === SAND || top === GRAVEL) ? SANDSTONE : STONE;
     for (y = 0; y <= h; y++) {
       var id;
       if (y === 0) id = BEDROCK;
       else if (y === 1 && ihash(wx, y, wz, seed + 3) < 0.5) id = BEDROCK;
       else if (y === h) id = top;
       else if (y > h - subDepth - 1) id = sub;
-      else if (y > h - subDepth - 4 && top === SAND) id = SANDSTONE;
+      else if (deepSub === SANDSTONE && y > h - subDepth - 5) id = SANDSTONE;
       else {
         id = STONE;
         var r = ihash(wx, y, wz, seed + 501);
@@ -1196,16 +1321,33 @@ function generateChunkData(cx, cz) {
     }
     // water
     for (y = h + 1; y <= SEA; y++) blocks[cidx(x, y, z)] = WATER;
-    // cactus on sand
-    if (h > SEA + 1 && h < SEA + 9 && top === SAND && ihash(wx, 7, wz, seed + 611) < 0.006) {
+    // cactus on desert sand
+    if (bp === BIOME_DESERT && h > SEA + 1 && h < SEA + 9 && top === SAND && ihash(wx, 7, wz, seed + 611) < 0.008) {
       var ch = 1 + Math.floor(ihash(wx, 8, wz, seed + 612) * 3);
       for (var cy = h + 1; cy <= h + ch && cy < WH; cy++) blocks[cidx(x, cy, z)] = CACTUS;
     }
+    // flowers, tall grass and small rocks on the open ground
+    if (h > SEA && h + 1 < WH && blocks[cidx(x, h + 1, z)] === AIR) {
+      var pr = ihash(wx, 31, wz, seed + 641);
+      if (top === GRASS) {
+        if (pr < 0.09) blocks[cidx(x, h + 1, z)] = TALL_GRASS;
+        else if (pr < 0.105) blocks[cidx(x, h + 1, z)] = ihash(wx, 32, wz, seed + 642) < 0.5 ? FLOWER_RED : FLOWER_YELLOW;
+        else if (pr < 0.112) blocks[cidx(x, h + 1, z)] = ROCK;
+      } else if (top === FOREST_GRASS) {
+        if (pr < 0.14) blocks[cidx(x, h + 1, z)] = TALL_GRASS;
+        else if (pr < 0.155) blocks[cidx(x, h + 1, z)] = ihash(wx, 32, wz, seed + 642) < 0.5 ? FLOWER_RED : FLOWER_YELLOW;
+        else if (pr < 0.162) blocks[cidx(x, h + 1, z)] = ROCK;
+      } else if (top === SNOW) {
+        if (pr < 0.02) blocks[cidx(x, h + 1, z)] = ROCK;
+      } else if (top === SAND && bp === BIOME_DESERT) {
+        if (pr < 0.014) blocks[cidx(x, h + 1, z)] = ROCK;
+      }
+    }
   }
 
-  // trees (may cross chunk borders)
-  var c0x = Math.floor((bx0 - 3) / 4), c1x = Math.floor((bx0 + CS + 2) / 4);
-  var c0z = Math.floor((bz0 - 3) / 4), c1z = Math.floor((bz0 + CS + 2) / 4);
+  // trees (may cross chunk borders). Oak in plains and forest, spruce in snow.
+  var c0x = Math.floor((bx0 - 4) / 4), c1x = Math.floor((bx0 + CS + 3) / 4);
+  var c0z = Math.floor((bz0 - 4) / 4), c1z = Math.floor((bz0 + CS + 3) / 4);
   function put(wxx, wyy, wzz, id, onlyAir) {
     if (wyy < 0 || wyy >= WH) return;
     var lx = wxx - bx0, lz = wzz - bz0;
@@ -1215,13 +1357,33 @@ function generateChunkData(cx, cz) {
     blocks[i] = id;
   }
   for (var tcz = c0z; tcz <= c1z; tcz++) for (var tcx = c0x; tcx <= c1x; tcx++) {
-    if (ihash(tcx, 11, tcz, seed + 777) > 0.32) continue;
     var ox = Math.floor(ihash(tcx, 12, tcz, seed + 777) * 4), oz = Math.floor(ihash(tcx, 13, tcz, seed + 777) * 4);
     var tx = tcx * 4 + ox, tz = tcz * 4 + oz;
-    if (tx < bx0 - 2 || tx > bx0 + CS + 1 || tz < bz0 - 2 || tz > bz0 + CS + 1) continue;
-    var th = terrainHeight(tx, tz, seed), thy = Math.floor(th);
-    if (thy <= SEA + 2 || thy >= 45) continue;
+    if (tx < bx0 - 3 || tx > bx0 + CS + 2 || tz < bz0 - 3 || tz > bz0 + CS + 2) continue;
+    var w = biomeWeights(tx, tz, seed);
+    var treeP = 0.42 * w[1] + 0.06 * w[0] + 0.10 * w[3];
+    if (ihash(tcx, 11, tcz, seed + 777) >= treeP) continue;
+    var thy = Math.floor(terrainHeight(tx, tz, seed));
+    if (thy <= SEA + 2 || thy > 68) continue;
+    var tbp = biomePick(tx, tz, seed);
+    if (tbp === BIOME_DESERT) continue;
     var trunk = 4 + Math.floor(ihash(tx, 5, tz, seed + 777) * 3);
+    if (tbp === BIOME_SNOW) {
+      // spruce: tall trunk, narrow snowy cone, wider at the bottom
+      trunk += 2;
+      var stopY = thy + trunk;
+      for (var sdy = 1; sdy >= -5; sdy--) {
+        var srr = sdy === 1 ? 0 : (sdy >= -1 ? 1 : (sdy >= -3 ? 2 : (sdy === -4 ? 3 : 2)));
+        for (var sdz = -srr; sdz <= srr; sdz++) for (var sdx = -srr; sdx <= srr; sdx++) {
+          if (sdx === 0 && sdz === 0 && sdy <= 0) continue;
+          if (srr > 0 && Math.abs(sdx) === srr && Math.abs(sdz) === srr) continue;
+          if (srr >= 2 && (sdy === -2 || sdy === -5) && ihash(tx + sdx, stopY + sdy, tz + sdz, seed + 889) < 0.45) continue;
+          put(tx + sdx, stopY + sdy, tz + sdz, SPRUCE_LEAVES, true);
+        }
+      }
+      for (var sty = 1; sty <= trunk; sty++) put(tx, thy + sty, tz, SPRUCE_LOG, false);
+      continue;
+    }
     var topY = thy + trunk;
     var dy, dx, dz;
     for (dy = -2; dy <= 1; dy++) {
@@ -1339,6 +1501,25 @@ function buildChunkMesh(ch) {
     var def = BLOCKS[id];
     if (!def) continue;
     var wx = bx0 + x, wz = bz0 + z;
+    if (def.plant) {
+      // cross of two crossed quads, drawn in the opaque pass with alpha cut-out
+      var puv = tileUV(TILE_INDEX[def.side]);
+      var quads = [[0.12, 0.12, 0.88, 0.88, 0.9], [0.88, 0.12, 0.12, 0.88, 0.82]];
+      for (var q = 0; q < 2; q++) {
+        var qd = quads[q];
+        var ax = wx + qd[0], az = wz + qd[1], bxq = wx + qd[2], bzq = wz + qd[3], ql = qd[4];
+        for (var qs = 0; qs < 2; qs++) {
+          var pbase = op.v.length / 6;
+          if (qs === 0) op.v.push(ax, y, az, puv[0], puv[3], ql, bxq, y, bzq, puv[2], puv[3], ql, bxq, y + 1, bzq, puv[2], puv[1], ql, ax, y + 1, az, puv[0], puv[1], ql);
+          else op.v.push(ax, y, az, puv[0], puv[3], ql, bxq, y + 1, bzq, puv[2], puv[1], ql, bxq, y, bzq, puv[2], puv[3], ql, ax, y + 1, az, puv[0], puv[1], ql);
+          op.i.push(pbase, pbase + 1, pbase + 2, pbase, pbase + 2, pbase + 3);
+        }
+      }
+      anyOpaque = true;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      continue;
+    }
     var bucket = def.opaque ? op : tr;
     var isOpaqueBlock = def.opaque;
     for (var f = 0; f < 6; f++) {
@@ -1830,7 +2011,7 @@ function findSpawn() {
       if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
       var wx = dx * 3, wz = dz * 3;
       var h = Math.floor(terrainHeight(wx, wz, seed));
-      if (h > SEA + 1 && h < 45) return { x: wx + 0.5, y: h + 1, z: wz + 0.5 };
+      if (h > SEA + 1 && h < 50) return { x: wx + 0.5, y: h + 1, z: wz + 0.5 };
     }
   }
   return { x: 0.5, y: SEA + 3, z: 0.5 };
@@ -1854,6 +2035,7 @@ function blockDrop(bid, tkey) {
     var it = (typeof tkey === 'string' && tkey !== 'hand') ? ITEMS[tkey.slice(1)] : null;
     if (!it || it.kind !== def.tool || (it.tier || 0) < def.tier) return null;
   }
+  if (def.noDrop) return null;
   if (def.drop) return { key: def.drop, n: 1 };
   if (def.dropBlock !== undefined) return { key: bk(def.dropBlock), n: 1 };
   if (bid === WATER || bid === BEDROCK) return null;
@@ -1892,6 +2074,7 @@ function updateActions(dt) {
           var bx = hit.x, by = hit.y, bz = hit.z, bid = hit.id;
           digState.key = null; digState.progress = 0;
           setBlock(bx, by, bz, AIR);
+          if (isPlantId(getBlock(bx, by + 1, bz))) setBlock(bx, by + 1, bz, AIR);
           placeSwing = 1;
           if (bid === FURNACE) breakFurnaceAt(bx, by, bz);
           var dr = blockDrop(bid, tool);
@@ -1926,7 +2109,7 @@ function placeBlock() {
   var x = hit.x + hit.n[0], y = hit.y + hit.n[1], z = hit.z + hit.n[2];
   if (y < 0 || y >= WH) return false;
   var cur = getBlock(x, y, z);
-  if (cur !== AIR && cur !== WATER) return false;
+  if (cur !== AIR && cur !== WATER && !isPlantId(cur)) return false;
   var p = player.pos;
   var h = P_HALF, H = P_H;
   if (x + 1 > p.x - h && x < p.x + h && y + 1 > p.y && y < p.y + H && z + 1 > p.z - h && z < p.z + h) return false;
@@ -2773,10 +2956,14 @@ function spawnPassive() {
     var x = ch.cx * CS + ((Math.random() * CS) | 0), z = ch.cz * CS + ((Math.random() * CS) | 0);
     for (var y = WH - 4; y > 1; y--) {
       var id = getBlock(x, y, z);
-      if (id === AIR || id === WATER) continue;
-      if (id !== GRASS) break;
-      if (getBlock(x, y + 1, z) !== AIR || getBlock(x, y + 2, z) !== AIR) break;
-      spawnMob(PASSIVE_TYPES[(Math.random() * PASSIVE_TYPES.length) | 0], x + 0.5, y + 1, z + 0.5);
+      if (id === AIR || id === WATER || isPlantId(id)) continue;
+      if (id !== GRASS && id !== FOREST_GRASS && id !== SAND && id !== SNOW) break;
+      var a1 = getBlock(x, y + 1, z), a2 = getBlock(x, y + 2, z);
+      if (!(a1 === AIR || isPlantId(a1)) || !(a2 === AIR || isPlantId(a2))) break;
+      // animals are common on grass, fewer on desert sand and snow
+      if (id === SAND || id === SNOW) { if (Math.random() > 0.3) break; }
+      var ptypes = (id === SAND || id === SNOW) ? ['cow', 'sheep'] : PASSIVE_TYPES;
+      spawnMob(ptypes[(Math.random() * ptypes.length) | 0], x + 0.5, y + 1, z + 0.5);
       return true;
     }
   }
@@ -2803,8 +2990,8 @@ function spawnHostile(sky) {
     if (sky.day < 0.5) {
       for (var yy = WH - 4; yy > 1; yy--) {
         var id = getBlock(x, yy, z);
-        if (id === AIR || id === WATER) continue;
-        if (id === LEAVES || id === CACTUS || id === GLASS || BLOCKS[id].liquid) break;
+        if (id === AIR || id === WATER || isPlantId(id)) continue;
+        if (id === LEAVES || id === SPRUCE_LEAVES || id === CACTUS || id === GLASS || BLOCKS[id].liquid) break;
         if (getBlock(x, yy + 1, z) !== AIR || getBlock(x, yy + 2, z) !== AIR) break;
         spawnMob(types[(Math.random() * types.length) | 0], x + 0.5, yy + 1, z + 0.5);
         return true;
@@ -4011,6 +4198,7 @@ function updateDebug(dt) {
     'Chunk: ' + Math.floor(p.x / CS) + ', ' + Math.floor(p.z / CS) + '  (block ' + Math.floor(p.x) + ', ' + Math.floor(p.y) + ', ' + Math.floor(p.z) + ')',
     'Facing: ' + dirName + ' (yaw ' + yawDeg.toFixed(0) + '\u00b0, pitch ' + (pitch * 180 / Math.PI).toFixed(0) + '\u00b0)',
     'Seed: ' + seed,
+    'Biome: ' + BIOME_NAMES[biomePick(Math.floor(p.x), Math.floor(p.z), seed)],
     'Time: ' + dayTime.toFixed(3) + ' (' + (skyState(dayTime).day > 0.5 ? 'day' : 'night') + ')',
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
     'Tool: ' + (tool === 'hand' ? 'hand' : (ITEMS[tool.slice(1)].name + ' (' + toolDurOf(tool) + '/' + toolMaxDur(tool) + ')')) + '  Mode: ' + mode,
@@ -4146,6 +4334,9 @@ window.__dupe = {
   breakTime: function (id, tk) { return breakTime(id, tk === undefined ? tool : tk); },
   blockDrop: function (id, tk) { return blockDrop(id, tk === undefined ? tool : tk); },
   setBlock: function (x, y, z, id) { setBlock(x, y, z, id); return getBlock(x, y, z); },
+  biome: function (x, z) { var w = biomeWeights(x, z, seed); return { id: biomePick(x, z, seed), name: BIOME_NAMES[biomePick(x, z, seed)], w: w }; },
+  height: function (x, z) { return terrainHeight(x, z, seed); },
+  blockName: function (id) { return BLOCKS[id] ? BLOCKS[id].name : null; },
   blockInfo: function (id) { var d = BLOCKS[id]; return d ? { id: d.id, name: d.name, hardness: d.hardness, tool: d.tool, tier: d.tier || 0, drop: d.drop || null, dropBlock: d.dropBlock === undefined ? null : d.dropBlock } : null; },
   oreScan: function () {
     var o = { coal: { n: 0, minY: 999 }, iron: { n: 0, minY: 999 }, diamond: { n: 0, minY: 999 }, gold: { n: 0, minY: 999 } };
