@@ -208,6 +208,131 @@ function strategyLabel(id) {
   return entry ? entry.label : 'SPLIT';
 }
 
+// The site T calls for this round: the strategy can force A or B, otherwise
+// the teams alternate sites so rounds do not all look the same.
+function tPlanSiteFor(round = state.round, strategy = state.tStrategy) {
+  if (strategy === 'force_a') return 'A';
+  if (strategy === 'force_b') return 'B';
+  return round % 2 === 1 ? 'A' : 'B';
+}
+
+function tPlanShort() {
+  const site = state.tPlanSite || 'A';
+  if (state.tStrategy === 'rush') return `RUSH ${site}`;
+  if (state.tStrategy === 'split') return `SPLIT ${site}`;
+  return `HIT ${site}`;
+}
+
+function tPlanFull() {
+  const site = state.tPlanSite || 'A';
+  return `${strategyLabel(state.tStrategy)} – SITE ${site}`;
+}
+
+function ctPlanShort() {
+  if (state.ctStrategy === 'stack_a') return 'STACK A';
+  if (state.ctStrategy === 'stack_b') return 'STACK B';
+  if (state.ctStrategy === 'mid_stack') return 'MID STACK';
+  return 'HOLD A+B';
+}
+
+function ctPlanFull() {
+  if (state.ctStrategy === 'split') {
+    const holds = state.ctPlan && state.ctPlan.holds;
+    if (holds) return `SPLIT DEFENSE (${holds.A} A · ${holds.mid} MID · ${holds.B} B)`;
+    return 'SPLIT DEFENSE';
+  }
+  if (state.ctStrategy === 'mid_stack') return 'MID STACK'; // 2 mid, 1 B
+  return strategyLabel(state.ctStrategy);
+}
+
+function recentBotCall() {
+  const call = botTeam.call;
+  if (!call || state.time - call.at > 5) return null;
+  return call;
+}
+
+function tPlanBuyText() {
+  if (state.tStrategy === 'force_a' || state.tStrategy === 'force_b') return strategyLabel(state.tStrategy);
+  return `${strategyLabel(state.tStrategy)} — site ${state.tPlanSite || 'A'}`;
+}
+
+// `split` is a T strategy id too, so CT needs its own label (SPLIT DEFENSE).
+function ctPlanLabel() {
+  return state.ctStrategy === 'split' ? 'SPLIT DEFENSE' : strategyLabel(state.ctStrategy);
+}
+
+function updateBuyPlan() {
+  if (!ui.buyPlan) return;
+  ui.buyPlan.textContent = `T plan: ${tPlanBuyText()} · CT plan: ${ctPlanLabel()}`;
+}
+
+function playerCanDefuseInTime() {
+  if (bomb.state !== 'planted' || !player.alive || state.playerSide !== 'CT') return false;
+  // Use the walking route, not the straight line: walls can make it much longer.
+  const route = navRouteLength(player.pos.x, player.pos.z, bomb.x, bomb.z);
+  const defuseTime = player.hasKit ? DEFUSE_TIME / 2 : DEFUSE_TIME;
+  return route / 4.5 + defuseTime + BOMB_DEFUSE_MARGIN <= bomb.timer;
+}
+
+// Short plan label for the phone HUD chip beside the radar.
+function radarPlanText() {
+  if (state.phase === 'buy') {
+    return state.playerSide === 'T' ? `T PLAN · ${tPlanShort()}` : `CT PLAN · ${ctPlanShort()}`;
+  }
+  if (state.phase !== 'live' || bomb.state === 'planted') return '';
+  if (state.playerSide === 'T') {
+    const siteName = bomb.site ? bomb.site.name : (state.tPlanSite || 'A');
+    if (bomb.state === 'planting') return `PLANTING ${siteName}`;
+    if (bomb.state === 'dropped') return 'BOMB DOWN';
+    if (playerCarriesBomb()) return 'YOU HAVE C4';
+    return `T PLAN · ${tPlanShort()}`;
+  }
+  const call = recentBotCall();
+  if (call) return `${call.area} CONTACT`;
+  return `CT PLAN · ${ctPlanShort()}`;
+}
+
+// One line above the play area that says what the player's team is doing.
+function objectiveLine() {
+  const side = state.playerSide;
+  const siteName = bomb.site ? bomb.site.name : (state.tPlanSite || 'A');
+  if (state.phase === 'buy') {
+    return side === 'CT'
+      ? `You are CT · Buy gear · CT plan: ${ctPlanFull()} · defuse kit available`
+      : `You are T · Buy gear · T plan: ${tPlanBuyText()} · CT: ${ctPlanLabel()}`;
+  }
+  if (state.phase !== 'live') return ui.objective ? ui.objective.textContent : '';
+  if (side === 'T') {
+    if (bomb.state === 'planted') {
+      if (bomb.defuse > 0) return `Bomb being defused at ${siteName} — stop it!`;
+      return `Bomb ticking at ${siteName} — defend it`;
+    }
+    if (bomb.state === 'planting') {
+      return bomb.planter === 'player' ? 'Planting the bomb — hold still' : `Planting at ${siteName} — cover the planter`;
+    }
+    if (bomb.state === 'dropped') {
+      const near = player.alive && Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) < 6;
+      return near ? 'Bomb on the ground — walk over it to pick it up' : `Bomb dropped — T plan: ${tPlanShort()} · go get it`;
+    }
+    if (playerCarriesBomb()) {
+      const site = nearSite();
+      return site ? `Hold E to plant at site ${site.name}` : `You have the bomb — plant at site ${tSite().name}`;
+    }
+    return `T plan: ${tPlanBuyText()} — plant the bomb`;
+  }
+  if (bomb.state === 'planted') {
+    const playerNearBomb = player.alive && Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) < 2.0;
+    const playerDefusing = playerNearBomb && !!keys.KeyE && Math.hypot(player.vel.x, player.vel.z) < 1.1;
+    if (playerDefusing) return `Defusing the bomb at ${siteName} — hold still`;
+    if (bomb.defuse > 0) return `Defuse in progress at ${siteName} — cover the defuser!`;
+    if (botTeam.save && !playerCanDefuseInTime()) return `Bomb at ${siteName} — too late to defuse. Save your weapon.`;
+    return `Bomb ticking at ${siteName} — defuse it!`;
+  }
+  const call = recentBotCall();
+  if (call) return `${call.sound ? 'Sound' : 'Contact'} at ${call.area} — CT plan: ${ctPlanShort()}`;
+  return `CT plan: ${strategyLabel(state.ctStrategy)} — hold A and B`;
+}
+
 function botDifficulty() {
   const base = DIFFICULTY[state.difficulty] || DIFFICULTY.casual;
   const adapt = Number(state.botAdapt) || 0;
@@ -336,6 +461,28 @@ function buyBotLoadout(team, index) {
   const pistol = botStartingPistol(team);
   if (!profile) return { weapon: pistol, armor: 0, helmet: false, hasKit: false, grenades: { smoke: false, flash: false, molotov: false } };
   const loadout = profile.loadout || (profile.loadout = freshBotLoadout());
+  const currentLoadout = () => ({
+    weapon: loadout.primary || pistol,
+    armor: loadout.armor,
+    helmet: loadout.helmet,
+    hasKit: loadout.hasKit,
+    grenades: loadout.grenades
+  });
+  // Buy time has ended: the shop is shut, so the bot keeps its money and gear.
+  if (state.phase !== 'buy') {
+    profile.lastBuy = {
+      pistolRound: false,
+      skipped: 'buy time ended',
+      bought: [],
+      spend: 0,
+      saved: profile.money,
+      weapon: loadout.primary || pistol,
+      armor: loadout.armor,
+      helmet: loadout.helmet,
+      hasKit: loadout.hasKit
+    };
+    return currentLoadout();
+  }
   const bought = [];
   let spend = 0;
   const can = (cost) => profile.money >= cost;
@@ -356,21 +503,20 @@ function buyBotLoadout(team, index) {
     return { weapon: pistol, armor: 0, helmet: false, hasKit: false, grenades: loadout.grenades };
   }
   const armorGap = loadout.armor >= 100 ? 0 : ARMOR_PRICE;
-  if (!loadout.primary) {
-    const mainId = team === 'T' ? 'rifle' : (can(WEAPONS.m4a4.price + armorGap) ? 'm4a4' : 'm4a1s');
-    const cheapId = team === 'T' ? 'galil' : 'famas';
-    const smgId = team === 'T' ? 'mac10' : 'mp9';
-    const main = WEAPONS[mainId];
-    const cheap = WEAPONS[cheapId];
-    const smg = WEAPONS[smgId];
-    let weaponId = null;
-    if (can(main.price + armorGap)) weaponId = mainId;
-    else if (can(cheap.price + armorGap)) weaponId = cheapId;
-    else if (can(smg.price + armorGap)) weaponId = smgId;
-    else if (can(smg.price) && (index !== 1 || can(smg.price + 300))) weaponId = smgId;
-    if (weaponId && sideAllowsWeapon(weaponId, team)) {
-      pay(WEAPONS[weaponId].price, WEAPONS[weaponId].name);
-      loadout.primary = weaponId;
+  // A surviving SMG owner upgrades to a rifle once the money is there.
+  const smgUpgrade = !!loadout.primary && WEAPONS[loadout.primary] && WEAPONS[loadout.primary].category === 'SMGs';
+  if (!loadout.primary || smgUpgrade) {
+    // Rifle first, then the cheaper rifle, then the SMG. Each one must fit
+    // with armor, so a bot that cannot afford the pair saves its money.
+    const choices = team === 'T' ? ['rifle', 'galil', 'mac10'] : ['m4a4', 'm4a1s', 'famas', 'mp9'];
+    for (const id of choices) {
+      const def = WEAPONS[id];
+      if (!def || !sideAllowsWeapon(id, team)) continue;
+      if (smgUpgrade && def.category !== 'Rifles') continue;
+      if (!can(def.price + armorGap)) continue;
+      pay(def.price, def.name);
+      loadout.primary = id;
+      break;
     }
   }
   const hasPrimary = !!loadout.primary;
@@ -427,6 +573,18 @@ function buyBotLoadout(team, index) {
   };
 }
 
+// Put a bought loadout on a live bot and on the weapon it holds in its hands.
+function applyBotLoadout(bot, loadout) {
+  if (!bot || !loadout) return;
+  bot.weapon = loadout.weapon;
+  bot.armor = loadout.armor;
+  bot.helmet = !!loadout.helmet;
+  bot.hasKit = !!loadout.hasKit;
+  if (loadout.grenades) bot.grenades = { ...(bot.grenades || {}), ...loadout.grenades };
+  bot.money = bot.profile ? bot.profile.money : bot.money;
+  if (bot.model && typeof bot.model.setWeapon === 'function') bot.model.setWeapon(bot.weapon);
+}
+
 // Write surviving bots' gear back to their profiles before next round's buy,
 // so damaged armor keeps its real value and unused grenades stay in the bag.
 function persistSurvivingBotGear() {
@@ -470,6 +628,9 @@ const BUY_TIME = 20;
 const BOMB_TIME = 40;
 const DEFUSE_TIME = 10;
 const PLANT_TIME = 3.2;
+const BOMB_PICKUP_RADIUS = 1.25;
+const BOMB_DROP_SETTLE = 0.25;
+const BOMB_DEFUSE_MARGIN = 0.45;
 const WIN_SCORE = 13;
 const REGULATION_ROUNDS = 24;
 const OT_WINS = 4;
@@ -543,12 +704,14 @@ const ui = {
   lockHint: $('#lockHint'),
   fps: $('#fps'),
   radar: $('#radar'),
+  radarPlan: $('#radarPlan'),
   startScreen: $('#startScreen'),
   startBtn: $('#startBtn'),
   buyMenu: $('#buyMenu'),
   buyMoney: $('#buyMoney'),
   buyTimer: $('#buyTimer'),
   buyNote: $('#buyNote'),
+  buyPlan: $('#buyPlan'),
   buyDeploy: $('#buyDeploy'),
   buyTabs: $('#buyTabs'),
   buyGrid: $('#buyGrid'),
@@ -1265,6 +1428,7 @@ const state = {
   botAdapt: 0,
   tStrategy: 'split',
   ctStrategy: 'split',
+  tPlanSite: 'A',
   lastRoundWinner: null,
   lastEloDelta: 0,
   lossStreak: 1,
@@ -1322,6 +1486,7 @@ const state = {
 
 let ranked = loadRanked();
 let lastScoreboardRender = 0;
+let lastObjectiveLine = '';
 
 function loadRanked() {
   let raw = null;
@@ -1431,6 +1596,8 @@ const player = {
   paid: { primary: 0, secondary: 0 },
   helmet: false,
   hasKit: false,
+  // True only while this player carries the C4 this round.
+  hasBomb: false,
   grenades: { he: 0, flash: 0, smoke: 0, molotov: 0, incendiary: 0, decoy: 0 },
   mag: Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, 0])),
   reserve: Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, 0])),
@@ -1456,7 +1623,13 @@ const droppedWeapons = [];
 
 let bots = [];
 let tBots = [];
-let bomb = { state: 'carried', x: 0, z: 0, timer: 0, site: null, plant: 0, defuse: 0, defuseBot: null, plantedAt: 0 };
+function emptyBomb() {
+  return {
+    state: 'carried', x: 0, z: 0, timer: 0, site: null, plant: 0, defuse: 0, defuseBot: null, plantedAt: 0,
+    carrier: null, planter: null, recoverer: null, droppedAt: 0, droppedBy: null, defuseBotLast: null, model: null
+  };
+}
+let bomb = emptyBomb();
 const tTeam = {
   lastKnown: null,
   lastKnownAt: -99,
@@ -1471,9 +1644,26 @@ const botTeam = {
   noisePlanAt: -99,
   active: false,
   retake: false,
+  save: false,
+  defusePossible: true,
+  retakeDefuser: null,
+  retakeEta: null,
+  call: null,
   smokeLead: null,
   utility: { smoke: true, flash: true, molotov: true }
 };
+
+// Lightweight event log for bots (buy, calls, rotates, bomb moves, plants,
+// defuses). It is cheap: only a few short entries per round.
+const botEvents = [];
+function logBotEvent(type, text, bot = null, extra = null) {
+  const name = bot && bot.name ? bot.name : (typeof bot === 'string' ? bot : null);
+  const entry = { t: +state.time.toFixed(2), round: state.round, type, text, bot: name };
+  if (extra) Object.assign(entry, extra);
+  botEvents.push(entry);
+  if (botEvents.length > 400) botEvents.shift();
+  return entry;
+}
 
 // ---------------------------------------------------------------- helpers
 // Camera view: the aim punch is shown at view_recoil_tracking 0.45 of the bullet offset.
@@ -1912,6 +2102,7 @@ function killPlayer(source) {
   state.deathInfo = { attacker, weapon: weaponInfo.name, headshot: !!source?.lastHeadshot };
   player.firing = false;
   player.reloading = 0;
+  dropBombFromPlayer('killed');
   dropEquippedWeapons();
   if (ui.pickupPrompt) ui.pickupPrompt.hidden = true;
   player.armor = 0;
@@ -2200,7 +2391,7 @@ function updatePlantPrompt() {
 function updatePickupPrompt() {
   if (!ui.pickupPrompt) return;
   const target = nearestDroppedWeapon();
-  const canPlant = state.phase === 'live' && state.playerSide === 'T' && bomb.state === 'carried' && !!nearSite();
+  const canPlant = state.phase === 'live' && state.playerSide === 'T' && playerCarriesBomb() && !!nearSite();
   const show = !!target && !canPlant && player.alive
     && (state.phase === 'live' || state.phase === 'practice')
     && !state.paused && !state.spectating;
@@ -2733,7 +2924,7 @@ document.addEventListener('keydown', (event) => {
   else if (binding.action === 'grenade') cycleGrenade();
   else if (binding.action === 'drop') dropActiveWeapon();
   else if (binding.action === 'plant') {
-    if (!(state.phase === 'live' && state.playerSide === 'T' && bomb.state === 'carried' && nearSite())) tryPickupDroppedWeapon();
+    if (!(state.phase === 'live' && state.playerSide === 'T' && playerCarriesBomb() && nearSite())) tryPickupDroppedWeapon();
   } else if (binding.action === 'buy') toast('Buying is only available between rounds.');
 });
 
@@ -3690,10 +3881,10 @@ function updatePlayer(dt) {
 
   if (WEAPONS[player.weapon]?.auto && firingHeld && !state.paused && !state.grenade) tryFire();
 
-  if (keys.KeyE && bomb.state === 'carried' && state.phase === 'live' && state.playerSide === 'T') {
-    tryPlant(dt);
-  } else if (bomb.plant > 0 && bomb.state === 'carried') {
-    bomb.plant = Math.max(0, bomb.plant - dt * 1.6);
+  if (state.phase === 'live' && state.playerSide === 'T') {
+    const planting = bomb.state === 'planting' && bomb.planter === 'player';
+    if (keys.KeyE && (player.hasBomb || planting)) tryPlant(dt);
+    else if (planting) cancelBombPlant('player', 'released the plant key');
   }
 
   updateCamera(dt);
@@ -3823,24 +4014,194 @@ function nearSite() {
   return null;
 }
 
-function tryPlant(dt) {
-  if (!player.alive || state.playerSide !== 'T' || bomb.state !== 'carried') return;
-  const site = nearSite();
-  const canPlant = !!site && player.onGround && Math.hypot(player.vel.x, player.vel.z) < 3.2;
-  ui.plantPrompt.hidden = !(!!site && bomb.state === 'carried');
-  if (!canPlant) {
-    bomb.plant = Math.max(0, bomb.plant - dt * 1.6);
-    ui.plantBar.style.width = `${(bomb.plant / PLANT_TIME) * 100}%`;
+// --- C4 ownership and ground state ---------------------------------------
+// bomb.state is one of:
+//   'carried'  - a T bot (hasBomb) or the player (hasBomb) holds the C4
+//   'dropped'  - the C4 model lies on the ground at bomb.x / bomb.z
+//   'planting' - the C4 lies on the ground while a T bot or the player plants
+//   'planted'  - the C4 is armed (bomb.timer counts down)
+//   'defused' / 'exploded' - round over
+function playerCarriesBomb() {
+  return state.playerSide === 'T' && player.alive && player.hasBomb && bomb.state === 'carried';
+}
+
+function syncBombHeldPosition() {
+  if (bomb.state !== 'carried') return;
+  if (playerCarriesBomb()) {
+    bomb.x = player.pos.x;
+    bomb.z = player.pos.z;
     return;
   }
-  bomb.plant += dt;
+  const holder = tCarrier();
+  if (holder) {
+    bomb.x = holder.pos.x;
+    bomb.z = holder.pos.z;
+  }
+}
+
+function ensureBombModel(x, z) {
+  if (!bomb.model) {
+    bomb.model = createBombModel(THREE);
+    scene.add(bomb.model.group);
+  }
+  const model = bomb.model;
+  model.group.visible = true;
+  model.group.position.set(x, 0, z);
+  if (model.led) {
+    model.led.visible = false;
+    if (model.led.material) model.led.material.emissiveIntensity = 0.25;
+  }
+  if (model.glow) model.glow.material.opacity = 0.1;
+  return model;
+}
+
+// The bomb is put on the ground 0.55 m ahead of the planter, kept inside the
+// site and clear of walls.
+function bombPlantSpot(x, z, fx, fz, site) {
+  const px = x + fx * 0.55;
+  const pz = z + fz * 0.55;
+  if (world.solidAt(px, pz)) return { x, z };
+  if (site && Math.hypot(px - site.x, pz - site.z) > site.r - 0.15) return { x, z };
+  return { x: px, z: pz };
+}
+
+function dropBombAt(x, z, by = null, why = 'dropped') {
+  if (bomb.state === 'planted' || bomb.state === 'defused' || bomb.state === 'exploded') return false;
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
+  for (const bot of tBots) bot.hasBomb = false;
+  player.hasBomb = false;
+  bomb.state = 'dropped';
+  bomb.carrier = null;
+  bomb.planter = null;
+  bomb.recoverer = null;
+  bomb.site = null;
+  bomb.x = x;
+  bomb.z = z;
+  bomb.plant = 0;
+  bomb.droppedAt = state.time;
+  bomb.droppedBy = by && by.name ? by.name : (typeof by === 'string' ? by : null);
+  ensureBombModel(x, z);
+  logBotEvent('bomb_dropped', `Bomb dropped at ${contactArea(x, z)}`, bomb.droppedBy, { x: +x.toFixed(2), z: +z.toFixed(2), why });
+  ensureBombRecovery();
+  return true;
+}
+
+function dropBombFromPlayer(why = 'killed') {
+  if (bomb.state === 'planting' && bomb.planter === 'player') return cancelBombPlant('player', why, true);
+  if (player.hasBomb) {
+    const x = player.pos.x;
+    const z = player.pos.z;
+    player.hasBomb = false;
+    return dropBombAt(x, z, 'player', why);
+  }
+  return false;
+}
+
+function cancelBombPlant(bot, why = 'cancelled', leaveOnGround = false) {
+  if (bomb.state !== 'planting' || bomb.planter !== bot) return false;
+  if (bot === 'player' && !leaveOnGround) {
+    // The player pulled the C4 back out: it stays in his hands.
+    bomb.state = 'carried';
+    bomb.planter = null;
+    bomb.site = null;
+    bomb.plant = 0;
+    bomb.carrier = 'player';
+    player.hasBomb = true;
+    if (bomb.model) bomb.model.group.visible = false;
+    ui.plantBar.style.width = '0%';
+    return true;
+  }
+  bomb.state = 'dropped';
+  bomb.planter = null;
+  bomb.carrier = null;
+  bomb.site = null;
+  bomb.plant = 0;
+  bomb.droppedAt = state.time;
+  bomb.droppedBy = bot && bot.name ? bot.name : 'player';
+  bomb.recoverer = null;
+  if (bomb.model) bomb.model.group.visible = true;
+  logBotEvent('bomb_dropped', `Bomb left on the ground at ${bomb.site ? `site ${bomb.site.name}` : contactArea(bomb.x, bomb.z)}`, bomb.droppedBy, { x: +bomb.x.toFixed(2), z: +bomb.z.toFixed(2), why });
+  ensureBombRecovery();
+  return true;
+}
+
+function takeBombByBot(bot) {
+  if (!bot || !bot.alive || bomb.state !== 'dropped') return false;
+  if (state.time - (bomb.droppedAt || 0) < BOMB_DROP_SETTLE) return false;
+  if (Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z) > BOMB_PICKUP_RADIUS) return false;
+  for (const other of tBots) other.hasBomb = false;
+  player.hasBomb = false;
+  bot.hasBomb = true;
+  bomb.state = 'carried';
+  bomb.carrier = bot;
+  bomb.planter = null;
+  bomb.recoverer = null;
+  bomb.site = null;
+  bomb.plant = 0;
+  bomb.x = bot.pos.x;
+  bomb.z = bot.pos.z;
+  if (bomb.model) bomb.model.group.visible = false;
+  logBotEvent('bomb_picked', `${bot.name} picked up the bomb`, bot, { x: +bot.pos.x.toFixed(2), z: +bot.pos.z.toFixed(2) });
+  if (bot.state !== 'engage') resumeTPlanWithBomb(bot);
+  return true;
+}
+
+function tryPlayerPickupBomb() {
+  if (state.phase !== 'live' || state.playerSide !== 'T' || !player.alive || player.hasBomb) return false;
+  if (bomb.state !== 'dropped') return false;
+  if (state.time - (bomb.droppedAt || 0) < BOMB_DROP_SETTLE) return false;
+  if (Math.hypot(player.pos.x - bomb.x, player.pos.z - bomb.z) > BOMB_PICKUP_RADIUS) return false;
+  for (const bot of tBots) bot.hasBomb = false;
+  player.hasBomb = true;
+  bomb.state = 'carried';
+  bomb.carrier = 'player';
+  bomb.planter = null;
+  bomb.recoverer = null;
+  bomb.x = player.pos.x;
+  bomb.z = player.pos.z;
+  if (bomb.model) bomb.model.group.visible = false;
+  logBotEvent('bomb_picked', 'You picked up the bomb', 'player');
+  toast(`You picked up the bomb. Hold E at site ${tSite().name} to plant.`, 2800);
+  return true;
+}
+
+function tryPlant(dt) {
+  if (!player.alive || state.phase !== 'live' || state.playerSide !== 'T') return;
+  if (!player.hasBomb && !(bomb.state === 'planting' && bomb.planter === 'player')) return;
+  const site = nearSite();
+  const onSpot = !!site && player.onGround && Math.hypot(player.vel.x, player.vel.z) < 3.2;
+  if (bomb.state === 'carried' && player.hasBomb) {
+    if (!onSpot) return;
+    // Put the C4 on the ground in front of the player, then plant it.
+    const spot = bombPlantSpot(player.pos.x, player.pos.z, -Math.sin(player.yaw), -Math.cos(player.yaw), site);
+    for (const bot of tBots) bot.hasBomb = false;
+    player.hasBomb = false;
+    bomb.state = 'planting';
+    bomb.carrier = null;
+    bomb.planter = 'player';
+    bomb.recoverer = null;
+    bomb.site = site;
+    bomb.x = spot.x;
+    bomb.z = spot.z;
+    bomb.plant = 0;
+    ensureBombModel(spot.x, spot.z);
+    logBotEvent('plant_start', `You put the bomb down at site ${site.name}`, 'player', { site: site.name });
+  }
+  if (bomb.state !== 'planting' || bomb.planter !== 'player') return;
+  if (!onSpot) {
+    cancelBombPlant('player', 'stepped off the site');
+    return;
+  }
+  bomb.plant = Math.min(PLANT_TIME, bomb.plant + dt);
   ui.plantBar.style.width = `${clamp(bomb.plant / PLANT_TIME, 0, 1) * 100}%`;
   if (bomb.plant >= PLANT_TIME) {
-    plantBomb(site);
+    plantBomb(site, bomb.x, bomb.z, 'player');
   }
 }
 
 function plantBomb(site, x = player.pos.x, z = player.pos.z, planter = 'player') {
+  for (const bot of tBots) bot.hasBomb = false;
+  player.hasBomb = false;
   bomb.state = 'planted';
   bomb.site = site;
   bomb.x = x;
@@ -3849,23 +4210,22 @@ function plantBomb(site, x = player.pos.x, z = player.pos.z, planter = 'player')
   bomb.plantedAt = state.time;
   bomb.plant = PLANT_TIME;
   bomb.defuse = 0;
+  bomb.carrier = null;
+  bomb.planter = null;
+  bomb.recoverer = null;
+  bomb.defuseBotLast = null;
   state.bombBeep = 0.9;
   audio.plant({ x: bomb.x, z: bomb.z });
   audio.beep(true, { x: bomb.x, z: bomb.z });
-  const model = createBombModel(THREE);
-  scene.add(model.group);
-  model.group.position.set(bomb.x, 0, bomb.z);
-  bomb.model = model;
+  ensureBombModel(bomb.x, bomb.z);
   const byPlayer = planter === 'player' && state.playerSide === 'T';
   const defender = state.playerSide === 'T';
+  logBotEvent('planted', planter === 'player' ? `Bomb planted by you at site ${site.name}` : `Bomb planted by ${planter && planter.name ? planter.name : 'T'} at site ${site.name}`, planter && planter.name ? planter : 'player', { site: site.name });
   ui.bombBanner.hidden = false;
   ui.bombBanner.dataset.site = site.name;
   ui.bombTimer.textContent = bomb.timer.toFixed(1);
   if (ui.bombKicker) ui.bombKicker.textContent = `BOMB PLANTED · SITE ${site.name}`;
   ui.bombLabel.textContent = defender ? `Defend site ${site.name}` : `Defuse at site ${site.name}`;
-  ui.objective.textContent = defender
-    ? `Bomb planted at ${site.name} — defend it`
-    : `Bomb planted at ${site.name} — defuse it`;
   ui.plantPrompt.hidden = true;
   // Only the planter gets the $300 CS:GO plant reward.
   if (byPlayer) {
@@ -4207,7 +4567,7 @@ function   startPractice() {
   bots = [];
   tBots = [];
   clearBombModel();
-  bomb = { state: 'carried', x: 0, z: 0, timer: 0, site: null, plant: 0, defuse: 0, defuseBot: null, plantedAt: 0 };
+  bomb = emptyBomb();
   restoreRangeTargets();
   resetRangeDrill();
   state.practice = true;
@@ -4378,6 +4738,7 @@ function spawnBots() {
     scene.add(model.group);
     const profile = botProfiles.CT[index];
     const loadout = buyBotLoadout('CT', index);
+    model.setWeapon(loadout.weapon);
     const holdRole = ctFocus || (spawn.post === 'mid' ? 'mid' : spawn.post);
     return {
       index,
@@ -4468,13 +4829,20 @@ function spawnBots() {
   botTeam.noisePlanAt = -99;
   botTeam.active = false;
   botTeam.retake = false;
+  botTeam.save = false;
+  botTeam.defusePossible = false;
+  botTeam.retakeDefuser = null;
+  botTeam.retakeEta = null;
+  botTeam.call = null;
+  botTeam.callAt = {};
   botTeam.smokeLead = null;
   botTeam.utility = { smoke: false, flash: false, molotov: false };
 
   const tStrategy = state.tStrategy || 'split';
-  const tSite = tStrategy === 'force_a' ? 'A' : tStrategy === 'force_b' ? 'B' : state.round % 2 === 1 ? 'A' : 'B';
+  const tSite = tPlanSiteFor();
   const tRush = tStrategy === 'rush';
   const tPlan = world.tacticalT[tSite];
+  state.tPlanSite = tSite;
   tBots = world.tBotSpawns.map((spawn, index) => {
     const model = createBotModel(THREE, index + 3);
     model.group.position.set(spawn.x, 0, spawn.z);
@@ -4483,6 +4851,7 @@ function spawnBots() {
     scene.add(model.group);
     const profile = botProfiles.T[index];
     const loadout = buyBotLoadout('T', index);
+    model.setWeapon(loadout.weapon);
     const role = tRush && spawn.role === 'lurk' ? 'support' : spawn.role;
     const stage = tPlan[tRush && spawn.role === 'lurk' ? 'mainStage' : spawn.stage];
     const isLurk = spawn.role === 'lurk' && !tRush;
@@ -4572,6 +4941,36 @@ function spawnBots() {
   tTeam.executeAt = 0;
   tTeam.tradeAt = -99;
   botTeam.lastRotate = null;
+
+  // The round plan is fixed for both sides: T calls a site to hit, CT spreads
+  // or stacks. The HUD and radar show it so the round does not feel random.
+  const holds = { A: 0, B: 0, mid: 0 };
+  for (const bot of bots) if (holds[bot.role] !== undefined) holds[bot.role]++;
+  state.ctPlan = { style: state.ctStrategy, holds };
+
+  // The bomb starts with the first T bot. If that bot dies, the C4 drops on
+  // the ground and the team has to pick it up again.
+  player.hasBomb = false;
+  for (const bot of tBots) bot.hasBomb = false;
+  const bombCarrier = tBots[0] || null;
+  if (bombCarrier) {
+    bombCarrier.hasBomb = true;
+    bomb.state = 'carried';
+    bomb.carrier = bombCarrier;
+    bomb.planter = null;
+    bomb.recoverer = null;
+    bomb.site = null;
+    bomb.plant = 0;
+    bomb.x = bombCarrier.pos.x;
+    bomb.z = bombCarrier.pos.z;
+  }
+  for (const bot of [...bots, ...tBots]) {
+    const buy = bot.profile && bot.profile.lastBuy;
+    if (!buy) continue;
+    if (buy.pistolRound) logBotEvent('buy', `${bot.name} saves on the pistol round ($${bot.profile.money})`, bot, { weapon: bot.weapon, armor: bot.armor, spend: 0, saved: bot.profile.money });
+    else if (buy.bought && buy.bought.length) logBotEvent('buy', `${bot.name} bought ${buy.bought.join(' + ')}`, bot, { weapon: bot.weapon, armor: bot.armor, spend: buy.spend, saved: buy.saved });
+    else logBotEvent('buy', `${bot.name} saves ($${bot.profile.money})`, bot, { weapon: bot.weapon, armor: bot.armor, spend: 0, saved: bot.profile.money });
+  }
 }
 
 function botFace(bot, x, z) {
@@ -4911,8 +5310,30 @@ function assignCutoff(bot, spot, point) {
   botSetObjective(bot, spot.x, spot.z, 'cutoff');
 }
 
+function recordBotCall(bot, x, z, sound = false) {
+  const area = contactArea(x, z);
+  // One call per spot every 1.5 s, even when two bots call two areas at once
+  // (a single "last call" slot got overwritten back and forth and flooded).
+  const key = `${bot ? bot.name : 'CT'}:${area}:${sound ? 's' : 'c'}`;
+  if (!botTeam.callAt) botTeam.callAt = {};
+  const lastAt = botTeam.callAt[key];
+  if (lastAt !== undefined && state.time - lastAt < 1.5) {
+    if (botTeam.call && botTeam.call.area === area) {
+      botTeam.call.x = x;
+      botTeam.call.z = z;
+      botTeam.call.at = state.time;
+    }
+    return botTeam.call;
+  }
+  botTeam.callAt[key] = state.time;
+  botTeam.call = { area, x, z, at: state.time, by: bot ? bot.name : null, sound: !!sound };
+  logBotEvent('call', `${bot ? bot.name : 'CT'} called ${sound ? 'sound' : 'contact'} at ${area}`, bot, { area, x: +x.toFixed(2), z: +z.toFixed(2), sound: !!sound });
+  return botTeam.call;
+}
+
 function registerTeamContact(x, z, source = null, { sound = false } = {}) {
   if (sound && state.time - botTeam.lastSeenAt < 3) return;
+  recordBotCall(source, x, z, sound);
   if (teamAliveCount('CT') === 1) {
     botTeam.lastKnown = { x, z };
     botTeam.lastKnownAt = state.time;
@@ -4932,14 +5353,30 @@ function registerTeamContact(x, z, source = null, { sound = false } = {}) {
   botTeam.planAt = state.time;
   const area = contactArea(x, z);
   const plan = world.tactical[area] || world.tactical.mid;
-  const responders = bots
-    .filter((bot) => bot.alive && bot !== source && !bot.lastAlive
-      && !(bot.role !== 'mid' && bot.state === 'advance' && bot.mode === 'setup')
-      && !botIsAnchoredElsewhere(bot, area))
-    .sort((a, b) => Math.hypot(a.pos.x - x, a.pos.z - z) - Math.hypot(b.pos.x - x, b.pos.z - z));
-  if (responders[0]) assignHunt(responders[0], { x, z });
-  if (responders[1]) assignFlank(responders[1], { x, z }, plan.flank);
-  if (responders[2]) assignCutoff(responders[2], plan.cutoff, { x, z });
+  const byDistance = (a, b) => Math.hypot(a.pos.x - x, a.pos.z - z) - Math.hypot(b.pos.x - x, b.pos.z - z);
+  const free = (bot) => bot.alive && bot !== source && !bot.lastAlive
+    && !(bot.role !== 'mid' && bot.state === 'advance' && bot.mode === 'setup');
+  let responders = bots.filter((bot) => free(bot) && !botIsAnchoredElsewhere(bot, area)).sort(byDistance);
+  if (!responders.length) {
+    // Split defense with the mid player gone: the other site's anchor is the
+    // only one left, so he rotates to answer the call.
+    responders = bots.filter((bot) => free(bot) && bot.role !== area).sort(byDistance);
+  }
+  const answerCall = (bot, kind) => {
+    if (!bot) return;
+    const from = bot.role;
+    if (kind === 'hunt') assignHunt(bot, { x, z });
+    else if (kind === 'flank') assignFlank(bot, { x, z }, plan.flank);
+    else assignCutoff(bot, plan.cutoff, { x, z });
+    if (from !== area) {
+      bot.rotatingTo = area;
+      botTeam.lastRotate = { from, to: area, bot: bot.name, at: state.time, kind, call: true };
+      logBotEvent('rotate', `${bot.name} answers the call at ${area} (from ${from}, ${kind})`, bot, { from, to: area, kind });
+    }
+  };
+  answerCall(responders[0], 'hunt');
+  answerCall(responders[1], 'flank');
+  answerCall(responders[2], 'cutoff');
 }
 
 function botIsAnchoredElsewhere(bot, area) {
@@ -4948,37 +5385,126 @@ function botIsAnchoredElsewhere(bot, area) {
   return !!site && Math.hypot(bot.pos.x - site.x, bot.pos.z - site.z) <= 18;
 }
 
+function botDefuseTimeFor(bot) {
+  return bot.hasKit ? DEFUSE_TIME / 2 : DEFUSE_TIME;
+}
+
+// Length of the bot nav route. The path never runs shorter than the straight
+// line, so a bad path cannot make a bot think it can defuse in time.
+function navRouteLength(x1, z1, x2, z2) {
+  const straight = Math.hypot(x2 - x1, z2 - z1);
+  const path = world.nav.findPath(x1, z1, x2, z2);
+  if (!path || !path.length) return straight;
+  let len = 0;
+  let px = x1;
+  let pz = z1;
+  for (const point of path) {
+    len += Math.hypot(point.x - px, point.z - pz);
+    px = point.x;
+    pz = point.z;
+  }
+  len += Math.hypot(x2 - px, z2 - pz);
+  return Math.max(straight * 0.9, len);
+}
+
+// Seconds for this bot to reach the bomb and finish the defuse.
+function botDefuseEta(bot) {
+  const route = navRouteLength(bot.pos.x, bot.pos.z, bomb.x, bomb.z);
+  const speed = Math.max(2, botDifficultyFor(bot).speed);
+  return route / speed + botDefuseTimeFor(bot) + BOMB_DEFUSE_MARGIN;
+}
+
+function botCanDefuseInTime(bot) {
+  if (!bot || bomb.state !== 'planted') return false;
+  return botDefuseEta(bot) <= bomb.timer;
+}
+
+// After the plant, CT picks the fastest bot that can finish the defuse before
+// the timer ends. The others guard the retake. If no bot can make it in time,
+// the bots save instead of feeding the site.
 function assignRetakeRoles() {
   if (bomb.state !== 'planted') return;
   const area = bomb.site ? bomb.site.name : 'A';
   const plan = world.tactical[area] || world.tactical.A;
-  const alive = bots
-    .filter((bot) => bot.alive)
-    .sort((a, b) => Math.hypot(a.pos.x - bomb.x, a.pos.z - bomb.z) - Math.hypot(b.pos.x - bomb.x, b.pos.z - bomb.z));
+  const alive = bots.filter((bot) => bot.alive);
   botTeam.retake = true;
-  alive.forEach((bot, index) => {
-    const defuser = index === 0;
-    const guard = defuser ? null : plan.guards[(index - 1) % plan.guards.length];
-    bot.retakeRole = defuser ? 'defuse' : 'guard';
-    bot.retakeGuard = guard ? { x: guard.x, z: guard.z, look: guard.look } : null;
-    bot.state = 'push';
-    bot.mode = 'retake';
+  botTeam.save = false;
+  const ranked = alive
+    .map((bot) => ({ bot, eta: botDefuseEta(bot) }))
+    .sort((a, b) => a.eta - b.eta);
+  const best = ranked[0] || null;
+  const defuser = best && best.eta <= bomb.timer ? best.bot : null;
+  botTeam.defusePossible = !!defuser;
+  botTeam.retakeDefuser = defuser ? defuser.name : null;
+  botTeam.retakeEta = best ? +best.eta.toFixed(1) : null;
+  if (defuser) {
+    alive.forEach((bot, index) => {
+      const isDefuser = bot === defuser;
+      const guard = isDefuser ? null : plan.guards[index % plan.guards.length];
+      bot.retakeRole = isDefuser ? 'defuse' : 'guard';
+      bot.retakeGuard = guard ? { x: guard.x, z: guard.z, look: guard.look } : null;
+      bot.state = 'push';
+      bot.mode = 'retake';
+      bot.target = null;
+      bot.waypoints = [];
+      bot.path = [];
+      bot.pathIndex = 0;
+      bot.repathAt = 0;
+      bot.nextMoveAt = state.time + 999;
+      bot.lastKnown = { x: bomb.x, z: bomb.z };
+      bot.intelAt = state.time;
+      bot.defuseCheckAt = 0;
+    });
+    logBotEvent('retake', `CT retake ${area}: ${defuser.name} goes to defuse (needs ${best.eta.toFixed(1)}s, bomb has ${bomb.timer.toFixed(1)}s)`, defuser, { site: area, eta: +best.eta.toFixed(1), timer: +bomb.timer.toFixed(1), defuser: defuser.name });
+    return;
+  }
+  if (!alive.length) {
+    // Only the human CT is left; the player decides whether to try the defuse.
+    botTeam.retake = false;
+    return;
+  }
+  botTeam.retake = false;
+  botTeam.save = true;
+  for (const bot of alive) {
+    bot.retakeRole = 'save';
+    bot.retakeGuard = null;
+    bot.rotatingTo = null;
+    bot.state = 'save';
+    bot.mode = 'save';
     bot.target = null;
     bot.waypoints = [];
     bot.path = [];
     bot.pathIndex = 0;
     bot.repathAt = 0;
     bot.nextMoveAt = state.time + 999;
-    bot.lastKnown = { x: bomb.x, z: bomb.z };
-    bot.intelAt = state.time;
-  });
+    botSetObjective(bot, bot.home.x, bot.home.z, 'save');
+  }
+  logBotEvent('ct_save', `No CT can reach the bomb in time (${bomb.timer.toFixed(1)}s left) — bots save`, null, { site: area, timer: +bomb.timer.toFixed(1) });
+}
+
+function updateBotSave(bot, dt, diff) {
+  const home = bot.home || { x: 0, z: 0 };
+  if (Math.hypot(bot.pos.x - home.x, bot.pos.z - home.z) > 1.8) {
+    if (!bot.target || Math.hypot(bot.target.x - home.x, bot.target.z - home.z) > 0.3) {
+      botSetObjective(bot, home.x, home.z, 'save');
+    }
+    botAdvanceObjective(bot, dt, diff.speed * 1.06);
+    return;
+  }
+  bot.target = null;
+  bot.model.update(dt, 0);
+  const look = bomb.state === 'planted' ? bomb : home;
+  botTurnToYaw(bot, Math.atan2(look.x - bot.pos.x, look.z - bot.pos.z), dt, 2.2);
 }
 
 function updateBotRetake(bot, dt, diff) {
-  if (!bot.retakeRole) assignRetakeRoles();
+  if (bot.retakeRole === 'save') return;
   if (!bot.retakeRole) {
-    botPlanAdvance(bot);
-    return;
+    assignRetakeRoles();
+    if (!bot.retakeRole || bot.retakeRole === 'save') {
+      if (!bot.retakeRole) botPlanAdvance(bot);
+      return;
+    }
   }
   const defusing = bot.retakeRole === 'defuse';
   const target = defusing ? { x: bomb.x, z: bomb.z } : bot.retakeGuard;
@@ -4986,7 +5512,8 @@ function updateBotRetake(bot, dt, diff) {
     botPlanAdvance(bot);
     return;
   }
-  if (defusing && Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z) <= 2.1) {
+  const distToBomb = Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z);
+  if (defusing && distToBomb <= 2.1) {
     bot.state = 'defuse';
     bot.mode = 'retake';
     bot.target = null;
@@ -4995,6 +5522,15 @@ function updateBotRetake(bot, dt, diff) {
     botFace(bot, bomb.x, bomb.z);
     bot.model.update(dt, 0);
     return;
+  }
+  // The timer keeps running: if the defuser can no longer finish in time,
+  // pick roles again (the bots then save if nobody can make it).
+  if (defusing && state.time >= (bot.defuseCheckAt || 0)) {
+    bot.defuseCheckAt = state.time + 0.5;
+    if (distToBomb > 2.6 && !botCanDefuseInTime(bot)) {
+      assignRetakeRoles();
+      return;
+    }
   }
   if (!defusing && bot.state === 'hold') {
     bot.model.update(dt, 0);
@@ -5613,7 +6149,12 @@ function updateBots(dt) {
       bot.state = 'push';
       bot.path = [];
       bot.waypoints = [];
-      if (bomb.state === 'planted' && bot.retakeRole) {
+      if (bomb.state === 'planted' && bot.retakeRole === 'save') {
+        bot.mode = 'save';
+        bot.state = 'save';
+        bot.target = null;
+        botSetObjective(bot, bot.home.x, bot.home.z, 'save');
+      } else if (bomb.state === 'planted' && bot.retakeRole) {
         bot.mode = 'retake';
       } else if (bot.lastKnown && botAnchorAtDistance(bot, bot.lastKnown.x, bot.lastKnown.z)) {
         botPlanAdvance(bot);
@@ -5637,9 +6178,11 @@ function updateBots(dt) {
       botPlanAdvance(bot);
     }
 
-    if (bomb.state === 'planted' && state.phase === 'live' && bot.retakeRole) {
+    if (bomb.state === 'planted' && state.phase === 'live' && bot.retakeRole && bot.retakeRole !== 'save') {
       const enemyDist = bot.enemy ? Math.hypot(bot.enemy.x - bot.pos.x, bot.enemy.z - bot.pos.z) : Infinity;
-      if (!bot.enemy || enemyDist > 19) {
+      // The defuser keeps running for the bomb even under fire (he shoots back
+      // on the move); guards stop to fight when an enemy is close.
+      if (!bot.enemy || enemyDist > 19 || bot.retakeRole === 'defuse') {
         updateBotRetake(bot, dt, diff);
         if (bot.enemy) botBurstFire(bot, diff, dt);
         continue;
@@ -5694,6 +6237,8 @@ function updateBots(dt) {
       }
     } else if (bot.state === 'search') {
       botUpdateSearch(bot, dt, diff.speed * 0.9);
+    } else if (bot.state === 'save') {
+      updateBotSave(bot, dt, diff);
     } else if (bot.state === 'defuse') {
       bot.model.update(dt, 0);
       botFace(bot, bomb.x, bomb.z);
@@ -5788,6 +6333,90 @@ function tCarrier() {
   return tBots.find((bot) => bot.alive && bot.hasBomb) || null;
 }
 
+// Where this bot should go on the execute. The bomb carrier always walks to
+// the called site centre and plants; the others take their plan spots.
+function tAttackPoint(bot) {
+  const site = tSite();
+  if (bot.hasBomb && bomb.state === 'carried') return { x: site.x, z: site.z, look: { x: site.x, z: site.z } };
+  if (bot.role === 'lurk') return bot.plan.lurkAttack;
+  if (bot.role === 'entry') return { x: site.x, z: site.z, look: { x: site.x, z: site.z } };
+  return bot.plan.mainAttack;
+}
+
+// Send a bot that just got the bomb (or a bot that lost it) back into the plan.
+function resumeTPlanWithBomb(bot) {
+  if (!bot || !bot.alive) return;
+  bot.target = null;
+  bot.path = [];
+  bot.waypoints = [];
+  bot.pathIndex = 0;
+  bot.repathAt = 0;
+  if (state.time >= tTeam.executeAt) {
+    bot.state = 'execute';
+    bot.mode = 'execute';
+    const target = tAttackPoint(bot);
+    bot.postLook = target.look || null;
+    botSetObjective(bot, target.x, target.z, 'execute');
+  } else {
+    bot.state = 'advance';
+    bot.mode = 'setup';
+    bot.nextMoveAt = 0;
+    bot.postLook = bot.stage.look || null;
+    botSetObjective(bot, bot.stage.x, bot.stage.z, 'setup');
+  }
+}
+
+// If the bomb lies on the ground, the nearest free T bot goes to pick it up.
+function ensureBombRecovery() {
+  if (state.phase !== 'live' || bomb.state !== 'dropped') return null;
+  const alive = tAliveBots();
+  if (!alive.length) return null;
+  let recoverer = bomb.recoverer ? alive.find((bot) => bot.name === bomb.recoverer) : null;
+  if (!recoverer) {
+    const pool = alive.filter((bot) => bot.state !== 'plant');
+    const choices = pool.length ? pool : alive;
+    recoverer = choices.slice().sort((a, b) => Math.hypot(a.pos.x - bomb.x, a.pos.z - bomb.z) - Math.hypot(b.pos.x - bomb.x, b.pos.z - bomb.z))[0];
+    if (!recoverer) return null;
+    bomb.recoverer = recoverer.name;
+    logBotEvent('bomb_recover', `${recoverer.name} goes to pick up the bomb`, recoverer, { x: +bomb.x.toFixed(2), z: +bomb.z.toFixed(2) });
+  }
+  if (recoverer.state === 'recover' || recoverer.state === 'engage') return recoverer;
+  recoverer.state = 'recover';
+  recoverer.mode = 'recover';
+  recoverer.lastKnown = { x: bomb.x, z: bomb.z };
+  recoverer.intelAt = state.time;
+  botSetObjective(recoverer, bomb.x, bomb.z, 'recover');
+  return recoverer;
+}
+
+function tUpdateRecover(bot, dt, diff) {
+  if (bomb.state !== 'dropped') {
+    if (bot.hasBomb) resumeTPlanWithBomb(bot);
+    else {
+      bot.state = 'advance';
+      bot.mode = 'setup';
+      bot.target = null;
+      bot.nextMoveAt = 0;
+      botSetObjective(bot, bot.stage.x, bot.stage.z, 'setup');
+    }
+    return;
+  }
+  if (state.time - (bomb.droppedAt || 0) < BOMB_DROP_SETTLE) {
+    bot.model.update(dt, 0);
+    return;
+  }
+  if (Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z) <= BOMB_PICKUP_RADIUS) {
+    if (!takeBombByBot(bot)) bot.model.update(dt, 0);
+    return;
+  }
+  if (!bot.target || Math.hypot(bot.target.x - bomb.x, bot.target.z - bomb.z) > 0.6) {
+    botSetObjective(bot, bomb.x, bomb.z, 'recover');
+  }
+  if (botAdvanceObjective(bot, dt, diff.speed * 1.06)) {
+    if (!takeBombByBot(bot)) bot.model.update(dt, 0);
+  }
+}
+
 function tSiteClear(site) {
   if (!site) return false;
   if (state.playerSide === 'CT' && player.alive
@@ -5806,7 +6435,7 @@ function tPlantSafe(site, carrier) {
 }
 
 function tSite() {
-  return world.sites.find((site) => site.name === (tBots[0] ? tBots[0].site : 'A')) || world.sites[0];
+  return world.sites.find((site) => site.name === (state.tPlanSite || (tBots[0] ? tBots[0].site : 'A'))) || world.sites[0];
 }
 
 function tAssignPostPlant() {
@@ -5823,38 +6452,75 @@ function tAssignPostPlant() {
     bot.plantSite = null;
     bot.postLook = bot.post.look || { x: bomb.x, z: bomb.z };
   }
+  logBotEvent('post_plant', `T bots hold site ${bomb.site ? bomb.site.name : tSite().name} around the bomb`, null, { site: bomb.site ? bomb.site.name : tSite().name });
 }
 
 function tStartPlant(bot) {
   if (!bot || !bot.alive || !bot.hasBomb || bomb.state !== 'carried') return false;
   const site = tSite();
   if (!site) return false;
+  // Put the C4 on the ground just ahead of the bot, inside the site, then plant.
+  const spot = bombPlantSpot(bot.pos.x, bot.pos.z, Math.sin(bot.yaw), Math.cos(bot.yaw), site);
+  bot.hasBomb = false;
+  bomb.state = 'planting';
+  bomb.carrier = null;
+  bomb.planter = bot;
+  bomb.recoverer = null;
+  bomb.site = site;
+  bomb.x = spot.x;
+  bomb.z = spot.z;
+  bomb.plant = 0;
+  ensureBombModel(spot.x, spot.z);
   bot.state = 'plant';
   bot.mode = 'plant';
   bot.plantSite = site;
   bot.plantProgress = 0;
   bot.plantPauseUntil = 0;
   bot.waypoints = [];
-  botSetObjective(bot, site.x, site.z, 'plant');
+  bot.path = [];
+  bot.target = null;
+  botFace(bot, spot.x, spot.z);
+  logBotEvent('plant_start', `${bot.name} puts the C4 down at site ${site.name}`, bot, { site: site.name, x: +spot.x.toFixed(2), z: +spot.z.toFixed(2) });
   return true;
 }
 
 function tUpdatePlant(bot, dt, diff) {
-  if (!bot.hasBomb || bomb.state !== 'carried') {
-    bot.state = 'post';
+  if (bomb.state !== 'planting' || bomb.planter !== bot) {
+    if (bomb.state === 'planted') {
+      bot.state = 'post';
+      bot.mode = 'post';
+      bot.target = null;
+      bot.post = bot.post || bot.plan.postHolds[bot.index % bot.plan.postHolds.length];
+      bot.postLook = bot.post.look || { x: bomb.x, z: bomb.z };
+      return;
+    }
+    if (bomb.state === 'dropped') {
+      // The plant was cancelled: rejoin the plan (the C4 is on the ground).
+      bot.state = 'advance';
+      bot.mode = 'setup';
+      bot.target = null;
+      bot.nextMoveAt = 0;
+      return;
+    }
+    bot.state = 'execute';
+    bot.mode = 'execute';
+    bot.target = null;
     return;
   }
   const site = bot.plantSite || tSite();
-  if (!site) return;
-  if (Math.hypot(bot.pos.x - site.x, bot.pos.z - site.z) > 1.1) {
+  if (Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z) > 1.25) {
+    // Walk to the C4 lying on the ground first.
+    if (!bot.target || Math.hypot(bot.target.x - bomb.x, bot.target.z - bomb.z) > 0.2) {
+      botSetObjective(bot, bomb.x, bomb.z, 'plant');
+    }
     if (!botAdvanceObjective(bot, dt, diff.speed * 0.95)) return;
   }
   bot.model.update(dt, 0);
   botFace(bot, site.x, site.z);
   bot.plantProgress += dt;
+  bomb.plant = Math.min(PLANT_TIME, bot.plantProgress);
   if (bot.plantProgress >= PLANT_TIME) {
-    bot.hasBomb = false;
-    plantBomb(site, bot.pos.x, bot.pos.z, bot);
+    plantBomb(site, bomb.x, bomb.z, bot);
   }
 }
 
@@ -5881,7 +6547,8 @@ function tUpdateSetup(bot, dt, diff) {
   }
   if (state.time >= Math.max(tTeam.executeAt, bot.nextMoveAt)) {
     bot.state = 'execute';
-    const target = bot.role === 'lurk' ? bot.plan.lurkAttack : bot.plan.mainAttack;
+    bot.mode = 'execute';
+    const target = tAttackPoint(bot);
     bot.postLook = target.look || null;
     botSetObjective(bot, target.x, target.z, 'execute');
   }
@@ -5889,9 +6556,7 @@ function tUpdateSetup(bot, dt, diff) {
 
 function tUpdateExecute(bot, dt, diff) {
   const site = tSite();
-  const target = bot.role === 'lurk' ? bot.plan.lurkAttack : bot.role === 'entry'
-    ? { x: site.x, z: site.z, look: { x: site.x, z: site.z } }
-    : bot.plan.mainAttack;
+  const target = tAttackPoint(bot);
   if (!bot.target || Math.hypot(bot.target.x - target.x, bot.target.z - target.z) > 0.5) {
     botSetObjective(bot, target.x, target.z, 'execute');
   }
@@ -6067,6 +6732,11 @@ function updateTBots(dt) {
     bot.model.group.position.set(bot.pos.x, 0, bot.pos.z);
     bot.enemy = findVisibleEnemy(bot);
     bot.canSeeEnemy = !!bot.enemy;
+    // Walk over the dropped C4 to pick it up (after a short settle delay).
+    if (bomb.state === 'dropped' && state.time - (bomb.droppedAt || 0) >= BOMB_DROP_SETTLE
+      && Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z) <= BOMB_PICKUP_RADIUS) {
+      takeBombByBot(bot);
+    }
     if (bot.enemy) {
       const enemy = bot.enemy;
       if (!bot.wasSeen) {
@@ -6094,7 +6764,10 @@ function updateTBots(dt) {
       const enemyDist = Math.hypot(enemy.x - bot.pos.x, enemy.z - bot.pos.z);
       const holdingPost = bot.state === 'post' || bot.state === 'posthold';
       if (bot.state === 'plant') {
-        if (enemyDist < 15) {
+        // Keep planting under distant fire; only an enemy right on top of the
+        // planter makes him stop, and the C4 stays on the ground.
+        if (enemyDist < 6.5 && bot.plantProgress < PLANT_TIME - 0.6) {
+          if (bomb.state === 'planting' && bomb.planter === bot) cancelBombPlant(bot, 'enemy on top of the planter');
           bot.plantProgress = 0;
           bot.state = 'engage';
           botFace(bot, enemy.x, enemy.z);
@@ -6114,8 +6787,17 @@ function updateTBots(dt) {
       bot.waypoints = [];
       if (bomb.state === 'planted') {
         bot.state = 'post';
+        bot.mode = 'post';
         bot.target = null;
         bot.postLook = bot.post ? bot.post.look : { x: bomb.x, z: bomb.z };
+      } else if (bot.hasBomb && bomb.state === 'carried') {
+        // Picked the C4 up mid-fight and lost sight: rejoin the plan.
+        resumeTPlanWithBomb(bot);
+      } else if (bomb.state === 'dropped' && bot.name === bomb.recoverer) {
+        bot.state = 'recover';
+        bot.mode = 'recover';
+        bot.lastKnown = { x: bomb.x, z: bomb.z };
+        botSetObjective(bot, bomb.x, bomb.z, 'recover');
       } else if (bot.lastKnown) {
         bot.state = 'hunt';
         botSetObjective(bot, bot.lastKnown.x, bot.lastKnown.z, 'hunt');
@@ -6143,6 +6825,15 @@ function updateTBots(dt) {
           bot.waypoints = [];
           bot.postLook = bot.post ? bot.post.look : { x: bomb.x, z: bomb.z };
         }
+      } else if (bomb.state === 'dropped'
+        && (bot.state === 'hunt' || bot.state === 'search' || bot.state === 'hold' || bot.state === 'advance'
+          || (bot.state === 'recover' && bot.name !== bomb.recoverer))) {
+        bot.state = 'recover';
+        bot.mode = 'recover';
+        bot.target = null;
+        bot.path = [];
+        bot.waypoints = [];
+        botSetObjective(bot, bomb.x, bomb.z, 'recover');
       } else if (bomb.state === 'carried'
         && (bot.state === 'hunt' || bot.state === 'search' || bot.state === 'hold' || bot.state === 'advance')) {
         bot.state = 'execute';
@@ -6188,6 +6879,8 @@ function updateTBots(dt) {
       tUpdateSetup(bot, dt, diff);
     } else if (bot.state === 'execute') {
       tUpdateExecute(bot, dt, diff);
+    } else if (bot.state === 'recover') {
+      tUpdateRecover(bot, dt, diff);
     } else if (bot.state === 'cover') {
       tUpdateCover(bot, dt, diff);
     } else if (bot.state === 'search') {
@@ -6204,10 +6897,11 @@ function updateTBots(dt) {
 
     const carrier = tCarrier();
     if (carrier && carrier.state !== 'engage' && carrier.state !== 'plant' && carrier.hasBomb && bomb.state === 'carried'
-      && tPlantSafe(site, carrier) && Math.hypot(carrier.pos.x - site.x, carrier.pos.z - site.z) <= site.r + 1.8) {
+      && tPlantSafe(site, carrier) && Math.hypot(carrier.pos.x - site.x, carrier.pos.z - site.z) <= Math.max(1.4, site.r - 0.1)) {
       tStartPlant(carrier);
     }
   }
+  ensureBombRecovery();
 
   for (let i = 0; i < tBots.length; i++) {
     if (!tBots[i].alive) continue;
@@ -6270,13 +6964,17 @@ function tScheduleTrade(deadBot, source) {
   });
 }
 
-function transferTBomb(bot) {
-  if (!bot.hasBomb) return;
-  bot.hasBomb = false;
-  if (bomb.state !== 'carried') return;
-  const next = tAliveBots()
-    .sort((a, b) => Math.hypot(a.pos.x - bot.pos.x, a.pos.z - bot.pos.z) - Math.hypot(b.pos.x - bot.pos.x, b.pos.z - bot.pos.z))[0];
-  if (next) next.hasBomb = true;
+// The C4 falls where the carrier died. A bot that was planting drops it too.
+function dropBombOnTBotDeath(bot) {
+  if (!bot) return;
+  if (bot.hasBomb) {
+    bot.hasBomb = false;
+    dropBombAt(bot.pos.x, bot.pos.z, bot, 'carrier killed');
+    return;
+  }
+  if (bomb.state === 'planting' && bomb.planter === bot) {
+    cancelBombPlant(bot, 'planter killed');
+  }
 }
 
 function damageBot(bot, amount, headshot, source) {
@@ -6352,7 +7050,10 @@ function rotateCTOnDeath(deadBot) {
   rotator.checkUntil = 0;
   botPlanAdvance(rotator);
   const idx = bots.indexOf(rotator);
-  if (idx >= 0) botTeam.lastRotate = { from: rotator.rotationFrom, to: area, bot: rotator.name, at: state.time, dead: deadBot.name };
+  if (idx >= 0) {
+    botTeam.lastRotate = { from: rotator.rotationFrom, to: area, bot: rotator.name, at: state.time, dead: deadBot.name };
+    logBotEvent('rotate', `${rotator.name} rotates from ${rotator.rotationFrom} to ${area} after ${deadBot.name} died`, rotator, { from: rotator.rotationFrom, to: area, reason: 'death' });
+  }
 }
 
 function creditBotKill(source) {
@@ -6419,7 +7120,7 @@ function killBot(bot, headshot, source) {
   addKillFeed({ attacker, victim: bot.name, weapon: weaponId }, headshot, byPlayer);
   if (state.spectating) updateSpectateHud();
   if (bomb.state === 'planted') {
-    assignRetakeRoles();
+    if (bot.retakeRole === 'defuse') assignRetakeRoles();
   } else {
     const contactX = source && typeof source.x === 'number' ? source.x : bot.pos.x;
     const contactZ = source && typeof source.z === 'number' ? source.z : bot.pos.z;
@@ -6450,8 +7151,9 @@ function damageTBot(bot, amount, headshot, source) {
   bot.lastKnown = { x: sourceX, z: sourceZ };
   bot.intelAt = state.time;
   bot.combatSwitchAt = 0;
-  if (bot.state === 'plant' && hitDist < 15) bot.plantProgress = 0;
-  if (bot.state !== 'engage' && bot.state !== 'post' && bot.state !== 'posthold' && bot.state !== 'contest'
+  // Being hit does not stop a plant (only death or an enemy on top of the
+  // planter does), so the shooter cannot reset the C4 forever from afar.
+  if (bot.state !== 'engage' && bot.state !== 'plant' && bot.state !== 'post' && bot.state !== 'posthold' && bot.state !== 'contest'
     && hitDist < 10 && !(bot.lastAlive && bomb.state !== 'planted')) {
     bot.state = 'hunt';
     botSetObjective(bot, sourceX, sourceZ, 'hunt');
@@ -6500,8 +7202,8 @@ function killTBot(bot, headshot, source) {
   dropBotWeapon(bot);
   addKillFeed({ attacker, victim: bot.name, weapon: weaponId }, headshot, byPlayer);
   if (state.spectating) updateSpectateHud();
+  dropBombOnTBotDeath(bot);
   if (source && source.team === 'CT') tScheduleTrade(bot, source);
-  transferTBomb(bot);
   checkEliminations();
 }
 
@@ -7208,8 +7910,9 @@ function startBuyPhase() {
   clearKeys();
   firingHeld = false;
 
+  player.hasBomb = false;
   clearBombModel();
-  bomb = { state: 'carried', x: 0, z: 0, timer: 0, site: null, plant: 0, defuse: 0, defuseBot: null, plantedAt: 0 };
+  bomb = emptyBomb();
   state.bombBeep = 0.8;
   state.defuseTick = 0;
   ui.bombBanner.hidden = true;
@@ -7224,13 +7927,12 @@ function startBuyPhase() {
   ui.buyMenu.hidden = false;
   if (ui.scoreboard) ui.scoreboard.hidden = true;
   ui.lockHint.hidden = true;
-  ui.objective.textContent = state.playerSide === 'CT'
-    ? `You are CT · Buy gear · ${strategyLabel(state.ctStrategy)} · defuse kit available`
-    : `You are T · Buy gear · ${strategyLabel(state.tStrategy)} / CT ${strategyLabel(state.ctStrategy)}`;
   ui.roundLabel.textContent = roundLabelText();
   ui.bombTimer.textContent = BOMB_TIME.toFixed(1);
 
   spawnBots();
+  updateBuyPlan();
+  lastObjectiveLine = '';
   renderBuyMenu();
   updateBuyUI();
   updateAmmo();
@@ -7248,14 +7950,10 @@ function deploy() {
   state.timer = ROUND_TIME;
   tTeam.executeAt = state.time + (state.tStrategy === 'rush' ? rand(3.5, 5.2) : rand(8, 11));
   ui.buyMenu.hidden = true;
-  if (state.playerSide === 'CT') {
-    ui.objective.textContent = 'Defend sites A and B — defuse the bomb if it is planted';
-  } else {
-    ui.objective.textContent = 'Plant the bomb at A or B before the clock runs out';
-  }
   audio.roundStart();
   requestLock();
   updateLockHint();
+  updateHud();
   toast(state.playerSide === 'CT'
     ? 'Round live — hold the sites and stop the plant.'
     : 'Round live — take the site and plant the bomb.', 2600);
@@ -7613,7 +8311,8 @@ function updateRound(dt) {
     if (state.buyTimer <= 0) deploy();
   } else if (state.phase === 'live') {
     state.timer = Math.max(0, state.timer - dt);
-    if (state.timer <= 0 && bomb.state !== 'planted') endRound('CT', 'Time expired');
+    // A plant that has already started may finish after the clock reaches 0:00.
+    if (state.timer <= 0 && bomb.state !== 'planted' && bomb.state !== 'planting') endRound('CT', 'Time expired');
     updateBomb(dt);
     checkEliminations();
   } else if (state.phase === 'roundover') {
@@ -7630,13 +8329,17 @@ function updateRound(dt) {
 function updateBomb(dt) {
   if (state.phase !== 'live') return;
   if (bomb.state === 'carried') {
+    syncBombHeldPosition();
     const site = nearSite();
-    const show = !!site && player.alive && state.playerSide === 'T';
+    const show = playerCarriesBomb() && !!site;
     ui.plantPrompt.hidden = !show;
-    if (!show && bomb.plant > 0) {
-      bomb.plant = Math.max(0, bomb.plant - dt * 1.6);
-      ui.plantBar.style.width = `${(bomb.plant / PLANT_TIME) * 100}%`;
-    }
+    if (!show) ui.plantBar.style.width = '0%';
+  } else if (bomb.state === 'dropped' || bomb.state === 'planting') {
+    if (bomb.state === 'dropped') tryPlayerPickupBomb();
+    const playerPlanting = bomb.state === 'planting' && bomb.planter === 'player';
+    ui.plantPrompt.hidden = !playerPlanting;
+    if (!playerPlanting) ui.plantBar.style.width = '0%';
+    if (bomb.model) bomb.model.group.position.set(bomb.x, 0, bomb.z);
   } else if (bomb.state === 'planted') {
     bomb.timer = Math.max(0, bomb.timer - dt);
     ui.bombBanner.hidden = false;
@@ -7671,10 +8374,14 @@ function updateBomb(dt) {
     if (!playerDefusing) {
       let best = 2.2;
       for (const bot of bots) {
-        if (!bot.alive || bot.canSeeEnemy) continue;
+        if (!bot.alive || bot.retakeRole !== 'defuse' || (bot.canSeeEnemy && bot.state !== 'defuse')) continue;
         const d = Math.hypot(bot.pos.x - bomb.x, bot.pos.z - bomb.z);
         if (d < best) { best = d; defuser = bot; }
       }
+    }
+    if (defuser && bomb.defuseBotLast !== defuser.name && bomb.defuse <= 0) {
+      bomb.defuseBotLast = defuser.name;
+      logBotEvent('defuse_start', `${defuser.name} started defusing at site ${bomb.site ? bomb.site.name : 'A'}`, defuser);
     }
     bomb.defuseBot = defuser;
     const defusing = playerDefusing || !!defuser;
@@ -7709,15 +8416,6 @@ function updateBomb(dt) {
         return;
       }
     }
-    const playerIsT = state.playerSide === 'T';
-    const siteName = bomb.site ? bomb.site.name : 'the site';
-    ui.objective.textContent = playerDefusing
-      ? `Defusing the bomb at ${siteName} — hold still`
-      : defusing
-        ? `Defuse in progress at ${siteName} — stop it!`
-        : playerIsT
-          ? `Bomb ticking at ${siteName} — defend it`
-          : `Bomb ticking at ${siteName} — defuse it!`;
   }
 }
 
@@ -8046,6 +8744,13 @@ function updateBuyUI() {
 
 function updateHud() {
   updateVitals();
+  if (ui.objective) {
+    const line = objectiveLine();
+    if (line !== lastObjectiveLine) {
+      lastObjectiveLine = line;
+      ui.objective.textContent = line;
+    }
+  }
   ui.money.textContent = String(Math.round(state.money));
   ui.scoreT.textContent = String(state.scoreT);
   ui.scoreCT.textContent = String(state.scoreCT);
@@ -8163,7 +8868,16 @@ function updateRadar() {
   });
   const allyState = allies.map((bot) => ({ x: bot.pos.x, z: bot.pos.z, alive: bot.alive }));
   const planted = bomb.state === 'planted';
-  const carriesVisible = bomb.state === 'carried' && player.alive && state.playerSide === 'T';
+  const planText = radarPlanText();
+  const call = recentBotCall();
+  const planSide = state.playerSide === 'T' ? 't' : 'ct';
+  const planSite = state.playerSide === 'T'
+    ? (state.phase === 'buy' || state.phase === 'live' ? tSite().name : null)
+    : (call && !planted ? call.area : null);
+  // T sees the C4 on the radar while it is carried, planting, or on the ground.
+  // CT only sees it once it is planted.
+  const tBombVisible = state.playerSide === 'T' && Number.isFinite(bomb.x) && Number.isFinite(bomb.z)
+    && (bomb.state === 'dropped' || bomb.state === 'planting' || bomb.state === 'carried');
   radar.draw({
     bounds: world.bounds,
     walls: world.wallRects,
@@ -8172,17 +8886,24 @@ function updateRadar() {
     playerSide: state.playerSide,
     bots: botState,
     allies: allyState,
+    plan: { label: planText, site: planSite, side: planSide },
+    call: call && state.playerSide === 'CT' && !planted ? { x: call.x, z: call.z, age: state.time - call.at, sound: !!call.sound } : null,
+    plantedSite: planted && bomb.site ? bomb.site.name : null,
     bomb: {
-      x: planted ? bomb.x : (carriesVisible ? player.pos.x : NaN),
-      z: planted ? bomb.z : (carriesVisible ? player.pos.z : NaN),
+      x: planted ? bomb.x : (tBombVisible ? bomb.x : NaN),
+      z: planted ? bomb.z : (tBombVisible ? bomb.z : NaN),
       planted,
-      carried: carriesVisible
+      carried: bomb.state === 'carried' && tBombVisible,
+      dropped: bomb.state === 'dropped' && state.playerSide === 'T',
+      planting: bomb.state === 'planting' && state.playerSide === 'T'
     },
-    objective: state.phase === 'buy' ? 'BUY PHASE' : state.phase === 'live'
-      ? (planted ? (state.playerSide === 'T' ? 'DEFEND' : 'DEFUSE') : (state.playerSide === 'T' ? 'PLANT' : 'DEFEND'))
-      : '',
     blink: Math.floor(state.time * 2) % 2 === 0
   });
+  if (ui.radarPlan) {
+    if (planText) ui.radarPlan.textContent = planText;
+    ui.radarPlan.hidden = !planText;
+    ui.radarPlan.dataset.side = planSide;
+  }
 }
 
 // ---------------------------------------------------------------- menus
@@ -8539,6 +9260,7 @@ function playerSnapshot() {
     landDip: +(player.landDip || 0).toFixed(4),
     helmet: player.helmet,
     hasKit: !!player.hasKit,
+    hasBomb: !!player.hasBomb,
     side: state.playerSide,
     grenades: { ...player.grenades },
     crouching: player.crouching
@@ -8586,6 +9308,7 @@ function stateSnapshot() {
     botAdapt: state.botAdapt,
     tStrategy: state.tStrategy,
     ctStrategy: state.ctStrategy,
+    tPlanSite: state.tPlanSite || null,
     lastEloDelta: state.lastEloDelta,
     matchSettled: state.matchSettled,
     scoped: state.scoped,
@@ -8634,7 +9357,10 @@ function botsSnapshot() {
     trackSince: +(bot.trackSince || 0).toFixed(2),
     rotatedAt: bot.rotatedAt ?? -99,
     rotationFrom: bot.rotationFrom || null,
+    rotatingTo: bot.rotatingTo || null,
     retakeRole: bot.retakeRole,
+    modelWeapon: bot.model && bot.model.weaponId ? bot.model.weaponId : null,
+    weaponClass: bot.model && bot.model.weaponClass ? bot.model.weaponClass : null,
     target: bot.target ? { x: +bot.target.x.toFixed(2), z: +bot.target.z.toFixed(2) } : null,
     pathLength: bot.path.length,
     pathIndex: bot.pathIndex,
@@ -8677,6 +9403,10 @@ function tBotsSnapshot() {
     reactionAt: +(bot.reactionAt || 0).toFixed(2),
     trackSince: +(bot.trackSince || 0).toFixed(2),
     hasBomb: !!bot.hasBomb,
+    plantSite: bot.plantSite ? bot.plantSite.name : null,
+    recovering: bomb.recoverer === bot.name,
+    modelWeapon: bot.model && bot.model.weaponId ? bot.model.weaponId : null,
+    weaponClass: bot.model && bot.model.weaponClass ? bot.model.weaponClass : null,
     plantProgress: bot.plantProgress || 0,
     blindUntil: +(bot.blindUntil || 0).toFixed(2),
     target: bot.target ? { x: +bot.target.x.toFixed(2), z: +bot.target.z.toFixed(2) } : null,
@@ -8692,17 +9422,27 @@ function tBotsSnapshot() {
 }
 
 function bombSnapshot() {
+  const carrier = bomb.state === 'carried'
+    ? (playerCarriesBomb() ? 'player' : (tCarrier() ? tCarrier().name : null))
+    : null;
   return {
     state: bomb.state,
-    x: bomb.x,
-    z: bomb.z,
-    timer: bomb.timer,
+    x: Number.isFinite(bomb.x) ? bomb.x : null,
+    z: Number.isFinite(bomb.z) ? bomb.z : null,
+    timer: +bomb.timer.toFixed(2),
     nextBeep: +state.bombBeep.toFixed(3),
-    plant: bomb.plant,
-    defuse: bomb.defuse,
+    plant: +bomb.plant.toFixed(2),
+    defuse: +bomb.defuse.toFixed(2),
     site: bomb.site ? bomb.site.name : null,
     defuser: bomb.defuseBot ? bomb.defuseBot.name : null,
-    carrier: tCarrier() ? tCarrier().name : null
+    carrier,
+    planter: bomb.planter ? (bomb.planter === 'player' ? 'player' : bomb.planter.name) : null,
+    recoverer: bomb.recoverer || null,
+    droppedBy: bomb.droppedBy || null,
+    droppedAt: bomb.droppedAt != null ? +bomb.droppedAt.toFixed(2) : null,
+    reachable: !!botTeam.defusePossible,
+    defusePossible: !!botTeam.defusePossible,
+    save: !!botTeam.save
   };
 }
 
@@ -8728,6 +9468,19 @@ function hudSnapshot() {
     scoreT: ui.scoreT.textContent,
     scoreCT: ui.scoreCT.textContent,
     objective: ui.objective.textContent,
+    plan: {
+      radar: ui.radarPlan ? ui.radarPlan.textContent : '',
+      radarHidden: ui.radarPlan ? !!ui.radarPlan.hidden : true,
+      buy: ui.buyPlan ? ui.buyPlan.textContent : '',
+      buyHidden: ui.buyPlan ? !!ui.buyPlan.hidden : true
+    },
+    retake: {
+      active: !!botTeam.retake,
+      save: !!botTeam.save,
+      possible: !!botTeam.defusePossible,
+      defuser: botTeam.retakeDefuser || null,
+      eta: botTeam.retakeEta ?? null
+    },
     bombTimer: ui.bombTimer.textContent,
     fps: ui.fps.textContent,
     startHidden: ui.startScreen.hidden,
@@ -8849,17 +9602,59 @@ function installDebugApi() {
     botTeam() {
       return JSON.parse(JSON.stringify(botTeam));
     },
+    events(since = 0) {
+      const from = Number(since) || 0;
+      return botEvents.filter((entry) => entry.t >= from).map((entry) => ({ ...entry }));
+    },
+    plan() {
+      return {
+        phase: state.phase,
+        tStrategy: state.tStrategy,
+        ctStrategy: state.ctStrategy,
+        tPlanSite: state.tPlanSite || null,
+        tPlan: tPlanFull(),
+        tPlanShort: tPlanShort(),
+        ctPlan: ctPlanFull(),
+        ctPlanShort: ctPlanShort(),
+        buyPlan: ui.buyPlan ? ui.buyPlan.textContent : '',
+        objective: ui.objective ? ui.objective.textContent : '',
+        radarPlan: ui.radarPlan ? ui.radarPlan.textContent : '',
+        radarPlanHidden: ui.radarPlan ? !!ui.radarPlan.hidden : true,
+        ctPlanState: JSON.parse(JSON.stringify(state.ctPlan || null)),
+        retake: {
+          active: !!botTeam.retake,
+          save: !!botTeam.save,
+          possible: !!botTeam.defusePossible,
+          defuser: botTeam.retakeDefuser || null,
+          eta: botTeam.retakeEta ?? null
+        },
+        call: botTeam.call ? { ...botTeam.call } : null,
+        lastRotate: botTeam.lastRotate ? { ...botTeam.lastRotate } : null,
+        playerHasBomb: !!player.hasBomb,
+        playerCanDefuseInTime: state.playerSide === 'CT' ? playerCanDefuseInTime() : null
+      };
+    },
     botProfiles() {
       return JSON.parse(JSON.stringify(botProfiles));
     },
     botBuy(team, index, money) {
       const profile = botProfiles[team] && botProfiles[team][index];
       if (!profile) return null;
+      // Outside buy time the shop is shut: never touch the bot's money or gear.
+      if (state.phase !== 'buy') {
+        const res = buyBotLoadout(team, index);
+        return { ...profile.lastBuy, moneyLeft: profile.money, weapon: res.weapon, armor: res.armor, helmet: res.helmet, hasKit: res.hasKit, utility: res.grenades };
+      }
       if (money !== undefined && Number.isFinite(Number(money))) {
         profile.money = clamp(Math.round(Number(money)), 0, MAX_MONEY);
         profile.loadout = freshBotLoadout();
       }
       const res = buyBotLoadout(team, index);
+      const bot = (team === 'CT' ? bots : tBots)[index];
+      if (bot) {
+        bot.loadout = profile.loadout;
+        applyBotLoadout(bot, { ...res, grenades: res.grenades });
+      }
       return { ...profile.lastBuy, moneyLeft: profile.money, weapon: res.weapon, armor: res.armor, helmet: res.helmet, hasKit: res.hasKit, utility: res.grenades };
     },
     botAimPreview(team, index, dist = 20) {
@@ -9171,6 +9966,7 @@ function installDebugApi() {
       const steps = Math.min(900, Math.ceil(seconds / 0.033));
       for (let i = 0; i < steps; i++) stepSimulation(0.033);
       updateHud();
+      updateRadar();
       return stateSnapshot();
     },
     setAmmo(mag, reserve) {

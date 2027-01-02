@@ -426,6 +426,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     box-shadow: 0 10px 24px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   #radar { display: block; width: 100%; height: 100%; }
+  #radarPlan { display: none; }
   #radarLabel {
     position: absolute;
     left: 8px;
@@ -1016,6 +1017,8 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   }
   .buy-item[disabled] { opacity: .42; cursor: not-allowed; transform: none; }
   #buyNote { min-height: 18px; margin: 16px 0 0; color: #8b938b; font-size: 10px; line-height: 1.5; }
+  .buy-plan { margin: 10px 0 0; padding: 6px 10px; color: #f1c78f; background: rgba(255, 178, 94, .08); border-left: 2px solid #e6a23c; font: 700 10px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .buy-plan:empty { display: none; }
   .buy-card .primary { margin-top: 12px; }
 
   /* -------------------------------------------------------------- PAUSE --- */
@@ -1278,6 +1281,14 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     .round-clock { min-width: 96px; padding: 5px 10px; }
     .round-clock b { font-size: 18px; }
     #objective { display: none; }
+    #radarPlan {
+      display: block; position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 7;
+      max-width: 72vw; padding: 3px 8px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: #ffcf9a; background: rgba(10, 13, 15, .78); border: 1px solid rgba(255, 178, 94, .45); border-radius: 2px;
+      font: 800 8px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; pointer-events: none;
+    }
+    #radarPlan[data-side="ct"] { color: #a9d6fb; border-color: rgba(111, 184, 245, .45); }
+    #radarPlan[hidden] { display: none; }
     #bombBanner { top: 74px; }
     #killfeed { top: 66px; right: 10px; max-width: 58vw; }
     #fps { display: none; }
@@ -1892,6 +1903,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
     /* In-page fullscreen fallback keeps its top strip above the topbar. */
     body.fs-fallback #topbar { top: 60px; }
     body.fs-fallback #radarWrap { top: 120px; }
+    body.fs-fallback #radarPlan { top: 106px; }
     body.fs-fallback #freezeBanner, body.fs-fallback #bombBanner { top: 120px; }
     body.fs-fallback #killfeed { top: 214px; }
     body.fs-fallback #moneyFeed { top: 212px; }
@@ -1933,6 +1945,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   </div>
   <button id="btnGrenade" type="button" aria-label="Grenade"><span id="btnGrenadeIco" aria-hidden="true">◉</span><span id="btnGrenadeLabel">GRENADE</span></button>
   <div id="radarWrap"><canvas id="radar" width="360" height="360" aria-label="Tactical radar"></canvas><span id="radarLabel">DUST II</span></div>
+  <span id="radarPlan" hidden></span>
   <div id="objective">Plant the bomb at A or B</div>
   <div id="bombBanner" hidden><span class="bomb-kicker" id="bombKicker">BOMB PLANTED · SITE A</span><b id="bombTimer">40.0</b><span id="bombLabel">Defend site A</span></div>
   <div id="plantPrompt" hidden><span>HOLD <kbd>E</kbd> TO PLANT</span><div class="plant-bar"><i id="plantBar"></i></div></div>
@@ -2038,6 +2051,7 @@ desktop_reason: "CSGO uses WASD to move, the mouse to aim and shoot, and keys to
   <div class="buy-card">
     <div class="buy-head"><div><p class="kicker">Buy phase</p><h2>Kit up</h2></div><div class="buy-meta"><span>BANK</span><b id="buyMoney">$800</b><span id="buyTimer">20</span></div></div>
     <div id="buyFeed" aria-live="polite" aria-label="Recent purchases"></div>
+    <p id="buyPlan" class="buy-plan"></p>
     <div class="buy-tabs" id="buyTabs" role="tablist" aria-label="Buy categories"></div>
     <div class="buy-grid" id="buyGrid"></div>
     <p id="buyNote">Pick a loadout — one primary, one sidearm and up to four grenades (1 of each type). Press 1–9 to quick-buy in the open tab. Gun cards show the first-shot spread for still, walking and running (lower is better); scoped guns show scoped values. Your primary, armor, helmet, defuse kit and grenades are lost if you die, and both sides reset to pistols at halftime and overtime.</p>

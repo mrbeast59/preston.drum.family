@@ -272,6 +272,63 @@ export function createBotModel(THREE, variant) {
   for (const pivot of armPivots) mergeGroupMeshes(THREE, pivot, 'body');
   mergeGroupMeshes(THREE, rifle, 'body');
   mergeGroupMeshes(THREE, body, 'body');
+
+  // --- Alternate weapons -----------------------------------------------------
+  // One low-poly SMG and one pistol, merged to a single mesh each, so the gun
+  // in a bot's hands matches the weapon it bought. Hidden groups never raycast.
+  const buildAltWeapon = (name, parts) => {
+    const group = new THREE.Group();
+    group.name = name;
+    group.position.copy(rifle.position);
+    group.rotation.copy(rifle.rotation);
+    for (const part of parts) group.add(part);
+    mergeGroupMeshes(THREE, group, 'body');
+    group.traverse((child) => {
+      child.raycast = () => {};
+      if (child.isMesh) child.castShadow = true;
+    });
+    group.visible = false;
+    body.add(group);
+    return group;
+  };
+  const darkSteel = standard(THREE, 0x23272b, 0.7, 0.08);
+  const altSmg = buildAltWeapon('bot-smg', isT ? [
+    box(THREE, 0.06, 0.09, 0.34, gunMat, 0, 0, -0.02, 'body'),
+    box(THREE, 0.044, 0.2, 0.06, darkSteel, 0, -0.13, 0.02, 'body'),
+    box(THREE, 0.026, 0.026, 0.09, gunMat, 0, 0.015, -0.23, 'body'),
+    box(THREE, 0.022, 0.024, 0.22, darkSteel, 0, 0.01, 0.25, 'body')
+  ] : [
+    box(THREE, 0.06, 0.095, 0.3, gunMat, 0, 0.01, -0.02, 'body'),
+    box(THREE, 0.04, 0.17, 0.055, darkSteel, 0, -0.12, -0.04, 'body'),
+    box(THREE, 0.026, 0.026, 0.09, gunMat, 0, 0.02, -0.2, 'body'),
+    box(THREE, 0.04, 0.055, 0.16, darkSteel, 0, -0.02, 0.19, 'body')
+  ]);
+  const altPistolParts = [
+    box(THREE, 0.045, 0.07, 0.23, gunMat, 0, 0.03, -0.03, 'body'),
+    box(THREE, 0.024, 0.024, 0.06, gunMat, 0, 0.04, -0.17, 'body')
+  ];
+  const altGrip = box(THREE, 0.04, 0.14, 0.06, darkSteel, 0, -0.07, 0.05, 'body');
+  altGrip.rotation.x = 0.24;
+  altPistolParts.push(altGrip);
+  if (!isT) altPistolParts.push(box(THREE, 0.036, 0.036, 0.14, darkSteel, 0, 0.035, -0.22, 'body'));
+  const altPistol = buildAltWeapon('bot-pistol', altPistolParts);
+  const altSmgIds = ['mac10', 'mp9', 'mp7', 'mp5', 'ump45', 'p90', 'bizon'];
+  const altPistolIds = ['pistol', 'glock', 'p2000', 'fiveseven', 'p250', 'tec9', 'elite', 'deagle', 'revolver', 'cz75', 'zeus', 'knife'];
+  function weaponClassFor(id) {
+    const key = String(id || '').toLowerCase();
+    if (altSmgIds.includes(key)) return 'smg';
+    if (altPistolIds.includes(key)) return 'pistol';
+    return 'rifle';
+  }
+  function setWeapon(id) {
+    const kind = weaponClassFor(id);
+    api.weaponId = id ? String(id) : 'rifle';
+    api.weaponClass = kind;
+    rifle.visible = kind === 'rifle';
+    altSmg.visible = kind === 'smg';
+    altPistol.visible = kind === 'pistol';
+    return kind;
+  }
   root.add(body);
 
   // --- Head: neck, face, team-specific head gear -----------------------------
@@ -399,6 +456,9 @@ export function createBotModel(THREE, variant) {
     alive: true,
     update,
     setDead,
+    setWeapon,
+    weaponId: 'rifle',
+    weaponClass: 'rifle',
     rifle
   };
   return api;

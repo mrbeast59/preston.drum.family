@@ -111,7 +111,12 @@ export function createRadar(canvas) {
     const bomb = state.bomb && typeof state.bomb === 'object' ? state.bomb : null;
     const planted = !!(bomb && bomb.planted);
     const objective = state.objective || null;
+    const plantedSite = state.plantedSite || (planted && objective ? objective : null);
+    const plan = state.plan && typeof state.plan === 'object' ? state.plan : null;
+    const planSite = plan && plan.site ? String(plan.site) : null;
+    const planRgb = plan && plan.side === 'ct' ? '111, 184, 245' : '255, 178, 94';
     const sites = Array.isArray(state.sites) ? state.sites : [];
+    const blink = clamp(Number(state.blink) || 0, 0, 1);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '900 15px "Segoe UI", Arial, sans-serif';
@@ -121,24 +126,52 @@ export function createRadar(canvas) {
       const siteX = toX(Number(site.x) || 0);
       const siteZ = toZ(Number(site.z) || 0);
       const radius = Math.max(7, (Number(site.r) || 3) * scale);
-      const active = planted && objective === site.name;
+      const active = !!plantedSite && plantedSite === site.name;
+      const planned = !!planSite && planSite === site.name;
       ctx.beginPath();
       ctx.arc(siteX, siteZ, radius, 0, Math.PI * 2);
-      ctx.fillStyle = active ? 'rgba(229, 83, 75, .2)' : 'rgba(240, 160, 60, .14)';
+      ctx.fillStyle = active ? 'rgba(229, 83, 75, .2)' : (planned ? `rgba(${planRgb}, .15)` : 'rgba(240, 160, 60, .14)');
       ctx.fill();
-      ctx.strokeStyle = active ? 'rgba(255, 106, 94, .85)' : 'rgba(240, 160, 60, .72)';
+      ctx.strokeStyle = active ? 'rgba(255, 106, 94, .85)' : (planned ? `rgba(${planRgb}, .82)` : 'rgba(240, 160, 60, .72)');
       ctx.lineWidth = 1.6;
       ctx.stroke();
+      // Pulsing ring on the site this team is playing this round.
+      if (planned && !active) {
+        ctx.beginPath();
+        ctx.arc(siteX, siteZ, radius + 2.5 + blink * 2.5, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${planRgb}, ${(0.55 - blink * 0.3).toFixed(3)})`;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(12, 16, 18, .75)';
       ctx.strokeText(String(site.name), siteX, siteZ + 0.5);
-      ctx.fillStyle = active ? '#ff8a7e' : '#f6b04e';
+      ctx.fillStyle = active ? '#ff8a7e' : (planned ? `rgb(${planRgb})` : '#f6b04e');
       ctx.fillText(String(site.name), siteX, siteZ + 0.5);
     }
 
+    // Contact ping: a teammate called an enemy (or a sound) here.
+    const call = state.call && typeof state.call === 'object' ? state.call : null;
+    if (call && Number.isFinite(Number(call.x)) && Number.isFinite(Number(call.z))) {
+      const callX = toX(Number(call.x));
+      const callZ = toZ(Number(call.z));
+      const age = clamp((Number(call.age) || 0) / 5, 0, 1);
+      const fade = 1 - age;
+      if (fade > 0.05) {
+        ctx.beginPath();
+        ctx.arc(callX, callZ, 4 + age * 12, 0, Math.PI * 2);
+        ctx.strokeStyle = call.sound ? `rgba(255, 214, 120, ${(fade * 0.9).toFixed(3)})` : `rgba(255, 92, 80, ${(fade * 0.95).toFixed(3)})`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(callX, callZ, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = call.sound ? 'rgba(255, 214, 120, .9)' : 'rgba(255, 92, 80, .95)';
+        ctx.fill();
+      }
+    }
+
     // Bomb marker.
-    const blink = clamp(Number(state.blink) || 0, 0, 1);
-    if (bomb && (planted || bomb.carried) && Number.isFinite(bomb.x) && Number.isFinite(bomb.z)) {
+    if (bomb && (planted || bomb.carried || bomb.dropped || bomb.planting) && Number.isFinite(bomb.x) && Number.isFinite(bomb.z)) {
       const bombX = toX(bomb.x);
       const bombZ = toZ(bomb.z);
       if (planted) {
@@ -158,6 +191,21 @@ export function createRadar(canvas) {
         ctx.strokeStyle = 'rgba(255, 232, 225, .8)';
         ctx.lineWidth = 1;
         ctx.stroke();
+      } else if (bomb.dropped) {
+        // Dropped C4: pulsing gold diamond so the player knows to grab it.
+        ctx.beginPath();
+        ctx.arc(bombX, bombZ, 5.5 + blink * 3, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 196, 84, ${(0.55 + blink * 0.4).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(bombX, bombZ - 3.6);
+        ctx.lineTo(bombX + 3.6, bombZ);
+        ctx.lineTo(bombX, bombZ + 3.6);
+        ctx.lineTo(bombX - 3.6, bombZ);
+        ctx.closePath();
+        ctx.fillStyle = '#ffc454';
+        ctx.fill();
       } else {
         ctx.beginPath();
         ctx.arc(bombX, bombZ, 3, 0, Math.PI * 2);
