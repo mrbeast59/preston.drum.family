@@ -21,10 +21,22 @@
   #waterTint { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: rgba(18, 70, 160, .34); opacity: 0; transition: opacity .15s; }
   body.underwater #waterTint { opacity: 1; }
   #hurtTint { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(190, 20, 20, 0) 42%, rgba(190, 20, 20, .62) 100%); }
-  #hearts { position: absolute; top: 50px; left: 12px; display: flex; gap: 2px; font: 700 15px/1 "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); pointer-events: none; }
+  #status { position: absolute; top: 50px; left: 12px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  #hearts { display: flex; gap: 2px; align-items: center; font: 700 15px/1 "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
   #hearts .h.full { color: #e5534b; }
   #hearts .h.half { color: #9c443e; }
   #hearts .h.empty { color: rgba(255, 255, 255, .24); }
+  #hunger { display: flex; gap: 2px; align-items: center; }
+  .f { display: block; width: 14px; height: 14px; }
+  .f svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .f .meat { fill: #c8763a; }
+  .f .bone { fill: #f1e6cf; stroke: #f1e6cf; stroke-width: 2.2; stroke-linecap: round; }
+  .f.half .meat { opacity: .5; }
+  .f.empty .meat { fill: rgba(255, 255, 255, .2); }
+  .f.empty .bone { fill: rgba(255, 255, 255, .2); stroke: rgba(255, 255, 255, .2); }
+  #air { position: absolute; top: 70px; left: 12px; display: flex; gap: 2px; pointer-events: none; }
+  .bub { display: block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #bfe6ff; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .9), rgba(150, 210, 255, .35)); }
+  .bub.off { border-color: rgba(255, 255, 255, .22); background: none; }
 
   #hud { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
   body.playing #hud { display: block; }
@@ -48,7 +60,7 @@
   body.touch #btnBag { display: inline-flex; }
   .pill:hover, .pill:focus-visible { border-color: rgba(155, 212, 90, .7); outline: none; }
   #debug {
-    position: absolute; top: 80px; left: 12px; max-width: calc(100vw - 24px);
+    position: absolute; top: 100px; left: 12px; max-width: calc(100vw - 24px);
     padding: 8px 10px; color: #f4f7f2; background: rgba(6, 8, 7, .62);
     border-radius: 5px; font: 600 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .6); white-space: pre;
@@ -117,11 +129,18 @@
   body.touch #toast { bottom: auto; top: 98px; }
   body.touch #btnBag { letter-spacing: .1em; }
   body.touch #debug { top: 96px; font-size: 9px; }
-  body.touch #hearts { top: 14px; left: 50%; transform: translateX(-50%); font-size: 14px; gap: 1px; }
+  body.touch #status { top: 12px; left: 50%; transform: translateX(-50%); gap: 6px; }
+  body.touch #hearts { font-size: 11px; gap: 1px; }
+  body.touch #hunger { gap: 1px; }
+  body.touch .f { width: 10px; height: 10px; }
+  body.touch #air { top: 29px; left: 50%; transform: translateX(-50%); gap: 2px; }
+  body.touch .bub { width: 7px; height: 7px; border-width: 1px; }
+  body.touch #toolPill { padding: 5px 8px; font-size: 9px; letter-spacing: .03em; min-height: 28px; }
+  body.touch #toolPill .tlabel { display: none; }
   body.touch #crosshair { opacity: .9; }
 
   /* ---------------- overlays ---------------- */
-  #menu, #picker, #error {
+  #menu, #picker, #error, #death {
     position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
     padding: 16px; overflow-y: auto;
     background: radial-gradient(110% 90% at 50% 0%, rgba(46, 62, 30, .38), rgba(6, 8, 7, .72) 70%);
@@ -179,6 +198,12 @@
   .fine { margin: 12px 0 0; color: #636b64; font-size: 10px; line-height: 1.5; }
 
   #picker { z-index: 40; }
+  #death { z-index: 50; background: radial-gradient(110% 90% at 50% 0%, rgba(140, 24, 24, .45), rgba(7, 5, 5, .88) 72%); }
+  .death-card { border-color: rgba(229, 83, 75, .45); }
+  .death-title { margin: 8px 0 0; font: 900 clamp(40px, 10vw, 66px)/.95 "Segoe UI", system-ui, Arial, sans-serif; font-style: italic; letter-spacing: -.03em; text-transform: uppercase; color: #f2ebe0; }
+  .death-cause { margin: 14px 0 0; color: #ef9a90; font-size: 14px; font-weight: 700; line-height: 1.4; }
+  .death-note { margin: 8px 0 0; color: #9aa29a; font-size: 11.5px; line-height: 1.55; }
+  #btnRespawn { margin-top: 18px; width: 100%; }
   .picker-card { width: min(680px, 100%); text-align: left; }
   .picker-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .picker-head h2 { margin: 4px 0 0; font-size: clamp(22px, 4vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
@@ -291,8 +316,9 @@
 
 <div id="hud">
   <div id="crosshair" aria-hidden="true"></div>
-  <div id="hearts" aria-hidden="true"></div>
-  <div id="toolPill" class="pill" role="button" tabindex="0" title="Switch hand or pickaxe (T)">TOOL: <b id="toolName">HAND</b></div>
+  <div id="status" aria-hidden="true"><div id="hearts"></div><div id="hunger"></div></div>
+  <div id="air" aria-hidden="true" hidden></div>
+  <div id="toolPill" class="pill" role="button" tabindex="0" title="Switch hand or pickaxe (T)"><span class="tlabel">TOOL: </span><b id="toolName">HAND</b></div>
   <button id="btnMenu" class="pill" type="button" title="Menu (Esc)">MENU</button>
   <button id="btnBag" class="pill" type="button" title="Inventory and crafting (E)">BAG</button>
   <div id="debug" hidden></div>
@@ -326,6 +352,7 @@
     <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint.</p>
     <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day. Zombies and creepers come out at night and in the dark. Click or hold BREAK on a mob to hit it; killed mobs drop loot.</p>
     <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
+    <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
     <p class="fine">No libraries, no build step. Seed, block changes and your position save in this browser.</p>
   </div>
 </div>
@@ -356,6 +383,16 @@
       <p class="inv-h">Items <span class="inv-note">mob loot and crafted items · tap food to eat it</span></p>
       <div id="invItems" class="inv-items"></div>
     </div>
+  </div>
+</div>
+
+<div id="death" hidden>
+  <div class="card death-card" role="dialog" aria-modal="true" aria-label="You died">
+    <p class="kicker">DUPE</p>
+    <h1 class="death-title">You died</h1>
+    <p class="death-cause" id="deathCause">You died</p>
+    <p class="death-note" id="deathNote"></p>
+    <button id="btnRespawn" class="btn primary" type="button">RESPAWN</button>
   </div>
 </div>
 
@@ -909,8 +946,11 @@ var player = {
   pos: { x: 0.5, y: 80, z: 0.5 },
   vel: { x: 0, y: 0, z: 0 },
   onGround: false, flying: false, inWater: false, headWater: false,
-  hp: 20, maxHp: 20, invuln: 0, lastHurt: -100, regenT: 0
+  hp: 20, maxHp: 20, invuln: 0, lastHurt: -100, regenT: 0,
+  hunger: 20, exhaustion: 0, air: 15, drownT: 0, starveT: 0
 };
+var HUNGER_MAX = 20, AIR_MAX = 15;
+var fallStart = null, deathCause = 'You died';
 var yaw = 0, pitch = 0;
 var P_HALF = 0.3, P_H = 1.8, P_EYE = 1.62;
 var GRAV = 32, JUMP_V = Math.sqrt(2 * GRAV * 1.252);
@@ -1493,13 +1533,17 @@ function updatePlayer(dt) {
   var pcx = Math.floor(p.pos.x / CS), pcz = Math.floor(p.pos.z / CS);
   if (!chunks.has(pcx + ',' + pcz)) return;
   if (p.invuln > 0) p.invuln -= dt;
-  if (p.hp < p.maxHp) {
+  // health comes back only when the hunger bar is nearly full
+  if (p.hp < p.maxHp && p.hunger >= 18) {
     var nowS = performance.now() / 1000;
     if (nowS - p.lastHurt > 5) {
       p.regenT += dt;
-      if (p.regenT >= 2.2) { p.regenT = 0; p.hp = Math.min(p.maxHp, p.hp + 1); refreshHearts(); }
+      if (p.regenT >= 2.2) {
+        p.regenT = 0; p.hp = Math.min(p.maxHp, p.hp + 1);
+        p.exhaustion += 0.8; refreshHearts();
+      }
     } else p.regenT = 0;
-  }
+  } else p.regenT = 0;
 
   var kf = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
   var kr = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
@@ -1513,6 +1557,35 @@ function updatePlayer(dt) {
   p.inWater = feetWater || bodyWater;
   p.headWater = isWaterAt(p.pos.x, p.pos.y + P_EYE, p.pos.z);
   document.body.classList.toggle('underwater', state === 'playing' && p.headWater && p.flying === false);
+
+  // hunger drains over time, faster while sprinting or flying
+  var movingH = (Math.abs(p.vel.x) + Math.abs(p.vel.z)) > 0.6;
+  var drain = 0.02;
+  if (p.flying) drain = 0.03;
+  else if (movingH) drain = sprint ? 0.16 : 0.035;
+  p.exhaustion += dt * drain;
+  if (p.exhaustion >= 1) {
+    var hdrop = Math.floor(p.exhaustion);
+    p.exhaustion -= hdrop;
+    if (p.hunger > 0) p.hunger = Math.max(0, p.hunger - hdrop);
+  }
+  // starving: health slowly drains, down to 1
+  if (p.hunger <= 0 && p.hp > 1) {
+    p.starveT += dt;
+    if (p.starveT >= 4) { p.starveT = 0; damagePlayer(1, 0, 0, true, 'You starved to death', true); }
+  } else p.starveT = 0;
+  // air runs out under water, then drowning hurts once a second
+  if (p.headWater && !p.flying) {
+    p.air = Math.max(0, p.air - dt);
+    if (p.air <= 0) {
+      p.drownT += dt;
+      if (p.drownT >= 1) { p.drownT = 0; damagePlayer(2, 0, 0, true, 'You drowned', true); }
+    } else p.drownT = 0;
+  } else if (p.air < AIR_MAX) {
+    p.air = Math.min(AIR_MAX, p.air + dt * 6);
+    p.drownT = 0;
+  }
+  refreshHearts();
 
   var sinY = Math.sin(yaw), cosY = Math.cos(yaw);
   var wx = (-sinY) * mf + cosY * mr;
@@ -1538,7 +1611,7 @@ function updatePlayer(dt) {
   } else {
     p.vel.y -= GRAV * dt;
     if (p.vel.y < -60) p.vel.y = -60;
-    if (jumpHeld && p.onGround) { p.vel.y = JUMP_V; p.onGround = false; }
+    if (jumpHeld && p.onGround) { p.vel.y = JUMP_V; p.onGround = false; p.exhaustion += 0.12; }
   }
 
   // substep to avoid tunnelling when fast
@@ -1550,6 +1623,17 @@ function updatePlayer(dt) {
     moveAxis('z', p.vel.z * sdt);
     moveAxis('y', p.vel.y * sdt);
   }
+  // fall damage: hurt only when falling more than 3 blocks; water breaks a fall
+  if (p.flying || p.inWater) fallStart = null;
+  else if (!p.onGround) { if (fallStart === null || p.pos.y > fallStart) fallStart = p.pos.y; }
+  else if (fallStart !== null) {
+    var fell = fallStart - p.pos.y;
+    fallStart = null;
+    if (fell > 3.05 && !isWaterAt(p.pos.x, p.pos.y + 0.05, p.pos.z)) {
+      var fd = Math.floor(fell - 3);
+      if (fd > 0) damagePlayer(fd, 0, 0, true, 'You fell from a high place', true);
+    }
+  }
   if (p.pos.y < -20) { respawnPlayer(); }
 }
 
@@ -1559,6 +1643,7 @@ function respawnPlayer() {
   player.vel.x = player.vel.y = player.vel.z = 0;
   player.flying = false;
   document.body.classList.remove('flying');
+  fallStart = null; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0;
   yaw = 0; pitch = 0;
 }
 function findSpawn() {
@@ -1681,12 +1766,12 @@ var ITEMS = {
   torch:       { name:'Torch',           tile:'torch',        food:0 },
   wood_pick:   { name:'Wooden Pickaxe',  tile:'wood_pick',    pick:2, food:0 },
   stone_pick:  { name:'Stone Pickaxe',   tile:'stone_pick',   pick:4, food:0 },
-  porkchop:    { name:'Porkchop',        tile:'pig_face',     food:3 },
-  beef:        { name:'Beef',            tile:'cow_side',     food:3 },
-  cooked_pork: { name:'Cooked Porkchop', tile:'cooked_pork',  food:8 },
+  porkchop:    { name:'Porkchop',        tile:'pig_face',     food:3, hunger:3 },
+  beef:        { name:'Beef',            tile:'cow_side',     food:3, hunger:3 },
+  cooked_pork: { name:'Cooked Porkchop', tile:'cooked_pork',  food:8, hunger:8 },
   wool:        { name:'Wool',            tile:'sheep_wool',   food:0 },
   feather:     { name:'Feather',         tile:'chicken_body', food:0 },
-  rotten:      { name:'Rotten Flesh',    tile:'zombie_skin',  food:1 },
+  rotten:      { name:'Rotten Flesh',    tile:'zombie_skin',  food:1, hunger:2 },
   gunpowder:   { name:'Gunpowder',       tile:'creeper_skin', food:0 }
 };
 var ITEM_ORDER = ['coal', 'stick', 'torch', 'wood_pick', 'stone_pick', 'porkchop', 'beef', 'cooked_pork', 'wool', 'feather', 'rotten', 'gunpowder'];
@@ -1800,11 +1885,13 @@ function eatItem(key) {
   var it = ITEMS[key];
   if (!it || !it.food) return false;
   if (invCount('i' + key) <= 0) return false;
-  if (player.hp >= player.maxHp) { showToast('Health is already full'); return false; }
+  var needH = player.hp < player.maxHp, needF = player.hunger < HUNGER_MAX - 1;
+  if (!needH && !needF) { showToast('Not hungry · health is full'); return false; }
   invAdd('i' + key, -1);
-  player.hp = Math.min(player.maxHp, player.hp + it.food);
+  if (needH) player.hp = Math.min(player.maxHp, player.hp + it.food);
+  if (needF) player.hunger = Math.min(HUNGER_MAX, player.hunger + it.hunger);
   refreshHearts();
-  showToast('Ate ' + it.name + ' · +' + it.food + ' health');
+  showToast('Ate ' + it.name + ' · +' + it.hunger + ' food' + (needH ? ', +' + it.food + ' health' : ''));
   scheduleSave();
   refreshInv();
   return true;
@@ -2087,7 +2174,7 @@ function killMob(m, byPlayer, kx, kz) {
     drops.push({
       x: m.x + (kx || 0) * 0.3, y: m.y + 0.5, z: m.z + (kz || 0) * 0.3,
       vx: (Math.random() - 0.5) * 2.2 + (kx || 0) * 1.2, vy: 3.6, vz: (Math.random() - 0.5) * 2.2 + (kz || 0) * 1.2,
-      item: m.def.drop, tile: ITEMS[m.def.drop].tile, age: 0, dead: false
+      key: 'i' + m.def.drop, item: m.def.drop, tile: ITEMS[m.def.drop].tile, n: 1, age: 0, ttl: 180, dead: false
     });
   }
 }
@@ -2098,31 +2185,78 @@ function hitMob(m, dmg, kx, kz) {
   if (m.fuse > 0) m.fuse = 0;
   if (m.hp <= 0) killMob(m, true, kx, kz);
 }
-function damagePlayer(amount, sx, sz, force) {
+function damagePlayer(amount, sx, sz, force, cause, noKnock) {
   if (state !== 'playing' || player.hp <= 0) return;
   if (player.invuln > 0 && !force) return;
   player.hp = Math.max(0, player.hp - amount);
-  player.invuln = 0.5;
+  player.invuln = noKnock ? 0.4 : 0.5;
   player.lastHurt = performance.now() / 1000;
   hurtFlash = Math.max(hurtFlash, 0.85);
-  var dx = player.pos.x - sx, dz = player.pos.z - sz, l = Math.hypot(dx, dz);
-  if (l > 0.001) { player.vel.x += dx / l * 4.5; player.vel.z += dz / l * 4.5; }
-  if (player.onGround) player.vel.y = 4.0;
-  refreshHearts(); scheduleSave();
-  if (player.hp <= 0) {
-    showToast('You died · back to spawn');
-    respawnPlayer();
-    player.hp = player.maxHp; player.invuln = 3;
-    player.lastHurt = performance.now() / 1000; player.regenT = 0;
-    for (var i = mobs.length - 1; i >= 0; i--) {
-      var m = mobs[i];
-      if (!m.def.hostile) continue;
-      var mx = m.x - player.pos.x, mz = m.z - player.pos.z;
-      if (mx * mx + mz * mz < 30 * 30) killMob(m, false);
-    }
-    refreshHearts();
-    saveGame();
+  if (!noKnock) {
+    var dx = player.pos.x - sx, dz = player.pos.z - sz, l = Math.hypot(dx, dz);
+    if (l > 0.001) { player.vel.x += dx / l * 4.5; player.vel.z += dz / l * 4.5; }
+    if (player.onGround) player.vel.y = 4.0;
   }
+  refreshHearts(); scheduleSave();
+  if (player.hp <= 0) die(cause || 'You died');
+}
+function dropInventoryAtDeath() {
+  var any = false;
+  for (var k in inv) {
+    if (!(inv[k] > 0)) continue;
+    drops.push({
+      x: player.pos.x + (Math.random() - 0.5) * 0.6, y: player.pos.y + 0.4 + Math.random() * 0.3, z: player.pos.z + (Math.random() - 0.5) * 0.6,
+      vx: (Math.random() - 0.5) * 2.4, vy: 3.0 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 2.4,
+      key: k, tile: keyTile(k), n: inv[k], age: 0, ttl: 900, dead: false
+    });
+    any = true;
+  }
+  return any;
+}
+function die(cause) {
+  if (state === 'dead') return;
+  player.hp = 0;
+  deathCause = cause || 'You died';
+  state = 'dead';
+  document.body.classList.remove('playing', 'underwater');
+  keys = Object.create(null);
+  mouse.left = mouse.right = false; touchBreak = false; touchJump = false; touchDown = false;
+  joy.x = 0; joy.y = 0; joy.active = false; setKnob(0, 0);
+  if (document.pointerLockElement === canvas) { hadLock = false; try { document.exitPointerLock(); } catch (e) {} }
+  // the bag drops at the death spot, then the bag is empty
+  var anyDrop = dropInventoryAtDeath();
+  inv = {};
+  tool = 'hand';
+  fallStart = null;
+  refreshHotbar(); refreshTool(); refreshHearts();
+  $('#deathCause').textContent = deathCause;
+  $('#deathNote').textContent = anyDrop
+    ? ('Your bag dropped at ' + Math.round(player.pos.x) + ', ' + Math.round(player.pos.y) + ', ' + Math.round(player.pos.z) + '. Respawn, then go back for it.')
+    : 'Respawn to keep playing.';
+  $('#deathNote').dataset.dropped = anyDrop ? '1' : '0';
+  $('#picker').hidden = true;
+  $('#menu').hidden = true;
+  $('#death').hidden = false;
+  saveGame();
+}
+function respawn() {
+  if (state !== 'dead') return;
+  $('#death').hidden = true;
+  respawnPlayer();
+  player.hp = player.maxHp; player.hunger = HUNGER_MAX; player.exhaustion = 0;
+  player.invuln = 3; player.lastHurt = -100; player.regenT = 0;
+  for (var i = mobs.length - 1; i >= 0; i--) {
+    var m = mobs[i];
+    if (!m.def.hostile) continue;
+    var mx = m.x - player.pos.x, mz = m.z - player.pos.z;
+    if (mx * mx + mz * mz < 28 * 28) killMob(m, false);
+  }
+  state = 'playing';
+  started = true;
+  document.body.classList.add('playing');
+  refreshHearts(); refreshTool(); updateMenuInfo();
+  if (!IS_TOUCH && requestLock) requestLock();
+  saveGame();
 }
 function creeperExplode(m) {
   m.dead = true;
@@ -2130,7 +2264,7 @@ function creeperExplode(m) {
   var dx = player.pos.x - ex, dy = player.pos.y + 0.9 - ey, dz = player.pos.z - ez;
   var d = Math.hypot(dx, dy, dz);
   if (d < 4.2) {
-    damagePlayer(Math.max(1, Math.round(9 * (1 - d / 4.8))), ex, ez, true);
+    damagePlayer(Math.max(1, Math.round(9 * (1 - d / 4.8))), ex, ez, true, 'You were blown up by a creeper');
   }
   if (d < 9) hurtFlash = Math.max(hurtFlash, 0.5 * (1 - d / 9));
   for (var i = 0; i < mobs.length; i++) {
@@ -2183,7 +2317,7 @@ function updateMobs(dt) {
           if (hd < 2.6 && Math.abs(dy) < 2.2) { m.fuse = dt; speed = 0; }
           else { speed = def.speed; wantMove = true; }
         } else if (hd < 1.5 && Math.abs(dy) < 1.7) {
-          if (m.attackCd <= 0) { m.attackCd = 1.05; damagePlayer(def.damage, m.x, m.z, false); }
+          if (m.attackCd <= 0) { m.attackCd = 1.05; damagePlayer(def.damage, m.x, m.z, false, 'You were slain by a ' + def.name.toLowerCase()); }
         } else { speed = def.speed; wantMove = hd > 1.0; }
       } else {
         m.aiT -= dt;
@@ -2253,15 +2387,16 @@ function updateDrops(dt) {
       var dx = player.pos.x - d.x, dy = player.pos.y + 0.9 - d.y, dz = player.pos.z - d.z;
       if (dx * dx + dy * dy + dz * dz < 1.8 * 1.8) {
         d.dead = true;
-        var ik = 'i' + d.item;
-        invAdd(ik, 1);
-        showToast('Picked up ' + ITEMS[d.item].name + ' (' + invCount(ik) + ')');
+        var ik = d.key || ('i' + d.item);
+        var inum = d.n || 1;
+        invAdd(ik, inum);
+        showToast('Picked up ' + inum + ' ' + pluralName(keyLabel(ik), inum));
         invChanged();
         scheduleSave();
         continue;
       }
     }
-    if (d.age > 180) d.dead = true;
+    if (d.age > (d.ttl || 180)) d.dead = true;
   }
   for (i = drops.length - 1; i >= 0; i--) if (drops[i].dead) drops.splice(i, 1);
 }
@@ -2590,7 +2725,7 @@ function saveGame() {
       v: 1, seed: seed, edits: ed,
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
       time: dayTime, sel: sel, tool: tool, hotbar: hotbar.slice(),
-      hp: player.hp, inv: inv
+      hp: player.hp, hunger: player.hunger, inv: inv
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* storage can be blocked */ }
@@ -2634,6 +2769,8 @@ function applySave(d) {
     for (var h = 0; h < 9; h++) if (BLOCKS[d.hotbar[h]]) hotbar[h] = d.hotbar[h];
   }
   if (isFinite(d.hp) && d.hp > 0) player.hp = clamp(Math.round(d.hp), 1, player.maxHp);
+  if (isFinite(d.hunger)) player.hunger = clamp(Math.round(d.hunger * 10) / 10, 0, HUNGER_MAX);
+  player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
   inv = {};
   if (d.inv && typeof d.inv === 'object') {
     for (var ik in d.inv) {
@@ -2699,6 +2836,7 @@ function newWorld() {
   hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand';
   player.hp = player.maxHp; player.invuln = 0; player.lastHurt = -100; player.regenT = 0;
+  player.hunger = HUNGER_MAX; player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
   inv = {};
   inv[bk(GRASS)] = STARTER_GRASS;
   refreshHearts();
@@ -2783,8 +2921,10 @@ function toggleFly() {
   scheduleSave();
 }
 /* ---- hearts & loot ---- */
-var heartEls = [];
+var heartEls = [], hungerEls = [], airEls = [];
 var hurtEl = $('#hurtTint'), lastHurtStyle = '0';
+var FOOD_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="bone" d="M4.6 11.6 L2.3 13.9"/><circle class="bone" cx="2.1" cy="14" r="1.5"/><ellipse class="meat" cx="9.6" cy="6.2" rx="5.4" ry="4.5" transform="rotate(-45 9.6 6.2)"/></svg>';
+var vitCache = { hp: -1, hunger: -1, air: -1 };
 function buildHearts() {
   var el = $('#hearts');
   el.innerHTML = '';
@@ -2796,12 +2936,52 @@ function buildHearts() {
     el.appendChild(s);
     heartEls.push(s);
   }
+  var hu = $('#hunger');
+  hu.innerHTML = '';
+  hungerEls = [];
+  for (i = 0; i < 10; i++) {
+    var f = document.createElement('span');
+    f.className = 'f';
+    f.innerHTML = FOOD_SVG;
+    hu.appendChild(f);
+    hungerEls.push(f);
+  }
+  var ae = $('#air');
+  ae.innerHTML = '';
+  airEls = [];
+  for (i = 0; i < 10; i++) {
+    var b = document.createElement('span');
+    b.className = 'bub off';
+    ae.appendChild(b);
+    airEls.push(b);
+  }
+  vitCache.hp = vitCache.hunger = vitCache.air = -1;
   refreshHearts();
 }
 function refreshHearts() {
-  for (var i = 0; i < heartEls.length; i++) {
-    var v = player.hp - i * 2;
-    heartEls[i].className = 'h ' + (v >= 2 ? 'full' : (v >= 1 ? 'half' : 'empty'));
+  var i;
+  var hq = Math.max(0, Math.min(20, Math.ceil(player.hp)));
+  if (hq !== vitCache.hp && heartEls.length === 10) {
+    vitCache.hp = hq;
+    for (i = 0; i < 10; i++) {
+      var v = hq - i * 2;
+      heartEls[i].className = 'h ' + (v >= 2 ? 'full' : (v >= 1 ? 'half' : 'empty'));
+    }
+  }
+  var fq = Math.max(0, Math.min(20, Math.ceil(player.hunger)));
+  if (fq !== vitCache.hunger && hungerEls.length === 10) {
+    vitCache.hunger = fq;
+    for (i = 0; i < 10; i++) {
+      var fv = fq - i * 2;
+      hungerEls[i].className = 'f ' + (fv >= 2 ? 'full' : (fv >= 1 ? 'half' : 'empty'));
+    }
+  }
+  var aq = Math.max(0, Math.min(10, Math.ceil(player.air / AIR_MAX * 10)));
+  if (aq !== vitCache.air && airEls.length === 10) {
+    vitCache.air = aq;
+    var ae = $('#air');
+    if (ae) ae.hidden = aq >= 10;
+    for (i = 0; i < 10; i++) airEls[i].className = 'bub' + (i < aq ? '' : ' off');
   }
 }
 var toastTimer = 0;
@@ -3015,7 +3195,7 @@ function refreshInv() {
   for (i = 0; i < ITEM_ORDER.length; i++) {
     var k = ITEM_ORDER[i], u = invUI.items[k], c = invCount('i' + k), it = ITEMS[k];
     u.el.classList.toggle('zero', c <= 0);
-    u.ct.textContent = '× ' + c + (it.food ? ' · +' + it.food + ' health' : (it.pick ? ' · pickaxe' : ''));
+    u.ct.textContent = '× ' + c + (it.food ? ' · food +' + it.hunger + ' · health +' + it.food : (it.pick ? ' · pickaxe' : ''));
   }
   for (i = 0; i < RECIPES.length; i++) {
     var r = RECIPES[i], row = invUI.recipes[i];
@@ -3113,6 +3293,10 @@ document.addEventListener('pointerlockerror', function () { hadLock = false; });
 window.addEventListener('keydown', function (e) {
   var code = e.code;
   if (code === 'F3') { e.preventDefault(); toggleDebug(); return; }
+  if (state === 'dead') {
+    if (code === 'Enter' || code === 'Space') { e.preventDefault(); respawn(); }
+    return;
+  }
   if (state === 'picker') {
     if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closePicker(false); }
     return;
@@ -3238,6 +3422,7 @@ $('#btnPlace').addEventListener('contextmenu', function (e) { e.preventDefault()
 
 /* ---- buttons ---- */
 $('#btnPlay').addEventListener('click', function () { startPlay(); });
+$('#btnRespawn').addEventListener('click', function () { respawn(); });
 $('#btnNewWorld').addEventListener('click', function () {
   newWorld();
   startPlay();
@@ -3282,7 +3467,7 @@ function updateDebug(dt) {
     'Target: ' + (target ? target.name + ' @ ' + target.x + ', ' + target.y + ', ' + target.z : 'none'),
     'Tool: ' + (tool === 'hand' ? 'hand' : 'pickaxe') + '  Mode: ' + mode,
     'Edits: ' + edits.size + '  Chunks: ' + chunks.size,
-    'Health: ' + player.hp + '/' + player.maxHp + '  Items: ' + lootTotal(),
+    'Health: ' + player.hp + '/' + player.maxHp + '  Hunger: ' + player.hunger.toFixed(1) + '  Air: ' + player.air.toFixed(1) + '  Items: ' + lootTotal(),
     'Mobs: ' + countMobs().passive + ' passive, ' + countMobs().hostile + ' hostile'
   ];
   $('#debug').textContent = lines.join('\n');
@@ -3360,11 +3545,12 @@ window.__dupe = {
       yaw: yaw, pitch: pitch, flying: player.flying, onGround: player.onGround, inWater: player.inWater,
       sel: sel, tool: tool, hotbar: hotbar.slice(), edits: edits.size, chunks: chunks.size,
       target: target ? { x: target.x, y: target.y, z: target.z, id: target.id, name: target.name, n: target.n } : null,
-      hp: player.hp, mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug
+      hp: player.hp, hunger: player.hunger, air: player.air, cause: state === 'dead' ? deathCause : null,
+      mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug
     };
   },
   look: function (y, p) { yaw = y; pitch = clamp(p, -1.55, 1.55); },
-  setPos: function (x, y, z) { player.pos.x = x; player.pos.y = y; player.pos.z = z; player.vel.x = player.vel.y = player.vel.z = 0; },
+  setPos: function (x, y, z) { player.pos.x = x; player.pos.y = y; player.pos.z = z; player.vel.x = player.vel.y = player.vel.z = 0; fallStart = null; },
   blockAt: function (x, y, z) { return getBlock(x, y, z); },
   breakTime: function (id, tl) { return breakTime(id, tl); },
   save: function () { saveGame(); },
@@ -3372,11 +3558,18 @@ window.__dupe = {
   openMenu: function () { openMenu(); },
   hp: function () { return player.hp; },
   mobs: function () { return mobs.map(function (m) { return { type: m.type, x: m.x, y: m.y, z: m.z, hp: m.hp, maxHp: m.maxHp, hostile: m.def.hostile, fuse: m.fuse, dead: m.dead }; }); },
-  drops: function () { return drops.map(function (d) { return { x: d.x, y: d.y, z: d.z, item: d.item, tile: d.tile }; }); },
+  drops: function () { return drops.map(function (d) { return { x: d.x, y: d.y, z: d.z, key: d.key || ('i' + d.item), item: d.key || d.item, tile: d.tile, n: d.n || 1 }; }); },
   spawnMob: function (type, x, y, z) { return !!spawnMob(type, x, y, z); },
   hitMob: function (i, dmg) { var m = mobs[i]; if (m) hitMob(m, dmg === undefined ? 2 : dmg, 0, 0); return m ? m.hp : null; },
-  damagePlayer: function (n) { damagePlayer(n === undefined ? 2 : n, player.pos.x + 1, player.pos.z, true); return player.hp; },
+  damagePlayer: function (n, cause) { damagePlayer(n === undefined ? 2 : n, player.pos.x + 1, player.pos.z, true, cause || 'You died'); return player.hp; },
   setHp: function (n) { player.hp = clamp(Math.round(n), 1, player.maxHp); refreshHearts(); return player.hp; },
+  survival: function () { return { hunger: player.hunger, exhaustion: player.exhaustion, air: player.air, drownT: player.drownT, starveT: player.starveT, fallStart: fallStart, headWater: player.headWater }; },
+  hunger: function () { return player.hunger; },
+  setHunger: function (n) { player.hunger = clamp(n, 0, HUNGER_MAX); refreshHearts(); return player.hunger; },
+  air: function () { return player.air; },
+  setAir: function (n) { player.air = clamp(n, 0, AIR_MAX); refreshHearts(); return player.air; },
+  respawn: function () { respawn(); },
+  die: function (cause) { die(cause || 'You died'); },
   loot: function () { return itemSummary(); },
   inv: function () { var o = {}; for (var k in inv) o[k] = inv[k]; return o; },
   give: function (key, n) { invAdd(key, n === undefined ? 1 : n); invChanged(); scheduleSave(); return invCount(key); },
