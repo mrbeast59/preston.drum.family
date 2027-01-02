@@ -21,6 +21,7 @@
   #waterTint { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: rgba(18, 70, 160, .34); opacity: 0; transition: opacity .15s; }
   body.underwater #waterTint { opacity: 1; }
   #hurtTint { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(190, 20, 20, 0) 42%, rgba(190, 20, 20, .62) 100%); }
+  #fireOverlay { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .2s; background: radial-gradient(ellipse 120% 58% at 50% 110%, rgba(255, 200, 70, .78), rgba(255, 122, 22, .56) 30%, rgba(255, 70, 8, .26) 48%, rgba(255, 60, 0, 0) 68%), radial-gradient(ellipse 80% 28% at 50% -6%, rgba(255, 160, 44, .4), rgba(255, 90, 10, 0) 70%); }
   #status { position: absolute; top: 50px; left: 12px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
   .vitcol { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
   #armor { display: flex; gap: 2px; align-items: center; }
@@ -352,6 +353,7 @@
 <canvas id="gl" aria-label="DUPE block world game view"></canvas>
 <div id="waterTint" aria-hidden="true"></div>
 <div id="hurtTint" aria-hidden="true"></div>
+<div id="fireOverlay" aria-hidden="true"></div>
 
 <div id="hud">
   <div id="crosshair" aria-hidden="true"></div>
@@ -388,9 +390,10 @@
       <button id="btnMenuTool" class="btn ghost" type="button">TOOL: HAND</button>
     </div>
     <p class="help desk-help"><b>Desktop:</b> click Play to capture the mouse. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · double-tap <kbd>Space</kbd> fly · <kbd>Shift</kbd> sprint (down when flying) · <kbd>LMB</kbd> break / hit · <kbd>RMB</kbd> place / use furnace · <kbd>MMB</kbd> pick block · <kbd>1</kbd>-<kbd>9</kbd>, wheel · <kbd>E</kbd> inventory &amp; crafting · <kbd>T</kbd> next tool · <kbd>F</kbd> use furnace · <kbd>F3</kbd> debug · <kbd>Esc</kbd> menu.</p>
-    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it. With the bow equipped, hold BREAK to draw and let go to shoot; tap WEAR on armor in BAG to put it on. Hold BREAK on a mob to hit it.</p>
+    <p class="help touch-help"><b>Touch:</b> left joystick moves · drag the right side to look · JUMP, BREAK and PLACE buttons · BAG opens your inventory and crafting. Double-tap JUMP to fly. Push the joystick all the way to sprint. Aim at a furnace and tap PLACE to use it. With the bow equipped, hold BREAK to draw and let go to shoot; tap WEAR on armor in BAG to put it on. Hold BREAK on a mob to hit it. With a bucket equipped, hold BREAK on water or lava to fill it, and tap PLACE to pour it out.</p>
     <p class="help"><b>Mobs:</b> Pigs, cows, sheep and chickens wander the grass by day, and are rarer in the desert and snow. Zombies, creepers, skeletons and spiders come out at night and in dark caves. Zombies, skeletons and creepers burn up when the sun rises; spiders do not. Skeletons keep their distance and shoot arrows at you; spiders are fast and jump at you. Mobs keep clear of cliffs and lit houses and do not walk into each other. Hold LMB or BREAK on a mob to hit it; a sword hits hardest, but swings have a short cooldown. Killed mobs drop loot: cows drop leather, spiders drop string and spider eyes, skeletons drop bones and arrows.</p>
     <p class="help"><b>Bow &amp; armor:</b> Craft a bow from 3 sticks and 3 string, and arrows from flint, stick and feather. Flint drops from gravel now and then. Equip the bow (tap it in BAG or press T), then hold LMB or BREAK to draw and release to shoot where you look; a longer draw flies further and hits harder. Craft leather armor from leather and iron armor from iron ingots: helmet, chestplate, leggings and boots. Tap armor in BAG to wear it (tap again to take it off). Each piece adds armor points, lowers the damage you take, wears out with hits, and shows on your body and in the armor bar above your hearts.</p>
+    <p class="help"><b>Lava &amp; buckets:</b> Lava pools wait in caves and a deep sea of lava sits far under the world; it glows bright orange and lights the walls around it. Walking into lava hurts fast and sets you on fire, and the fire keeps burning for a few seconds after you climb out. Fire damage stops in water, and rain puts the fire out. Lava flows slowly down and out, and turns to obsidian (a lava source) or stone (flowing lava) where it meets water. Mobs fall in and die, and undead mobs burn. Craft a bucket from 3 iron ingots, equip it (tap it in BAG or press T), hold LMB or BREAK on water or lava to scoop it up, and use RMB or PLACE to pour it out. A lava bucket that lands on a mob sets it on fire. Obsidian can only be mined with a diamond pickaxe, and it takes a long time.</p>
     <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world. Villages of 4 to 8 houses stand in the plains and desert; open the chest in one house for useful things. Cave mouths open on hills, and ores hide in the cave walls. Days are longer than nights, with sunrise and sunset colour, a moon and stars, and rain or snow now and then.</p>
     <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
     <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
@@ -552,7 +555,7 @@ var AIR=0, GRASS=1, DIRT=2, STONE=3, COBBLE=4, SAND=5, GRAVEL=6, LOG=7, PLANKS=8
     GLASS=10, WATER=11, BEDROCK=12, SANDSTONE=13, SNOW=14, BRICK=15, COAL_ORE=16, IRON_ORE=17, GOLD_ORE=18, CACTUS=19,
     CRAFTING_TABLE=20, CHEST=21, DIAMOND_ORE=22, FURNACE=23,
     FOREST_GRASS=24, SPRUCE_LOG=25, SPRUCE_LEAVES=26, TALL_GRASS=27, FLOWER_RED=28, FLOWER_YELLOW=29, ROCK=30,
-    TORCH=31, DOOR=32;
+    TORCH=31, DOOR=32, LAVA=33, LAVA1=34, LAVA2=35, LAVA3=36, OBSIDIAN=37;
 
 // tier: pickaxe tier needed for a drop (0 = any tool or hand). tool: which tool kind mines it faster.
 var BLOCKS = [
@@ -588,8 +591,16 @@ var BLOCKS = [
   { id:FLOWER_YELLOW, name:'Yellow Flower', top:'flower_yellow', bottom:'flower_yellow', side:'flower_yellow', opaque:false, plant:true, hardness:0.05, tool:'hand' },
   { id:ROCK, name:'Small Rock', top:'small_rock', bottom:'small_rock', side:'small_rock', opaque:false, plant:true, hardness:0.4, tool:'pick', dropBlock:COBBLE },
   { id:TORCH, name:'Torch', top:'torch', bottom:'torch', side:'torch', opaque:false, plant:true, hardness:0.05, tool:'hand' },
-  { id:DOOR, name:'Door', top:'door', bottom:'door', side:'door', opaque:false, plant:true, hardness:0.5, tool:'axe' }
+  { id:DOOR, name:'Door', top:'door', bottom:'door', side:'door', opaque:false, plant:true, hardness:0.5, tool:'axe' },
+  { id:LAVA, name:'Lava', top:'lava', bottom:'lava', side:'lava', opaque:false, liquid:true, lava:true, hardness:0, tool:'none' },
+  { id:LAVA1, name:'Flowing Lava', top:'lava', bottom:'lava', side:'lava', opaque:false, liquid:true, lava:true, flow:1, hardness:0, tool:'none' },
+  { id:LAVA2, name:'Flowing Lava', top:'lava', bottom:'lava', side:'lava', opaque:false, liquid:true, lava:true, flow:2, hardness:0, tool:'none' },
+  { id:LAVA3, name:'Flowing Lava', top:'lava', bottom:'lava', side:'lava', opaque:false, liquid:true, lava:true, flow:3, hardness:0, tool:'none' },
+  { id:OBSIDIAN, name:'Obsidian', top:'obsidian', bottom:'obsidian', side:'obsidian', opaque:true, hardness:50, tool:'pick', tier:4 }
 ];
+var LAVA_LEVEL = {}; LAVA_LEVEL[LAVA] = 4; LAVA_LEVEL[LAVA1] = 3; LAVA_LEVEL[LAVA2] = 2; LAVA_LEVEL[LAVA3] = 1;
+function isLavaId(id) { return !!(BLOCKS[id] && BLOCKS[id].lava); }
+function lavaIdFor(lvl) { return lvl >= 4 ? LAVA : (lvl === 3 ? LAVA1 : (lvl === 2 ? LAVA2 : LAVA3)); }
 var WATER_ID = WATER, BEDROCK_ID = BEDROCK;
 
 var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log_top','leaves','water','glass','planks','cobble','bedrock','sandstone_top','sandstone_side','gravel','snow','brick','coal_ore','iron_ore','gold_ore','cactus_side','cactus_top',
@@ -605,7 +616,8 @@ var TILE_NAMES = ['grass_top','grass_side','dirt','stone','sand','log_side','log
   'iron_helmet','iron_chest','iron_legs','iron_boots',
   'leather_armor','iron_armor',
   'skeleton_skin','skeleton_face','spider_skin','spider_face',
-  'player_skin','player_face','player_shirt','player_pants'];
+  'player_skin','player_face','player_shirt','player_pants',
+  'lava','obsidian','bucket','water_bucket','lava_bucket'];
 var TILE_INDEX = {};
 TILE_NAMES.forEach(function (n, i) { TILE_INDEX[n] = i; });
 var CRACK_BASE = TILE_NAMES.length, CRACK_COUNT = 10;
@@ -1256,6 +1268,36 @@ function buildTiles() {
     return [124 + v, 124 + v, 129 + v];
   });
 
+  // lava, obsidian and buckets
+  rawTile('lava', function (x, y, r) {
+    var w = Math.sin(x * 0.9 + y * 0.5) * 0.5 + Math.sin(y * 1.1 - x * 0.6 + 1.3) * 0.5;
+    var v = (r - 0.5) * 18;
+    if (w > 0.55) return [255, 226 + v * 0.3, 86, 255];
+    if (w < -0.4) return [198 + v, 54 + v * 0.4, 8, 255];
+    return [246 + v, 124 + v, 22, 255];
+  });
+  rawTile('obsidian', function (x, y, r) {
+    var v = (r - 0.5) * 18;
+    if ((x * 7 + y * 13) % 11 === 0) return [58 + v, 34 + v, 88 + v];
+    if ((x + y * 3) % 9 === 0) return [12 + v * 0.5, 7 + v * 0.5, 20 + v * 0.5];
+    return [26 + v * 0.6, 17 + v * 0.6, 42 + v * 0.6];
+  });
+  function bucketTile(name, fill) {
+    rawTile(name, function (x, y, r) {
+      var v = (r - 0.5) * 12;
+      var half = 6 - Math.max(0, y - 8) * 0.3;
+      if (y < 4 || y > 13 || Math.abs(x - 7.5) > half) return [0, 0, 0, 0];
+      var inner = y > 5 && y < 11.5 && Math.abs(x - 7.5) < half - 1.6;
+      if (inner) return fill ? [fill[0] + v, fill[1] + v, fill[2] + v, 255] : [0, 0, 0, 0];
+      if (y <= 5) return [182 + v, 186 + v, 194 + v, 255];
+      if (y >= 12) return [150 + v, 154 + v, 162 + v, 255];
+      return [126 + v, 130 + v, 138 + v, 255];
+    });
+  }
+  bucketTile('bucket', null);
+  bucketTile('water_bucket', [52, 110, 214]);
+  bucketTile('lava_bucket', [248, 130, 28]);
+
   // crack stages
   var ord = new Float32Array(TS * TS); ord.fill(2);
   var crnd = mulberry32(0xC0FFEE);
@@ -1581,11 +1623,12 @@ fogEnd = renderRadius * CS - 4; fogStart = fogEnd * 0.55;
 var player = {
   pos: { x: 0.5, y: 80, z: 0.5 },
   vel: { x: 0, y: 0, z: 0 },
-  onGround: false, flying: false, inWater: false, headWater: false,
+  onGround: false, flying: false, inWater: false, headWater: false, inLava: false,
   hp: 20, maxHp: 20, invuln: 0, lastHurt: -100, regenT: 0,
   hunger: 20, exhaustion: 0, air: 15, drownT: 0, starveT: 0,
-  healPool: 0, healRate: 0
+  healPool: 0, healRate: 0, fire: 0, lavaT: 0, burnCdT: 0
 };
+var FIRE_TIME = 5;
 var HUNGER_MAX = 20, AIR_MAX = 15;
 var fallStart = null, deathCause = 'You died';
 /* ---- armor, arrows and bow ---- */
@@ -1702,10 +1745,11 @@ function getBlock(x, y, z) {
   var lx = x - cx * CS, lz = z - cz * CS;
   return ch.blocks[lx + (lz << 4) + (y << 8)];
 }
-function isSolidBlock(x, y, z) { var id = getBlock(x, y, z); return id !== AIR && id !== WATER && !(BLOCKS[id] && BLOCKS[id].plant); }
+function isSolidBlock(x, y, z) { var id = getBlock(x, y, z); if (id === AIR) return false; var d = BLOCKS[id]; return !(d && (d.liquid || d.plant)); }
 function isPlantId(id) { return !!(BLOCKS[id] && BLOCKS[id].plant); }
 function opaqueAt(x, y, z) { var id = getBlock(x, y, z); return id !== AIR && BLOCKS[id].opaque ? 1 : 0; }
 function isWaterAt(x, y, z) { return getBlock(Math.floor(x), Math.floor(y), Math.floor(z)) === WATER; }
+function isLavaAt(x, y, z) { return isLavaId(getBlock(Math.floor(x), Math.floor(y), Math.floor(z))); }
 
 function generateChunkData(cx, cz) {
   var blocks = new Uint8Array(CS * CS * WH);
@@ -1764,6 +1808,17 @@ function generateChunkData(cx, cz) {
     }
     // water
     for (y = h + 1; y <= SEA; y++) blocks[cidx(x, y, z)] = WATER;
+    // lava: a deep sea of lava under the world and pools in caves. Kept away from villages.
+    if (!vn && h > 15) {
+      var seaN = vnoise2(wx * 0.05 + 21, wz * 0.05 + 13, seed + 911);
+      var lavaTop = seaN > 0.6 ? 8 : 0;
+      var poolTop = 9 + Math.floor(vnoise2(wx * 0.09 + 5, wz * 0.09 + 7, seed + 907) * 7);
+      var lavaMax = Math.min(h - 3, 27);
+      for (y = 2; y <= lavaMax; y++) {
+        if (blocks[cidx(x, y, z)] !== AIR) continue;
+        if (y <= lavaTop || y <= poolTop) blocks[cidx(x, y, z)] = LAVA;
+      }
+    }
     // cactus on desert sand
     if (bp === BIOME_DESERT && h > SEA + 1 && h < SEA + 9 && top === SAND && blocks[cidx(x, h, z)] === SAND && ihash(wx, 7, wz, seed + 611) < 0.008) {
       var ch = 1 + Math.floor(ihash(wx, 8, wz, seed + 612) * 3);
@@ -1879,8 +1934,26 @@ function ensureChunk(cx, cz) {
   if (ch) return ch;
   var blocks = generateChunkData(cx, cz);
   ch = { key: key, cx: cx, cz: cz, blocks: blocks, skyTop: computeSkyTop(blocks), mesh: null, dirty: true };
+  initChunkLava(ch);
   chunks.set(key, ch);
   return ch;
+}
+function initChunkLava(ch) {
+  var lava = new Set(), act = new Set(), b = ch.blocks;
+  for (var i = 0; i < b.length; i++) {
+    if (!isLavaId(b[i])) continue;
+    lava.add(i);
+    var lx = i & 15, lz = (i >> 4) & 15, y = i >> 8, open = false, nid;
+    if (y + 1 < WH) { nid = b[((y + 1) << 8) | (lz << 4) | lx]; if (nid === AIR || isPlantId(nid)) open = true; }
+    if (!open) {
+      if (lx > 0) { nid = b[(y << 8) | (lz << 4) | (lx - 1)]; if (nid === AIR || isPlantId(nid)) open = true; }
+      if (!open && lx < 15) { nid = b[(y << 8) | (lz << 4) | (lx + 1)]; if (nid === AIR || isPlantId(nid)) open = true; }
+      if (!open && lz > 0) { nid = b[(y << 8) | ((lz - 1) << 4) | lx]; if (nid === AIR || isPlantId(nid)) open = true; }
+      if (!open && lz < 15) { nid = b[(y << 8) | ((lz + 1) << 4) | lx]; if (nid === AIR || isPlantId(nid)) open = true; }
+    }
+    if (open) act.add(i);
+  }
+  ch.lava = lava; ch.lavaActive = act;
 }
 function markDirty(cx, cz) {
   var ch = chunks.get(cx + ',' + cz);
@@ -1892,9 +1965,18 @@ function setBlock(x, y, z, id) {
   var ch = chunks.get(cx + ',' + cz);
   if (!ch) return false;
   var lx = x - cx * CS, lz = z - cz * CS, idx = cidx(lx, y, lz);
-  if (ch.blocks[idx] === id) return false;
+  var oldId = ch.blocks[idx];
+  if (oldId === id) return false;
   ch.blocks[idx] = id;
   ch.dirty = true;
+  // keep the lava sets and the glow in step
+  if (ch.lava) {
+    if (isLavaId(oldId)) { ch.lava.delete(idx); ch.lavaActive.delete(idx); }
+    if (isLavaId(id)) { ch.lava.add(idx); ch.lavaActive.add(idx); }
+  }
+  // a changed block can open a path for lava next to it, or remove its light
+  lavaLightT = -1;
+  if (isLavaId(id) || !isSolidBlock(x, y, z)) wakeLavaAround(x, y, z);
   // keep the sky light map in step: recompute this column
   var top = -1;
   for (var yy = WH - 1; yy >= 0; yy--) {
@@ -1919,6 +2001,103 @@ function setBlock(x, y, z, id) {
   ce.set(idx, id);
   scheduleSave();
   return true;
+}
+
+/* ---- lava: flow, cooling and light ---- */
+var lavaLightT = -1, lavaGlow = new Float32Array(16), zeroLavaGlow = new Float32Array(16), lavaTickAcc = 0;
+function wakeLavaAround(x, y, z) {
+  // a changed block wakes the lava next to it, and the cell itself if lava sits beside it
+  var pts = [[x, y, z], [x + 1, y, z], [x - 1, y, z], [x, y, z + 1], [x, y, z - 1], [x, y + 1, z], [x, y - 1, z]];
+  for (var i = 0; i < pts.length; i++) {
+    var px = pts[i][0], py = pts[i][1], pz = pts[i][2];
+    if (py < 0 || py >= WH) continue;
+    var nc = Math.floor(px / CS), nr = Math.floor(pz / CS);
+    var nch = chunks.get(nc + ',' + nr);
+    if (!nch || !nch.lavaActive) continue;
+    var idx = cidx(px - nc * CS, py, pz - nr * CS);
+    if (isLavaId(nch.blocks[idx])) nch.lavaActive.add(idx);
+  }
+}
+function lavaSupported(id, x, y, z) {
+  var lvl = LAVA_LEVEL[id] || 0;
+  var up = LAVA_LEVEL[getBlock(x, y + 1, z)] || 0;
+  if (up >= lvl) return true;
+  if ((LAVA_LEVEL[getBlock(x + 1, y, z)] || 0) > lvl) return true;
+  if ((LAVA_LEVEL[getBlock(x - 1, y, z)] || 0) > lvl) return true;
+  if ((LAVA_LEVEL[getBlock(x, y, z + 1)] || 0) > lvl) return true;
+  if ((LAVA_LEVEL[getBlock(x, y, z - 1)] || 0) > lvl) return true;
+  return false;
+}
+// one slow lava step: water cools it, lava flows down and out, old flow dries up
+function lavaTick() {
+  var pcx = Math.floor(player.pos.x / CS), pcz = Math.floor(player.pos.z / CS);
+  var cells = [];
+  for (var dz = -2; dz <= 2; dz++) for (var dx = -2; dx <= 2; dx++) {
+    var ch = chunks.get((pcx + dx) + ',' + (pcz + dz));
+    if (!ch || !ch.lavaActive || !ch.lavaActive.size) continue;
+    ch.lavaActive.forEach(function (idx) {
+      var wx = ch.cx * CS + (idx & 15), y = idx >> 8, wz = ch.cz * CS + ((idx >> 4) & 15);
+      if (Math.abs(wx + 0.5 - player.pos.x) <= 26 && Math.abs(wz + 0.5 - player.pos.z) <= 26 && Math.abs(y - player.pos.y) <= 22) cells.push(wx, y, wz);
+    });
+  }
+  var changes = 0, n = cells.length / 3;
+  if (n > 600) { var skip = Math.floor((performance.now() / 1000 * 7) % n); cells = cells.slice(skip * 3).concat(cells.slice(0, skip * 3)).slice(0, 1800); n = 600; }
+  for (var c = 0; c < n; c++) {
+    var x = cells[c * 3], y = cells[c * 3 + 1], z = cells[c * 3 + 2];
+    var id = getBlock(x, y, z);
+    if (!isLavaId(id)) continue;
+    // water next to lava: a source turns to obsidian, flowing lava turns to stone
+    if (getBlock(x, y + 1, z) === WATER || getBlock(x, y - 1, z) === WATER || getBlock(x + 1, y, z) === WATER || getBlock(x - 1, y, z) === WATER || getBlock(x, y, z + 1) === WATER || getBlock(x, y, z - 1) === WATER) {
+      if (setBlock(x, y, z, id === LAVA ? OBSIDIAN : STONE)) changes++;
+      continue;
+    }
+    var lvl = LAVA_LEVEL[id] || 0;
+    if (lvl <= 0) continue;
+    var below = getBlock(x, y - 1, z);
+    if (y > 0 && (below === AIR || isPlantId(below))) {
+      // falling lava keeps its strength
+      if (setBlock(x, y - 1, z, lavaIdFor(lvl))) changes++;
+      continue;
+    }
+    if (id !== LAVA && !lavaSupported(id, x, y, z)) {
+      if (setBlock(x, y, z, AIR)) changes++;
+      continue;
+    }
+    // spread out sideways from solid ground or other lava; each step gets weaker.
+    // beside a drop the new block falls on the next tick, like lava running off a ledge.
+    if (lvl > 1 && (isSolidBlock(x, y - 1, z) || isLavaId(below))) {
+      var tid = lavaIdFor(lvl - 1);
+      var hs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var h = 0; h < 4; h++) {
+        var nx = x + hs[h][0], nz = z + hs[h][1], nid = getBlock(nx, y, nz);
+        if (nid !== AIR && !isPlantId(nid)) continue;
+        if (setBlock(nx, y, nz, tid)) changes++;
+      }
+    }
+  }
+  return changes;
+}
+// pick up to four lava blocks near the camera for the glow light
+function refreshLavaLights(eye) {
+  var pcx = Math.floor(eye[0] / CS), pcz = Math.floor(eye[2] / CS);
+  var best = [];
+  for (var dz = -2; dz <= 2; dz++) for (var dx = -2; dx <= 2; dx++) {
+    var ch = chunks.get((pcx + dx) + ',' + (pcz + dz));
+    if (!ch || !ch.lava || !ch.lava.size) continue;
+    ch.lava.forEach(function (idx) {
+      var wx = ch.cx * CS + (idx & 15) + 0.5, wy = (idx >> 8) + 0.5, wz = ch.cz * CS + ((idx >> 4) & 15) + 0.5;
+      var ddx = wx - eye[0], ddy = wy - eye[1], ddz = wz - eye[2];
+      var d2 = ddx * ddx + ddy * ddy + ddz * ddz;
+      if (d2 > 196) return;
+      if (best.length < 4) { best.push({ x: wx, y: wy, z: wz, d: d2 }); best.sort(function (a, b) { return a.d - b.d; }); }
+      else if (d2 < best[3].d) { best[3] = { x: wx, y: wy, z: wz, d: d2 }; best.sort(function (a, b) { return a.d - b.d; }); }
+    });
+  }
+  lavaGlow.fill(0);
+  for (var i = 0; i < best.length; i++) {
+    lavaGlow[i * 4] = best[i].x; lavaGlow[i * 4 + 1] = best[i].y; lavaGlow[i * 4 + 2] = best[i].z; lavaGlow[i * 4 + 3] = 1;
+  }
+  return best.length;
 }
 
 /* ======================================================================
@@ -1996,8 +2175,9 @@ function buildChunkMesh(ch) {
       if (y > maxY) maxY = y;
       continue;
     }
-    var bucket = def.opaque ? op : tr;
-    var isOpaqueBlock = def.opaque;
+    // lava is drawn in the opaque pass: its texture is fully opaque and it glows on its own
+    var bucket = (def.opaque || def.lava) ? op : tr;
+    var isOpaqueBlock = def.opaque || def.lava;
     for (var f = 0; f < 6; f++) {
       var face = FACES[f];
       var nx = x + face.n[0], ny = y + face.n[1], nz = z + face.n[2];
@@ -2016,7 +2196,7 @@ function buildChunkMesh(ch) {
         var w = verts[k];
         bucket.v.push(wx + w[0], y + w[1], wz + w[2],
           uv[0] + w[3] * (uv[2] - uv[0]), uv[1] + w[4] * (uv[3] - uv[1]),
-          AO_LEVELS[aoArr[k]] * lshade);
+          def.lava ? 3.0 : AO_LEVELS[aoArr[k]] * lshade);
       }
       if (aoArr[0] + aoArr[2] >= aoArr[1] + aoArr[3]) {
         bucket.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -2067,16 +2247,28 @@ var TERRAIN_VS = [
   'layout(location=0) in vec3 aPos;',
   'layout(location=1) in vec2 aUv;',
   'layout(location=2) in float aLight;',
-  'uniform mat4 uVP; uniform mat4 uModel;',
-  'out vec2 vUv; out float vLight; out vec3 vWorld;',
-  'void main(){ vec4 w = uModel * vec4(aPos, 1.0); vWorld = w.xyz; vUv = aUv; vLight = aLight; gl_Position = uVP * w; }'
+  'uniform mat4 uVP; uniform mat4 uModel; uniform vec4 uLavaPos[4];',
+  'out vec2 vUv; out float vLight; out vec3 vWorld; out vec3 vGlow;',
+  'void main(){',
+  '  vec4 w = uModel * vec4(aPos, 1.0); vWorld = w.xyz; vUv = aUv; vLight = aLight; gl_Position = uVP * w;',
+  '  vec3 glow = vec3(0.0);',
+  '  if (uLavaPos[0].w > 0.0) {',
+  '    for (int i = 0; i < 4; i++) {',
+  '      vec3 dl = uLavaPos[i].xyz - w.xyz;',
+  '      float gf = max(0.0, 1.0 - dot(dl, dl) / 64.0);',
+  '      glow += vec3(1.0, 0.42, 0.10) * (gf * gf * 0.9 * uLavaPos[i].w);',
+  '    }',
+  '    glow = min(glow, vec3(1.15));',
+  '  }',
+  '  vGlow = glow;',
+  '}'
 ].join('\n');
 var TERRAIN_FS = [
   '#version 300 es',
   'precision highp float;',
   'uniform sampler2D uTex;',
   'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmbCol; uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam; uniform vec4 uTint;',
-  'in vec2 vUv; in float vLight; in vec3 vWorld;',
+  'in vec2 vUv; in float vLight; in vec3 vWorld; in vec3 vGlow;',
   'out vec4 outColor;',
   'void main(){',
   '  vec4 t = texture(uTex, vUv);',
@@ -2087,7 +2279,8 @@ var TERRAIN_FS = [
   '  float emis = step(2.0, vLight);',
   '  float lv = vLight > 2.0 ? 1.0 : vLight;',
   '  vec3 col = t.rgb * lv * (uAmbCol * (0.65 + 0.35 * hemi) + uSunCol * (0.22 + 0.78 * diff));',
-  '  col = mix(col, t.rgb * 1.18, emis);',
+  '  col += t.rgb * vGlow * (0.7 + 0.3 * max(n.y, 0.0));',
+  '  col = mix(col, t.rgb * 1.24, emis);',
   '  col = mix(col, uTint.rgb, uTint.a);',
   '  float dist = length(vWorld - uCam);',
   '  float fog = clamp((dist - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);',
@@ -2278,7 +2471,7 @@ function pickVao(tileName) {
 }
 
 function initGL() {
-  terrainProg = makeProgram(TERRAIN_VS, TERRAIN_FS, ['aPos', 'aUv', 'aLight'], ['uVP', 'uModel', 'uTex', 'uSunDir', 'uSunCol', 'uAmbCol', 'uFogCol', 'uFog', 'uCam', 'uTint']);
+  terrainProg = makeProgram(TERRAIN_VS, TERRAIN_FS, ['aPos', 'aUv', 'aLight'], ['uVP', 'uModel', 'uTex', 'uSunDir', 'uSunCol', 'uAmbCol', 'uFogCol', 'uFog', 'uCam', 'uTint', 'uLavaPos[0]']);
   skyProg = makeProgram(SKY_VS, SKY_FS, ['aPos'], ['uInvVP', 'uCam', 'uSunDir', 'uZenith', 'uHorizon', 'uFogCol', 'uNight', 'uTime']);
   lineProg = makeProgram(LINE_VS, LINE_FS, ['aPos'], ['uVP', 'uOffset', 'uColor']);
   weatherProg = makeProgram(WEATHER_VS, WEATHER_FS, ['aPos', 'aSeed', 'aTail'], ['uVP', 'uCam', 'uTime', 'uMode', 'uPoint', 'uColor']);
@@ -2398,7 +2591,7 @@ function raycast(origin, dir, maxDist) {
   var t = 0, nx = 0, ny = 0, nz = 0;
   for (var i = 0; i < 160; i++) {
     var id = getBlock(x, y, z);
-    if (id !== AIR && id !== WATER) {
+    if (id !== AIR && !(BLOCKS[id] && BLOCKS[id].liquid)) {
       return { x: x, y: y, z: z, id: id, name: BLOCKS[id].name, n: (nx || ny || nz) ? [nx, ny, nz] : null, dist: t };
     }
     if (tMX <= tMY && tMX <= tMZ) { t = tMX; tMX += tDX; x += stepX; nx = -stepX; ny = 0; nz = 0; }
@@ -2479,7 +2672,27 @@ function updatePlayer(dt) {
   var bodyWater = isWaterAt(p.pos.x, p.pos.y + 0.9, p.pos.z);
   p.inWater = feetWater || bodyWater;
   p.headWater = isWaterAt(p.pos.x, p.pos.y + P_EYE, p.pos.z);
+  p.inLava = isLavaAt(p.pos.x, p.pos.y + 0.15, p.pos.z) || isLavaAt(p.pos.x, p.pos.y + 0.9, p.pos.z);
   document.body.classList.toggle('underwater', state === 'playing' && p.headWater && p.flying === false);
+  // lava burns hard and sets you on fire; water and rain put the fire out
+  if (p.inLava) {
+    p.fire = FIRE_TIME;
+    p.burnCdT = 0;
+    p.lavaT += dt;
+    if (p.lavaT >= 0.5) { p.lavaT -= 0.5; damagePlayer(4, 0, 0, true, 'You tried to swim in lava', true, true); }
+  } else {
+    p.lavaT = 0;
+    if (p.inWater) { p.fire = 0; p.burnCdT = 0; }
+    else if (p.fire > 0) {
+      var rainHere = weather.raining && weather.amt > 0.25 && weatherKindAt(p.pos.x, p.pos.z) === 1 && exposedToSky(p.pos.x, p.pos.y + 1.2, p.pos.z);
+      if (rainHere) { p.fire = 0; p.burnCdT = 0; }
+      else {
+        p.fire = Math.max(0, p.fire - dt);
+        p.burnCdT += dt;
+        if (p.burnCdT >= 1) { p.burnCdT -= 1; damagePlayer(1, 0, 0, true, 'You burned to death', true, true); }
+      }
+    }
+  }
 
   // hunger drains over time, faster while sprinting or flying
   var movingH = (Math.abs(p.vel.x) + Math.abs(p.vel.z)) > 0.6;
@@ -2513,8 +2726,8 @@ function updatePlayer(dt) {
   var sinY = Math.sin(yaw), cosY = Math.cos(yaw);
   var wx = (-sinY) * mf + cosY * mr;
   var wz = (-cosY) * mf + (-sinY) * mr;
-  var speed = p.flying ? (sprint ? FLY_SPRINT : FLY) : (p.inWater ? SWIM : (sprint ? SPRINT : WALK));
-  var accel = p.flying ? 8 : (p.inWater ? 5 : (p.onGround ? 14 : 3.2));
+  var speed = p.flying ? (sprint ? FLY_SPRINT : FLY) : (p.inWater ? SWIM : (p.inLava ? 1.6 : (sprint ? SPRINT : WALK)));
+  var accel = p.flying ? 8 : (p.inWater ? 5 : (p.inLava ? 4 : (p.onGround ? 14 : 3.2)));
   var k = 1 - Math.exp(-accel * dt);
   p.vel.x += (wx * speed - p.vel.x) * k;
   p.vel.z += (wz * speed - p.vel.z) * k;
@@ -2531,6 +2744,12 @@ function updatePlayer(dt) {
     p.vel.y *= Math.exp(-2.6 * dt);
     if (p.vel.y < -9) p.vel.y = -9;
     if (jumpHeld && p.vel.y > 4.2) p.vel.y = 4.2;
+  } else if (p.inLava) {
+    // thick lava: slow sinking, a slow climb out with jump
+    if (jumpHeld) p.vel.y += 18 * dt; else p.vel.y -= GRAV * 0.22 * dt;
+    p.vel.y *= Math.exp(-3.4 * dt);
+    if (p.vel.y < -5) p.vel.y = -5;
+    if (jumpHeld && p.vel.y > 1.9) p.vel.y = 1.9;
   } else {
     p.vel.y -= GRAV * dt;
     if (p.vel.y < -60) p.vel.y = -60;
@@ -2546,13 +2765,13 @@ function updatePlayer(dt) {
     moveAxis('z', p.vel.z * sdt);
     moveAxis('y', p.vel.y * sdt);
   }
-  // fall damage: hurt only when falling more than 3 blocks; water breaks a fall
-  if (p.flying || p.inWater) fallStart = null;
+  // fall damage: hurt only when falling more than 3 blocks; water and lava break a fall
+  if (p.flying || p.inWater || p.inLava) fallStart = null;
   else if (!p.onGround) { if (fallStart === null || p.pos.y > fallStart) fallStart = p.pos.y; }
   else if (fallStart !== null) {
     var fell = fallStart - p.pos.y;
     fallStart = null;
-    if (fell > 3.05 && !isWaterAt(p.pos.x, p.pos.y + 0.05, p.pos.z)) {
+    if (fell > 3.05 && !isWaterAt(p.pos.x, p.pos.y + 0.05, p.pos.z) && !isLavaAt(p.pos.x, p.pos.y + 0.05, p.pos.z)) {
       var fd = Math.floor(fell - 3);
       if (fd > 0) damagePlayer(fd, 0, 0, true, 'You fell from a high place', true, true);
     }
@@ -2567,7 +2786,7 @@ function respawnPlayer() {
   player.flying = false;
   document.body.classList.remove('flying');
   fallStart = null; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0;
-  player.healPool = 0; player.healRate = 0;
+  player.healPool = 0; player.healRate = 0; player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
   yaw = 0; pitch = 0;
 }
 function findSpawn() {
@@ -2608,11 +2827,92 @@ function blockDrop(bid, tkey) {
   if (bid === WATER || bid === BEDROCK) return null;
   return { key: bk(bid), n: 1 };
 }
+function raycastFluid(origin, dir, maxDist) {
+  // like raycast, but it also stops at water and lava
+  var x = Math.floor(origin[0]), y = Math.floor(origin[1]), z = Math.floor(origin[2]);
+  var stepX = dir[0] > 0 ? 1 : (dir[0] < 0 ? -1 : 0);
+  var stepY = dir[1] > 0 ? 1 : (dir[1] < 0 ? -1 : 0);
+  var stepZ = dir[2] > 0 ? 1 : (dir[2] < 0 ? -1 : 0);
+  var tDX = stepX === 0 ? Infinity : 1 / Math.abs(dir[0]);
+  var tDY = stepY === 0 ? Infinity : 1 / Math.abs(dir[1]);
+  var tDZ = stepZ === 0 ? Infinity : 1 / Math.abs(dir[2]);
+  var tMX = stepX === 0 ? Infinity : (stepX > 0 ? (x + 1 - origin[0]) : (origin[0] - x)) / Math.abs(dir[0]);
+  var tMY = stepY === 0 ? Infinity : (stepY > 0 ? (y + 1 - origin[1]) : (origin[1] - y)) / Math.abs(dir[1]);
+  var tMZ = stepZ === 0 ? Infinity : (stepZ > 0 ? (z + 1 - origin[2]) : (origin[2] - z)) / Math.abs(dir[2]);
+  var t = 0, nx = 0, ny = 0, nz = 0;
+  for (var i = 0; i < 160; i++) {
+    var id = getBlock(x, y, z);
+    if (id !== AIR) {
+      return { x: x, y: y, z: z, id: id, name: BLOCKS[id].name, n: (nx || ny || nz) ? [nx, ny, nz] : null, dist: t };
+    }
+    if (tMX <= tMY && tMX <= tMZ) { t = tMX; tMX += tDX; x += stepX; nx = -stepX; ny = 0; nz = 0; }
+    else if (tMY <= tMZ) { t = tMY; tMY += tDY; y += stepY; ny = -stepY; nx = 0; nz = 0; }
+    else { t = tMZ; tMZ += tDZ; z += stepZ; nz = -stepZ; nx = 0; ny = 0; }
+    if (t > maxDist) break;
+  }
+  return null;
+}
 function pickNeedText(tier) {
-  return tier >= 3 ? 'an iron pickaxe' : (tier === 2 ? 'a stone pickaxe' : 'a wooden pickaxe');
+  return tier >= 4 ? 'a diamond pickaxe' : (tier >= 3 ? 'an iron pickaxe' : (tier === 2 ? 'a stone pickaxe' : 'a wooden pickaxe'));
 }
 function isBowTool() {
   return tool !== 'hand' && ITEMS[tool.slice(1)] && ITEMS[tool.slice(1)].kind === 'bow';
+}
+function isBucketTool() {
+  return tool !== 'hand' && ITEMS[tool.slice(1)] && ITEMS[tool.slice(1)].kind === 'bucket';
+}
+var bucketCd = 0;
+function bucketScoop(hit) {
+  if (state !== 'playing' || !isBucketTool()) return false;
+  var it = ITEMS[tool.slice(1)];
+  if (it.fluid) { showToast(it.name + ' is full · tap PLACE or RMB to pour it'); return false; }
+  if (!hit || !BLOCKS[hit.id] || !BLOCKS[hit.id].liquid) return false;
+  if (isLavaId(hit.id) && hit.id !== LAVA) { showToast('Flowing lava cannot be picked up'); return false; }
+  setBlock(hit.x, hit.y, hit.z, AIR);
+  var wasWater = hit.id === WATER;
+  invAdd('ibucket', -1);
+  var nk = wasWater ? 'iwater_bucket' : 'ilava_bucket';
+  invAdd(nk, 1);
+  tool = invCount('ibucket') > 0 ? 'ibucket' : nk;
+  bucketCd = 0.4;
+  refreshTool(); invChanged(); scheduleSave();
+  showToast('Filled the bucket with ' + (wasWater ? 'water' : 'lava'));
+  return true;
+}
+function burnMobsNear(cx, cy, cz, r) {
+  var n = 0;
+  for (var i = 0; i < mobs.length; i++) {
+    var m = mobs[i];
+    if (m.dead) continue;
+    if (Math.hypot(m.x - cx, m.y + m.def.height * 0.5 - cy, m.z - cz) > r + m.def.half) continue;
+    m.fireT = Math.max(m.fireT || 0, 4); m.burn = Math.max(m.burn, 1); m.panic = 3;
+    m.hp -= 2;
+    if (m.hp <= 0) killMob(m, true, 0, 0);
+    n++;
+  }
+  return n;
+}
+function bucketPlace() {
+  if (state !== 'playing') return false;
+  if (!isBucketTool()) return placeBlock();
+  var it = ITEMS[tool.slice(1)];
+  if (!it.fluid) { showToast('Empty bucket · hold LMB or BREAK on water or lava to fill it'); return false; }
+  var hit = raycast(eyePos(), lookDir(), 5.0);
+  if (!hit || !hit.n) return false;
+  var x = hit.x + hit.n[0], y = hit.y + hit.n[1], z = hit.z + hit.n[2];
+  if (y < 0 || y >= WH) return false;
+  var cur = getBlock(x, y, z);
+  if (cur !== AIR && !isPlantId(cur)) { showToast('No room to pour the ' + it.fluid + ' there'); return false; }
+  var fid = it.fluid === 'water' ? WATER : LAVA;
+  if (!setBlock(x, y, z, fid)) return false;
+  var burned = fid === LAVA ? burnMobsNear(x + 0.5, y + 0.5, z + 0.5, 1.7) : 0;
+  invAdd(tool, -1);
+  invAdd('ibucket', 1);
+  tool = 'ibucket';
+  placeSwing = 1; bucketCd = 0.3;
+  refreshTool(); invChanged(); scheduleSave();
+  if (burned > 0) showToast('The lava burned ' + burned + ' mob' + (burned > 1 ? 's' : ''));
+  return true;
 }
 function fireBow() {
   if (invCount('iarrow') <= 0) return false;
@@ -2693,6 +2993,22 @@ function updateActions(dt) {
     } else {
       if (bowHeld && bowDraw >= 0.12) fireBow();
       bowDraw = 0; bowHeld = false; bowWarned = false;
+    }
+    if (placeSwing > 0) placeSwing = Math.max(0, placeSwing - dt * 5);
+    mineSwing += dt * (digging ? 2.5 : 0);
+    return;
+  }
+  if (bucketCd > 0) bucketCd = Math.max(0, bucketCd - dt);
+  if (state === 'playing' && isBucketTool()) {
+    // bucket: hold LMB/BREAK on water or lava to scoop it, RMB/PLACE to pour it out
+    target = null; mobTarget = null; digState.key = null; digState.progress = 0;
+    bowDraw = 0; bowHeld = false; bowWarned = false;
+    var bfluid = raycastFluid(eye, dir, 5.0);
+    if (bfluid && !BLOCKS[bfluid.id].liquid && !isPlantId(bfluid.id)) target = bfluid;
+    if (digging && bucketCd <= 0 && bfluid && BLOCKS[bfluid.id].liquid) bucketScoop(bfluid);
+    if (mouse.right) {
+      placeTimer -= dt;
+      if (placeTimer <= 0) { placeTimer = 0.3; bucketPlace(); }
     }
     if (placeSwing > 0) placeSwing = Math.max(0, placeSwing - dt * 5);
     mineSwing += dt * (digging ? 2.5 : 0);
@@ -2837,11 +3153,14 @@ var ITEMS = {
   iron_helmet:   { name:'Iron Helmet',      tile:'iron_helmet',    armor:2, slot:'head',  dur:165, food:0 },
   iron_chest:    { name:'Iron Chestplate',  tile:'iron_chest',     armor:6, slot:'chest', dur:240, food:0 },
   iron_legs:     { name:'Iron Leggings',    tile:'iron_legs',      armor:5, slot:'legs',  dur:225, food:0 },
-  iron_boots:    { name:'Iron Boots',       tile:'iron_boots',     armor:2, slot:'feet',  dur:195, food:0 }
+  iron_boots:    { name:'Iron Boots',       tile:'iron_boots',     armor:2, slot:'feet',  dur:195, food:0 },
+  bucket:        { name:'Bucket',            tile:'bucket',        kind:'bucket', tier:1, speed:1, dmg:1, fluid:null,    food:0 },
+  water_bucket:  { name:'Water Bucket',      tile:'water_bucket',  kind:'bucket', tier:1, speed:1, dmg:1, fluid:'water', food:0 },
+  lava_bucket:   { name:'Lava Bucket',       tile:'lava_bucket',   kind:'bucket', tier:1, speed:1, dmg:1, fluid:'lava',  food:0 }
 };
 var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond', 'string', 'flint', 'leather', 'bone', 'spider_eye', 'arrow',
   'wood_pick', 'wood_axe', 'wood_shovel', 'stone_pick', 'stone_axe', 'stone_shovel',
-  'iron_pick', 'iron_axe', 'iron_shovel', 'iron_sword', 'bow',
+  'iron_pick', 'iron_axe', 'iron_shovel', 'iron_sword', 'bow', 'bucket', 'water_bucket', 'lava_bucket',
   'diamond_pick', 'diamond_axe', 'diamond_shovel', 'diamond_sword',
   'leather_helmet', 'leather_chest', 'leather_legs', 'leather_boots',
   'iron_helmet', 'iron_chest', 'iron_legs', 'iron_boots',
@@ -2868,7 +3187,7 @@ function keyTile(key) {
 }
 /* ---- equipped tool, tool tiers and durability ---- */
 var toolDur = {};               // 'iwood_pick' -> durability left
-var TOOL_KINDS = ['pick', 'axe', 'shovel', 'sword', 'bow'];
+var TOOL_KINDS = ['pick', 'axe', 'shovel', 'sword', 'bow', 'bucket'];
 function toolMaxDur(k) { var it = (typeof k === 'string' && k.charAt(0) === 'i') ? ITEMS[k.slice(1)] : null; return it && it.dur ? it.dur : 0; }
 function toolDurOf(k) {
   var mx = toolMaxDur(k);
@@ -3016,7 +3335,10 @@ var RECIPES = [
     note:'7 iron ingots' },
   { id:'iron_boots', name:'Iron Boots', outKey:'iiron_boots', outN:1,
     grid:grid3(null,null,null, 'iiron_ingot',null,'iiron_ingot', 'iiron_ingot',null,'iiron_ingot'),
-    note:'4 iron ingots' }
+    note:'4 iron ingots' },
+  { id:'bucket', name:'Bucket', outKey:'ibucket', outN:1,
+    grid:grid3(null,'iiron_ingot',null, 'iiron_ingot',null,'iiron_ingot', null,null,null),
+    note:'3 iron ingots' }
 ];
 var selectedRecipe = 0;
 function recipeNeed(r) {
@@ -3508,7 +3830,8 @@ function spawnMob(type, x, y, z, yaw) {
     hp: def.hp, maxHp: def.hp, onGround: false, phase: Math.random() * 6,
     aiT: 0, dirX: 0, dirZ: 0, moving: false, hurt: 0, burn: 0, fuse: 0,
     attackCd: 0, burnCd: Math.random() * 0.3, panic: 0, age: 0, dead: false,
-    shootCd: 0.4 + Math.random() * 0.8, drawT: 0, leapCd: 0, leaping: 0, strafeDir: Math.random() < 0.5 ? 1 : -1, strafeT: 0
+    shootCd: 0.4 + Math.random() * 0.8, drawT: 0, leapCd: 0, leaping: 0, strafeDir: Math.random() < 0.5 ? 1 : -1, strafeT: 0,
+    lavaT: 0, fireT: 0, fireCd: 0
   };
   mobs.push(m);
   return m;
@@ -3611,6 +3934,7 @@ function die(cause) {
   tool = 'hand';
   fallStart = null;
   bowDraw = 0; bowHeld = false; player.healPool = 0; player.healRate = 0;
+  player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
   refreshHotbar(); refreshTool(); refreshHearts();
   $('#deathCause').textContent = deathCause;
   $('#deathNote').textContent = anyDrop
@@ -3628,6 +3952,7 @@ function respawn() {
   respawnPlayer();
   player.hp = player.maxHp; player.hunger = HUNGER_MAX; player.exhaustion = 0;
   player.invuln = 3; player.lastHurt = -100; player.regenT = 0; player.healPool = 0; player.healRate = 0;
+  player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
   for (var i = mobs.length - 1; i >= 0; i--) {
     var m = mobs[i];
     if (!m.def.hostile) continue;
@@ -3702,6 +4027,17 @@ function updateMobs(dt) {
     var dx = px - m.x, dz = pz - m.z, dy = py - m.y;
     var hd = Math.hypot(dx, dz);
     if (m.age > 3 && (hd > 64 || (def.hostile && sky.day > 0.6 && hd > 34))) { m.dead = true; continue; }
+    // lava kills any mob that falls in; skeletons and other undead burn in it
+    if (isLavaAt(m.x, m.y + 0.3, m.z) || isLavaAt(m.x, m.y + def.height * 0.6, m.z)) {
+      m.burn = Math.max(m.burn, 0.5);
+      m.lavaT += dt;
+      if (m.lavaT >= 0.4) { m.lavaT = 0; m.hp -= 4; if (m.hp <= 0) { killMob(m, false); continue; } }
+    } else m.lavaT = 0;
+    if (m.fireT > 0) {
+      m.fireT -= dt; m.burn = Math.max(m.burn, 0.5);
+      m.fireCd -= dt;
+      if (m.fireCd <= 0) { m.fireCd = 0.5; m.hp -= 2; if (m.hp <= 0) { killMob(m, false); continue; } }
+    }
     if (def.hostile && def.burns !== false) {
       m.burnCd -= dt;
       if (m.burnCd <= 0) {
@@ -4091,6 +4427,9 @@ function render(now) {
   gl.uniform2f(terrainProg.u.uFog, fs, fe);
   gl.uniform3f(terrainProg.u.uCam, eye[0], eye[1], eye[2]);
   gl.uniform4f(terrainProg.u.uTint, 0, 0, 0, 0);
+  // simple lava glow: up to four nearby lava blocks light the blocks around them
+  if (now - lavaLightT > 200 || lavaLightT < 0) { lavaLightT = now; refreshLavaLights(eye); }
+  gl.uniform4fv(terrainProg.u['uLavaPos[0]'], lavaGlow);
 
   var planes = extractPlanes(vp);
   var transList = [];
@@ -4192,6 +4531,7 @@ function render(now) {
   gl.uniform3fv(terrainProg.u.uSunDir, sky.sunDir);
   gl.uniform3fv(terrainProg.u.uSunCol, sky.sunCol);
   gl.uniform3fv(terrainProg.u.uAmbCol, sky.ambCol);
+  gl.uniform4fv(terrainProg.u['uLavaPos[0]'], zeroLavaGlow);
   var diggingNow = state === 'playing' && (target || mobTarget) && ((IS_TOUCH ? touchBreak : mouse.left));
   var swing = 0;
   if (diggingNow) swing = 0.38 + 0.34 * Math.sin(mineSwing);
@@ -4231,6 +4571,12 @@ function render(now) {
       gl.bindVertexArray(pickVao('arrow'));
       gl.drawArrays(gl.TRIANGLES, 0, 36);
     }
+  } else if (heldTool && heldTool.kind === 'bucket') {
+    base = mat4Mul(base, mat4Translate(-0.12, 0.04, 0));
+    base = mat4Mul(base, mat4Scale(0.46, 0.5, 0.46));
+    gl.uniformMatrix4fv(terrainProg.u.uModel, false, base);
+    gl.bindVertexArray(pickVao(tool.slice(1)));
+    gl.drawArrays(gl.TRIANGLES, 0, 36);
   } else if (heldTool) {
     base = mat4Mul(base, mat4Translate(-0.17, 0.02, 0));
     base = mat4Mul(base, mat4Scale(0.52, 0.52, 0.52));
@@ -4444,6 +4790,7 @@ function applySave(d) {
   }
   player.healPool = isFinite(d.healPool) ? clamp(+d.healPool, 0, player.maxHp) : 0;
   player.healRate = isFinite(d.healRate) ? clamp(+d.healRate, 0, 20) : 0;
+  player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
   arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
   villageCache.clear();
   furnaceKey = null;
@@ -4485,6 +4832,7 @@ function newWorld() {
   weather = { raining: false, t: 55 + Math.random() * 40, amt: 0 };
   armor = { head: null, chest: null, legs: null, feet: null }; armorDur = {};
   arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
+  player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
   dayTime = 0.32;
   hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand'; toolDur = {}; furnaces = {}; furnaceKey = null;
@@ -4556,6 +4904,7 @@ function toolLabel(tk) {
   if (tk === 'hand' || !ITEMS[tk.slice(1)]) return 'HAND';
   var it = ITEMS[tk.slice(1)];
   if (it.kind === 'bow') return 'BOW';
+  if (it.kind === 'bucket') return IS_TOUCH ? it.name.toUpperCase() : it.name.toUpperCase();
   if (IS_TOUCH && it.kind) return ['', 'WOOD', 'STONE', 'IRON', 'DIA'][it.tier] + ' ' + it.kind.toUpperCase();
   return it.name.toUpperCase();
 }
@@ -4655,6 +5004,7 @@ function toggleFly() {
 /* ---- hearts & loot ---- */
 var heartEls = [], hungerEls = [], airEls = [], armorEls = [];
 var hurtEl = $('#hurtTint'), lastHurtStyle = '0';
+var fireEl = $('#fireOverlay'), lastFireOp = '0';
 var ARMOR_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="ap" d="M3 2 L13 2 L13 7 C13 11 10.5 13.2 8 14.5 C5.5 13.2 3 11 3 7 Z"/></svg>';
 var armorCache = -1;
 var FOOD_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="bone" d="M4.6 11.6 L2.3 13.9"/><circle class="bone" cx="2.1" cy="14" r="1.5"/><ellipse class="meat" cx="9.6" cy="6.2" rx="5.4" ry="4.5" transform="rotate(-45 9.6 6.2)"/></svg>';
@@ -4835,7 +5185,7 @@ function buildInventory() {
   invUI.blocks = {};
   for (i = 1; i < BLOCKS.length; i++) {
     var def = BLOCKS[i];
-    if (!def || i === WATER || i === BEDROCK) continue;
+    if (!def || def.liquid || i === BEDROCK) continue;
     (function (id, def) {
       var b = document.createElement('button');
       b.className = 'pick'; b.type = 'button';
@@ -5388,7 +5738,7 @@ bindHoldButton($('#btnDown'), function () { touchDown = true; }, function () { t
 bindHoldButton($('#btnBreak'), function () { touchBreak = true; if (state === 'playing') { /* mining handled each frame */ } }, function () { touchBreak = false; });
 $('#btnPlace').addEventListener('pointerdown', function (e) {
   e.preventDefault();
-  if (state === 'playing') placeBlock();
+  if (state === 'playing') { if (isBucketTool()) bucketPlace(); else placeBlock(); }
 });
 $('#btnPlace').addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -5504,6 +5854,8 @@ function frame(now) {
     updateDrops(dt);
     updateActions(dt);
     updateWeather(dt);
+    lavaTickAcc += dt;
+    if (lavaTickAcc >= 0.3) { lavaTickAcc = 0; lavaTick(); }
     dayTime = (dayTime + dt / DAY_LEN) % 1;
     if (now - lastPeriodicSave > 5000) { lastPeriodicSave = now; scheduleSave(); }
   }
@@ -5513,6 +5865,10 @@ function frame(now) {
     if (now - lastFurnSave > 2000) { lastFurnSave = now; scheduleSave(); }
   }
   if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 2.2);
+  if (fireEl) {
+    var fo = (state === 'playing' && player.fire > 0) ? (0.42 + 0.34 * Math.min(1, player.fire / FIRE_TIME)).toFixed(2) : '0';
+    if (fo !== lastFireOp) { lastFireOp = fo; fireEl.style.opacity = fo; }
+  }
   if (hurtEl) {
     var ho = hurtFlash > 0.01 ? hurtFlash.toFixed(2) : '0';
     if (ho !== lastHurtStyle) { lastHurtStyle = ho; hurtEl.style.opacity = ho; }
@@ -5542,7 +5898,8 @@ window.__dupe = {
       hp: player.hp, hunger: player.hunger, air: player.air, cause: state === 'dead' ? deathCause : null,
       mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug,
       raining: weather.raining, rain: weather.amt, weatherKind: weatherKindAt(player.pos.x, player.pos.z),
-      armor: armorPts(), arrows: arrows.length, bowDraw: bowDraw, arrowsLeft: invCount('iarrow'), healPool: player.healPool
+      armor: armorPts(), arrows: arrows.length, bowDraw: bowDraw, arrowsLeft: invCount('iarrow'), healPool: player.healPool,
+      inLava: player.inLava, fire: player.fire
     };
   },
   armor: function () { return { pts: armorPts(), head: armor.head, chest: armor.chest, legs: armor.legs, feet: armor.feet, dur: armorDur }; },
@@ -5551,6 +5908,29 @@ window.__dupe = {
   setBow: function (draw) { bowDraw = clamp(draw === undefined ? 1 : draw, 0, 1); return bowDraw; },
   fireBow: function () { return fireBow(); },
   bowStats: function () { return { shots: bowShots, hits: bowHits }; },
+  lavaAt: function (x, y, z) { return isLavaAt(x, y, z); },
+  lavaScan: function () {
+    var o = { n: 0, src: 0, flow: 0, minY: 999, maxY: -1, inVillage: 0 };
+    chunks.forEach(function (ch) {
+      var b = ch.blocks;
+      for (var i = 0; i < b.length; i++) {
+        if (!isLavaId(b[i])) continue;
+        var y = i >> 8, wx = ch.cx * CS + (i & 15), wz = ch.cz * CS + ((i >> 4) & 15);
+        o.n++; if (b[i] === LAVA) o.src++; else o.flow++;
+        if (y < o.minY) o.minY = y; if (y > o.maxY) o.maxY = y;
+        var v = villageNear(wx, wz, seed);
+        if (v && Math.abs(wx - v.x) <= VFLAT && Math.abs(wz - v.z) <= VFLAT) o.inVillage++;
+      }
+    });
+    return o;
+  },
+  tickLava: function (n) { var c = 0; for (var i = 0; i < (n === undefined ? 1 : n); i++) c += lavaTick(); return c; },
+  fire: function () { return player.fire; },
+  setFire: function (n) { player.fire = clamp(n === undefined ? 3 : n, 0, 20); return player.fire; },
+  inLava: function () { return player.inLava; },
+  bucketScoop: function () { return bucketScoop(raycastFluid(eyePos(), lookDir(), 5.0)); },
+  bucketPlace: function () { return bucketPlace(); },
+  javaLava: function () { return { flow: LAVA_LEVEL, src: LAVA }; },
   nearTorch: function (x, y, z, r) { return nearTorch(x, y, z, r === undefined ? 7 : r); },
   hostileSpawnOk: function (x, y, z) { return hostileSpawnOk(x, y, z); },
   mobSafe: function (i, x, z) { var m = mobs[i]; return m ? mobGroundSafe(m, x, z) : null; },
