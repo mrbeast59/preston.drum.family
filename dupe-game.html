@@ -266,9 +266,21 @@
   .inv-h { margin: 13px 0 6px; color: #9bd45a; font: 800 9px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; }
   .inv-h:first-child { margin-top: 0; }
   .inv-note { margin-left: 8px; color: #7f877f; font: 600 9px/1.4 "Segoe UI", system-ui, sans-serif; letter-spacing: .02em; text-transform: none; }
-  .inv-hotbar { display: flex; gap: 4px; flex-wrap: wrap; }
-  .inv-hotbar .slot { width: 42px; height: 42px; }
-  .inv-hotbar .slot canvas { width: 28px; height: 28px; }
+  .inv-slots { display: flex; flex-direction: column; gap: 5px; }
+  .inv-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .inv-slots .inv-grid .slot { width: 100%; height: auto; aspect-ratio: 1 / 1; min-width: 0; padding: 0; touch-action: manipulation; }
+  .inv-slots .inv-grid .slot canvas { width: 58%; height: 58%; max-width: 30px; max-height: 30px; }
+  .inv-slots .inv-grid .slot .cnt { font-size: 11px; right: 3px; bottom: 2px; }
+  body.touch .inv-slots .inv-grid .slot .cnt { font-size: 11px; right: 2px; bottom: 1px; }
+  .inv-slots .slot.held-src { opacity: .32; }
+  .inv-slots .slot.sel { transform: none; border-color: #fff; background: rgba(255, 255, 255, .2); box-shadow: 0 0 0 1px #9bd45a inset; }
+  .inv-held { display: none; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px; background: rgba(155, 212, 90, .1); border: 1px solid rgba(155, 212, 90, .45); border-radius: 8px; color: #e6e0d3; font: 700 11px/1.3 "Segoe UI", system-ui, sans-serif; }
+  .inv-held.on { display: flex; }
+  .inv-held canvas { width: 26px; height: 26px; image-rendering: pixelated; flex: none; }
+  .inv-held .ih-tx { flex: 1; min-width: 0; }
+  .inv-held .ih-note { display: block; color: #9aa29a; font: 600 9px/1.35 "Segoe UI", system-ui, sans-serif; }
+  .inv-held .ih-btn { flex: none; min-height: 34px; padding: 6px 11px; color: #12200a; background: #9bd45a; border: 0; border-radius: 6px; font: 800 10px/1 ui-monospace, Consolas, monospace; letter-spacing: .06em; cursor: pointer; }
+  .inv-held .ih-btn.arm { background: #f0a03c; }
   .inv-blocks { max-height: none; overflow: visible; margin-top: 0; padding-right: 0; }
   .inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
   .inv-item { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 7px; color: #e6e0d3; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); border-radius: 7px; font: 600 10px/1.2 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: default; }
@@ -349,9 +361,8 @@
     .inv-scroll { max-height: min(68vh, 620px); }
     .inv-blocks { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: none; }
     .inv-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .inv-hotbar { gap: 2px; }
-    .inv-hotbar .slot { width: 33px; height: 33px; }
-    .inv-hotbar .slot canvas { width: 24px; height: 24px; }
+    .inv-slots { gap: 4px; }
+    .inv-slots .inv-grid { gap: 3px; }
   }
 
   #error { z-index: 60; }
@@ -426,7 +437,7 @@
     <p class="help"><b>Lava &amp; buckets:</b> Lava pools wait in caves and a deep sea of lava sits far under the world; it glows bright orange and lights the walls around it. Walking into lava hurts fast and sets you on fire, and the fire keeps burning for a few seconds after you climb out. Fire damage stops in water, and rain puts the fire out. Lava flows slowly down and out, and turns to obsidian (a lava source) or stone (flowing lava) where it meets water. Mobs fall in and die, and undead mobs burn. Craft a bucket from 3 iron ingots, equip it (tap it in BAG or press T), hold LMB or BREAK on water or lava to scoop it up, and use RMB or PLACE to pour it out. A lava bucket that lands on a mob sets it on fire. Obsidian can only be mined with a diamond pickaxe, and it takes a long time.</p>
     <p class="help"><b>Experience &amp; enchanting:</b> Mining ores, smelting, killing mobs and breeding animals drops green experience orbs that fly to you. The green bar under your hearts shows your level; levels pay for enchanting. Craft an enchanting table from 4 obsidian, 2 diamonds and 1 book (3 paper + 1 leather; paper comes from 3 sugar cane, which grows beside water). Right-click or press F on the table to open it: pick an item, then pick one of three choices costing 1, 2 or 3 levels. Sharpness goes on swords, Efficiency on pickaxes, Protection on armor, Power on the bow, and Unbreaking on any tool. Enchanted items show the enchantment on their name and keep it when saved. When you die, your levels drop as orbs at the death spot so you can pick some back up. Sugar cane can be planted, and wheat seeds from tall grass or ripe wheat grow into wheat (about 25 s) — feed wheat to two of the same animal nearby to breed a baby for experience.</p>
     <p class="help"><b>World:</b> Explore four biomes that blend into each other: grassy plains, dark forests with tall oaks, deserts with sand, sandstone and cacti, and snowy land with white spruce trees. Hills and low mountains rise up, caves run under them, and rivers and lakes fill the low spots with sand along the shore. Flowers, tall grass and small rocks grow on the ground. The same seed always makes the same world. Villages of 4 to 8 houses stand in the plains and desert; open the chest in one house for useful things. Cave mouths open on hills, and ores hide in the cave walls. Days are longer than nights, with sunrise and sunset colour, a moon and stars, and rain or snow now and then.</p>
-    <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it.</p>
+    <p class="help"><b>Crafting:</b> Mine logs for planks, planks for sticks, then a pickaxe. Every block you place comes from your bag, so mine first. Open the inventory (E or BAG) and tap a bright recipe to craft it. Your bag has 36 slots (9 hotbar and 27 bag) and the same item stacks up to 64; tools, armor and buckets hold one each and show a small count in the corner. Tap a stack to pick it up, tap a slot to put it down, right-click or tap SPLIT on a phone to take half, shift-tap to move a whole stack between the hotbar and the bag, or drag a stack onto another slot.</p>
     <p class="help"><b>Tools &amp; ores:</b> Stone, coal ore and ores need a pickaxe: wood mines stone, stone mines iron ore, and iron mines diamond ore. Hand mining is slow and gives no drop from those blocks. Axes chop wood faster, shovels dig soil faster, and swords hit harder. Tools wear out and break. Iron ore drops raw iron; smelt it with coal in a furnace to get iron ingots. Right-click a furnace (or tap PLACE while aiming at it) to use it.</p>
     <p class="help"><b>Survival:</b> Sprinting (Shift) and jumping use food. Tap food in your bag to fill the hunger bar; cooked porkchop fills more than raw. Food fills hunger at once and heals your health over 3 seconds. Falling more than 3 blocks hurts, but water breaks a fall. You have about 15 seconds of air under water. At zero hunger your health slowly drains. If you die, your bag drops where you fell.</p>
     <p class="fine">No libraries, no build step. Seed, block changes and your position save in this browser.</p>
@@ -444,8 +455,12 @@
       <button id="pickerClose" class="btn ghost small" type="button">CLOSE</button>
     </div>
     <div class="inv-scroll">
-      <p class="inv-h">Hotbar <span class="inv-note">tap a slot, then tap a block below to put it there</span></p>
-      <div id="invHotbar" class="inv-hotbar"></div>
+      <p class="inv-h">Inventory <span class="inv-note">tap a stack to pick it up, tap a slot to put it down · right-click or SPLIT takes half · shift-tap moves hotbar ↔ bag</span></p>
+      <div class="inv-slots">
+        <div id="invHotbar" class="inv-grid" aria-label="Hotbar"></div>
+        <div id="invBag" class="inv-grid" aria-label="Bag"></div>
+      </div>
+      <div id="invHeld" class="inv-held" aria-live="polite"></div>
       <p class="inv-h">Crafting <span class="inv-note">tap a bright recipe to craft it · tap a grey one to see its shape</span></p>
       <div class="craft-wrap">
         <div class="craft-left">
@@ -454,7 +469,7 @@
         </div>
         <div id="recipeList" class="recipe-list"></div>
       </div>
-      <p class="inv-h">Blocks <span class="inv-note">mined and crafted blocks you can place</span></p>
+      <p class="inv-h">Blocks <span class="inv-note">tap a block to move its stack into the selected hotbar slot</span></p>
       <div id="pickerGrid" class="picker-grid inv-blocks"></div>
       <p class="inv-h">Items <span class="inv-note">mob loot, ores and tools · tap food to eat it · tap a tool to equip it</span></p>
       <div id="invItems" class="inv-items"></div>
@@ -1734,7 +1749,6 @@ var pickerReturn = 'menu';
 var target = null;
 var sel = 0;
 var tool = 'hand';
-var hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
 var showDebug = false;
 var SAVE_KEY = 'dupe.save.v1';
 var IS_TOUCH = false;
@@ -3251,7 +3265,7 @@ function placeBlock() {
   var p = player.pos;
   var h = P_HALF, H = P_H;
   if (x + 1 > p.x - h && x < p.x + h && y + 1 > p.y && y < p.y + H && z + 1 > p.z - h && z < p.z + h) return false;
-  var id = hotbar[sel];
+  var id = hotbarBlockId(sel);
   var haveBlock = id !== undefined && id !== AIR && invCount(bk(id)) > 0;
   // plant wheat seeds on dirt or grass when no block is selected/held
   if (!haveBlock && invCount('iseeds') > 0 && hit.n[1] === 1 && (cur === AIR || isPlantId(cur)) && (hit.id === GRASS || hit.id === DIRT || hit.id === FOREST_GRASS)) {
@@ -3284,11 +3298,13 @@ function placeBlock() {
 function pickBlock() {
   var hit = raycast(eyePos(), lookDir(), 5.0);
   if (!hit) return;
-  var name = BLOCKS[hit.id].name;
-  if (invCount(bk(hit.id)) <= 0) { showToast('Mine some ' + name + ' first'); return; }
-  var i = hotbar.indexOf(hit.id);
-  if (i >= 0) { sel = i; } else { hotbar[sel] = hit.id; }
-  invChanged();
+  var name = BLOCKS[hit.id].name, k = bk(hit.id);
+  if (invCount(k) <= 0) { showToast('Mine some ' + name + ' first'); return; }
+  var i, si = -1, bi = -1;
+  for (i = 0; i < SLOT_COUNT; i++) if (slots[i] && slots[i].key === k) { if (i < HOT_SLOTS) si = i; else if (bi < 0) bi = i; }
+  if (si >= 0) sel = si;
+  else if (bi >= 0) { var tmp = slots[sel]; slots[sel] = slots[bi]; slots[bi] = tmp; }
+  invChanged(); scheduleSave();
   showToast('Picked ' + name);
 }
 
@@ -3354,15 +3370,191 @@ var ITEM_ORDER = ['coal', 'stick', 'torch', 'raw_iron', 'iron_ingot', 'diamond',
   'leather_helmet', 'leather_chest', 'leather_legs', 'leather_boots',
   'iron_helmet', 'iron_chest', 'iron_legs', 'iron_boots',
   'porkchop', 'beef', 'cooked_pork', 'wool', 'feather', 'rotten', 'gunpowder'];
-var inv = {};                 // 'b<blockId>' or 'i<itemKey>' -> count
+var inv = {};                 // 'b<blockId>' or 'i<itemKey>' -> total count (kept in step with slots)
+var SLOT_COUNT = 36, HOT_SLOTS = 9, BAG_SLOTS = 27, STACK_MAX = 64;
+var slots = new Array(SLOT_COUNT).fill(null);   // each slot: null or { key, n }
+var cursor = null, cursorFrom = -1, splitMode = false, dragIdx = -1;   // stack held in the inventory screen
 var STARTER_GRASS = 8;
 
 function bk(id) { return 'b' + id; }
+function maxStack(key) {
+  if (typeof key !== 'string') return 0;
+  if (key.charAt(0) === 'i') {
+    var it = ITEMS[key.slice(1)];
+    if (it && (it.kind || it.armor || it.dur)) return 1;
+  }
+  return STACK_MAX;
+}
+function invRecount() {
+  var m = {};
+  for (var i = 0; i < SLOT_COUNT; i++) {
+    var s = slots[i];
+    if (!s || !(s.n > 0)) continue;
+    m[s.key] = (m[s.key] || 0) + s.n;
+  }
+  inv = m;
+}
 function invCount(key) { return inv[key] || 0; }
+/* add n of key, or take n when n is negative. Returns how many items moved. */
+function invAddN(key, n) {
+  if (!isFinite(n) || n === 0) return 0;
+  var mx = maxStack(key), i, s, moved = 0, left, add, put;
+  if (n > 0) {
+    left = Math.floor(n);
+    for (i = 0; i < SLOT_COUNT && left > 0; i++) {        // fill stacks you already have first
+      s = slots[i];
+      if (!s || s.key !== key || s.n >= mx) continue;
+      add = Math.min(mx - s.n, left);
+      s.n += add; left -= add; moved += add;
+    }
+    for (i = 0; i < SLOT_COUNT && left > 0; i++) {        // then empty slots
+      if (slots[i]) continue;
+      put = Math.min(mx, left);
+      slots[i] = { key: key, n: put }; left -= put; moved += put;
+    }
+  } else {
+    left = Math.min(-Math.floor(n), invCount(key));
+    for (i = SLOT_COUNT - 1; i >= 0 && left > 0; i--) {
+      s = slots[i];
+      if (!s || s.key !== key) continue;
+      add = Math.min(s.n, left);
+      s.n -= add; left -= add; moved += add;
+      if (s.n <= 0) slots[i] = null;
+    }
+  }
+  invRecount();
+  return moved;
+}
 function invAdd(key, n) {
-  var c = invCount(key) + n;
-  if (c <= 0) delete inv[key]; else inv[key] = c;
-  return c;
+  invAddN(key, n);
+  return invCount(key);
+}
+function hotbarBlockId(i) {
+  var s = slots[i];
+  if (!s || s.key.charAt(0) !== 'b') return undefined;
+  return +s.key.slice(1);
+}
+function hotbarIds() {
+  var out = [];
+  for (var i = 0; i < HOT_SLOTS; i++) out.push(slots[i] && slots[i].key.charAt(0) === 'b' ? +slots[i].key.slice(1) : null);
+  return out;
+}
+/* ---- inventory slot actions: pick up, place, split, shift-tap and drag ---- */
+function slotPick(idx, half) {
+  var s = slots[idx];
+  if (!s) return false;
+  if (half && s.n > 1) {
+    var take = Math.ceil(s.n / 2);
+    cursor = { key: s.key, n: take };
+    s.n -= take;
+    if (s.n <= 0) slots[idx] = null;
+  } else {
+    cursor = { key: s.key, n: s.n };
+    slots[idx] = null;
+  }
+  cursorFrom = idx;
+  if (idx < HOT_SLOTS) sel = idx;
+  invRecount();
+  return true;
+}
+function slotPlaceOn(idx) {
+  if (!cursor) return false;
+  var s = slots[idx], mx = maxStack(cursor.key);
+  if (!s) {
+    slots[idx] = { key: cursor.key, n: cursor.n };
+    cursor = null; cursorFrom = -1;
+  } else if (s.key === cursor.key && mx > 1) {
+    var room = mx - s.n;
+    if (room <= 0) return false;
+    var add = Math.min(room, cursor.n);
+    s.n += add; cursor.n -= add;
+    if (cursor.n <= 0) { cursor = null; cursorFrom = -1; }
+  } else {
+    slots[idx] = { key: cursor.key, n: cursor.n };
+    cursor = { key: s.key, n: s.n };
+    cursorFrom = idx;
+  }
+  if (idx < HOT_SLOTS) sel = idx;
+  invRecount();
+  return true;
+}
+function flushCursor() {
+  if (!cursor) { splitMode = false; return; }
+  var left = cursor.n - invAddN(cursor.key, cursor.n);
+  if (left > 0) {
+    drops.push({
+      x: player.pos.x, y: player.pos.y + 0.8, z: player.pos.z, vx: 0, vy: 1.5, vz: 0,
+      key: cursor.key, tile: keyTile(cursor.key), n: left, age: 0, ttl: 300, dead: false
+    });
+  }
+  cursor = null; cursorFrom = -1; splitMode = false;
+  invRecount();
+}
+function slotTap(idx, half) {
+  var changed;
+  if (cursor) changed = slotPlaceOn(idx);
+  else changed = slotPick(idx, !!half || splitMode);
+  if (splitMode && cursor) splitMode = false;
+  if (changed) { invRecount(); invChanged(); scheduleSave(); refreshInv(); }
+  else refreshHeld();
+  return changed;
+}
+function slotSplitHeld() {
+  if (cursor) {
+    if (cursor.n < 2 || cursorFrom < 0 || slots[cursorFrom]) { refreshInv(); return false; }
+    var k = Math.floor(cursor.n / 2);
+    slots[cursorFrom] = { key: cursor.key, n: cursor.n - k };
+    cursor.n = k;
+  } else {
+    splitMode = !splitMode;
+  }
+  invRecount(); invChanged(); refreshInv();
+  return true;
+}
+function slotShift(idx) {
+  var s = slots[idx];
+  if (!s) return false;
+  var toHot = idx >= HOT_SLOTS;
+  var lo = toHot ? 0 : HOT_SLOTS, hi = toHot ? HOT_SLOTS : SLOT_COUNT, i, mx = maxStack(s.key);
+  if (mx > 1) {                                             // join a stack of the same item first
+    for (i = lo; i < hi && s.n > 0; i++) {
+      var t = slots[i];
+      if (!t || t.key !== s.key || t.n >= mx) continue;
+      var add = Math.min(mx - t.n, s.n);
+      t.n += add; s.n -= add;
+    }
+  }
+  if (s.n > 0) {                                            // then the first empty slot on the other side
+    for (i = lo; i < hi; i++) {
+      if (slots[i]) continue;
+      slots[i] = { key: s.key, n: s.n };
+      slots[idx] = null;
+      s.n = 0;
+      if (toHot) sel = i;
+      break;
+    }
+  }
+  if (s.n <= 0) slots[idx] = null;
+  invRecount(); invChanged(); scheduleSave(); refreshInv();
+  return true;
+}
+function slotDragMove(from, to) {
+  if (from === to || from < 0 || to < 0 || from >= SLOT_COUNT || to >= SLOT_COUNT) return false;
+  var a = slots[from], b = slots[to];
+  if (!a) return false;
+  var mx = maxStack(a.key);
+  if (!b) { slots[to] = a; slots[from] = null; }
+  else if (b.key === a.key && mx > 1) {
+    var add = Math.min(mx - b.n, a.n);
+    if (add <= 0) return false;
+    b.n += add; a.n -= add;
+    if (a.n <= 0) slots[from] = null;
+  } else {
+    slots[to] = a; slots[from] = b;
+  }
+  if (to < HOT_SLOTS) sel = to;
+  invRecount(); invChanged(); scheduleSave(); refreshInv();
+  return true;
 }
 var PLURAL_NAMES = { 'Stick': 'Sticks', 'Oak Log': 'Oak Logs' };
 function pluralName(label, n) { return n > 1 && PLURAL_NAMES[label] ? PLURAL_NAMES[label] : label; }
@@ -3435,7 +3627,7 @@ function wearTool(n) {
 }
 function lootTotal() { var n = 0; for (var k in inv) if (k.charAt(0) === 'i') n += inv[k]; return n; }
 function itemSummary() { var o = {}; for (var k in inv) if (k.charAt(0) === 'i') o[ITEMS[k.slice(1)].name] = inv[k]; return o; }
-function invChanged() { refreshHotbar(); if (invBuilt && !$('#picker').hidden) refreshInv(); }
+function invChanged() { invRecount(); refreshHotbar(); if (invBuilt && !$('#picker').hidden) refreshInv(); }
 
 /* ======================================================================
    experience, orbs and enchantments
@@ -3777,17 +3969,16 @@ function craftRecipe(r) {
   for (var k in r.need) invAdd(k, -r.need[k]);
   invAdd(r.outKey, r.outN);
   if (r.outKey.charAt(0) === 'b') {
-    var id = +r.outKey.slice(1);
-    var slot = -1, i;
-    for (i = 0; i < 9; i++) if (hotbar[i] === id) { slot = i; break; }
-    if (slot < 0) {
-      for (i = 0; i < 9; i++) if (invCount(bk(hotbar[i])) === 0) { slot = i; break; }
-      if (slot < 0) slot = sel;
-      hotbar[slot] = id;
+    var id = +r.outKey.slice(1), i, slot = -1, bi = -1;
+    for (i = 0; i < SLOT_COUNT; i++) if (slots[i] && slots[i].key === r.outKey) { if (i < HOT_SLOTS) slot = i; else if (bi < 0) bi = i; }
+    if (slot < 0 && bi >= 0) {                            // move the stack from the bag to a free hotbar slot
+      var empty = -1;
+      for (i = 0; i < HOT_SLOTS; i++) if (!slots[i]) { empty = i; break; }
+      if (empty >= 0) { slots[empty] = slots[bi]; slots[bi] = null; slot = empty; }
     }
-    sel = slot;
+    if (slot >= 0) { sel = slot; invRecount(); }
     refreshHotbar();
-    showToast('Crafted ' + r.outN + ' ' + pluralName(BLOCKS[id].name, r.outN) + ' → slot ' + (slot + 1));
+    showToast('Crafted ' + r.outN + ' ' + pluralName(BLOCKS[id].name, r.outN) + (slot >= 0 ? ' → slot ' + (slot + 1) : ' → bag'));
   } else {
     var ik = r.outKey.slice(1);
     if (ITEMS[ik].kind) {
@@ -4342,12 +4533,13 @@ function damagePlayer(amount, sx, sz, force, cause, noKnock, noArmor) {
 }
 function dropInventoryAtDeath() {
   var any = false;
-  for (var k in inv) {
-    if (!(inv[k] > 0)) continue;
+  for (var i = 0; i < SLOT_COUNT; i++) {
+    var s = slots[i];
+    if (!s || !(s.n > 0)) continue;
     drops.push({
       x: player.pos.x + (Math.random() - 0.5) * 0.6, y: player.pos.y + 0.4 + Math.random() * 0.3, z: player.pos.z + (Math.random() - 0.5) * 0.6,
       vx: (Math.random() - 0.5) * 2.4, vy: 3.0 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 2.4,
-      key: k, tile: keyTile(k), n: inv[k], age: 0, ttl: 900, dead: false
+      key: s.key, tile: keyTile(s.key), n: s.n, age: 0, ttl: 900, dead: false
     });
     any = true;
   }
@@ -4377,7 +4569,9 @@ function die(cause) {
   }
   player.xp = 0; player.level = 0;
   refreshXp();
-  inv = {};
+  slots = new Array(SLOT_COUNT).fill(null);
+  cursor = null; cursorFrom = -1; splitMode = false;
+  invRecount();
   tool = 'hand';
   fallStart = null;
   bowDraw = 0; bowHeld = false; player.healPool = 0; player.healRate = 0;
@@ -4641,17 +4835,38 @@ function updateDrops(dt) {
     if (d.age > 0.25) {
       var dx = player.pos.x - d.x, dy = player.pos.y + 0.9 - d.y, dz = player.pos.z - d.z;
       if (dx * dx + dy * dy + dz * dz < 1.8 * 1.8) {
-        d.dead = true;
         var ik = d.key || ('i' + d.item);
         var inum = d.n || 1;
-        invAdd(ik, inum);
-        showToast('Picked up ' + inum + ' ' + pluralName(keyLabel(ik), inum));
-        invChanged();
-        scheduleSave();
-        continue;
+        var took = invAddN(ik, inum);
+        if (took > 0) {
+          showToast('Picked up ' + took + ' ' + pluralName(keyLabel(ik), took));
+          invChanged();
+          scheduleSave();
+        }
+        if (took >= inum) { d.dead = true; continue; }
+        d.n = inum - took;
       }
     }
     if (d.age > (d.ttl || 180)) d.dead = true;
+  }
+  // same items lying close together join into one stack on the ground
+  for (i = 0; i < drops.length; i++) {
+    var da = drops[i];
+    if (da.dead) continue;
+    var ka = da.key || ('i' + da.item), ma = maxStack(ka);
+    if (ma <= 1) continue;
+    da.n = da.n || 1;
+    if (da.n >= ma) continue;
+    for (var j = i + 1; j < drops.length && da.n < ma; j++) {
+      var db = drops[j];
+      if (db.dead) continue;
+      if ((db.key || ('i' + db.item)) !== ka) continue;
+      var gx = db.x - da.x, gy = db.y - da.y, gz = db.z - da.z;
+      if (gx * gx + gy * gy + gz * gz > 4.0) continue;
+      var gadd = Math.min(ma - da.n, db.n || 1);
+      da.n += gadd; db.n -= gadd;
+      if (db.n <= 0) db.dead = true;
+    }
   }
   for (i = drops.length - 1; i >= 0; i--) if (drops[i].dead) drops.splice(i, 1);
 }
@@ -5059,7 +5274,8 @@ function render(now) {
   } else {
     var hm = mat4Mul(base, mat4Scale(0.34, 0.34, 0.34));
     gl.uniformMatrix4fv(terrainProg.u.uModel, false, hm);
-    gl.bindVertexArray(heldVaoFor(hotbar[sel] && BLOCKS[hotbar[sel]] ? hotbar[sel] : STONE));
+    var heldBlock = hotbarBlockId(sel);
+    gl.bindVertexArray(heldVaoFor(heldBlock !== undefined && BLOCKS[heldBlock] ? heldBlock : STONE));
     gl.drawArrays(gl.TRIANGLES, 0, 36);
   }
   gl.uniformMatrix4fv(terrainProg.u.uModel, false, IDENT);
@@ -5086,7 +5302,8 @@ function saveGame() {
     var data = {
       v: 1, seed: seed, edits: ed,
       player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: yaw, pitch: pitch, flying: player.flying },
-      time: dayTime, sel: sel, tool: tool, equip: tool, dur: toolDur, hotbar: hotbar.slice(),
+      time: dayTime, sel: sel, tool: tool, equip: tool, dur: toolDur,
+      slots: slots.map(function (s) { return s ? [s.key, s.n] : null; }),
       hp: player.hp, hunger: player.hunger, inv: inv, furnaces: furnaces,
       chests: chestLoot, weather: { raining: weather.raining, amt: weather.amt, t: weather.t },
       armor: armor, armorDur: armorDur, healPool: player.healPool, healRate: player.healRate,
@@ -5129,39 +5346,67 @@ function applySave(d) {
   } else { respawnPlayer(); }
   if (isFinite(d.time)) dayTime = ((d.time % 1) + 1) % 1;
   if (isFinite(d.sel)) sel = clamp(d.sel | 0, 0, 8);
-  if (Array.isArray(d.hotbar) && d.hotbar.length === 9) {
-    for (var h = 0; h < 9; h++) if (BLOCKS[d.hotbar[h]]) hotbar[h] = d.hotbar[h];
-  }
   if (isFinite(d.hp) && d.hp > 0) player.hp = clamp(Math.round(d.hp), 1, player.maxHp);
   if (isFinite(d.hunger)) player.hunger = clamp(Math.round(d.hunger * 10) / 10, 0, HUNGER_MAX);
   player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
+  slots = new Array(SLOT_COUNT).fill(null);
   inv = {};
-  if (d.inv && typeof d.inv === 'object') {
-    for (var ik in d.inv) {
-      if (!Object.prototype.hasOwnProperty.call(d.inv, ik) || !isFinite(d.inv[ik])) continue;
-      var n = Math.floor(d.inv[ik]);
-      if (n <= 0) continue;
-      if (ik.charAt(0) === 'b') {
-        var bid = +ik.slice(1);
-        if (!isFinite(bid) || !BLOCKS[bid]) continue;
-      } else if (ik.charAt(0) === 'i') {
-        if (!ITEMS[ik.slice(1)]) continue;
+  cursor = null; cursorFrom = -1; splitMode = false;
+  if (Array.isArray(d.slots)) {
+    for (var si2 = 0; si2 < SLOT_COUNT && si2 < d.slots.length; si2++) {
+      var sv = d.slots[si2];
+      if (!sv || !Array.isArray(sv) || typeof sv[0] !== 'string') continue;
+      var sk = sv[0], sn = Math.floor(+sv[1] || 0);
+      if (sn <= 0) continue;
+      if (sk.charAt(0) === 'b') {
+        var sbid = +sk.slice(1);
+        if (!isFinite(sbid) || !BLOCKS[sbid]) continue;
+      } else if (sk.charAt(0) === 'i') {
+        if (!ITEMS[sk.slice(1)]) continue;
       } else continue;
-      inv[ik] = n;
+      slots[si2] = { key: sk, n: Math.min(sn, maxStack(sk)) };
     }
   } else {
-    // older save has no bag: give the starter kit and keep the old loot names
-    inv[bk(GRASS)] = STARTER_GRASS;
-    inv.iwood_pick = 1;
-    var LOOT_MAP = { 'Porkchop':'porkchop', 'Beef':'beef', 'Wool':'wool', 'Feather':'feather', 'Rotten Flesh':'rotten', 'Gunpowder':'gunpowder' };
-    if (d.loot && typeof d.loot === 'object') {
-      for (var lk in d.loot) {
-        if (!Object.prototype.hasOwnProperty.call(d.loot, lk)) continue;
-        var lkey = LOOT_MAP[lk];
-        if (lkey && isFinite(d.loot[lk]) && d.loot[lk] > 0) inv['i' + lkey] = Math.floor(d.loot[lk]);
+    // older save: the bag was one count per item and the hotbar was a palette of block types
+    if (Array.isArray(d.hotbar) && d.hotbar.length === 9 && d.inv && typeof d.inv === 'object') {
+      for (var hi = 0; hi < 9; hi++) {
+        var hid = d.hotbar[hi];
+        if (!isFinite(hid) || !BLOCKS[hid]) continue;
+        var hk = bk(hid), hn = isFinite(d.inv[hk]) ? Math.floor(d.inv[hk]) : 0;
+        if (hn <= 0) continue;
+        var hput = Math.min(hn, maxStack(hk));
+        slots[hi] = { key: hk, n: hput };
+        d.inv[hk] = hn - hput;
+      }
+    }
+    if (d.inv && typeof d.inv === 'object') {
+      for (var ik in d.inv) {
+        if (!Object.prototype.hasOwnProperty.call(d.inv, ik) || !isFinite(d.inv[ik])) continue;
+        var n = Math.floor(d.inv[ik]);
+        if (n <= 0) continue;
+        if (ik.charAt(0) === 'b') {
+          var bid = +ik.slice(1);
+          if (!isFinite(bid) || !BLOCKS[bid]) continue;
+        } else if (ik.charAt(0) === 'i') {
+          if (!ITEMS[ik.slice(1)]) continue;
+        } else continue;
+        invAddN(ik, n);
+      }
+    } else {
+      // older save has no bag: give the starter kit and keep the old loot names
+      invAddN(bk(GRASS), STARTER_GRASS);
+      invAddN('iwood_pick', 1);
+      var LOOT_MAP = { 'Porkchop':'porkchop', 'Beef':'beef', 'Wool':'wool', 'Feather':'feather', 'Rotten Flesh':'rotten', 'Gunpowder':'gunpowder' };
+      if (d.loot && typeof d.loot === 'object') {
+        for (var lk in d.loot) {
+          if (!Object.prototype.hasOwnProperty.call(d.loot, lk)) continue;
+          var lkey = LOOT_MAP[lk];
+          if (lkey && isFinite(d.loot[lk]) && d.loot[lk] > 0) invAddN('i' + lkey, Math.floor(d.loot[lk]));
+        }
       }
     }
   }
+  invRecount();
   // equipped tool, tool durability and furnaces
   toolDur = {};
   if (d.dur && typeof d.dur === 'object') {
@@ -5303,15 +5548,16 @@ function newWorld() {
   arrows.length = 0; bowDraw = 0; bowHeld = false; attackCd = 0;
   player.fire = 0; player.lavaT = 0; player.burnCdT = 0; player.inLava = false;
   dayTime = 0.32;
-  hotbar = [GRASS, DIRT, STONE, COBBLE, SAND, PLANKS, LOG, LEAVES, GLASS];
   sel = 0; tool = 'hand'; toolDur = {}; furnaces = {}; furnaceKey = null;
   $('#furnace').hidden = true; $('#death').hidden = true;
   player.hp = player.maxHp; player.invuln = 0; player.lastHurt = -100; player.regenT = 0;
   player.hunger = HUNGER_MAX; player.exhaustion = 0; player.air = AIR_MAX; player.drownT = 0; player.starveT = 0; fallStart = null;
   player.healPool = 0; player.healRate = 0;
   player.xp = 0; player.level = 0; ench = {};
-  inv = {};
-  inv[bk(GRASS)] = STARTER_GRASS;
+  slots = new Array(SLOT_COUNT).fill(null);
+  cursor = null; cursorFrom = -1; splitMode = false;
+  slots[0] = { key: bk(GRASS), n: STARTER_GRASS };
+  invRecount();
   refreshArmor();
   refreshHearts();
   document.body.classList.remove('flying');
@@ -5343,25 +5589,24 @@ function buildHotbar() {
       b.addEventListener('click', function (e) { e.preventDefault(); selectSlot(i); });
       b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
       hotbarEl.appendChild(b);
-      slotEls.push({ el: b, holder: holder, cnt: cnt });
+      slotEls.push({ el: b, holder: holder, cnt: cnt, id: '' });
     })(i);
   }
   refreshHotbar();
 }
 function refreshHotbar() {
   for (var i = 0; i < 9; i++) {
-    var def = BLOCKS[hotbar[i]];
     var s = slotEls[i];
     if (!s) continue;
+    var st = slots[i], key = st ? st.key : '';
     s.el.classList.toggle('sel', i === sel);
-    var cnt = def ? invCount(bk(hotbar[i])) : 0;
-    s.el.classList.toggle('zero', !def || cnt <= 0);
-    s.holder.innerHTML = '';
-    if (def) {
-      var cv = tileCanvas(def.side, 32);
-      s.holder.appendChild(cv);
+    s.el.classList.toggle('zero', !st);
+    if (s.id !== key) {
+      s.holder.innerHTML = '';
+      if (st) s.holder.appendChild(tileCanvas(keyTile(st.key), 32));
+      s.id = key;
     }
-    if (s.cnt) s.cnt.textContent = def ? String(cnt) : '';
+    if (s.cnt) s.cnt.textContent = st && st.n > 1 ? String(st.n) : '';
   }
 }
 function selectSlot(i) {
@@ -5621,7 +5866,7 @@ function requestLock() {
 
 /* ---- inventory & crafting screen ---- */
 var pickerBuilt = false, invBuilt = false;
-var invUI = { hotbar: [], blocks: {}, items: {}, cells: [], recipes: [] };
+var invUI = { slots: [], blocks: {}, items: {}, cells: [], recipes: [] };
 var tileStage = document.createElement('canvas');
 tileStage.width = TS; tileStage.height = TS;
 var tileStageCtx = tileStage.getContext('2d');
@@ -5640,24 +5885,37 @@ function buildInventory() {
   if (pickerBuilt) return;
   pickerBuilt = true;
   var i;
-  // hotbar row
-  var hb = $('#invHotbar');
-  hb.innerHTML = '';
-  invUI.hotbar = [];
-  for (i = 0; i < 9; i++) {
-    (function (i) {
-      var b = document.createElement('button');
-      b.className = 'slot'; b.type = 'button';
-      b.setAttribute('aria-label', 'Hotbar slot ' + (i + 1));
-      var holder = document.createElement('span');
-      var num = document.createElement('i'); num.textContent = String(i + 1);
-      var cnt = document.createElement('em'); cnt.className = 'cnt';
-      b.appendChild(holder); b.appendChild(num); b.appendChild(cnt);
-      b.addEventListener('click', function () { selectSlot(i); });
-      hb.appendChild(b);
-      invUI.hotbar.push({ el: b, holder: holder, cnt: cnt, id: -1 });
-    })(i);
+  // hotbar row and bag grid: real stack slots
+  invUI.slots = [];
+  function mkSlots(box, from, to) {
+    box.innerHTML = '';
+    for (var si = from; si < to; si++) {
+      (function (si) {
+        var b = document.createElement('button');
+        b.className = 'slot'; b.type = 'button';
+        var holder = document.createElement('span');
+        var num = document.createElement('i'); num.textContent = si < HOT_SLOTS ? String(si + 1) : '';
+        var cnt = document.createElement('em'); cnt.className = 'cnt';
+        b.appendChild(holder); b.appendChild(num); b.appendChild(cnt);
+        b.addEventListener('click', function (ev) { onSlotClick(si, ev); });
+        b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); onSlotRight(si, ev); });
+        b.addEventListener('dragstart', function (ev) {
+          if (!slots[si] || cursor) { ev.preventDefault(); return; }
+          dragIdx = si;
+          try { ev.dataTransfer.setData('text/plain', String(si)); ev.dataTransfer.effectAllowed = 'move'; } catch (e) {}
+          b.classList.add('held-src');
+        });
+        b.addEventListener('dragover', function (ev) { if (dragIdx >= 0) { ev.preventDefault(); try { ev.dataTransfer.dropEffect = 'move'; } catch (e) {} } });
+        b.addEventListener('drop', function (ev) { ev.preventDefault(); if (dragIdx >= 0) { var f = dragIdx; dragIdx = -1; slotDragMove(f, si); } });
+        b.addEventListener('dragend', function () { dragIdx = -1; refreshInv(); });
+        b.draggable = true;
+        box.appendChild(b);
+        invUI.slots[si] = { el: b, holder: holder, cnt: cnt, id: '' };
+      })(si);
+    }
   }
+  mkSlots($('#invHotbar'), 0, HOT_SLOTS);
+  mkSlots($('#invBag'), HOT_SLOTS, SLOT_COUNT);
   // block chips
   var grid = $('#pickerGrid');
   grid.innerHTML = '';
@@ -5673,7 +5931,14 @@ function buildInventory() {
       var sp = document.createElement('span'); sp.textContent = def.name; b.appendChild(sp);
       b.addEventListener('click', function () {
         if (invCount(bk(id)) <= 0) { showToast('No ' + def.name + ' yet · mine or craft some'); return; }
-        hotbar[sel] = id;
+        var k = bk(id), j, si = -1, bi = -1;
+        for (j = 0; j < SLOT_COUNT; j++) if (slots[j] && slots[j].key === k) { if (j < HOT_SLOTS) si = j; else if (bi < 0) bi = j; }
+        if (si >= 0) sel = si;
+        else if (bi >= 0) {
+          if (cursor) { showToast('Put down what you are holding first'); return; }
+          var tmp = slots[sel]; slots[sel] = slots[bi]; slots[bi] = tmp;
+          invRecount();
+        }
         refreshHotbar();
         showToast(def.name + ' → slot ' + (sel + 1));
         scheduleSave();
@@ -5770,23 +6035,28 @@ function refreshInv() {
   if (!invBuilt) return;
   var i;
   refreshHotbar();
-  for (i = 0; i < 9; i++) {
-    var s = invUI.hotbar[i], def = BLOCKS[hotbar[i]];
-    var cnt = def ? invCount(bk(hotbar[i])) : 0;
-    s.el.classList.toggle('sel', i === sel);
-    s.el.classList.toggle('zero', !def || cnt <= 0);
-    if (s.id !== hotbar[i]) {
-      s.holder.innerHTML = '';
-      if (def) s.holder.appendChild(tileCanvas(def.side, 32));
-      s.id = hotbar[i];
+  for (i = 0; i < SLOT_COUNT; i++) {
+    var us = invUI.slots[i];
+    if (!us) continue;
+    var st = slots[i], skey = st ? st.key : '';
+    us.el.classList.toggle('sel', i === sel && i < HOT_SLOTS);
+    us.el.classList.toggle('zero', !st);
+    us.el.classList.toggle('held-src', !!(cursor && cursorFrom === i && !st));
+    if (us.id !== skey) {
+      us.holder.innerHTML = '';
+      if (st) us.holder.appendChild(tileCanvas(keyTile(st.key), 32));
+      us.id = skey;
+      var sname = (i < HOT_SLOTS ? 'Hotbar slot ' + (i + 1) : 'Bag slot ' + (i - HOT_SLOTS + 1)) + (st ? ' · ' + itemLabel(st.key) : ' · empty');
+      us.el.setAttribute('aria-label', sname);
+      us.el.title = st ? itemLabel(st.key) + (st.n > 1 ? ' × ' + st.n : '') : '';
     }
-    s.cnt.textContent = def ? String(cnt) : '';
+    us.cnt.textContent = st && st.n > 1 ? String(st.n) : '';
   }
   for (var bid in invUI.blocks) {
     if (!Object.prototype.hasOwnProperty.call(invUI.blocks, bid)) continue;
     var bb = invUI.blocks[bid], bn = invCount(bk(+bid));
     bb.el.classList.toggle('off', bn <= 0);
-    bb.el.classList.toggle('cur', hotbar[sel] === +bid);
+    bb.el.classList.toggle('cur', hotbarBlockId(sel) === +bid);
     bb.cnt.textContent = String(bn);
   }
   for (i = 0; i < ITEM_ORDER.length; i++) {
@@ -5831,10 +6101,44 @@ function refreshInv() {
   ot.textContent = sr.name + (sr.outN > 1 ? ' ×' + sr.outN : '') + (recipeCan(sr) ? ' · ready' : ' · missing materials');
   out.appendChild(ot);
   var ps = $('#pickerSlot');
-  if (ps) ps.textContent = 'Hotbar slot ' + (sel + 1) + (BLOCKS[hotbar[sel]] ? ' · ' + BLOCKS[hotbar[sel]].name : '') + ' — tap a block to put it here';
+  var hbId = hotbarBlockId(sel);
+  if (ps) ps.textContent = 'Hotbar slot ' + (sel + 1) + (hbId !== undefined && BLOCKS[hbId] ? ' · ' + BLOCKS[hbId].name : ' · empty') + ' — tap a block below to move it here';
+  refreshHeld();
+}
+function onSlotClick(idx, ev) {
+  if (ev) ev.preventDefault();
+  if (ev && ev.shiftKey) { if (!cursor) slotShift(idx); return; }
+  slotTap(idx, false);
+}
+function onSlotRight(idx, ev) {
+  if (ev) ev.preventDefault();
+  if (IS_TOUCH) return;
+  if (cursor) slotTap(idx, false);
+  else slotTap(idx, true);
+}
+function refreshHeld() {
+  var box = $('#invHeld');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!cursor && !splitMode) { box.classList.remove('on'); return; }
+  box.classList.add('on');
+  if (cursor) box.appendChild(tileCanvas(keyTile(cursor.key), 26));
+  var tx = document.createElement('span'); tx.className = 'ih-tx';
+  var nm = document.createElement('b');
+  nm.textContent = cursor ? (keyLabel(cursor.key) + (cursor.n > 1 ? ' × ' + cursor.n : '')) : 'Split mode on';
+  var nt = document.createElement('span'); nt.className = 'ih-note';
+  nt.textContent = cursor
+    ? ('Holding — tap a slot to put it down' + (cursor.n > 1 ? ' · SPLIT puts half back' : ''))
+    : 'Tap a stack to pick up half of it';
+  tx.appendChild(nm); tx.appendChild(nt); box.appendChild(tx);
+  var sb = document.createElement('button'); sb.type = 'button'; sb.id = 'invSplit'; sb.className = 'ih-btn' + (splitMode ? ' arm' : '');
+  sb.textContent = cursor ? 'SPLIT' : 'SPLIT: ON';
+  sb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); slotSplitHeld(); });
+  box.appendChild(sb);
 }
 function openPicker() {
   buildInventory();
+  splitMode = false;
   pickerReturn = state;
   if (state === 'playing' && document.pointerLockElement === canvas) {
     state = 'picker';
@@ -5850,7 +6154,9 @@ function openPicker() {
   refreshInv();
 }
 function closePicker(resume) {
+  flushCursor();
   $('#picker').hidden = true;
+  refreshHotbar();
   if (pickerReturn === 'playing') {
     state = 'playing';
     started = true;
@@ -5955,11 +6261,13 @@ function takeFurnOut() {
   if (!furnaceKey || !furnaces[furnaceKey]) return;
   var f = furnaces[furnaceKey];
   if (f.outN <= 0 || !f.outK) { furnMsg('Nothing smelted yet'); return; }
-  var n = f.outN, k = f.outK;
-  invAdd(k, n); f.outN = 0; f.outK = null;
+  var k = f.outK, took = invAddN(k, f.outN);
+  if (took <= 0) { furnMsg('Your bag is full · make room to take the output'); return; }
+  f.outN -= took;
+  if (f.outN <= 0) { f.outN = 0; f.outK = null; }
   var fp = furnaceKey.split(',');
-  spawnXpOrbs(+fp[0] + 0.5, +fp[1] + 0.9, +fp[2] + 0.5, Math.max(1, Math.round(n * 1.5)));
-  furnMsg('Took ' + n + ' ' + pluralName(keyLabel(k), n) + ' · +experience');
+  spawnXpOrbs(+fp[0] + 0.5, +fp[1] + 0.9, +fp[2] + 0.5, Math.max(1, Math.round(took * 1.5)));
+  furnMsg('Took ' + took + ' ' + pluralName(keyLabel(k), took) + ' · +experience');
   invChanged(); scheduleSave(); refreshFurnace();
 }
 function useFurnaceTarget() {
@@ -6016,15 +6324,18 @@ function refreshChest() {
 function takeChestAll() {
   if (!chestOpenKey || state !== 'chest') return;
   var list = chestLoot[chestOpenKey] || [];
-  var got = [];
-  for (var i = 0; i < list.length; i++) {
+  var got = [], i, left = 0;
+  for (i = 0; i < list.length; i++) {
     if (!list[i] || list[i].n <= 0) continue;
-    invAdd(list[i].key, list[i].n);
-    got.push(list[i].n + ' ' + pluralName(keyLabel(list[i].key), list[i].n));
+    var took = invAddN(list[i].key, list[i].n);
+    if (took > 0) got.push(took + ' ' + pluralName(keyLabel(list[i].key), took));
+    list[i].n -= took;
+    if (list[i].n > 0) left++;
   }
-  chestLoot[chestOpenKey] = [];
+  chestLoot[chestOpenKey] = list.filter(function (it) { return it && it.n > 0; });
   invChanged(); scheduleSave(); refreshChest();
-  if (got.length) showToast('Took ' + got.join(', '));
+  if (got.length) showToast('Took ' + got.join(', ') + (left ? ' · bag full' : ''));
+  else if (left) showToast('Your bag is full');
 }
 function closeChest() {
   $('#chest').hidden = true;
@@ -6106,7 +6417,8 @@ window.addEventListener('keydown', function (e) {
     return;
   }
   if (state === 'picker') {
-    if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closePicker(false); }
+    if (code === 'Escape' || code === 'KeyE') { e.preventDefault(); closePicker(false); return; }
+    if (code.indexOf('Digit') === 0) { var pn = +code.slice(5); if (pn >= 1 && pn <= 9) { e.preventDefault(); selectSlot(pn - 1); refreshInv(); } }
     return;
   }
   if (code === 'Escape') {
@@ -6321,8 +6633,9 @@ if (saved) {
   started = false;
 } else {
   seed = (Math.random() * 0x7fffffff) >>> 0;
-  inv = {};
-  inv[bk(GRASS)] = STARTER_GRASS;
+  slots = new Array(SLOT_COUNT).fill(null);
+  slots[0] = { key: bk(GRASS), n: STARTER_GRASS };
+  invRecount();
   respawnPlayer();
 }
 document.body.classList.toggle('flying', player.flying);
@@ -6387,7 +6700,7 @@ window.__dupe = {
     return {
       state: state, seed: seed, x: player.pos.x, y: player.pos.y, z: player.pos.z,
       yaw: yaw, pitch: pitch, flying: player.flying, onGround: player.onGround, inWater: player.inWater,
-      sel: sel, tool: tool, hotbar: hotbar.slice(), edits: edits.size, chunks: chunks.size,
+      sel: sel, tool: tool, hotbar: hotbarIds(), edits: edits.size, chunks: chunks.size,
       target: target ? { x: target.x, y: target.y, z: target.z, id: target.id, name: target.name, n: target.n } : null,
       hp: player.hp, hunger: player.hunger, air: player.air, cause: state === 'dead' ? deathCause : null,
       mobs: mobs.length, dig: digState.progress, time: dayTime, debug: showDebug,
@@ -6473,6 +6786,19 @@ window.__dupe = {
   die: function (cause) { die(cause || 'You died'); },
   loot: function () { return itemSummary(); },
   inv: function () { var o = {}; for (var k in inv) o[k] = inv[k]; return o; },
+  slots: function () { return slots.map(function (s) { return s ? { key: s.key, n: s.n } : null; }); },
+  held: function () { return cursor ? { key: cursor.key, n: cursor.n, from: cursorFrom } : null; },
+  setSlot: function (i, key, n) {
+    if (!(i >= 0) || i >= SLOT_COUNT) return null;
+    if (!key || !(n > 0)) slots[i] = null;
+    else slots[i] = { key: key, n: Math.min(Math.floor(n), maxStack(key)) };
+    invChanged(); scheduleSave(); return slots[i];
+  },
+  slotTap: function (i, half) { return slotTap(i, !!half); },
+  slotShift: function (i) { return slotShift(i); },
+  slotDragMove: function (a, b) { return slotDragMove(a, b); },
+  splitHeld: function () { return slotSplitHeld(); },
+  maxStack: function (key) { return maxStack(key); },
   give: function (key, n) { invAdd(key, n === undefined ? 1 : n); invChanged(); scheduleSave(); return invCount(key); },
   craft: function (id) { for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) { selectedRecipe = i; if (craftRecipe(RECIPES[i])) return true; refreshInv(); return false; } return false; },
   selectRecipe: function (id) { for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) { selectedRecipe = i; refreshInv(); return true; } return false; },
@@ -6480,7 +6806,7 @@ window.__dupe = {
   eat: function (key) { return eatItem(key); },
   openInv: function () { openPicker(); },
   closeInv: function () { closePicker(true); },
-  clearInv: function () { inv = {}; refreshTool(); invChanged(); scheduleSave(); },
+  clearInv: function () { slots = new Array(SLOT_COUNT).fill(null); cursor = null; cursorFrom = -1; splitMode = false; refreshTool(); invChanged(); scheduleSave(); },
   clearMobs: function () { mobs.length = 0; drops.length = 0; mobTarget = null; },
   tool: function () { return tool; },
   equip: function (key) {
